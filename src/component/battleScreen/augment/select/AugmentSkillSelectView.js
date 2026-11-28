@@ -54,6 +54,9 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
     if (skillSelectAug?.id === "sanctuary") {
       return skillList.search("생츄어리");
     }
+    if (skillSelectAug?.id === "tigerSlash") {
+      return skillList.search("초절맹호살격난참");
+    }
     if (skillSelectAug?.id === "giveMeKnockOff") {
       return skillList.search("탁쳐서떨구기");
     }
@@ -113,111 +116,121 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
         <SubTitleText>{getSubTitle()}</SubTitleText>
       </HeaderArea>
 
-      <SkillGrid>
-        {[1, 2, 3, 4].map((slot) => {
-          const sk = activePokemon?.skill?.[slot];
-          if (!sk) return null;
-          const displayType = skillTypeCalculate(battle, sk, activePokemon);
-          const isSelected = selectedSlot === slot;
-          const isChoiceAndFocus = skillSelectAug?.id === "choiceAndFocus";
-          const isAttack = isAttackSkill(sk);
-          const isDisabled = specialMoveConfig ? !isEligibleSpecialBase(sk) : isChoiceAndFocus && !isAttack;
+      <BottomContentStack>
+        {incomingSkill && (
+          <IncomingSkillSection>
+            <IncomingDividerRow>
+              <IncomingDividerLine />
+              <IncomingBadge>획득 기술</IncomingBadge>
+              <IncomingDividerLine />
+            </IncomingDividerRow>
 
-          return (
-            <SkillCard
-              key={slot}
-              $isSelected={isSelected}
-              $isPeek={isPeekMode}
-              $disabled={isDisabled}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (isPeekMode) {
-                  if (setIsPeekMode) setIsPeekMode(false);
-                  return;
-                }
-                setPreviewSkill({ name: sk.name, text: sk.text || sk.originText || "" });
-                if (isDisabled) return;
-                setSelectedSlot(slot);
-              }}
-            >
-              <SkillTopRow>
-                <SkillTypeIcon
-                  src={`/pokemon/img/type/${displayType}.svg`}
-                  alt={displayType}
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
-                  }}
-                />
-                <SkillName $len={sk.name?.length || 0} title={sk.name}>
-                  {sk.name}
-                </SkillName>
-              </SkillTopRow>
-            </SkillCard>
-          );
-        })}
-      </SkillGrid>
+            <IncomingCardWrapper>
+              <IncomingSkillCard
+                $isSelected={Boolean(specialMoveConfig && selectedSlot)}
+                $isDimmed={Boolean(specialMoveConfig && !selectedSlot)}
+                title={incomingSkill.originText || incomingSkill.text || ""}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPreviewSkill({
+                    name: incomingSkill.name,
+                    text: incomingSkill.text || incomingSkill.originText || "",
+                  });
+                }}
+              >
+                <SkillTopRow>
+                  <SkillTypeIcon
+                    src={`/pokemon/img/type/${incomingType}.svg`}
+                    alt={incomingType}
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                  <SkillName $len={incomingSkill.name?.length || 0} title={incomingSkill.name}>
+                    {incomingSkill.name}
+                  </SkillName>
+                </SkillTopRow>
+                <SkillEffectText>
+                  {specialMoveConfig ? (
+                    incomingSkill.isPendingMaxMove ? (
+                      <></>
+                    ) : (
+                      <>
+                        위력 {incomingSkill.power} <StatDivider>•</StatDivider> {incomingSkill.stype === "atk" ? "물리" : "특수"}
+                      </>
+                    )
+                  ) : (
+                    incomingEffectText || (incomingSkill.stype === "buf" ? "변화기" : incomingSkill.power !== "-" ? `위력 ${incomingSkill.power}` : "")
+                  )}
+                </SkillEffectText>
+              </IncomingSkillCard>
+            </IncomingCardWrapper>
+          </IncomingSkillSection>
+        )}
 
-      {incomingSkill && (
-        <IncomingSkillSection>
+        <ReplaceSkillSection $hasIncoming={Boolean(incomingSkill)}>
           <IncomingDividerRow>
             <IncomingDividerLine />
-            <IncomingBadge>획득 기술</IncomingBadge>
+            <IncomingBadge>{skillSelectAug?.id === "choiceAndFocus" ? "강화할 기술" : "교체할 기술"}</IncomingBadge>
             <IncomingDividerLine />
           </IncomingDividerRow>
 
-          <IncomingCardWrapper>
-            <IncomingSkillCard
-              $isSelected={Boolean(specialMoveConfig && selectedSlot)}
-              $isDimmed={Boolean(specialMoveConfig && !selectedSlot)}
-              title={incomingSkill.originText || incomingSkill.text || ""}
-              onClick={(e) => {
-                e.stopPropagation();
-                setPreviewSkill({
-                  name: incomingSkill.name,
-                  text: incomingSkill.text || incomingSkill.originText || "",
-                });
-              }}
-            >
-              <SkillTopRow>
-                <SkillTypeIcon
-                  src={`/pokemon/img/type/${incomingType}.svg`}
-                  alt={incomingType}
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
-                  }}
-                />
-                <SkillName $len={incomingSkill.name?.length || 0} title={incomingSkill.name}>
-                  {incomingSkill.name}
-                </SkillName>
-              </SkillTopRow>
-              <SkillEffectText>
-                {specialMoveConfig ? (
-                  incomingSkill.isPendingMaxMove ? (
-                    <></>
-                  ) : (
-                    <>
-                      위력 {incomingSkill.power} <StatDivider>•</StatDivider> {incomingSkill.stype === "atk" ? "물리" : "특수"}
-                    </>
-                  )
-                ) : (
-                  incomingEffectText || (incomingSkill.stype === "buf" ? "변화기" : incomingSkill.power !== "-" ? `위력 ${incomingSkill.power}` : "")
-                )}
-              </SkillEffectText>
-            </IncomingSkillCard>
-          </IncomingCardWrapper>
-        </IncomingSkillSection>
-      )}
+          <SkillGrid>
+            {[1, 2, 3, 4].map((slot) => {
+              const sk = activePokemon?.skill?.[slot];
+              if (!sk) return null;
+              const displayType = skillTypeCalculate(battle, sk, activePokemon);
+              const isSelected = selectedSlot === slot;
+              const isChoiceAndFocus = skillSelectAug?.id === "choiceAndFocus";
+              const isAttack = isAttackSkill(sk);
+              const isDisabled = specialMoveConfig ? !isEligibleSpecialBase(sk) : isChoiceAndFocus && !isAttack;
 
-      <SkillDescBox>
-        {previewSkill ? (
-          <>
-            <SkillDescName>{previewSkill.name}</SkillDescName>
-            <SkillDescText>{previewSkill.text || "설명이 없습니다."}</SkillDescText>
-          </>
-        ) : (
-          <SkillDescPlaceholder>기술을 누르면 설명이 표시됩니다.</SkillDescPlaceholder>
-        )}
-      </SkillDescBox>
+              return (
+                <SkillCard
+                  key={slot}
+                  $isSelected={isSelected}
+                  $isPeek={isPeekMode}
+                  $disabled={isDisabled}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (isPeekMode) {
+                      if (setIsPeekMode) setIsPeekMode(false);
+                      return;
+                    }
+                    setPreviewSkill({ name: sk.name, text: sk.text || sk.originText || "" });
+                    if (isDisabled) return;
+                    setSelectedSlot(slot);
+                  }}
+                >
+                  <SkillTopRow>
+                    <SkillTypeIcon
+                      src={`/pokemon/img/type/${displayType}.svg`}
+                      alt={displayType}
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                    />
+                    <SkillName $len={sk.name?.length || 0} title={sk.name}>
+                      {sk.name}
+                    </SkillName>
+                  </SkillTopRow>
+                </SkillCard>
+              );
+            })}
+          </SkillGrid>
+        </ReplaceSkillSection>
+
+        <SkillDescBox>
+          {previewSkill ? (
+            <>
+              <SkillDescName>{previewSkill.name}</SkillDescName>
+              <SkillDescText>{previewSkill.text || "설명이 없습니다."}</SkillDescText>
+            </>
+          ) : (
+            <SkillDescPlaceholder>기술을 누르면 설명이 표시됩니다.</SkillDescPlaceholder>
+          )}
+        </SkillDescBox>
+      </BottomContentStack>
 
       <FooterButtonGroup>
         <ActionButton type="button" $variant="back" onClick={handleBack}>
@@ -238,13 +251,21 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
 
 export default AugmentSkillSelectView;
 
+const BottomContentStack = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: auto;
+  box-sizing: border-box;
+`;
+
 const SkillGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   width: 100%;
   box-sizing: border-box;
-  margin-top: 4px;
 `;
 
 const IncomingSkillSection = styled.div`
@@ -252,8 +273,11 @@ const IncomingSkillSection = styled.div`
   flex-direction: column;
   align-items: center;
   width: 100%;
-  margin-top: 10px;
   box-sizing: border-box;
+`;
+
+const ReplaceSkillSection = styled(IncomingSkillSection)`
+  margin-top: ${({ $hasIncoming }) => ($hasIncoming ? "10px" : "0px")};
 `;
 
 const IncomingDividerRow = styled.div`
@@ -408,7 +432,6 @@ const SkillDescBox = styled.div`
   min-height: 76px;
   max-height: 115px;
   overflow-y: auto;
-  margin-top: auto;
   padding: 9px 11px;
   border-radius: 8px;
   background: rgba(10, 15, 24, 0.85);

@@ -1781,6 +1781,67 @@ export const AUGMENT_LIST = [
       }
     },
   },
+  {
+    id: "tigerSlash",
+    name: "초절맹호살격난참",
+    desc: "해당 포켓몬의 기술 중 하나를 초절맹호살격난참으로 강화합니다.\n한번 사용 후 원래 기술로 되돌아갑니다.",
+    screenText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`[증강] ${names} ${prevSkillName}#{을} 초절맹호살격난참으로 강화했다!`);
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`${names} ${prevSkillName}#{을} 초절맹호살격난참으로 강화했다!`);
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const augOnPoke = pokemon?.augments?.find((a) => a.id === "tigerSlash");
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || augOnPoke?.replacedSkillName;
+      if (prevSkillName) {
+        return josa(`${prevSkillName}#{을} 초절맹호살격난참으로 강화했습니다.\n한번 사용 후 원래 기술로 되돌아갑니다.`);
+      }
+      return this.desc;
+    },
+    cost: 3,
+    weight: (pokemon) => {
+      let w = 30;
+      if (isPhysicalPokemon(pokemon)) w += 50;
+      if (pokemon?.type1 === "격투" || pokemon?.type2 === "격투") w += 50;
+      return w;
+    },
+    isEligible: (pokemon) => !hasSkill(pokemon, "초절맹호살격난참") && [1, 2, 3, 4].some((slot) => Boolean(pokemon?.skill?.[slot])),
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon?.skill || options?.tigerSlashUsed || this?.tigerSlashUsed) return;
+      const slot = Number(options?.replaceSlot || options?.chosenSlot || this?.replacedSlot) || 4;
+      const prevSkill = pokemon.skill[slot];
+      if (!prevSkill) return;
+      const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
+      const prevPp = pokemon.pp?.[slot];
+
+      this.replacedSlot = slot;
+      this.replacedSkillName = prevSkillName;
+      const augOnPoke = pokemon.augments?.find((a) => a && a.id === "tigerSlash");
+      if (augOnPoke) {
+        augOnPoke.replacedSlot = slot;
+        augOnPoke.replacedSkillName = prevSkillName;
+      }
+
+      const baseTigerSlash = skillList.search("초절맹호살격난참");
+      if (!baseTigerSlash) return;
+      const tigerSlashSkill = {
+        ...baseTigerSlash,
+        skillNumber: slot,
+        baseSkillSnapshot: { ...prevSkill },
+        prevPpSnapshot: typeof prevPp === "number" ? prevPp : prevSkill.pp,
+      };
+
+      pokemon.skill[slot] = tigerSlashSkill;
+      if (pokemon.pp) {
+        pokemon.pp[slot] = tigerSlashSkill.pp;
+      }
+    },
+  },
 
   // 다이 시리즈
   ...createMaxMoveAugments(renamePokemonSkill),

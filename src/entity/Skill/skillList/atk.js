@@ -219,4 +219,5 @@ export const atkSkills = [
 
   // [증강]
   new Skill("생츄어리", "격투", "-", 100, 5, 0, "atk", null, "적의 체력을 1로 만들지만 다음 턴 움직일 수 없다.", [{ name: "반동휴식" }], {}),
+  new Skill("초절맹호살격난참", "격투", 200, "-", 1, 0, "atk", null, "호랑이와 같은 기세로 적은 마구 베어낸다", [], { touch: true, slice: true, once: true }),
 ];

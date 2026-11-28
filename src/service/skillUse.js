@@ -29,6 +29,7 @@ export const skillUse = (bt, enqueue) => {
   const skillType = skill.stype;
 
   let effectsApplied = false;
+  let skillAttempted = false;
 
   try {
     if (beforeSkillCheck(bt, enqueue) === false) {
@@ -38,6 +39,8 @@ export const skillUse = (bt, enqueue) => {
       handleSkillFail(bt, false);
       return;
     }
+
+    skillAttempted = true;
 
     // 다른 기술 사용 시 이전 연속 사용 스택 초기화
     if (atk.tempStatus.sameSkillName !== skill.name) {
@@ -58,7 +61,7 @@ export const skillUse = (bt, enqueue) => {
     const isChoiceItem = (atk.item === "구애스카프" || atk.item === "구애머리띠" || atk.item === "구애안경") && !hasUnbound && !isDynamax;
     const isGorillaTactics = atk.abil?.name === "무아지경" && !hasUnbound && !isDynamax;
 
-    if (!atk.charge && (isChoiceItem || isGorillaTactics) && skill.name !== "발버둥") {
+    if (!atk.charge && (isChoiceItem || isGorillaTactics) && skill.name !== "발버둥" && !skill.feature?.once) {
       atk.tempStatus.onlySkill = skill.name;
       // 상대방이 기절해서 스킬 실패해도 고정됨
     }
@@ -240,6 +243,21 @@ export const skillUse = (bt, enqueue) => {
     // (정상 명중 시에는 applySkillEffects 내부에서 순서대로 이미 실행됨)
     if (atk.turn.skillLaunched && !effectsApplied && !atk.faint) {
       applyAfterSkillEffects(bt, enqueue);
+    }
+
+    // 1회용 강화 기술 사용 후 원래 기술로 복구 (초절맹호살격난참 등)
+    if (skillAttempted && skill?.feature?.once && skill?.baseSkillSnapshot && atk?.skill?.[skillNumber]) {
+      const restoredSkill = { ...skill.baseSkillSnapshot, skillNumber };
+      atk.skill[skillNumber] = restoredSkill;
+      if (atk.pp) {
+        const prevPp = skill.prevPpSnapshot;
+        atk.pp[skillNumber] = typeof prevPp === "number" ? Math.min(restoredSkill.pp, prevPp) : restoredSkill.pp;
+      }
+      const augOnPoke = atk.augments?.find((a) => a && a.id === "tigerSlash");
+      if (augOnPoke) {
+        augOnPoke.tigerSlashUsed = true;
+        augOnPoke.noCarryover = true;
+      }
     }
   }
 };

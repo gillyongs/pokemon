@@ -30,24 +30,24 @@ const DEDICATED_AUGMENT_POKEMON = {
 };
 
 const MAX_MOVE_TYPE_BACKGROUND = {
-  "노말": "#949495",
-  "불꽃": "#e56c3e",
-  "물": "#5185c5",
-  "전기": "#FBB917",
-  "풀": "#66a945",
-  "얼음": "#6dc8eb",
-  "격투": "#e09c40",
-  "독": "#735198",
-  "땅": "#9c7743",
-  "비행": "#a2c3e7",
-  "에스퍼": "#dd6b7b",
-  "벌레": "#9fa244",
-  "바위": "#bfb889",
-  "고스트": "#684870",
-  "드래곤": "#535ca8",
-  "악": "#4c4948",
-  "강철": "#69a9c7",
-  "페어리": "#dab4d4",
+  노말: "#949495",
+  불꽃: "#e56c3e",
+  물: "#5185c5",
+  전기: "#FBB917",
+  풀: "#66a945",
+  얼음: "#6dc8eb",
+  격투: "#e09c40",
+  독: "#735198",
+  땅: "#9c7743",
+  비행: "#a2c3e7",
+  에스퍼: "#dd6b7b",
+  벌레: "#9fa244",
+  바위: "#bfb889",
+  고스트: "#684870",
+  드래곤: "#535ca8",
+  악: "#4c4948",
+  강철: "#69a9c7",
+  페어리: "#dab4d4",
 };
 
 // 특정 포켓몬 전용 증강 등에서 스프라이트 높이/위치 보정 옵션 (예: 보만다처럼 가로로 길고 아래로 처진 스프라이트 상향 보정)
@@ -177,14 +177,7 @@ export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, s
           </defs>
           <g clipPath={`url(#zTypeClip-${id})`}>
             <circle cx="32" cy="32" r="29" fill={MAX_MOVE_TYPE_BACKGROUND[zMoveConfig.type] || "#0f172a"} />
-            <image
-              href={getItemImageSrc(`${zMoveConfig.type}Z`)}
-              x="9"
-              y="9"
-              width="46"
-              height="46"
-              preserveAspectRatio="xMidYMid meet"
-            />
+            <image href={getItemImageSrc(`${zMoveConfig.type}Z`)} x="9" y="9" width="46" height="46" preserveAspectRatio="xMidYMid meet" />
           </g>
           <circle cx="32" cy="32" r="29.5" fill="none" stroke={`url(#zRing-${id})`} strokeWidth="2.2" />
         </svg>
@@ -218,24 +211,9 @@ export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, s
           </defs>
           <g clipPath={`url(#maxTypeClip-${id})`}>
             <circle cx="32" cy="32" r="29" fill={MAX_MOVE_TYPE_BACKGROUND[maxMoveConfig.type] || "#0f172a"} />
-            <image
-              href={`/pokemon/img/type/${maxMoveConfig.type}.svg`}
-              x="10"
-              y="10"
-              width="44"
-              height="44"
-              preserveAspectRatio="xMidYMid meet"
-            />
+            <image href={`/pokemon/img/type/${maxMoveConfig.type}.svg`} x="10" y="10" width="44" height="44" preserveAspectRatio="xMidYMid meet" />
           </g>
-          <circle
-            cx="32"
-            cy="32"
-            r="29.5"
-            fill="none"
-            stroke={`url(#maxRing-${id})`}
-            strokeWidth="1.6"
-            strokeOpacity="0.85"
-          />
+          <circle cx="32" cy="32" r="29.5" fill="none" stroke={`url(#maxRing-${id})`} strokeWidth="1.6" strokeOpacity="0.85" />
         </svg>
       </IconFrame>
     );
@@ -1218,6 +1196,7 @@ export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, s
 
         {/* 베이스 배경 원 */}
         {id !== "infinityEdge" && id !== "rabadonsDeathcap" && id !== "voidStaff" && id !== "ludensEcho" && id !== "collector" && id !== "practiceMakesCritical" && id !== "thornmail" && id !== "bladeOfTheRuinedKing" && id !== "sunfireAegis" && id !== "warmogsArmor" && id !== "giantAbsorption" && id !== "mejaisSoulstealer" && id !== "lastWarrior" && id !== "lastSamurai" && id !== "lastManStanding" && id !== "wujuStyle" && id !== "soulMinion" && id !== "sacrificeGod" && id !== "highRiskCurse" && id !== "swordAndShield" && id !== "threeBearsHouse" && id !== "threeBears" && id !== "oneBear" && id !== "twoBears" && id !== "threeBearsBuff" && id !== "axeOfDespair" && id !== "powerOfKing" && id !== "revolution" && id !== "threeThousandYears" && id !== "rush" && id !== "growUp" && id !== "spiritVisage" && id !== "geniusOfTransformation" && id !== "butItRefused" && id !== "arcaneShadeSword" && id !== "greatTuskSoul" && id !== "starforce" && id !== "cleanSlateScroll" && id !== "cube" && id !== "choiceAndFocus" && id !== "zeroSumGame" && id !== "furubeYurayura" && id !== "allInDefense" && id !== "limiterRemoval" && id !== "rudePureLove" && id !== "jinanSangae" && id !== "dragonSlayer" && id !== "dragonKiller" && id !== "dragonHunter" && id !== "dragonDie" && id !== "believeInMyself" && id !== "pokemonQuiz" && id !== "pokemonQuizExpert" && id !== "luckyRecovery" && id !== "rampagingPower" && id !== "armorBreak" && id !== "hyperBody" && id !== "haste" && id !== "sharpEyes" && id !== "mapleWarrior" && id !== "powerStrike" && id !== "dragonRoar" && id !== "berserk" && id !== "ironWall" && id !== "sanctuary" && id !== "symphonyFor100Metronomes" && id !== "nothingHappened" && id !== "airmanGaTaosenai" && id !== "flamingKatana" && id !== "aThousandBlazingSuns" && id !== "sunfireCape" && id !== "superheatedGladius" && id !== "sunBreathing" && id !== "praiseTheSun" && id !== "restAndStrike" && id !== "readyToDie" && id !== "brionac" && id !== "gungnir" && id !== "trishula" && id !== "scout" && id !== "nigerundayo" && id !== "dynamax" && <circle cx="32" cy="32" r="30" fill="url(#bgGlow)" stroke="url(#prismRing)" strokeWidth="1.5" strokeOpacity="0.7" />}
+        {id !== "infinityEdge" && id !== "rabadonsDeathcap" && id !== "voidStaff" && id !== "ludensEcho" && id !== "collector" && id !== "practiceMakesCritical" && id !== "thornmail" && id !== "bladeOfTheRuinedKing" && id !== "sunfireAegis" && id !== "warmogsArmor" && id !== "giantAbsorption" && id !== "mejaisSoulstealer" && id !== "lastWarrior" && id !== "lastSamurai" && id !== "lastManStanding" && id !== "wujuStyle" && id !== "soulMinion" && id !== "sacrificeGod" && id !== "highRiskCurse" && id !== "swordAndShield" && id !== "threeBearsHouse" && id !== "threeBears" && id !== "oneBear" && id !== "twoBears" && id !== "threeBearsBuff" && id !== "axeOfDespair" && id !== "powerOfKing" && id !== "revolution" && id !== "threeThousandYears" && id !== "rush" && id !== "growUp" && id !== "spiritVisage" && id !== "geniusOfTransformation" && id !== "butItRefused" && id !== "arcaneShadeSword" && id !== "greatTuskSoul" && id !== "starforce" && id !== "cleanSlateScroll" && id !== "cube" && id !== "choiceAndFocus" && id !== "zeroSumGame" && id !== "furubeYurayura" && id !== "allInDefense" && id !== "limiterRemoval" && id !== "rudePureLove" && id !== "jinanSangae" && id !== "dragonSlayer" && id !== "dragonKiller" && id !== "dragonHunter" && id !== "dragonDie" && id !== "believeInMyself" && id !== "pokemonQuiz" && id !== "pokemonQuizExpert" && id !== "luckyRecovery" && id !== "rampagingPower" && id !== "armorBreak" && id !== "hyperBody" && id !== "haste" && id !== "sharpEyes" && id !== "mapleWarrior" && id !== "powerStrike" && id !== "dragonRoar" && id !== "berserk" && id !== "ironWall" && id !== "sanctuary" && id !== "tigerSlash" && id !== "symphonyFor100Metronomes" && id !== "nothingHappened" && id !== "airmanGaTaosenai" && id !== "flamingKatana" && id !== "aThousandBlazingSuns" && id !== "sunfireCape" && id !== "superheatedGladius" && id !== "sunBreathing" && id !== "praiseTheSun" && id !== "restAndStrike" && id !== "readyToDie" && id !== "brionac" && id !== "gungnir" && id !== "trishula" && id !== "scout" && id !== "nigerundayo" && id !== "dynamax" && <circle cx="32" cy="32" r="30" fill="url(#bgGlow)" stroke="url(#prismRing)" strokeWidth="1.5" strokeOpacity="0.7" />}
         {id === "highRiskCurse" && <circle cx="32" cy="32" r="30" fill="url(#banDarkBg)" stroke="url(#banRedGrad)" strokeWidth="1.6" strokeOpacity="0.9" />}
 
         {/* 최후의 전사 (원본 일러스트 이미지 + 원형 클리핑 & 라임-에메랄드 링 테두리) */}
@@ -1505,6 +1484,15 @@ export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, s
             <circle cx="32" cy="32" r="30" fill="#000000" />
             <image href="/pokemon/img/augment/dynamax.png" x="10" y="10" width="44" height="44" preserveAspectRatio="xMidYMid meet" />
             <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ff1e56" strokeWidth="1.8" />
+          </g>
+        )}
+
+        {/* 초절맹호살격난참 (원본 일러스트 이미지 + 원형 클리핑 & 시안 링 테두리) */}
+        {id === "tigerSlash" && (
+          <g clipPath="url(#lwClip)">
+            <image href="/pokemon/img/augment/tigerSlash.jpg" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#67e8f9" strokeWidth="0.5" strokeOpacity="0.5" />
           </g>
         )}
 
