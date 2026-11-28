@@ -1,4 +1,4 @@
-import skillRequirementSearch from "../../entity/Skill/SkillRequirement";
+import skillRequirementCheck from "../../entity/Skill/SkillRequirement";
 import { random } from "../../util/randomCheck";
 import { confuseDamage } from "../damage/confuseDamage";
 import { getAccuracy } from "../../calc/accuracyCalculate";
@@ -127,21 +127,14 @@ export const afterSkillCheck = (bt, enqueue) => {
   const skill = atk.turn.useSkill;
   const skillType = skill.stype;
 
-  if (skill.requirement) {
-    // 기술별 특수 조건 체크 (기습, 방어, 카운터, 만나자마자, 폴터가이스트)
-    // 스텔스록, 도발, 대타출동 등 대부분의 기술이 실패할 경우 리베로가 발동되지만
-    // 해당 기술들은 실패할 경우 리베로가 발동되지 않는다
-
-    // pp도 소모되고 구애 고정도 되는데 리베로만 발동 안함
-    // 조건이 지맘대로라 고증 지키려면 일일히 체크해야됨
-    const skillFunction = skillRequirementSearch(skill.requirement.name);
-    if (typeof skillFunction === "function") {
-      const skillCheck = skillFunction(bt, enqueue, skill.requirement);
-      if (!skillCheck) {
-        enqueue(bt, "하지만 실패했다!", "chk_req_fail");
-        return false;
-      }
-    }
+  // 기술별 특수 조건 체크 (기습, 방어, 카운터, 만나자마자, 폴터가이스트 등)
+  // 스텔스록, 도발, 대타출동 등 대부분의 기술이 실패할 경우 리베로가 발동되지만
+  // 해당 기술들은 실패할 경우 리베로가 발동되지 않는다
+  // pp도 소모되고 구애 고정도 되는데 리베로만 발동 안함
+  // 조건이 지맘대로라 고증 지키려면 일일히 체크해야됨
+  if (!skillRequirementCheck(bt)) {
+    enqueue(bt, "하지만 실패했다!", "chk_req_fail");
+    return false;
   }
 
   if (def.faint === true && skillType !== "buf") {

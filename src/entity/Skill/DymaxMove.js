@@ -208,7 +208,6 @@ export const buildMaxGuardFromSkill = (baseSkill, slot = null) => {
     useCount: 0,
     fatalStrike: Boolean(baseSkill?.fatalStrike),
     skillNumber: slot ?? baseSkill?.skillNumber,
-    requirement: { name: "방어" },
     feature: {
       isMaxMove: true,
       maxMoveId: "maxGuard",
@@ -266,7 +265,6 @@ export const buildMaxMoveFromSkill = (baseSkill, configOrAugId, slot = null) => 
     useCount: 0,
     fatalStrike: Boolean(baseSkill?.fatalStrike),
     skillNumber: slot ?? baseSkill?.skillNumber,
-    requirement: null,
     feature: {
       isMaxMove: true,
       maxMoveId: config.augmentId,

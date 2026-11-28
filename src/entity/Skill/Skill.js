@@ -1,7 +1,7 @@
 // prettier-ignore
 export class Skill { 
-  constructor(name, type, power, accur, pp, prior, stype, requirement, text, skillEffectList, feature){
-    this._validateParams(name, type, power, accur, pp, prior, stype, skillEffectList, requirement, text);
+  constructor(name, type, power, accur, pp, prior, stype, text, skillEffectList, feature){
+    this._validateParams(name, type, power, accur, pp, prior, stype, skillEffectList, text);
 
     this.name = name;
     this.power = power;
@@ -23,7 +23,6 @@ export class Skill {
     this.skillEffectList.push(...moveItems);
     // 생구 반동을 받고 유턴으로 들어가야함
     
-    this.requirement = requirement;
     this.feature = feature
     if(!feature){
       this.feature = {}
@@ -51,7 +50,7 @@ export class Skill {
 
     this.originText = text;
   }
-  _validateParams(name, type, power, accur, pp, prior, stype, skillEffectList, requirement, text){
+  _validateParams(name, type, power, accur, pp, prior, stype, skillEffectList, text){
     if(name === '임시스킬'){return}
     if (typeof name !== "string") console.error("name must be a string", name);
     if (typeof type !== "string") console.error("type must be a string", type);
@@ -89,14 +88,6 @@ export class Skill {
       
     if (!Array.isArray(skillEffectList)){
       console.error("skillEffectList must be an array", skillEffectList);
-      console.error(name)
-    }
-      
-    if (
-      typeof requirement !== "object" &&
-      (requirement !== undefined) && (requirement !== null)
-    ){
-      console.error("requirement must be an object", requirement);
       console.error(name)
     }
       

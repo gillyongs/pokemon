@@ -1607,7 +1607,7 @@ export const AUGMENT_LIST = [
       if (!slot) return;
       this.replacedSlot = slot;
 
-      const upgradedBlizzard = new Skill("눈보라", "얼음", 120, 90, 5, 0, "catk", null, "30% 확률로 상대를 얼음 상태로 만든다.", [{ name: "freezeBug", probability: 30 }], {});
+      const upgradedBlizzard = new Skill("눈보라", "얼음", 120, 90, 5, 0, "catk", "30% 확률로 상대를 얼음 상태로 만든다.", [{ name: "freezeBug", probability: 30 }], {});
       upgradedBlizzard.skillNumber = slot;
       upgradedBlizzard.isLostTechnologyBlizzard = true;
 
@@ -1662,7 +1662,7 @@ export const AUGMENT_LIST = [
       const baseAtk = pokemon?.stat?.atk || 0;
       const baseCatk = pokemon?.stat?.catk || 0;
       const initialStype = baseAtk > baseCatk ? "atk" : "catk";
-      const upgradedHyperBeam = new Skill("파괴광선", "노말", 150, 90, 5, 0, initialStype, null, "빛의 광선으로 상대를 공격한다. 적을 쓰러뜨리면 반동을 받지 않는다. 공격, 특수공격 중 더 높은 능력치를 사용한다. 추가로 데미지가 2배가 된다.", [{ name: "반동휴식" }], {});
+      const upgradedHyperBeam = new Skill("파괴광선", "노말", 150, 90, 5, 0, initialStype, "빛의 광선으로 상대를 공격한다. 적을 쓰러뜨리면 반동을 받지 않는다. 공격, 특수공격 중 더 높은 능력치를 사용한다. 추가로 데미지가 2배가 된다.", [{ name: "반동휴식" }], {});
       upgradedHyperBeam.skillNumber = slot;
 
       pokemon.skill[slot] = upgradedHyperBeam;

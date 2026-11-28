@@ -112,7 +112,6 @@ export const buildZMoveFromSkill = (baseSkill, configOrAugId, slot = null) => {
     useCount: 0,
     fatalStrike: Boolean(baseSkill?.fatalStrike),
     skillNumber: slot ?? baseSkill?.skillNumber,
-    requirement: null,
     feature: {
       isZMove: true,
       zMoveId: config.augmentId || config.zMoveId,
