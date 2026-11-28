@@ -617,6 +617,12 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
+  // 파동의방호: 직접 공격 기술(접촉기) 피격 시 데미지 절반
+  if (defAbil === "파동의방호" && noTggAtk && skill.feature?.touch) {
+    damage *= 0.5;
+    attackPokemon.log.damage1 += " * 0.5 (파동의방호)";
+  }
+
   if ((atkAbil === "페어리오라" || defAbil === "페어리오라") && skill.type === "페어리") {
     // 틀깨기 적용 안됨
     damage = (damage * 4) / 3;

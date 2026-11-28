@@ -199,6 +199,21 @@ const megaDataList = {
       abil: "부유",
     },
   ],
+  // 루카리오 (일반 / Z)
+  "0448": [
+    {
+      stone: "루카리오나이트",
+      megaFormId: "0448-m",
+      name: "메가루카리오",
+      abil: "적응력",
+    },
+    {
+      stone: "루카리오나이트Z",
+      megaFormId: "0448-z",
+      name: "메가루카리오Z",
+      abil: "파동의방호",
+    },
+  ],
   // 뮤츠 (X / Y)
   "0150": [
     {
