@@ -12,8 +12,8 @@ class SkillList {
   }
   search(name) {
     const item = this.items.find((item) => item.name === name) || this.items.find((item) => item.name === "임시스킬");
-    if (item.name === "물수리검+") {
-      return { ...item, name: "물수리검" };
+    if (item.name.endsWith("+")) {
+      return { ...item, name: item.name.slice(0, -1) };
     }
     return item;
   }

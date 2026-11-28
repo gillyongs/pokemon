@@ -99,7 +99,7 @@ const DEDICATED_AUGMENT_IMAGE_OPTIONS = {
   "0983": { shiftUp: true, offsetY: -5, scale: 1.2 },
 };
 
-export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, shiftUp = false, offsetY = null, offsetX = null, scale = null, imageOptions = null, sign = null }) => {
+export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, shiftUp = false, offsetY = null, offsetX = null, scale = null, imageOptions = null, sign = null, noGlow = false }) => {
   const pokeId = pokemonId || ((id === "libero" || id === "protean" || id === "intrepidSword" || id === "dauntlessShield" || id === "manilaClam") && (pokemon?.uniqueKey || pokemon?.dexNo) ? pokemon.uniqueKey || pokemon.dexNo : null) || (pokemon?.uniqueKey && (id === "danceOfGarchomp" || id === "nameIsSalamence" || id === "giveMeKnockOff" || id === "harmfulBird" || id === "devilOfGen7") ? pokemon.uniqueKey : null) || DEDICATED_AUGMENT_POKEMON[id] || (id === "giveMeKnockOff" ? "0625" : null);
 
   const augOptions = imageOptions || DEDICATED_AUGMENT_IMAGE_OPTIONS[id] || (pokeId ? DEDICATED_AUGMENT_IMAGE_OPTIONS[pokeId] : null) || {};
@@ -111,7 +111,7 @@ export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, s
 
   if (pokeId) {
     return (
-      <IconFrame $size={size}>
+      <IconFrame $size={size} $noGlow={noGlow}>
         <DedicatedFrame $size={size}>
           <DedicatedBg />
           <DedicatedImg
@@ -138,7 +138,7 @@ export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, s
     const isOrb = id === "terastalOrb";
     const itemName = isOrb ? "테라스탈오브" : "다이버섯";
     return (
-      <IconFrame $size={size}>
+      <IconFrame $size={size} $noGlow={noGlow}>
         <svg viewBox="0 0 64 64" width={size} height={size} fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <clipPath id={`gimmickItemClip-${id}`}>
@@ -163,7 +163,7 @@ export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, s
   const zMoveConfig = getZMoveConfig(id);
   if (zMoveConfig) {
     return (
-      <IconFrame $size={size}>
+      <IconFrame $size={size} $noGlow={noGlow}>
         <svg viewBox="0 0 64 64" width={size} height={size} fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <clipPath id={`zTypeClip-${id}`}>
@@ -189,7 +189,7 @@ export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, s
   if (maxMoveConfig) {
     if (maxMoveConfig.hasCustomIcon) {
       return (
-        <IconFrame $size={size}>
+        <IconFrame $size={size} $noGlow={noGlow}>
           <svg viewBox="0 0 64 64" width={size} height={size} fill="none" xmlns="http://www.w3.org/2000/svg" style={{ overflow: "visible" }}>
             <image href={`/pokemon/img/augment/${id}.png`} x="-2" y="-2" width="68" height="68" />
           </svg>
@@ -197,7 +197,7 @@ export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, s
       );
     }
     return (
-      <IconFrame $size={size}>
+      <IconFrame $size={size} $noGlow={noGlow}>
         <svg viewBox="0 0 64 64" width={size} height={size} fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <clipPath id={`maxTypeClip-${id}`}>
@@ -220,7 +220,7 @@ export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, s
   }
 
   return (
-    <IconFrame $size={size}>
+    <IconFrame $size={size} $noGlow={noGlow}>
       <svg viewBox="0 0 64 64" width={size} height={size} fill="none" xmlns="http://www.w3.org/2000/svg" style={{ overflow: "visible" }}>
         <defs>
           {/* 게임 테마 맞춤 틸/스카이블루 그라데이션 */}
@@ -5209,7 +5209,7 @@ const IconFrame = styled.div`
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  filter: drop-shadow(0 0 6px rgba(100, 255, 218, 0.35));
+  filter: ${(props) => (props.$noGlow ? "none" : "drop-shadow(0 0 6px rgba(100, 255, 218, 0.35))")};
   transition:
     transform 0.2s ease,
     filter 0.2s ease;

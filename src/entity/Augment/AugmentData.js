@@ -20,7 +20,7 @@ export const getReplacementAugmentWeight = (pokemon) => {
 };
 
 // 포켓몬 교체 증강
-export const REPLACEMENT_AUGMENT_IDS = ["rouletteWheel", "scout", "soaring", "marriedPokemon", "magikarpJump", "klinklangGear", "blackNight", "mewtwoStrikesBack", "veteranPrivilege", "sacrificeGod", "threeBears", "threeThousandYears", "evioliteShuckle", "ninjaAppeared", "geniusOfTransformation"];
+export const REPLACEMENT_AUGMENT_IDS = ["rouletteWheel", "scout", "marriedPokemon", "magikarpJump", "blackNight", "sacrificeGod", "threeBears", "evioliteShuckle", "ninjaAppeared", "geniusOfTransformation"];
 
 export const isReplacementAugment = (augmentOrId) => {
   const id = typeof augmentOrId === "string" ? augmentOrId : augmentOrId?.id;
@@ -1580,9 +1580,9 @@ export const AUGMENT_LIST = [
     screenText: function (target) {
       return `[증강] 눈보라가 과거의 위상을 되찾았다!`;
     },
-    cost: 3,
+    cost: 1,
     weight: 100,
-    isEligible: (pokemon) => hasSkill(pokemon, "눈보라"),
+    isEligible: (pokemon) => (hasPokemonName(pokemon, "켄타로스") || hasPokemonName(pokemon, "뮤츠")) && hasSkill(pokemon, "눈보라"),
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
       let slot = Number(options?.replaceSlot);
@@ -1620,13 +1620,13 @@ export const AUGMENT_LIST = [
   {
     id: "lostTechnologyHyperBeam",
     name: "과거의 영광 (파괴광선)",
-    desc: "파괴광선으로 적을 쓰러뜨리면 반동을 받지 않습니다. 공격, 특수공격 중 더 높은 능력치를 사용합니다.",
+    desc: "파괴광선으로 적을 쓰러뜨리면 반동을 받지 않습니다. 공격, 특수공격 중 더 높은 능력치를 사용합니다.추가로 데미지가 2배가 됩니다.",
     screenText: function (target) {
       return `[증강] 파괴광선이 과거의 위상을 되찾았다!`;
     },
-    cost: 1,
+    cost: 0,
     weight: 100,
-    isEligible: (pokemon) => hasSkill(pokemon, "파괴광선"),
+    isEligible: (pokemon) => hasPokemonName(pokemon, "켄타로스") && hasSkill(pokemon, "파괴광선"),
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
       let slot = Number(options?.replaceSlot);
@@ -1653,7 +1653,7 @@ export const AUGMENT_LIST = [
       const baseAtk = pokemon?.stat?.atk || 0;
       const baseCatk = pokemon?.stat?.catk || 0;
       const initialStype = baseAtk > baseCatk ? "atk" : "catk";
-      const upgradedHyperBeam = new Skill("파괴광선", "노말", 150, 90, 5, 0, initialStype, null, "빛의 광선으로 상대를 공격한다. 적을 쓰러뜨리면 반동을 받지 않는다. 공격, 특수공격 중 더 높은 능력치를 사용한다.", [{ name: "반동휴식" }], {});
+      const upgradedHyperBeam = new Skill("파괴광선", "노말", 150, 90, 5, 0, initialStype, null, "빛의 광선으로 상대를 공격한다. 적을 쓰러뜨리면 반동을 받지 않는다. 공격, 특수공격 중 더 높은 능력치를 사용한다. 추가로 데미지가 2배가 된다.", [{ name: "반동휴식" }], {});
       upgradedHyperBeam.skillNumber = slot;
 
       pokemon.skill[slot] = upgradedHyperBeam;
@@ -2196,29 +2196,8 @@ export const AUGMENT_LIST = [
   },
 
   {
-    id: "soaring",
-    name: '"메가" 플라이곤',
-    desc: "현재 포켓몬을 메가진화가 가능한 플라이곤과 교체합니다.",
-    screenText: function (target, prevPokeName) {
-      const fromName = prevPokeName || "포켓몬";
-      return josa(`[증강] ${fromName}#{이} 플라이곤으로 교체되었다!`);
-    },
-    logModalText: function (target, prevPokeName) {
-      const fromName = prevPokeName || "포켓몬";
-      return josa(`${fromName}#{이} 플라이곤으로 교체되었다!`);
-    },
-    cost: "-",
-    weight: (pokemon) => getReplacementAugmentWeight(pokemon),
-    shiftUp: true,
-    imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
-    isEligible: (pokemon, battle, team) => isHpAtLeast(pokemon, 0.5) && !hasPokemonOnTeam(team, "0330"),
-    onApply: function (pokemon, battle) {
-      replacePokemon(pokemon, "플라이곤", battle, { resetAugments: true });
-    },
-  },
-  {
     id: "magikarpJump",
-    name: "튀어올라라! 잉어킹",
+    name: "최강의 잉어킹",
     desc: "현재 포켓몬을 조금 많이 특별한 잉어킹과 교체합니다.",
     screenText: function (target, prevPokeName) {
       const fromName = prevPokeName || "포켓몬";
@@ -2235,31 +2214,6 @@ export const AUGMENT_LIST = [
     isEligible: (pokemon, battle, team) => isHpAtLeast(pokemon, 0.5) && !hasPokemonOnTeam(team, "0129"),
     onApply: function (pokemon, battle) {
       replacePokemon(pokemon, "잉어킹", battle, { resetAugments: true });
-    },
-  },
-  {
-    id: "klinklangGear",
-    name: "기기기기기기기기기기어르",
-    desc: "현재 포켓몬을 조금 특별한 기기기어르와 교체합니다.",
-    screenText: function (target, prevPokeName) {
-      const fromName = prevPokeName || "포켓몬";
-      return josa(`[증강] ${fromName}#{이} 기기기어르로 교체되었다!`);
-    },
-    logModalText: function (target, prevPokeName) {
-      const fromName = prevPokeName || "포켓몬";
-      return josa(`${fromName}#{이} 기기기어르로 교체되었다!`);
-    },
-    cost: "-",
-    weight: (pokemon) => getReplacementAugmentWeight(pokemon),
-    shiftUp: true,
-    imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
-    isEligible: (pokemon, battle, team) => isHpAtLeast(pokemon, 0.5) && !hasPokemonOnTeam(team, "0601"),
-    onApply: function (pokemon, battle) {
-      const newPoke = replacePokemon(pokemon, "기기기어르", battle, { resetAugments: true });
-      if (newPoke) {
-        newPoke.gearStack = 0;
-        newPoke.img_id = null;
-      }
     },
   },
   {
@@ -2289,103 +2243,6 @@ export const AUGMENT_LIST = [
     },
   },
 
-  {
-    id: "mewtwoStrikesBack",
-    name: "뮤츠의 역습",
-    desc: `현재 포켓몬을 조금 옛날의 뮤츠와 교체합니다. 특정 증강 3개를 추가로 얻습니다.`,
-    screenText: function (target, prevPokeName) {
-      const fromName = prevPokeName || "포켓몬";
-      return josa(`[증강] ${fromName}#{이} 뮤츠로 교체되었다!`);
-    },
-    logModalText: function (target, prevPokeName) {
-      const fromName = prevPokeName || "포켓몬";
-      return josa(`${fromName}#{이} 뮤츠로 교체되었다!`);
-    },
-    cost: "-",
-    weight: (pokemon) => getReplacementAugmentWeight(pokemon),
-    shiftUp: true,
-    imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
-    isEligible: (pokemon, battle, team) => isHpAtLeast(pokemon, 0.5) && !hasPokemonOnTeam(team, "0150"),
-    onApply: function (pokemon, battle, options) {
-      const newPoke = replacePokemon(pokemon, "뮤츠 (1세대)", battle, { resetAugments: true });
-      if (newPoke) {
-        newPoke.img_id = "0150-a";
-        const grantIds = ["specialSwordAndShield", "lostTechnologyBlizzard", "lostTechnologyPsychic"];
-        const grantOptions = { ...options, replaceSlot: undefined };
-        grantIds.forEach((augId) => {
-          const targetAug = AUGMENT_LIST.find((a) => a.id === augId);
-          if (targetAug) {
-            newPoke.applyAugment(targetAug, battle, grantOptions);
-          }
-        });
-        newPoke.checkAugmentSynergies?.(battle);
-      }
-    },
-  },
-  {
-    id: "veteranPrivilege",
-    name: "전관예우",
-    desc: `현재 포켓몬을 조금 옛날의 켄타로스와 교체합니다. 특정 증강 3개를 추가로 얻습니다.`,
-    screenText: function (target, prevPokeName) {
-      const fromName = prevPokeName || "포켓몬";
-      return josa(`[증강] ${fromName}#{이} 켄타로스로 교체되었다!`);
-    },
-    logModalText: function (target, prevPokeName) {
-      const fromName = prevPokeName || "포켓몬";
-      return josa(`${fromName}#{이} 켄타로스로 교체되었다!`);
-    },
-    cost: "-",
-    weight: (pokemon) => getReplacementAugmentWeight(pokemon),
-    shiftUp: true,
-    imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
-    isEligible: (pokemon, battle, team) => isHpAtLeast(pokemon, 0.5) && !hasPokemonOnTeam(team, "0128"),
-    onApply: function (pokemon, battle, options) {
-      const newPoke = replacePokemon(pokemon, "켄타로스 (1세대)", battle, { resetAugments: true });
-      if (newPoke) {
-        newPoke.img_id = "0128-a";
-        const grantIds = ["specialSwordAndShield", "lostTechnologyBlizzard", "lostTechnologyHyperBeam"];
-        const grantOptions = { ...options, replaceSlot: undefined };
-        grantIds.forEach((augId) => {
-          const targetAug = AUGMENT_LIST.find((a) => a.id === augId);
-          if (targetAug) {
-            newPoke.applyAugment(targetAug, battle, grantOptions);
-          }
-        });
-        newPoke.checkAugmentSynergies?.(battle);
-      }
-    },
-  },
-
-  {
-    id: "threeThousandYears",
-    name: "3000년 만이구나...",
-    desc: "현재 포켓몬을 영원의 꽃 플라엣테와 교체합니다.\n지닌 물건을 선택할 수 있습니다.",
-    screenText: function (target, prevPokeName) {
-      const fromName = prevPokeName || "포켓몬";
-      return josa(`[증강] ${fromName}#{이} 영원의 꽃 플라엣테로 교체되었다!`);
-    },
-    logModalText: function (target, prevPokeName) {
-      const fromName = prevPokeName || "포켓몬";
-      return josa(`${fromName}#{이} 영원의 꽃 플라엣테로 교체되었다!`);
-    },
-    cost: "-",
-    weight: (pokemon) => getReplacementAugmentWeight(pokemon),
-    shiftUp: true,
-    imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
-    isEligible: (pokemon, battle, team) => isHpAtLeast(pokemon, 0.5) && !hasPokemonOnTeam(team, "0670"),
-    onApply: function (pokemon, battle, options) {
-      const candidateNames = ["플라엣테", "메가플라엣테", "휘석 플라엣테"];
-      const picked = options?.selectedSampleName || candidateNames[Math.floor(Math.random() * candidateNames.length)];
-      const newPoke = replacePokemon(pokemon, picked, battle, { resetAugments: true });
-      if (newPoke && (picked === "휘석 플라엣테" || options?.grantEviolite)) {
-        const evioliteAug = AUGMENT_LIST.find((a) => a.id === "eviolite");
-        if (evioliteAug) {
-          const grantOptions = { ...options, replaceSlot: undefined };
-          newPoke.applyAugment(evioliteAug, battle, grantOptions);
-        }
-      }
-    },
-  },
   {
     id: "eviolite",
     isEligible: () => false,
@@ -3842,7 +3699,7 @@ const MUTUALLY_EXCLUSIVE_AUGMENT_GROUPS = [
   ["revivePiece", "maxRevive"],
 
   // 2. 포켓몬 교체/변환 증강: 동시에 2개 이상 나오지 않음
-  ["klinklangGear", "marriedPokemon", "rouletteWheel", "scout", "soaring", "magikarpJump", "blackNight", "mewtwoStrikesBack", "veteranPrivilege", "sacrificeGod", "threeBears", "threeThousandYears", "evioliteShuckle", "ninjaAppeared", "geniusOfTransformation"],
+  ["marriedPokemon", "rouletteWheel", "scout", "magikarpJump", "blackNight", "sacrificeGod", "threeBears", "evioliteShuckle", "ninjaAppeared", "geniusOfTransformation"],
 
   // 3. 능력치 전환 증강: 동시에 2개 이상 나오지 않음
   ["swordAndShield", "specialSwordAndShield", "ksante", "hhgghgg"],
@@ -4538,6 +4395,148 @@ export const deleted_augment = [
     isEligible: (pokemon) => hasPokemonName(pokemon, "레지기가스") && (pokemon?.abil?.name || pokemon?.abil) === "슬로스타트",
     onApply: (pokemon) => {
       pokemon.changeAbil("패스트스타트");
+    },
+  },
+  {
+    id: "soaring",
+    name: '"메가" 플라이곤',
+    desc: "현재 포켓몬을 메가진화가 가능한 플라이곤과 교체합니다.",
+    screenText: function (target, prevPokeName) {
+      const fromName = prevPokeName || "포켓몬";
+      return josa(`[증강] ${fromName}#{이} 플라이곤으로 교체되었다!`);
+    },
+    logModalText: function (target, prevPokeName) {
+      const fromName = prevPokeName || "포켓몬";
+      return josa(`${fromName}#{이} 플라이곤으로 교체되었다!`);
+    },
+    cost: "-",
+    weight: (pokemon) => getReplacementAugmentWeight(pokemon),
+    shiftUp: true,
+    imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
+    isEligible: (pokemon, battle, team) => isHpAtLeast(pokemon, 0.5) && !hasPokemonOnTeam(team, "0330"),
+    onApply: function (pokemon, battle) {
+      replacePokemon(pokemon, "플라이곤", battle, { resetAugments: true });
+    },
+  },
+  {
+    id: "klinklangGear",
+    name: "기기기기기기기기기기어르",
+    desc: "현재 포켓몬을 조금 특별한 기기기어르와 교체합니다.",
+    screenText: function (target, prevPokeName) {
+      const fromName = prevPokeName || "포켓몬";
+      return josa(`[증강] ${fromName}#{이} 기기기어르로 교체되었다!`);
+    },
+    logModalText: function (target, prevPokeName) {
+      const fromName = prevPokeName || "포켓몬";
+      return josa(`${fromName}#{이} 기기기어르로 교체되었다!`);
+    },
+    cost: "-",
+    weight: (pokemon) => getReplacementAugmentWeight(pokemon),
+    shiftUp: true,
+    imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
+    isEligible: (pokemon, battle, team) => isHpAtLeast(pokemon, 0.5) && !hasPokemonOnTeam(team, "0601"),
+    onApply: function (pokemon, battle) {
+      const newPoke = replacePokemon(pokemon, "기기기어르", battle, { resetAugments: true });
+      if (newPoke) {
+        newPoke.gearStack = 0;
+        newPoke.img_id = null;
+      }
+    },
+  },
+  {
+    id: "mewtwoStrikesBack",
+    name: "뮤츠의 역습",
+    desc: `현재 포켓몬을 조금 옛날의 뮤츠와 교체합니다. 특정 증강 3개를 추가로 얻습니다.`,
+    screenText: function (target, prevPokeName) {
+      const fromName = prevPokeName || "포켓몬";
+      return josa(`[증강] ${fromName}#{이} 뮤츠로 교체되었다!`);
+    },
+    logModalText: function (target, prevPokeName) {
+      const fromName = prevPokeName || "포켓몬";
+      return josa(`${fromName}#{이} 뮤츠로 교체되었다!`);
+    },
+    cost: "-",
+    weight: (pokemon) => getReplacementAugmentWeight(pokemon),
+    shiftUp: true,
+    imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
+    isEligible: (pokemon, battle, team) => isHpAtLeast(pokemon, 0.5) && !hasPokemonOnTeam(team, "0150"),
+    onApply: function (pokemon, battle, options) {
+      const newPoke = replacePokemon(pokemon, "뮤츠 (1세대)", battle, { resetAugments: true });
+      if (newPoke) {
+        newPoke.img_id = "0150-a";
+        const grantIds = ["specialSwordAndShield", "lostTechnologyBlizzard", "lostTechnologyPsychic"];
+        const grantOptions = { ...options, replaceSlot: undefined };
+        grantIds.forEach((augId) => {
+          const targetAug = AUGMENT_LIST.find((a) => a.id === augId);
+          if (targetAug) {
+            newPoke.applyAugment(targetAug, battle, grantOptions);
+          }
+        });
+        newPoke.checkAugmentSynergies?.(battle);
+      }
+    },
+  },
+  {
+    id: "veteranPrivilege",
+    name: "전관예우",
+    desc: `현재 포켓몬을 조금 옛날의 켄타로스와 교체합니다. 특정 증강 3개를 추가로 얻습니다.`,
+    screenText: function (target, prevPokeName) {
+      const fromName = prevPokeName || "포켓몬";
+      return josa(`[증강] ${fromName}#{이} 켄타로스로 교체되었다!`);
+    },
+    logModalText: function (target, prevPokeName) {
+      const fromName = prevPokeName || "포켓몬";
+      return josa(`${fromName}#{이} 켄타로스로 교체되었다!`);
+    },
+    cost: "-",
+    weight: (pokemon) => getReplacementAugmentWeight(pokemon),
+    shiftUp: true,
+    imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
+    isEligible: (pokemon, battle, team) => isHpAtLeast(pokemon, 0.5) && !hasPokemonOnTeam(team, "0128"),
+    onApply: function (pokemon, battle, options) {
+      const newPoke = replacePokemon(pokemon, "켄타로스 (1세대)", battle, { resetAugments: true });
+      if (newPoke) {
+        newPoke.img_id = "0128-a";
+        const grantIds = ["specialSwordAndShield", "lostTechnologyBlizzard", "lostTechnologyHyperBeam"];
+        const grantOptions = { ...options, replaceSlot: undefined };
+        grantIds.forEach((augId) => {
+          const targetAug = AUGMENT_LIST.find((a) => a.id === augId);
+          if (targetAug) {
+            newPoke.applyAugment(targetAug, battle, grantOptions);
+          }
+        });
+        newPoke.checkAugmentSynergies?.(battle);
+      }
+    },
+  },
+  {
+    id: "threeThousandYears",
+    name: "3000년 만이구나...",
+    desc: "현재 포켓몬을 영원의 꽃 플라엣테와 교체합니다.\n지닌 물건을 선택할 수 있습니다.",
+    screenText: function (target, prevPokeName) {
+      const fromName = prevPokeName || "포켓몬";
+      return josa(`[증강] ${fromName}#{이} 영원의 꽃 플라엣테로 교체되었다!`);
+    },
+    logModalText: function (target, prevPokeName) {
+      const fromName = prevPokeName || "포켓몬";
+      return josa(`${fromName}#{이} 영원의 꽃 플라엣테로 교체되었다!`);
+    },
+    cost: "-",
+    weight: (pokemon) => getReplacementAugmentWeight(pokemon),
+    shiftUp: true,
+    imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
+    isEligible: (pokemon, battle, team) => isHpAtLeast(pokemon, 0.5) && !hasPokemonOnTeam(team, "0670"),
+    onApply: function (pokemon, battle, options) {
+      const candidateNames = ["플라엣테", "메가플라엣테", "휘석 플라엣테"];
+      const picked = options?.selectedSampleName || candidateNames[Math.floor(Math.random() * candidateNames.length)];
+      const newPoke = replacePokemon(pokemon, picked, battle, { resetAugments: true });
+      if (newPoke && (picked === "휘석 플라엣테" || options?.grantEviolite)) {
+        const evioliteAug = AUGMENT_LIST.find((a) => a.id === "eviolite");
+        if (evioliteAug) {
+          const grantOptions = { ...options, replaceSlot: undefined };
+          newPoke.applyAugment(evioliteAug, battle, grantOptions);
+        }
+      }
     },
   },
 ];

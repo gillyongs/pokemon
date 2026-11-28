@@ -926,6 +926,12 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage2 += " * 2 (더블 업 찬스!)";
   }
 
+  // [증강] 과거의 영광 (파괴광선): 파괴광선 사용 시 데미지 2배
+  if (attackPokemon.hasAugment?.("lostTechnologyHyperBeam") && skill?.name === "파괴광선") {
+    damage *= 2;
+    attackPokemon.log.damage2 += " * 2 (과거의 영광-파괴광선)";
+  }
+
   if (attackPokemon.hasAugment?.("readyToDie")) {
     damage *= 2;
     attackPokemon.log.damage2 += " * 2 (레투다 공격)";

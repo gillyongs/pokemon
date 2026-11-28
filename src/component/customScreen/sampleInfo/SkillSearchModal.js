@@ -13,6 +13,8 @@ export const isOnlyPrioritySkillText = (text) => {
   return /^우선도\s*[+-]?\d+\.?$/i.test(text.trim());
 };
 
+const stripSkillPlus = (name) => (typeof name === "string" ? name.replace(/\+$/, "") : "");
+
 const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onClose }) => {
   const [selectedSkills, setSelectedSkills] = useState(() => {
     if (Array.isArray(equippedSkills)) {
@@ -46,7 +48,8 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
   const handleToggleSkill = (skillItem) => {
     if (!skillItem.isImplemented) return;
 
-    const slotIdx = selectedSkills.findIndex((name) => name === skillItem.name);
+    const targetBaseName = stripSkillPlus(skillItem.name);
+    const slotIdx = selectedSkills.findIndex((name) => stripSkillPlus(name) === targetBaseName);
     if (slotIdx !== -1) {
       // 이미 선택된 기술 -> 슬롯에서 제외
       handleRemoveSlot(slotIdx);
@@ -88,7 +91,7 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
       // 1. 이름 검색 필터
       if (searchTerm.trim()) {
         const term = searchTerm.trim().toLowerCase();
-        if (!item.name.toLowerCase().includes(term)) {
+        if (!stripSkillPlus(item.name).toLowerCase().includes(term)) {
           return false;
         }
       }
@@ -143,7 +146,8 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
             <SlotsRow>
               {[0, 1, 2, 3].map((idx) => {
                 const skillName = selectedSkills[idx];
-                const skillInfo = skillName ? allSkills.find((s) => s.name === skillName) || skillList.search(skillName) : null;
+                const displaySlotName = stripSkillPlus(skillName);
+                const skillInfo = skillName ? allSkills.find((s) => s.name === skillName || stripSkillPlus(s.name) === displaySlotName) || skillList.search(skillName) : null;
                 const skillType = skillInfo?.type || "노말";
 
                 return (
@@ -153,7 +157,7 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
                     onClick={() => {
                       if (skillName) handleRemoveSlot(idx);
                     }}
-                    title={skillName ? `${skillName} (클릭하여 슬롯에서 제외)` : `슬롯 ${idx + 1} (비어있음)`}
+                    title={skillName ? `${displaySlotName} (클릭하여 슬롯에서 제외)` : `슬롯 ${idx + 1} (비어있음)`}
                   >
                     {skillName ? (
                       <>
@@ -168,7 +172,7 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
                           ✕
                         </RemoveSlotBtn>
                         <SlotTypeIcon src={`/pokemon/img/type/${skillType}.svg`} alt={skillType} />
-                        <SlotSkillName>{skillName}</SlotSkillName>
+                        <SlotSkillName>{displaySlotName}</SlotSkillName>
                       </>
                     ) : (
                       <EmptySlotText>
@@ -252,7 +256,8 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
           ) : (
             <Grid>
               {filteredSkills.map((item) => {
-                const isSelected = selectedSkills.includes(item.name);
+                const displayName = stripSkillPlus(item.name);
+                const isSelected = selectedSkills.some((name) => stripSkillPlus(name) === displayName);
                 const isClickable = item.isImplemented;
 
                 const descText = item.originText || item.text;
@@ -260,11 +265,11 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
 
                 let tooltip = "";
                 if (!item.isImplemented) {
-                  tooltip = `${item.name} (미구현 기술로 선택할 수 없습니다)`;
+                  tooltip = `${displayName} (미구현 기술로 선택할 수 없습니다)`;
                 } else if (isSelected) {
-                  tooltip = `${item.name} (클릭하여 슬롯에서 제외)`;
+                  tooltip = `${displayName} (클릭하여 슬롯에서 제외)`;
                 } else {
-                  tooltip = isOnlyPriority || !descText ? item.name : `${item.name}: ${descText}`;
+                  tooltip = isOnlyPriority || !descText ? displayName : `${displayName}: ${descText}`;
                 }
 
                 return (
@@ -275,7 +280,7 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
 
                     <InfoCol>
                       <NameRow>
-                        <SkillName $isImplemented={item.isImplemented}>{item.name}</SkillName>
+                        <SkillName $isImplemented={item.isImplemented}>{displayName}</SkillName>
 
                         <TypeBadge>{item.type}</TypeBadge>
 

@@ -43,9 +43,7 @@ const CustomScreen = () => {
     if (!entry) return false;
     const resolved = sampleList.getDataBySampleName(entry);
     if (!resolved) return false;
-    return (sampleList.augmentItems || []).some(
-      (item) => item === resolved || item.sampleName === resolved.sampleName
-    );
+    return (sampleList.augmentItems || []).some((item) => item === resolved || item.sampleName === resolved.sampleName);
   };
   const setMayhemMode = (val) => {
     setGameOption((prev) => ({ ...prev, mayhemMode: val }));
@@ -106,8 +104,15 @@ const CustomScreen = () => {
     isStealthRockFilter,
   };
 
-  const filteredSamples = filterSamplePokemons(sampleList.items, filterOptions);
-  const filteredAugmentSamples = filterSamplePokemons(sampleList.augmentItems || [], filterOptions);
+  const HIDDEN_CUSTOM_SAMPLES = new Set(["이븐곰", "툰베어", "휘석 플라엣테"]);
+  const filteredSamples = filterSamplePokemons(
+    sampleList.items.filter((p) => !HIDDEN_CUSTOM_SAMPLES.has(p.sampleName)),
+    filterOptions
+  );
+  const filteredAugmentSamples = filterSamplePokemons(
+    (sampleList.augmentItems || []).filter((p) => !HIDDEN_CUSTOM_SAMPLES.has(p.sampleName)),
+    filterOptions
+  );
 
   const getActiveTeam = () => (activeTab === "player" ? selectedTeam : npcTeam);
   const setActiveTeam = (newTeam) => {

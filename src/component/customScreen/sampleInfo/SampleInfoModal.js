@@ -452,7 +452,7 @@ const SampleInfoModal = ({ pokemon, onClose, onAdd, isFull, submitText = "팀에
                 {presetAugmentInfo.augs.map((aug, idx) => (
                   <AugmentCard key={aug.id || idx}>
                     <AugmentIconCol>
-                      <AugmentIcon id={aug.id} size={36} />
+                      <AugmentIcon id={aug.id} size={36} noGlow />
                       {aug.cost !== "-" && aug.cost !== undefined && <AugmentCostTag>{aug.cost} cost</AugmentCostTag>}
                     </AugmentIconCol>
                     <AugmentMeta>
@@ -476,7 +476,7 @@ const SampleInfoModal = ({ pokemon, onClose, onAdd, isFull, submitText = "팀에
                   {presetAugmentInfo.matchedSynergies.map((synAug) => (
                     <SynergyCard key={synAug.id}>
                       <AugmentIconCol>
-                        <AugmentIcon id={synAug.id} size={38} />
+                        <AugmentIcon id={synAug.id} size={38} noGlow />
                       </AugmentIconCol>
                       <AugmentMeta>
                         <AugmentNameRow>
