@@ -222,4 +222,7 @@ export const atkSkills = [
   // [증강]
   new Skill("생츄어리", "격투", "-", 100, 5, 0, "atk", "적의 체력을 1로 만들지만 다음 턴 움직일 수 없다.", [{ name: "반동휴식" }], {}),
   new Skill("초절맹호살격난참", "격투", 200, "-", 1, 0, "atk", "호랑이와 같은 기세로 적은 마구 베어낸다", [], { touch: true, slice: true, once: true }),
+  new Skill("히노카미카구라", "불꽃", 200, "-", 1, 0, "atk", "해의 신에 바치는 춤을 추며 상대를 베어낸다.", [], { touch: true, slice: true, once: true }),
+  new Skill("뇌명팔괘", "드래곤", 200, "-", 1, 0, "atk", "용과 같이 방망이를 휘둘러 상대를 강하게 내리친다.", [], { touch: true, once: true }),
+  new Skill("영역전개", "에스퍼", 200, "-", 1, 0, "atk", "자신의 영역을 전개하여 필중의 일격을 가한다.", [], { touch: true, once: true }),
 ];

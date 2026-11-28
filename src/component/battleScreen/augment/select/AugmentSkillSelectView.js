@@ -6,6 +6,7 @@ import { getTypeEffectText } from "../../../../calc/typeEffectCalculate";
 import { isAttackSkill } from "../../../../entity/Skill/Skill";
 import { getMaxMoveConfig, isEligibleBaseSkillForMaxMove, buildMaxMoveFromSkill } from "../../../../entity/Skill/DymaxMove";
 import { getZMoveConfig, isEligibleBaseSkillForZMove, buildZMoveFromSkill } from "../../../../entity/Skill/ZMove";
+import { getOnceUpgradeSkillName } from "../../../../entity/Augment/AugmentData";
 import skillList from "../../../../entity/Skill/skillList";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, CloseButton, ButtonGroup, ActionButton } from "./selectStyles";
 
@@ -54,8 +55,9 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
     if (skillSelectAug?.id === "sanctuary") {
       return skillList.search("생츄어리");
     }
-    if (skillSelectAug?.id === "tigerSlash") {
-      return skillList.search("초절맹호살격난참");
+    const onceUpgradeSkillName = getOnceUpgradeSkillName(skillSelectAug?.id);
+    if (onceUpgradeSkillName) {
+      return skillList.search(onceUpgradeSkillName);
     }
     if (skillSelectAug?.id === "giveMeKnockOff") {
       return skillList.search("탁쳐서떨구기");

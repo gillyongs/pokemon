@@ -251,6 +251,89 @@ export const getRevolutionSuccessProbability = (cost) => Math.min(100, Math.max(
 
 export const rollRevolutionResult = (probability, roll = Math.random()) => (roll * 100 < probability ? "success" : "failure");
 
+// 1회용 강화 기술 증강 목록 (초절맹호살격난참, 용의 콧물 등)
+export const ONCE_UPGRADE_SKILL_MAP = {
+  tigerSlash: "초절맹호살격난참",
+  dragonSnivel: "용의 콧물",
+  heavenAndEarth: "천상천하유아독존",
+  unlimitedVoid: "무량공처",
+  hinokamiKagura: "히노카미카구라",
+  thunderBagua: "뇌명팔괘",
+  worldCuttingSlash: "세계를가르는참격",
+  domainExpansion: "영역전개",
+};
+
+export const isOnceUpgradeAugment = (augId) => Boolean(augId && ONCE_UPGRADE_SKILL_MAP[augId]);
+export const getOnceUpgradeSkillName = (augId) => ONCE_UPGRADE_SKILL_MAP[augId] || null;
+
+// 1회용 강화 기술 증강 공통 생성기
+const createOnceUpgradeAugment = ({ id, skillName, type, category = "atk", cost = 3 }) => {
+  const categoryKor = category === "atk" ? "물리기" : "특수기";
+  return {
+    id,
+    name: skillName,
+    desc: `해당 포켓몬의 기술 중 하나를 강력한 ${type}타입 ${categoryKor}와 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다.`,
+  screenText: function (target, prevPokeName, options) {
+    const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+    const names = target?.names ? target.names("는") : "포켓몬은";
+    return josa(`[증강] ${names} ${prevSkillName}#{을} ${skillName}#{으로} 강화했다!`);
+  },
+  logModalText: function (target, prevPokeName, options) {
+    const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+    const names = target?.names ? target.names("는") : "포켓몬은";
+    return josa(`${names} ${prevSkillName}#{을} ${skillName}#{으로} 강화했다!`);
+  },
+  statusModalText: function (pokemon, battle, options) {
+    const augOnPoke = pokemon?.augments?.find((a) => a.id === id);
+    const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || augOnPoke?.replacedSkillName;
+    if (prevSkillName) {
+      return josa(`${prevSkillName}#{을} ${skillName}#{으로} 강화했습니다.\n한번 사용 후 원래 기술로 되돌아갑니다.`);
+    }
+    return this.desc;
+  },
+  cost,
+  weight: (pokemon) => {
+    if (pokemon?.type1 === type || pokemon?.type2 === type) return 120;
+    return 80;
+  },
+  isEligible: (pokemon) => {
+    const matchesCategory = category === "atk" ? isPhysicalPokemon(pokemon) : isSpecialPokemon(pokemon);
+    return matchesCategory && !hasSkill(pokemon, skillName) && [1, 2, 3, 4].some((slot) => Boolean(pokemon?.skill?.[slot]));
+  },
+  onApply: function (pokemon, battle, options) {
+    if (!pokemon?.skill || options?.onceUpgradeUsed || options?.tigerSlashUsed || this?.onceUpgradeUsed || this?.tigerSlashUsed) return;
+    const slot = Number(options?.replaceSlot || options?.chosenSlot || this?.replacedSlot) || 4;
+    const prevSkill = pokemon.skill[slot];
+    if (!prevSkill) return;
+    const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
+    const prevPp = pokemon.pp?.[slot];
+
+    this.replacedSlot = slot;
+    this.replacedSkillName = prevSkillName;
+    const augOnPoke = pokemon.augments?.find((a) => a && a.id === id);
+    if (augOnPoke) {
+      augOnPoke.replacedSlot = slot;
+      augOnPoke.replacedSkillName = prevSkillName;
+    }
+
+    const baseUpgradedSkill = skillList.search(skillName);
+    if (!baseUpgradedSkill) return;
+    const upgradedSkill = {
+      ...baseUpgradedSkill,
+      skillNumber: slot,
+      onceUpgradeAugmentId: id,
+      baseSkillSnapshot: { ...prevSkill },
+      prevPpSnapshot: typeof prevPp === "number" ? prevPp : prevSkill.pp,
+    };
+
+    pokemon.skill[slot] = upgradedSkill;
+    if (pokemon.pp) {
+      pokemon.pp[slot] = upgradedSkill.pp;
+    }
+  },
+  };
+};
+
 export const AUGMENT_LIST = [
   // 단순 구현 ==========================================================
   {
@@ -1880,67 +1963,14 @@ export const AUGMENT_LIST = [
       }
     },
   },
-  {
-    id: "tigerSlash",
-    name: "초절맹호살격난참",
-    desc: "해당 포켓몬의 기술 중 하나를 초절맹호살격난참으로 강화합니다.\n한번 사용 후 원래 기술로 되돌아갑니다.",
-    screenText: function (target, prevPokeName, options) {
-      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
-      const names = target?.names ? target.names("는") : "포켓몬은";
-      return josa(`[증강] ${names} ${prevSkillName}#{을} 초절맹호살격난참으로 강화했다!`);
-    },
-    logModalText: function (target, prevPokeName, options) {
-      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
-      const names = target?.names ? target.names("는") : "포켓몬은";
-      return josa(`${names} ${prevSkillName}#{을} 초절맹호살격난참으로 강화했다!`);
-    },
-    statusModalText: function (pokemon, battle, options) {
-      const augOnPoke = pokemon?.augments?.find((a) => a.id === "tigerSlash");
-      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || augOnPoke?.replacedSkillName;
-      if (prevSkillName) {
-        return josa(`${prevSkillName}#{을} 초절맹호살격난참으로 강화했습니다.\n한번 사용 후 원래 기술로 되돌아갑니다.`);
-      }
-      return this.desc;
-    },
-    cost: 3,
-    weight: (pokemon) => {
-      let w = 30;
-      if (isPhysicalPokemon(pokemon)) w += 50;
-      if (pokemon?.type1 === "격투" || pokemon?.type2 === "격투") w += 50;
-      return w;
-    },
-    isEligible: (pokemon) => !hasSkill(pokemon, "초절맹호살격난참") && [1, 2, 3, 4].some((slot) => Boolean(pokemon?.skill?.[slot])),
-    onApply: function (pokemon, battle, options) {
-      if (!pokemon?.skill || options?.tigerSlashUsed || this?.tigerSlashUsed) return;
-      const slot = Number(options?.replaceSlot || options?.chosenSlot || this?.replacedSlot) || 4;
-      const prevSkill = pokemon.skill[slot];
-      if (!prevSkill) return;
-      const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
-      const prevPp = pokemon.pp?.[slot];
-
-      this.replacedSlot = slot;
-      this.replacedSkillName = prevSkillName;
-      const augOnPoke = pokemon.augments?.find((a) => a && a.id === "tigerSlash");
-      if (augOnPoke) {
-        augOnPoke.replacedSlot = slot;
-        augOnPoke.replacedSkillName = prevSkillName;
-      }
-
-      const baseTigerSlash = skillList.search("초절맹호살격난참");
-      if (!baseTigerSlash) return;
-      const tigerSlashSkill = {
-        ...baseTigerSlash,
-        skillNumber: slot,
-        baseSkillSnapshot: { ...prevSkill },
-        prevPpSnapshot: typeof prevPp === "number" ? prevPp : prevSkill.pp,
-      };
-
-      pokemon.skill[slot] = tigerSlashSkill;
-      if (pokemon.pp) {
-        pokemon.pp[slot] = tigerSlashSkill.pp;
-      }
-    },
-  },
+  createOnceUpgradeAugment({ id: "tigerSlash", skillName: "초절맹호살격난참", type: "격투", category: "atk", cost: 3 }),
+  createOnceUpgradeAugment({ id: "dragonSnivel", skillName: "용의 콧물", type: "드래곤", category: "catk", cost: 3 }),
+  createOnceUpgradeAugment({ id: "heavenAndEarth", skillName: "천상천하유아독존", type: "비행", category: "catk", cost: 3 }),
+  createOnceUpgradeAugment({ id: "unlimitedVoid", skillName: "무량공처", type: "에스퍼", category: "catk", cost: 3 }),
+  createOnceUpgradeAugment({ id: "hinokamiKagura", skillName: "히노카미카구라", type: "불꽃", category: "atk", cost: 3 }),
+  createOnceUpgradeAugment({ id: "thunderBagua", skillName: "뇌명팔괘", type: "드래곤", category: "atk", cost: 3 }),
+  createOnceUpgradeAugment({ id: "worldCuttingSlash", skillName: "세계를가르는참격", type: "격투", category: "catk", cost: 3 }),
+  createOnceUpgradeAugment({ id: "domainExpansion", skillName: "영역전개", type: "에스퍼", category: "atk", cost: 3 }),
 
   // 다이 시리즈
   ...createMaxMoveAugments(renamePokemonSkill),

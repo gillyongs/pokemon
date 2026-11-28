@@ -245,7 +245,7 @@ export const skillUse = (bt, enqueue) => {
       applyAfterSkillEffects(bt, enqueue);
     }
 
-    // 1회용 강화 기술 사용 후 원래 기술로 복구 (초절맹호살격난참 등)
+    // 1회용 강화 기술 사용 후 원래 기술로 복구 (초절맹호살격난참, 용의 콧물 등)
     if (skillAttempted && skill?.feature?.once && skill?.baseSkillSnapshot && atk?.skill?.[skillNumber]) {
       const restoredSkill = { ...skill.baseSkillSnapshot, skillNumber };
       atk.skill[skillNumber] = restoredSkill;
@@ -253,8 +253,10 @@ export const skillUse = (bt, enqueue) => {
         const prevPp = skill.prevPpSnapshot;
         atk.pp[skillNumber] = typeof prevPp === "number" ? Math.min(restoredSkill.pp, prevPp) : restoredSkill.pp;
       }
-      const augOnPoke = atk.augments?.find((a) => a && a.id === "tigerSlash");
+      const targetAugId = skill.onceUpgradeAugmentId || "tigerSlash";
+      const augOnPoke = atk.augments?.find((a) => a && a.id === targetAugId);
       if (augOnPoke) {
+        augOnPoke.onceUpgradeUsed = true;
         augOnPoke.tigerSlashUsed = true;
         augOnPoke.noCarryover = true;
       }
