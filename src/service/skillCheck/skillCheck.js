@@ -1,4 +1,4 @@
-import skillRequirementCheck from "../../entity/Skill/SkillRequirement";
+import skillRequirementCheck from "./skillRequirementCheck";
 import { random } from "../../util/randomCheck";
 import { confuseDamage } from "../damage/confuseDamage";
 import { getAccuracy } from "../../calc/accuracyCalculate";
