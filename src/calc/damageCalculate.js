@@ -920,6 +920,12 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage2 += " * 1.5 (쉬었다 때리기)";
   }
 
+  // [증강] 더블 업 찬스!: 빗나가거나 방어에 막힌 뒤 재공격 시 데미지 2배
+  if (attackPokemon?.turn?.doubleUpActive) {
+    damage *= 2;
+    attackPokemon.log.damage2 += " * 2 (더블 업 찬스!)";
+  }
+
   if (attackPokemon.hasAugment?.("readyToDie")) {
     damage *= 2;
     attackPokemon.log.damage2 += " * 2 (레투다 공격)";

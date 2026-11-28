@@ -189,14 +189,19 @@ export const afterSkillCheck = (bt, enqueue) => {
   // 일반 기술 실패 및 무효 판정 (skillFailCheck에서 통합 관리)
   const failResult = getSkillFailResult(bt, bt.turn.atk, skill, { skipPreLibero: true });
   if (failResult) {
-    if (failResult.jumpKickFail) {
-      atk.turn.jumpKickFail = true;
-    }
+    const canDoubleUpProtect = Boolean(failResult.code === "chk_protect_block" && atk?.hasAugment?.("doubleUpChance") && (skillType === "atk" || skillType === "catk"));
     if (failResult.text) {
       enqueue(bt, failResult.text, failResult.code || "chk_fail");
     }
     if (failResult.onFail) {
       failResult.onFail(bt, enqueue);
+    }
+    if (canDoubleUpProtect && !atk.faint) {
+      activateDoubleUpChance(bt, enqueue, atk, def, skill);
+      return true;
+    }
+    if (failResult.jumpKickFail) {
+      atk.turn.jumpKickFail = true;
     }
     return false;
   }
@@ -229,13 +234,30 @@ export const afterSkillCheck = (bt, enqueue) => {
     const accurPercent = getAccuracy(bt, skill, atk);
     const accurCheck = random(accurPercent, true);
     if (!accurCheck) {
+      enqueue(bt, "하지만 빗나갔다!", "chk_miss");
+      if (atk?.hasAugment?.("doubleUpChance") && (skillType === "atk" || skillType === "catk") && !atk.faint) {
+        activateDoubleUpChance(bt, enqueue, atk, def, skill);
+        return true;
+      }
       if (skillType === "atk" || skillType === "catk") {
         atk.turn.jumpKickFail = true;
       }
-      enqueue(bt, "하지만 빗나갔다!", "chk_miss");
       return false;
     }
   }
 
   return true;
+};
+
+const activateDoubleUpChance = (bt, enqueue, atk, def, skill) => {
+  atk.turn.jumpKickFail = null;
+  atk.turn.doubleUpActive = true;
+  if (def?.turn?.protect) {
+    def.turn.protect = null;
+  }
+  const skillName = skill?.name || atk.turn?.useSkill?.name || "기술";
+  enqueue(bt, `[증강 더블 업 찬스!] ${atk.name}의 ${skillName}!`, "chk_double_up_chance", {
+    triggerSide: atk.team || bt.turn?.atk,
+    triggerPokemon: atk,
+  });
 };
