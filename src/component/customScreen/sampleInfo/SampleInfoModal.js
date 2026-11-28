@@ -1,10 +1,12 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useMemo } from "react";
 import styled from "styled-components";
 import { abilObject } from "../../../entity/Ability";
 import { itemText } from "../../../entity/Item";
 import skillList from "../../../entity/Skill/skillList";
 import { TYPE_COLORS } from "../../../entity/TypeData";
 import { getMegaData } from "../../../entity/Pokemon/MegaData";
+import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, getAugmentDesc, getSynergyThreshold, isSynergyComponentAugment } from "../../../entity/Augment/AugmentData";
+import { AugmentIcon } from "../../battleScreen/augment/AugmentIcon";
 import ItemSearchModal from "./ItemSearchModal";
 import AbilSearchModal from "./AbilSearchModal";
 import SkillSearchModal, { isOnlyPrioritySkillText } from "./SkillSearchModal";
@@ -100,6 +102,35 @@ const SampleInfoModal = ({ pokemon, onClose, onAdd, isFull, submitText = "팀에
   const [isAbilSearchOpen, setIsAbilSearchOpen] = useState(false);
   const [isSkillModalOpen, setIsSkillModalOpen] = useState(false);
   const [isStatModalOpen, setIsStatModalOpen] = useState(false);
+  const [isAugmentModalOpen, setIsAugmentModalOpen] = useState(false);
+
+  const presetAugmentInfo = useMemo(() => {
+    const presetIds = Array.isArray(p?.presetAugments) ? p.presetAugments : [];
+    const augs = presetIds.map((id) => AUGMENT_LIST.find((a) => a.id === id)).filter(Boolean);
+    if (augs.length === 0) return null;
+
+    const matchedSynergies = [];
+    Object.entries(AUGMENT_SYNERGY_MAP || {}).forEach(([synId, reqIds]) => {
+      const threshold = getSynergyThreshold(synId, reqIds);
+      const count = reqIds.filter((reqId) => presetIds.includes(reqId)).length;
+      if (count >= threshold) {
+        const synAug = AUGMENT_LIST.find((a) => a.id === synId);
+        if (synAug) matchedSynergies.push(synAug);
+      }
+    });
+
+    return { augs, matchedSynergies };
+  }, [p?.presetAugments]);
+
+  const previewPokemonForAugment = {
+    ...p,
+    hp: customStats.hp,
+    stat: customStats.stat,
+    item: selectedItem === "없음" ? "" : selectedItem,
+    abil: { name: selectedAbil },
+    hasAugment: () => false,
+    hasAugmentOnTeam: () => false,
+  };
 
   const longPressRef = useRef({ timer: null, triggered: false, startX: 0, startY: 0 });
 
@@ -244,9 +275,20 @@ const SampleInfoModal = ({ pokemon, onClose, onAdd, isFull, submitText = "팀에
         <hr style={{ borderColor: "#eee", margin: "10px 0" }} />
 
         <div style={{ display: "flex", alignItems: "stretch", gap: "8px", marginBottom: "15px" }}>
-          <GraphBox onClick={() => setIsStatModalOpen(true)} title="클릭하여 능력치(노력치/성격) 조절">
-            <HexagonGraph origin={{ ...p, hp: customStats.hp, stat: customStats.stat }} />
-          </GraphBox>
+          <LeftCol>
+            <GraphBox onClick={() => setIsStatModalOpen(true)} title="클릭하여 능력치(노력치/성격) 조절">
+              <HexagonGraph origin={{ ...p, hp: customStats.hp, stat: customStats.stat }} />
+            </GraphBox>
+            {presetAugmentInfo && (
+              <AugmentCheckBtn
+                type="button"
+                onClick={() => setIsAugmentModalOpen(true)}
+                title="보유 증강 확인"
+              >
+                증강 확인
+              </AugmentCheckBtn>
+            )}
+          </LeftCol>
 
           <SkillsBox>
             {[1, 2, 3, 4].map((num) => {
@@ -379,6 +421,83 @@ const SampleInfoModal = ({ pokemon, onClose, onAdd, isFull, submitText = "팀에
             onClose={() => setIsStatModalOpen(false)}
           />
         )}
+
+        {isAugmentModalOpen && presetAugmentInfo && (
+          <ModalOverlay
+            style={{ zIndex: 1200 }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsAugmentModalOpen(false);
+            }}
+          >
+            <AugmentSubModalBox onClick={(e) => e.stopPropagation()}>
+              <AugmentSubModalHeader>
+                <AugmentSubModalHeaderTop>
+                  <AugmentSubModalTitle>
+                    {p.name} 증강{presetAugmentInfo.matchedSynergies.length > 0 ? " & 시너지" : ""}
+                  </AugmentSubModalTitle>
+                  <CloseButton
+                    type="button"
+                    style={{ position: "static" }}
+                    onClick={() => setIsAugmentModalOpen(false)}
+                    aria-label="닫기"
+                  >
+                    ✕
+                  </CloseButton>
+                </AugmentSubModalHeaderTop>
+                <AugmentSubModalNotice>해당 증강을 지닌 상태로 시작합니다.</AugmentSubModalNotice>
+              </AugmentSubModalHeader>
+
+              <AugmentList>
+                {presetAugmentInfo.augs.map((aug, idx) => (
+                  <AugmentCard key={aug.id || idx}>
+                    <AugmentIconCol>
+                      <AugmentIcon id={aug.id} size={36} />
+                      {aug.cost !== "-" && aug.cost !== undefined && <AugmentCostTag>{aug.cost} cost</AugmentCostTag>}
+                    </AugmentIconCol>
+                    <AugmentMeta>
+                      <AugmentNameRow>
+                        <AugmentName>{aug.name}</AugmentName>
+                        {isSynergyComponentAugment(aug) && <SynergyComponentPill>시너지</SynergyComponentPill>}
+                      </AugmentNameRow>
+                      <AugmentDesc>{getAugmentDesc(aug, previewPokemonForAugment)}</AugmentDesc>
+                    </AugmentMeta>
+                  </AugmentCard>
+                ))}
+              </AugmentList>
+
+              {presetAugmentInfo.matchedSynergies.length > 0 && (
+                <>
+                  <SynergyConnectorRow>
+                    <SynergyConnectorLine />
+                    <SynergyConnectorText>✨ 3종 공명 시너지 활성화 ✨</SynergyConnectorText>
+                    <SynergyConnectorLine />
+                  </SynergyConnectorRow>
+                  {presetAugmentInfo.matchedSynergies.map((synAug) => (
+                    <SynergyCard key={synAug.id}>
+                      <AugmentIconCol>
+                        <AugmentIcon id={synAug.id} size={38} />
+                      </AugmentIconCol>
+                      <AugmentMeta>
+                        <AugmentNameRow>
+                          <AugmentName style={{ color: "#92400e" }}>{synAug.name}</AugmentName>
+                          <SynergyBadgePill>시너지</SynergyBadgePill>
+                        </AugmentNameRow>
+                        <AugmentDesc style={{ color: "#78350f" }}>{getAugmentDesc(synAug, previewPokemonForAugment)}</AugmentDesc>
+                      </AugmentMeta>
+                    </SynergyCard>
+                  ))}
+                </>
+              )}
+
+              <ModalButtonContainer style={{ marginTop: "10px" }}>
+                <ModalButton type="button" onClick={() => setIsAugmentModalOpen(false)}>
+                  확인
+                </ModalButton>
+              </ModalButtonContainer>
+            </AugmentSubModalBox>
+          </ModalOverlay>
+        )}
       </ModalBox>
     </ModalOverlay>
   );
@@ -467,8 +586,21 @@ const ClickableBadge = styled.div`
   }
 `;
 
-const GraphBox = styled.div`
+const LeftCol = styled.div`
   flex: 0 0 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+
+  @media (max-width: 380px) {
+    flex: 0 0 120px;
+  }
+`;
+
+const GraphBox = styled.div`
+  width: 100%;
+  flex: 1;
   background-color: #fcfcfc;
   border: 1px solid #e0e0e0;
   border-radius: 10px;
@@ -487,10 +619,34 @@ const GraphBox = styled.div`
     border-color: #4caf50;
     box-shadow: 0 2px 8px rgba(76, 175, 80, 0.15);
   }
+`;
 
-  @media (max-width: 380px) {
-    flex: 0 0 120px;
-  }
+const AugmentCheckBtn = styled.button`
+  width: 100%;
+  height: 28px;
+  border-radius: 7px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
+  background: ${({ $disabled }) => ($disabled ? "#f3f4f6" : "#e8f5e9")};
+  color: ${({ $disabled }) => ($disabled ? "#9ca3af" : "#2e7d32")};
+  border: 1px solid ${({ $disabled }) => ($disabled ? "#e5e7eb" : "#4caf50")};
+
+  ${({ $disabled }) =>
+    !$disabled &&
+    `
+    &:hover {
+      background: #c8e6c9;
+      box-shadow: 0 2px 6px rgba(76, 175, 80, 0.2);
+    }
+  `}
 `;
 
 const SkillsBox = styled.div`
@@ -600,3 +756,169 @@ function getPokemonImgSrc(pokemon, selectedItem, selectedSkills) {
 
   return `/pokemon/img/pokemon/${baseKey}.webp`;
 }
+
+const AugmentSubModalBox = styled.div`
+  position: relative;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 16px;
+  width: 92vw;
+  max-width: 440px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  color: #333;
+  text-align: left;
+`;
+
+const AugmentSubModalHeader = styled.div`
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e5e7eb;
+`;
+
+const AugmentSubModalHeaderTop = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+`;
+
+const AugmentSubModalTitle = styled.h3`
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #1f2937;
+`;
+
+const AugmentSubModalNotice = styled.p`
+  margin: 5px 0 0 0;
+  font-size: 0.78rem;
+  color: #6b7280;
+  line-height: 1.4;
+`;
+
+const AugmentList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+`;
+
+const AugmentCard = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+`;
+
+const AugmentIconCol = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 44px;
+  min-width: 44px;
+  flex-shrink: 0;
+`;
+
+const AugmentCostTag = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #2e7d32;
+  background: #e8f5e9;
+  border-radius: 4px;
+  padding: 1px 0;
+  white-space: nowrap;
+`;
+
+const AugmentMeta = styled.div`
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+`;
+
+const AugmentNameRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 2px;
+`;
+
+const AugmentName = styled.span`
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #111827;
+`;
+
+const SynergyComponentPill = styled.span`
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #1d4ed8;
+  background: #dbeafe;
+  border: 1px solid #93c5fd;
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+`;
+
+const AugmentDesc = styled.p`
+  margin: 0;
+  font-size: 0.76rem;
+  color: #4b5563;
+  line-height: 1.4;
+  white-space: pre-line;
+  word-break: keep-all;
+`;
+
+const SynergyConnectorRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+`;
+
+const SynergyConnectorLine = styled.div`
+  flex: 1;
+  height: 1px;
+  background: #fcd34d;
+`;
+
+const SynergyConnectorText = styled.span`
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #b45309;
+  white-space: nowrap;
+`;
+
+const SynergyCard = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1.5px solid #f59e0b;
+  margin-bottom: 4px;
+`;
+
+const SynergyBadgePill = styled.span`
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #b45309;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+`;

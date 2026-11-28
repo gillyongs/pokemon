@@ -9,7 +9,7 @@ import { getMegaData } from "./MegaData";
 // pokemonInstance에서 getter로만 접근 가능
 class samplePokemon {
   // prettier-ignore
-  constructor(sampleName, uniqueKey, evs, up, down, sk1, sk2, sk3, sk4, item, abil, role, tip = "", img_id = null){
+  constructor(sampleName, uniqueKey, evs, up, down, sk1, sk2, sk3, sk4, item, abil, role, tip = "", img_id = null, presetAugments = []){
 
     const pokemon = PokemonData.getPokemonDataByUniqueKey(uniqueKey);
     this.dexNo = pokemon.dexNo; 
@@ -67,6 +67,7 @@ class samplePokemon {
     this.item = item;
     this.sampleName = sampleName;
     this.img_id = img_id;
+    this.presetAugments = Array.isArray(presetAugments) ? [...presetAugments] : [];
 
     this.skill = {
       1: { ...skillList.search(sk1), skillNumber: 1 },

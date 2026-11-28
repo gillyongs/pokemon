@@ -39,7 +39,21 @@ const CustomScreen = () => {
   const setDifficulty = (level) => setGameOption((prev) => ({ ...prev, difficulty: level }));
   const setTeamOption = (opt) => setGameOption((prev) => ({ ...prev, teamOption: opt }));
   const mayhemMode = gameOption.mayhemMode;
-  const setMayhemMode = (val) => setGameOption((prev) => ({ ...prev, mayhemMode: val }));
+  const isAugmentSampleEntry = (entry) => {
+    if (!entry) return false;
+    const resolved = sampleList.getDataBySampleName(entry);
+    if (!resolved) return false;
+    return (sampleList.augmentItems || []).some(
+      (item) => item === resolved || item.sampleName === resolved.sampleName
+    );
+  };
+  const setMayhemMode = (val) => {
+    setGameOption((prev) => ({ ...prev, mayhemMode: val }));
+    if (!val) {
+      setSelectedTeam((prev) => prev.map((entry) => (isAugmentSampleEntry(entry) ? null : entry)));
+      setNpcTeam((prev) => prev.map((entry) => (isAugmentSampleEntry(entry) ? null : entry)));
+    }
+  };
 
   const listAreaRef = useRef(null);
   const [showTopBtn, setShowTopBtn] = useState(false);

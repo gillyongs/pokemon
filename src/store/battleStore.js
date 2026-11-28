@@ -269,6 +269,21 @@ export const useBattleStore = createStore((set, get) => ({
       });
     }
 
+    if (isMayhem) {
+      const presetTargets = carriedAugments
+        ? [nextBattle.npc, nextBattle.npcBench1, nextBattle.npcBench2]
+        : [nextBattle.player, nextBattle.playerBench1, nextBattle.playerBench2, nextBattle.npc, nextBattle.npcBench1, nextBattle.npcBench2];
+      presetTargets.forEach((p) => {
+        const presetIds = p?.o?.presetAugments;
+        if (!p || !Array.isArray(presetIds) || presetIds.length === 0) return;
+        presetIds.forEach((augId) => {
+          if (!p.hasAugment?.(augId)) {
+            p.applyAugment?.(augId, nextBattle, { isPreset: true });
+          }
+        });
+      });
+    }
+
     const initialSnapshot = cloneWithMethods(nextBattle);
     set({ battleLive: initialSnapshot, battle: initialSnapshot });
 
