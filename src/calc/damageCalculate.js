@@ -938,6 +938,13 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage2 += " * 2 (과거의 영광-파괴광선)";
   }
 
+  // [증강] 왜 다들 처음부터 강한 공격을 하지 않는지 모르겠다니까.: 해당 배틀 첫 턴에 사용하는 기술의 데미지 2배
+  const currentTurn = battle?.currentTurnCount ?? battle?.turnCount ?? 1;
+  if (attackPokemon.hasAugment?.("strongestAttackFirst") && currentTurn === 1) {
+    damage *= 2;
+    attackPokemon.log.damage2 += " * 2 (처음부터 강한 공격)";
+  }
+
   if (attackPokemon.hasAugment?.("readyToDie")) {
     damage *= 2;
     attackPokemon.log.damage2 += " * 2 (레투다 공격)";

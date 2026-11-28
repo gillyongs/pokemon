@@ -19,6 +19,7 @@ export const battleStart = (battle, actNumber, npcActNumber, queueObject, option
   enqueue(battle, `${battle.turnCount}번째 턴`, "turn_start_log", {
     onlyLog: true, // 로그 모달에만 남고 화면에는 출력 안되게
   });
+  battle.currentTurnCount = battle.turnCount;
   battle.turnCount += 1;
 
   battle.resetBattleTurn();

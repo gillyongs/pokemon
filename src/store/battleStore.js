@@ -23,6 +23,7 @@ const getInitialDataState = () => ({
   isRoundOptionsOpen: false,
   isDebugModalOpen: false,
   augmentModalOpen: false,
+  isBattleStartAugment: false,
   isTitanSelection: false,
   isTitanPendingStart: false,
   augmentChoices: [],
@@ -57,6 +58,7 @@ export const useBattleStore = createStore((set, get) => ({
     if (!curBattle) return;
     set({
       augmentModalOpen: true,
+      isBattleStartAugment: (curBattle.currentTurnCount ?? curBattle.turnCount ?? 1) === 1,
       isTitanSelection: false,
       augmentTargetPoke: curBattle.player || null,
     });
@@ -343,12 +345,14 @@ export const useBattleStore = createStore((set, get) => ({
         const curB = get().battleLive;
         const target = curB.player || [curB.player, curB.playerBench1, curB.playerBench2].find((p) => p && !p.faint) || curB.player;
         if (target) {
-          const choices = rollAugments(target, 3, curB);
+          const isStart = Boolean(queue[0]?.isBattleStartAugment);
+          const choices = rollAugments(target, 3, curB, { isBattleStartAugment: isStart });
           if (choices && choices.length > 0) {
             set({
               augmentChoices: choices,
               augmentTargetPoke: target,
               augmentModalOpen: true,
+              isBattleStartAugment: isStart,
             });
           } else {
             const isStart = Boolean(queue[0]?.isBattleStartAugment);
@@ -462,7 +466,7 @@ export const useBattleStore = createStore((set, get) => ({
   },
 
   handleSelectAugment: (selectedAugment, options = null, queueObject) => {
-    set({ augmentModalOpen: false });
+    set({ augmentModalOpen: false, isBattleStartAugment: false });
     const { battleLive: curBattle, augmentTargetPoke, isTitanSelection, isTitanPendingStart } = get();
     if (!curBattle) return;
 
@@ -759,7 +763,7 @@ export const useBattleStore = createStore((set, get) => ({
 
   handleCloseAugment: (queueObject, screenText) => {
     const { isTitanSelection, isTitanPendingStart, battleLive: curBattle } = get();
-    set({ augmentModalOpen: false, isTitanSelection: false });
+    set({ augmentModalOpen: false, isBattleStartAugment: false, isTitanSelection: false });
     if (!curBattle) return;
 
     const head = queueObject.queue[0];

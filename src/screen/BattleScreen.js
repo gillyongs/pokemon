@@ -43,6 +43,7 @@ const Battle = () => {
   const isRoundOptionsOpen = useBattleStore((s) => s.isRoundOptionsOpen);
   const isDebugModalOpen = useBattleStore((s) => s.isDebugModalOpen);
   const augmentModalOpen = useBattleStore((s) => s.augmentModalOpen);
+  const isBattleStartAugment = useBattleStore((s) => s.isBattleStartAugment);
   const isTitanSelection = useBattleStore((s) => s.isTitanSelection);
   const augmentChoices = useBattleStore((s) => s.augmentChoices);
   const augmentTargetPoke = useBattleStore((s) => s.augmentTargetPoke);
@@ -242,7 +243,7 @@ const Battle = () => {
         </BOTTOM>
         <GameResultModal gameResult={!isTradeModalOpen ? gameResult : null} onMainMenu={() => navigate("/")} onNextRound={handleNextRound} />
         <AfterBattleTradeModal isOpen={isTradeModalOpen} battle={activeBattle} onConfirmTrade={submitTrade} onSkipTrade={handleSkipTrade} />
-        {augmentModalOpen && <AugmentSelectModal team={isTitanSelection && augmentTargetPoke ? [augmentTargetPoke] : [battleLive?.player, battleLive?.playerBench1, battleLive?.playerBench2].filter(Boolean)} initialTarget={augmentTargetPoke || battleLive?.player} augments={augmentChoices} targetPokemon={augmentTargetPoke || battleLive?.player} battle={activeBattle} onSelect={handleSelectAugment} onClose={handleCloseAugment} isTestMode={testmode} isTitanSelection={isTitanSelection} />}
+        {augmentModalOpen && <AugmentSelectModal team={isTitanSelection && augmentTargetPoke ? [augmentTargetPoke] : [battleLive?.player, battleLive?.playerBench1, battleLive?.playerBench2].filter(Boolean)} initialTarget={augmentTargetPoke || battleLive?.player} augments={augmentChoices} targetPokemon={augmentTargetPoke || battleLive?.player} battle={activeBattle} onSelect={handleSelectAugment} onClose={handleCloseAugment} isTestMode={testmode} isTitanSelection={isTitanSelection} isBattleStartAugment={isBattleStartAugment} />}
         {isAugmentStatusOpen && <AugmentStatusModal battle={battle} initialPokemon={augmentStatusInitialPoke} onClose={closeAugmentStatus} />}
         {isAugmentCarryModalOpen && <AugmentCarryoverModal battle={battle} round={location.state?.round || defaultOption.round} onConfirm={handleCarryoverConfirm} />}
         <TestingTools

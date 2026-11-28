@@ -155,7 +155,7 @@ export const getForcedBeginnerAugment = getForcedSynergyAugment;
  * 포켓몬이 선택 가능한 증강을 가중치 기반 무작위(중복 없이) 추첨합니다.
  * 포켓몬당 증강은 최대 3개까지 보유할 수 있습니다.
  */
-export function rollAugments(pokemon, count = 3, battle = null) {
+export function rollAugments(pokemon, count = 3, battle = null, options = {}) {
   if (!pokemon) return [];
   const currentCount = Array.isArray(pokemon.augments) ? pokemon.augments.filter((a) => isNormalAugment(a)).length : 0;
   const isFull = currentCount >= 3;
@@ -166,7 +166,7 @@ export function rollAugments(pokemon, count = 3, battle = null) {
     if (isFull && aug.cost !== "-") return false;
     if (!isRollableAugmentType(aug) || aug.isRandom === false || aug.weight === "-" || getAugmentWeight(aug, pokemon, battle) <= 0) return false;
     if (pokemon.hasAugment?.(aug.id)) return false;
-    if (typeof aug.isEligible === "function" && !aug.isEligible(pokemon, battle, team)) return false;
+    if (typeof aug.isEligible === "function" && !aug.isEligible(pokemon, battle, team, options)) return false;
     return true;
   });
   const priorityTopRaw = getPriorityTopAugment(pokemon);
@@ -257,7 +257,7 @@ export function rollAugments(pokemon, count = 3, battle = null) {
  * @param {Array} team
  * @returns {Object} { [pokeKey]: augment[] }
  */
-export function rollTeamAugments(team, battle = null) {
+export function rollTeamAugments(team, battle = null, options = {}) {
   if (!Array.isArray(team)) return {};
   const choicesMap = {};
   const globalPickedIds = new Set();
@@ -272,7 +272,7 @@ export function rollTeamAugments(team, battle = null) {
       if (isFull && aug.cost !== "-") return false;
       if (!isRollableAugmentType(aug) || aug.isRandom === false || aug.weight === "-" || getAugmentWeight(aug, poke, battle) <= 0) return false;
       if (poke.hasAugment?.(aug.id)) return false;
-      if (typeof aug.isEligible === "function" && !aug.isEligible(poke, battle, team)) return false;
+      if (typeof aug.isEligible === "function" && !aug.isEligible(poke, battle, team, options)) return false;
       return true;
     });
 

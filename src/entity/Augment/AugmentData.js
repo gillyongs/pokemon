@@ -289,6 +289,20 @@ export const AUGMENT_LIST = [
     // getStat.js에 구현
   },
   {
+    id: "strongestAttackFirst",
+    name: "왜 다들 처음부터 강한 공격을 하지 않는지 모르겠다니까.",
+    desc: "매 배틀의 첫번째 턴에 사용하는 기술의 데미지가 2배가 됩니다.",
+    cost: 5,
+    weight: 100,
+    shortName: "와! 샌즈!",
+    isEligible: (pokemon, battle, team, options) => {
+      if (!options?.isBattleStartAugment) return false;
+      if (!isBattlePlayerActive(pokemon, battle)) return false;
+      return hasAttackSkill(pokemon);
+    },
+    // damageCalculate.js, battleStart.js에 구현
+  },
+  {
     id: "sunBreathing",
     name: "태양의 호흡",
     desc: "상대에게 중첩하여 화상을 걸 수 있습니다.\n화상은 중첩될수록 데미지가 강해지며\n추가로 적에게 치유 감소 효과를 부여합니다.",
@@ -4085,6 +4099,16 @@ export const getAugmentSelDesc = (augment, pokemon = null, battle = null) => {
   if (augment.selDesc) return augment.selDesc;
   if (typeof augment.desc === "function") return augment.desc(pokemon);
   return augment.desc || "";
+};
+
+// 증강 로그 및 현황에서 표시할 이름 (50자 이상이면 축약어, 아니면 원본 이름)
+export const getAugmentDisplayName = (augment, fallback = "") => {
+  if (!augment) return fallback;
+  const fullName = augment.name || augment.augmentName || "";
+  if (fullName.length >= 50 && augment.shortName) {
+    return augment.shortName;
+  }
+  return fullName || augment.shortName || fallback;
 };
 
 // 텍스트창에 출력되는 증강 획득 텍스트

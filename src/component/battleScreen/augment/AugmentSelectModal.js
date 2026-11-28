@@ -32,7 +32,7 @@ import AugmentScoutView from "./select/AugmentScoutView";
 import { AUGMENT_POKEMON_PREVIEW_MAP, getAugmentGrantInfo } from "./augmentPreviewConstants";
 export { AUGMENT_POKEMON_PREVIEW_MAP, getAugmentGrantInfo };
 
-const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, initialTarget = null, battle = null, onSelect, onClose, isTestMode: propTestMode = null, isTitanSelection = false }) => {
+const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, initialTarget = null, battle = null, onSelect, onClose, isTestMode: propTestMode = null, isTitanSelection = false, isBattleStartAugment = false }) => {
   const [isTestMode, setIsTestMode] = useState(() => {
     if (typeof propTestMode === "boolean") return propTestMode;
     if (typeof window !== "undefined" && typeof window.testmode === "boolean") return window.testmode;
@@ -150,11 +150,11 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
         return false;
       }
       if (typeof aug.isEligible === "function") {
-        return aug.isEligible(pokemon, battle, resolvedTeam);
+        return aug.isEligible(pokemon, battle, resolvedTeam, { isBattleStartAugment });
       }
       return true;
     },
-    [isTitanSelection, battle, resolvedTeam]
+    [isTitanSelection, battle, resolvedTeam, isBattleStartAugment]
   );
 
   const { allEligible, allIneligible } = useMemo(() => {
@@ -193,7 +193,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       const activeKey = getPokeKey(activePokemon, 0);
       return { [activeKey]: titanFixedChoices };
     }
-    return rollTeamAugments(resolvedTeam, battle);
+    return rollTeamAugments(resolvedTeam, battle, { isBattleStartAugment });
   });
 
   const activeKey = getPokeKey(activePokemon, 0);

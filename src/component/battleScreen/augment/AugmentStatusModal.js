@@ -8,7 +8,7 @@ import AugmentPokemonPreviewModal from "./AugmentPokemonPreviewModal";
 import AugmentSynergyPreviewModal from "./AugmentSynergyPreviewModal";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
 import TradeInfoModal from "../TradeInfoModal";
-import { getAugmentStatusModalText, isBuffAugment, isCurseAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isNormalAugment, isReplacementAugment, getAugmentSynergyInfo, hasAnvilStats, getAnvilStatsStatusDesc } from "../../../entity/Augment/AugmentData";
+import { getAugmentDisplayName, getAugmentStatusModalText, isBuffAugment, isCurseAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isNormalAugment, isReplacementAugment, getAugmentSynergyInfo, hasAnvilStats, getAnvilStatsStatusDesc } from "../../../entity/Augment/AugmentData";
 
 const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose }) => {
   const [detailPokemon, setDetailPokemon] = useState(null);
@@ -155,7 +155,7 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
                   </IconCol>
                   <CardContent>
                     <CardTitleRow>
-                      <CardTitle>{aug.shortName || aug.name}</CardTitle>
+                      <CardTitle>{getAugmentDisplayName(aug)}</CardTitle>
                       {isCurse ? <CurseBadge>{isPermanentCurse(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentBuff(aug) ? "영구 버프" : "버프"}</BuffBadge> : null}
                     </CardTitleRow>
                     <CardDescription>{getAugmentStatusModalText(aug, activePokemon, battle, { showCurrentStats: true })}</CardDescription>
