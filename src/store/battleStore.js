@@ -16,6 +16,27 @@ import { getRandomTeam } from "../calc/randomTeam";
 
 const initialBattle = createBattle(["갸라도스", "어써러셔", "어써러셔"], ["코터스", "어써러셔", "어써러셔"]);
 
+// 배틀 승리 시 증강 효과 처리 (예: 그냥 쉬움 - 전원 생존 승리 시 스택 +1)
+export const applyWinAugments = (...battles) => {
+  const seen = new Set();
+  for (const b of battles) {
+    if (!b || seen.has(b) || b._winAugmentProcessed) continue;
+    seen.add(b);
+    b._winAugmentProcessed = true;
+    const team = [b.player, b.playerBench1, b.playerBench2].filter(Boolean);
+    const allAlive = team.length > 0 && team.every((p) => !p.faint && p.hp > 0);
+    if (!allAlive) continue;
+    team.forEach((p) => {
+      if (p.hasAugment?.("justEasy")) {
+        const nextCount = Number(p.justEasyCount ?? 0) + 1;
+        p.justEasyCount = nextCount;
+        const augObj = p.augments?.find((a) => a?.id === "justEasy");
+        if (augObj) augObj.justEasyCount = nextCount;
+      }
+    });
+  }
+};
+
 const getInitialDataState = () => ({
   battle: initialBattle,
   battleLive: initialBattle,
@@ -141,6 +162,9 @@ export const useBattleStore = createStore((set, get) => ({
             if (savedAug?.airmanRemainCount !== undefined) {
               p.airmanRemainCount = Number(savedAug.airmanRemainCount);
             }
+            if (savedAug?.justEasyCount !== undefined) {
+              p.justEasyCount = Math.max(Number(p.justEasyCount || 0), Number(savedAug.justEasyCount || 0));
+            }
             if (savedAug?.anvilStats) {
               if (!p.anvilStats) {
                 p.anvilStats = { atk: 0, def: 0, catk: 0, cdef: 0, speed: 0 };
@@ -209,6 +233,7 @@ export const useBattleStore = createStore((set, get) => ({
                     practiceCritStack: savedAug?.practiceCritStack ?? p.practiceCritStack,
                     giantBonusHp: savedAug?.giantBonusHp ?? p.giantBonusHp,
                     airmanRemainCount: savedAug?.airmanRemainCount ?? p.airmanRemainCount,
+                    justEasyCount: savedAug?.justEasyCount ?? p.justEasyCount,
                     soulDiceStats: savedAug?.soulDiceStats,
                     kingStatBonus: savedAug?.kingStatBonus,
                     kingCost: savedAug?.cost,
@@ -252,6 +277,7 @@ export const useBattleStore = createStore((set, get) => ({
                   practiceCritStack: savedAug?.practiceCritStack ?? p.practiceCritStack,
                   giantBonusHp: savedAug?.giantBonusHp ?? p.giantBonusHp,
                   airmanRemainCount: savedAug?.airmanRemainCount ?? p.airmanRemainCount,
+                  justEasyCount: savedAug?.justEasyCount ?? p.justEasyCount,
                   soulDiceStats: savedAug?.soulDiceStats,
                   kingStatBonus: savedAug?.kingStatBonus,
                   kingCost: savedAug?.cost,
@@ -380,6 +406,7 @@ export const useBattleStore = createStore((set, get) => ({
       const npcAllFaint = qBattle.npc.faint && qBattle.npcBench1.faint && qBattle.npcBench2.faint;
       const playerAllFaint = qBattle.player.faint && qBattle.playerBench1.faint && qBattle.playerBench2.faint;
       if (npcAllFaint && queue.length === 1) {
+        applyWinAugments(qBattle, get().battleLive);
         set({ gameResult: "win" });
       } else if (playerAllFaint && queue.length === 1) {
         set({ gameResult: "lose" });
@@ -461,7 +488,10 @@ export const useBattleStore = createStore((set, get) => ({
     }
 
     const b = last.battle;
-    if (b.npc.faint && b.npcBench1.faint && b.npcBench2.faint) set({ gameResult: "win" });
+    if (b.npc.faint && b.npcBench1.faint && b.npcBench2.faint) {
+      applyWinAugments(b, nextLive);
+      set({ gameResult: "win" });
+    }
     if (b.player.faint && b.playerBench1.faint && b.playerBench2.faint) set({ gameResult: "lose" });
   },
 
@@ -883,6 +913,7 @@ export const useBattleStore = createStore((set, get) => ({
             practiceCritStack: aug.practiceCritStack ?? p.practiceCritStack ?? 0,
             giantBonusHp: aug.giantBonusHp ?? p.giantBonusHp ?? 0,
             airmanRemainCount: aug.airmanRemainCount ?? p.airmanRemainCount ?? 20,
+            justEasyCount: aug.justEasyCount ?? p.justEasyCount ?? 0,
             ...(isArcaneSword
               ? {
                   arcaneSuccessCount: aug.arcaneSuccessCount ?? p.arcaneSuccessCount ?? 0,
@@ -902,7 +933,7 @@ export const useBattleStore = createStore((set, get) => ({
       });
       // 비활성화 상태여도 누적 스택이 있다면 보존
       const hasAnvil = p.anvilStats && Object.values(p.anvilStats).some((v) => Number(v) > 0);
-      if ((p.dragonKillCount || p.mejaiStack || p.practiceCritStack || p.giantBonusHp || (p.airmanRemainCount !== undefined && p.airmanRemainCount !== 20)) && !effectiveCarriedMap[pIdx].some((a) => a.synergy || isSynergyAugment(a))) {
+      if ((p.dragonKillCount || p.mejaiStack || p.practiceCritStack || p.giantBonusHp || (p.airmanRemainCount !== undefined && p.airmanRemainCount !== 20) || p.justEasyCount) && !effectiveCarriedMap[pIdx].some((a) => a.synergy || isSynergyAugment(a))) {
         effectiveCarriedMap[pIdx].push({
           id: "__synergy_stacks__",
           isStackMeta: true,
@@ -911,6 +942,7 @@ export const useBattleStore = createStore((set, get) => ({
           practiceCritStack: p.practiceCritStack || 0,
           giantBonusHp: p.giantBonusHp || 0,
           airmanRemainCount: p.airmanRemainCount ?? 20,
+          justEasyCount: p.justEasyCount || 0,
           anvilStats: p.anvilStats ? { ...p.anvilStats } : undefined,
         });
       }
@@ -967,6 +999,7 @@ export const useBattleStore = createStore((set, get) => ({
           practiceCritStack: aug.practiceCritStack,
           giantBonusHp: aug.giantBonusHp,
           airmanRemainCount: aug.airmanRemainCount,
+          justEasyCount: aug.justEasyCount,
           anvilStats: aug.anvilStats ? { ...aug.anvilStats } : undefined,
           soulDiceStats: aug.soulDiceStats ? { ...aug.soulDiceStats } : undefined,
           kingStatBonus: aug.kingStatBonus,
@@ -1049,6 +1082,7 @@ export const useBattleStore = createStore((set, get) => ({
       }
     });
 
+    applyWinAugments(curBattle);
     const updated = cloneWithMethods(curBattle);
     queueObject.resetQueue();
     set({

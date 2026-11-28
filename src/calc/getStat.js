@@ -251,6 +251,16 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
       logText += " * 1.5 (폭주하는 힘)";
     }
 
+    // [시너지 버프] 그냥 쉬움: 모든 포켓몬이 생존한 상태로 승리 시 모든 능력치가 0.5배 증가
+    if (augId === "justEasy") {
+      const count = Number(aug?.justEasyCount ?? pokemon?.justEasyCount ?? 0);
+      if (count > 0) {
+        const mult = 1 + 0.5 * count;
+        val = Math.round(val * mult);
+        logText += ` * ${mult} (그냥 쉬움 ${count}회)`;
+      }
+    }
+
     // 곰 세마리가 한 집에 있어
     if (augId === "threeBearsHouse") {
       const mult = getBearMultiplier(pokemon, battle);

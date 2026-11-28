@@ -171,6 +171,7 @@ class PokemonInstance {
       butItRefusedUsed: false, // [증강] 하지만 버텨냈다: 배틀 중 1회 발동 여부
       nothingHappenedUsed: false, // [증강] 아무일도 없었다...!: 배틀 중 1회 발동 여부
       airmanRemainCount: 20, // [시너지 버프] 에어맨이 쓰러지지 않아: 남은 버티기 횟수 (총 20회)
+      justEasyCount: 0, // [시너지 버프] 그냥 쉬움: 전원 생존 승리 횟수
       sword: {
         level: 0, // 검 강화 레벨
         failed: false, // 검 강화 실패 여부

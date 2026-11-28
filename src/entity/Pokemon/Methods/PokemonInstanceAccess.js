@@ -178,6 +178,14 @@ export const PokemonInstanceAccess = {
     this.agument.airmanRemainCount = v;
   },
 
+  get justEasyCount() {
+    return this.agument?.justEasyCount ?? 0;
+  },
+  set justEasyCount(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.justEasyCount = v;
+  },
+
   get anvilStats() {
     return this.agument?.anvilStats;
   },

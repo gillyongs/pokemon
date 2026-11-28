@@ -315,7 +315,7 @@ export const AUGMENT_LIST = [
     id: "easyToDodge",
     name: "잘 보고 피하면 쉬움",
     desc: "적의 공격을 30% 확률로 회피합니다.",
-    cost: 2,
+    cost: 3,
     weight: 100,
     // skillCheck.js에 구현
   },
@@ -323,7 +323,7 @@ export const AUGMENT_LIST = [
     id: "easyToBlock",
     name: "잘 보고 막으면 쉬움",
     desc: "적의 공격을 30% 확률로 막습니다.",
-    cost: 2,
+    cost: 3,
     weight: 100,
     // skillCheck.js에 구현
   },
@@ -640,6 +640,30 @@ export const AUGMENT_LIST = [
     isRandom: false,
     weight: "-",
     // getStat.js, turnEnd.js에 구현
+  },
+  {
+    id: "justEasy",
+    name: "그냥 쉬움",
+    desc: "모든 포켓몬이 생존한 상태로 승리시 모든 능력치가 0.5배 증가합니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    statusModalText: function (pokemon) {
+      const count = Number(pokemon?.justEasyCount ?? this?.justEasyCount ?? 0);
+      return `${this.desc} (현재 ${count}회)`;
+    },
+    getDesc: (pokemon) => {
+      const aug = pokemon?.augments?.find((a) => a.id === "justEasy");
+      const count = Number(pokemon?.justEasyCount ?? aug?.justEasyCount ?? 0);
+      return `모든 포켓몬이 생존한 상태로 승리시 모든 능력치가 0.5배 증가합니다. (현재 ${count}회)`;
+    },
+    onApply: function (pokemon, battle, options) {
+      const count = Number(options?.justEasyCount ?? pokemon?.justEasyCount ?? this.justEasyCount ?? 0);
+      if (pokemon) {
+        pokemon.justEasyCount = count;
+      }
+      this.justEasyCount = count;
+    },
   },
   {
     id: "letsExplodeTogether",
@@ -3604,6 +3628,7 @@ export const AUGMENT_SYNERGY_MAP = {
   superheatedGladius: ["salamandra", "flamingKatana", "aThousandBlazingSuns"], // 초고열 글라디우스: [사라만도라, 화염의 카타나, 타오르는 천 개의 태양]
   ekzahar: ["brionac", "gungnir", "trishula"], // 빙결용윤 에크하자르: 빙룡창 3종
   temmieArmor: ["strongestAttackFirst", "butItRefused", "annoyingDog"], // 테미 갑빠옷!!!
+  justEasy: ["easyToDodge", "easyToBlock", "easyToSeeThrough"], // 그냥 쉬움
 };
 
 const SYNERGY_INFO_MAP = {
@@ -3642,6 +3667,12 @@ const SYNERGY_INFO_MAP = {
     theme: "테미 갑빠옷",
     title: "테미 갑빠옷!!!",
     desc: "방어와 특수방어가 200, 공격과 특수공격이 100 증가하고 매 턴 HP를 10 회복합니다.",
+  },
+  justEasy: {
+    emoji: "😏",
+    theme: "그냥 쉬움",
+    title: "그냥 쉬움",
+    desc: "모든 포켓몬이 생존한 상태로 승리시 모든 능력치가 0.5배 증가합니다.",
   },
   symphonyFor100Metronomes: {
     emoji: "🎼",
