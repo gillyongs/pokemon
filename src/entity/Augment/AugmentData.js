@@ -312,6 +312,31 @@ export const AUGMENT_LIST = [
     // BattleScreen.js에 구현
   },
   {
+    id: "easyToDodge",
+    name: "잘 보고 피하면 쉬움",
+    desc: "적의 공격을 30% 확률로 회피합니다.",
+    cost: 2,
+    weight: 100,
+    // skillCheck.js에 구현
+  },
+  {
+    id: "easyToBlock",
+    name: "잘 보고 막으면 쉬움",
+    desc: "적의 공격을 30% 확률로 막습니다.",
+    cost: 2,
+    weight: 100,
+    // skillCheck.js에 구현
+  },
+  {
+    id: "easyToSeeThrough",
+    name: "잘 보고 간파하면 쉬움",
+    desc: "효과가 대단한 기술의 위력이 3배 증가합니다.",
+    cost: 3,
+    weight: 100,
+    isEligible: (pokemon) => hasAttackSkill(pokemon),
+    // damageCalculate.js에 구현
+  },
+  {
     id: "sunBreathing",
     name: "태양의 호흡",
     desc: "상대에게 중첩하여 화상을 걸 수 있습니다.\n화상은 중첩될수록 데미지가 강해지며\n추가로 적에게 치유 감소 효과를 부여합니다.",

@@ -859,6 +859,12 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
+  // [증강] 잘 보고 간파하면 쉬움: 효과가 대단한 기술의 위력이 3배 증가
+  if (attackPokemon.hasAugment?.("easyToSeeThrough") && typeDamage > 1) {
+    damage *= 3;
+    attackPokemon.log.damage2 += " * 3 (잘 보고 간파하면 쉬움)";
+  }
+
   // 생명의 구슬 ================================================================
 
   if (attackPokemon.item === "생명의구슬") {

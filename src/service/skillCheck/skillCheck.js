@@ -239,6 +239,28 @@ export const afterSkillCheck = (bt, enqueue) => {
     }
   }
 
+  // [증강] 잘 보고 피하면 쉬움: 적의 공격을 30% 확률로 회피 (필중기 제외)
+  if ((skillType === "atk" || skillType === "catk") && skill.accur !== "-" && def?.hasAugment?.("easyToDodge")) {
+    if (random(30)) {
+      enqueue(bt, `[증강 잘 보고 피하면 쉬움] ${def.names("는")} 잘 보고 피했다!`, "chk_easy_to_dodge");
+      atk.turn.jumpKickFail = true;
+      return false;
+    }
+  }
+
+  // [증강] 잘 보고 막으면 쉬움: 적의 공격을 30% 확률로 막음 (방어가 뚫리는 상황이면 패스)
+  if ((skillType === "atk" || skillType === "catk") && def?.hasAugment?.("easyToBlock")) {
+    const isUnseenFist = Boolean(atk.abil?.name === "보이지않는주먹" && skill.feature?.touch && atk.item !== "펀치글러브");
+    const isFeint = Boolean(skill.feature?.feint);
+    const isMaxOrZMove = Boolean(skill.feature?.isMaxMove || skill.feature?.isZMove);
+    const isProtectBypassed = isUnseenFist || isFeint || isMaxOrZMove || Boolean(atk.turn?.doubleUpActive);
+    if (!isProtectBypassed && random(30)) {
+      enqueue(bt, `[증강 잘 보고 막으면 쉬움] ${def.names("는")} 잘 보고 막았다!`, "chk_easy_to_block");
+      atk.turn.jumpKickFail = true;
+      return false;
+    }
+  }
+
   return true;
 };
 
