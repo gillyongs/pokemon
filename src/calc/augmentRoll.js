@@ -1,4 +1,4 @@
-import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, GAMBLE_BONUS_AUGMENT_IDS, hasGamblingAddict, MUTUALLY_EXCLUSIVE_MAP, isNormalAugment, getSynergyThreshold, REPLACEMENT_AUGMENT_IDS, getReplacementAugmentWeight } from "../entity/Augment/AugmentData";
+import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, GAMBLE_BONUS_AUGMENT_IDS, hasGamblingAddict, MUTUALLY_EXCLUSIVE_MAP, isNormalAugment, getSynergyThreshold, REPLACEMENT_AUGMENT_IDS, getReplacementAugmentWeight, SMASH_DOWN_UPGRADE_CHAIN } from "../entity/Augment/AugmentData";
 
 function filterExclusiveAugments(pool, pickedId) {
   if (!pickedId || !Array.isArray(pool)) return pool;
@@ -139,6 +139,18 @@ export function getForcedSynergyAugment(pokemon, availablePool = null, battle = 
 function getPriorityTopAugment(pokemon) {
   if (!pokemon) return null;
   const itemName = pokemon.item?.name || pokemon.item;
+
+  // 내려찍기 보유 시 현재 강화 단계에 맞는 후속 즉발형 증강이 조건 충족 시 최상단 확정 등장
+  if (pokemon.hasAugment?.("smashDown")) {
+    const stage = Number(pokemon.smashDownStage || 0);
+    const nextCfg = SMASH_DOWN_UPGRADE_CHAIN.find((c) => c.stage === stage + 1);
+    if (nextCfg) {
+      const nextAug = AUGMENT_LIST.find((a) => a.id === nextCfg.id);
+      if (nextAug && (typeof nextAug.isEligible !== "function" || nextAug.isEligible(pokemon))) {
+        return nextAug;
+      }
+    }
+  }
 
   // 플라엣테 또는 단단지의 지닌 물건이 진화의휘석일 때 -> 진화의 휘석 증강
   const isFloetteOrShuckle = pokemon.dexNo === "0670" || pokemon.dexNo === "0213" || pokemon.name?.includes("플라엣테") || pokemon.name?.includes("단단지");

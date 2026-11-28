@@ -165,6 +165,9 @@ export const useBattleStore = createStore((set, get) => ({
             if (savedAug?.justEasyCount !== undefined) {
               p.justEasyCount = Math.max(Number(p.justEasyCount || 0), Number(savedAug.justEasyCount || 0));
             }
+            if (savedAug?.smashDownStage !== undefined) {
+              p.smashDownStage = Math.max(Number(p.smashDownStage || 0), Number(savedAug.smashDownStage || 0));
+            }
             if (savedAug?.anvilStats) {
               if (!p.anvilStats) {
                 p.anvilStats = { atk: 0, def: 0, catk: 0, cdef: 0, speed: 0 };
@@ -278,6 +281,7 @@ export const useBattleStore = createStore((set, get) => ({
                   giantBonusHp: savedAug?.giantBonusHp ?? p.giantBonusHp,
                   airmanRemainCount: savedAug?.airmanRemainCount ?? p.airmanRemainCount,
                   justEasyCount: savedAug?.justEasyCount ?? p.justEasyCount,
+                  smashDownStage: savedAug?.smashDownStage ?? p.smashDownStage,
                   soulDiceStats: savedAug?.soulDiceStats,
                   kingStatBonus: savedAug?.kingStatBonus,
                   kingCost: savedAug?.cost,
@@ -914,6 +918,7 @@ export const useBattleStore = createStore((set, get) => ({
             giantBonusHp: aug.giantBonusHp ?? p.giantBonusHp ?? 0,
             airmanRemainCount: aug.airmanRemainCount ?? p.airmanRemainCount ?? 20,
             justEasyCount: aug.justEasyCount ?? p.justEasyCount ?? 0,
+            smashDownStage: aug.smashDownStage ?? p.smashDownStage ?? 0,
             ...(isArcaneSword
               ? {
                   arcaneSuccessCount: aug.arcaneSuccessCount ?? p.arcaneSuccessCount ?? 0,
@@ -1000,6 +1005,7 @@ export const useBattleStore = createStore((set, get) => ({
           giantBonusHp: aug.giantBonusHp,
           airmanRemainCount: aug.airmanRemainCount,
           justEasyCount: aug.justEasyCount,
+          smashDownStage: aug.smashDownStage,
           anvilStats: aug.anvilStats ? { ...aug.anvilStats } : undefined,
           soulDiceStats: aug.soulDiceStats ? { ...aug.soulDiceStats } : undefined,
           kingStatBonus: aug.kingStatBonus,

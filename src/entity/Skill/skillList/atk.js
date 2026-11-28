@@ -225,4 +225,5 @@ export const atkSkills = [
   new Skill("히노카미카구라", "불꽃", 200, "-", 1, 0, "atk", "해의 신에 바치는 춤을 추며 상대를 베어낸다.", [], { touch: true, slice: true, once: true }),
   new Skill("뇌명팔괘", "드래곤", 200, "-", 1, 0, "atk", "용과 같이 방망이를 휘둘러 상대를 강하게 내리친다.", [], { touch: true, once: true }),
   new Skill("영역전개", "에스퍼", 200, "-", 1, 0, "atk", "자신의 영역을 전개하여 필중의 일격을 가한다.", [], { touch: true, once: true }),
+  new Skill("내려찍기", "노말", 50, 100, 10, 0, "atk", "상대를 힘껏 내려찍어 공격한다.", [], { touch: true }),
 ];

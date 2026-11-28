@@ -186,6 +186,14 @@ export const PokemonInstanceAccess = {
     this.agument.justEasyCount = v;
   },
 
+  get smashDownStage() {
+    return this.agument?.smashDownStage ?? 0;
+  },
+  set smashDownStage(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.smashDownStage = v;
+  },
+
   get anvilStats() {
     return this.agument?.anvilStats;
   },

@@ -55,6 +55,9 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
     if (skillSelectAug?.id === "sanctuary") {
       return skillList.search("생츄어리");
     }
+    if (skillSelectAug?.id === "smashDown") {
+      return skillList.search("내려찍기");
+    }
     const onceUpgradeSkillName = getOnceUpgradeSkillName(skillSelectAug?.id);
     if (onceUpgradeSkillName) {
       return skillList.search(onceUpgradeSkillName);

@@ -281,7 +281,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       return;
     }
 
-    if ((targetAug.id === "danceOfGarchomp" || targetAug.id === "nameIsSalamence" || targetAug.id === "giveMeKnockOff" || targetAug.id === "choiceAndFocus" || targetAug.id === "sanctuary" || isOnceUpgradeAugment(targetAug.id) || isMaxMoveAugment(targetAug.id) || isZMoveAugment(targetAug.id)) && activePokemon?.skill) {
+    if ((targetAug.id === "danceOfGarchomp" || targetAug.id === "nameIsSalamence" || targetAug.id === "giveMeKnockOff" || targetAug.id === "choiceAndFocus" || targetAug.id === "sanctuary" || targetAug.id === "smashDown" || isOnceUpgradeAugment(targetAug.id) || isMaxMoveAugment(targetAug.id) || isZMoveAugment(targetAug.id)) && activePokemon?.skill) {
       setSkillSelectAug(targetAug);
       return;
     }

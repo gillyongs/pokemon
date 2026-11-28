@@ -96,6 +96,7 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
             giantBonusHp: aug.giantBonusHp ?? poke.giantBonusHp ?? 0,
             airmanRemainCount: aug.airmanRemainCount ?? poke.airmanRemainCount ?? 20,
             justEasyCount: aug.justEasyCount ?? poke.justEasyCount ?? 0,
+            smashDownStage: aug.smashDownStage ?? poke.smashDownStage ?? 0,
             anvilStats: poke.anvilStats ? { ...poke.anvilStats } : undefined,
             ...(isArcaneSword
               ? {
@@ -174,6 +175,7 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
           zeroSumNerfSkillName: item.augment.zeroSumNerfSkillName || item.pokemon?.zeroSumNerfSkillName,
           soulDiceStats: item.augment.soulDiceStats || item.pokemon?.soulDiceStats,
           kingStatBonus: item.augment.kingStatBonus || item.pokemon?.kingStatBonus,
+          smashDownStage: item.augment.smashDownStage ?? item.pokemon?.smashDownStage ?? 0,
         });
       }
     });

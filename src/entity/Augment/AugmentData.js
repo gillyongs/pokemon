@@ -273,66 +273,125 @@ const createOnceUpgradeAugment = ({ id, skillName, type, category = "atk", cost 
     id,
     name: skillName,
     desc: `해당 포켓몬의 기술 중 하나를 강력한 ${type}타입 ${categoryKor}와 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다.`,
-  screenText: function (target, prevPokeName, options) {
-    const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
-    const names = target?.names ? target.names("는") : "포켓몬은";
-    return josa(`[증강] ${names} ${prevSkillName}#{을} ${skillName}#{으로} 강화했다!`);
-  },
-  logModalText: function (target, prevPokeName, options) {
-    const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
-    const names = target?.names ? target.names("는") : "포켓몬은";
-    return josa(`${names} ${prevSkillName}#{을} ${skillName}#{으로} 강화했다!`);
-  },
-  statusModalText: function (pokemon, battle, options) {
-    const augOnPoke = pokemon?.augments?.find((a) => a.id === id);
-    const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || augOnPoke?.replacedSkillName;
-    if (prevSkillName) {
-      return josa(`${prevSkillName}#{을} ${skillName}#{으로} 강화했습니다.\n한번 사용 후 원래 기술로 되돌아갑니다.`);
-    }
-    return this.desc;
-  },
-  cost,
-  weight: (pokemon) => {
-    if (pokemon?.type1 === type || pokemon?.type2 === type) return 120;
-    return 80;
-  },
-  isEligible: (pokemon) => {
-    const matchesCategory = category === "atk" ? isPhysicalPokemon(pokemon) : isSpecialPokemon(pokemon);
-    return matchesCategory && !hasSkill(pokemon, skillName) && [1, 2, 3, 4].some((slot) => Boolean(pokemon?.skill?.[slot]));
-  },
-  onApply: function (pokemon, battle, options) {
-    if (!pokemon?.skill || options?.onceUpgradeUsed || options?.tigerSlashUsed || this?.onceUpgradeUsed || this?.tigerSlashUsed) return;
-    const slot = Number(options?.replaceSlot || options?.chosenSlot || this?.replacedSlot) || 4;
-    const prevSkill = pokemon.skill[slot];
-    if (!prevSkill) return;
-    const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
-    const prevPp = pokemon.pp?.[slot];
+    screenText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`[증강] ${names} ${prevSkillName}#{을} ${skillName}#{으로} 강화했다!`);
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`${names} ${prevSkillName}#{을} ${skillName}#{으로} 강화했다!`);
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const augOnPoke = pokemon?.augments?.find((a) => a.id === id);
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || augOnPoke?.replacedSkillName;
+      if (prevSkillName) {
+        return josa(`${prevSkillName}#{을} ${skillName}#{으로} 강화했습니다.\n한번 사용 후 원래 기술로 되돌아갑니다.`);
+      }
+      return this.desc;
+    },
+    cost,
+    weight: (pokemon) => {
+      if (pokemon?.type1 === type || pokemon?.type2 === type) return 120;
+      return 80;
+    },
+    isEligible: (pokemon) => {
+      const matchesCategory = category === "atk" ? isPhysicalPokemon(pokemon) : isSpecialPokemon(pokemon);
+      return matchesCategory && !hasSkill(pokemon, skillName) && [1, 2, 3, 4].some((slot) => Boolean(pokemon?.skill?.[slot]));
+    },
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon?.skill || options?.onceUpgradeUsed || options?.tigerSlashUsed || this?.onceUpgradeUsed || this?.tigerSlashUsed) return;
+      const slot = Number(options?.replaceSlot || options?.chosenSlot || this?.replacedSlot) || 4;
+      const prevSkill = pokemon.skill[slot];
+      if (!prevSkill) return;
+      const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
+      const prevPp = pokemon.pp?.[slot];
 
-    this.replacedSlot = slot;
-    this.replacedSkillName = prevSkillName;
-    const augOnPoke = pokemon.augments?.find((a) => a && a.id === id);
-    if (augOnPoke) {
-      augOnPoke.replacedSlot = slot;
-      augOnPoke.replacedSkillName = prevSkillName;
-    }
+      this.replacedSlot = slot;
+      this.replacedSkillName = prevSkillName;
+      const augOnPoke = pokemon.augments?.find((a) => a && a.id === id);
+      if (augOnPoke) {
+        augOnPoke.replacedSlot = slot;
+        augOnPoke.replacedSkillName = prevSkillName;
+      }
 
-    const baseUpgradedSkill = skillList.search(skillName);
-    if (!baseUpgradedSkill) return;
-    const upgradedSkill = {
-      ...baseUpgradedSkill,
-      skillNumber: slot,
-      onceUpgradeAugmentId: id,
-      baseSkillSnapshot: { ...prevSkill },
-      prevPpSnapshot: typeof prevPp === "number" ? prevPp : prevSkill.pp,
-    };
+      const baseUpgradedSkill = skillList.search(skillName);
+      if (!baseUpgradedSkill) return;
+      const upgradedSkill = {
+        ...baseUpgradedSkill,
+        skillNumber: slot,
+        onceUpgradeAugmentId: id,
+        baseSkillSnapshot: { ...prevSkill },
+        prevPpSnapshot: typeof prevPp === "number" ? prevPp : prevSkill.pp,
+      };
 
-    pokemon.skill[slot] = upgradedSkill;
-    if (pokemon.pp) {
-      pokemon.pp[slot] = upgradedSkill.pp;
-    }
-  },
+      pokemon.skill[slot] = upgradedSkill;
+      if (pokemon.pp) {
+        pokemon.pp[slot] = upgradedSkill.pp;
+      }
+    },
   };
 };
+
+export const SMASH_DOWN_UPGRADE_CHAIN = [
+  { id: "hardSmashDown", name: "쎄개내려찍기", stage: 1 },
+  { id: "superHardSmashDown", name: "존나쎄개내려찍기", stage: 2 },
+  { id: "reallySuperHardSmashDown", name: "진짜존나쎼개내려찍기", stage: 3 },
+  { id: "fuckingReallySuperHardSmashDown", name: "씨발진짜존나쎼개내려찍기", stage: 4 },
+  { id: "megaFuckingReallySuperHardSmashDown", name: "개씨발진짜존나쎄개내려찍기", stage: 5 },
+  { id: "hardSmashDown", name: "쎄게내려찍기", stage: 1 },
+  { id: "superHardSmashDown", name: "존나쎄게내려찍기", stage: 2 },
+  { id: "reallySuperHardSmashDown", name: "진짜존나쎄게내려찍기", stage: 3 },
+  { id: "fuckingReallySuperHardSmashDown", name: "씨발진짜존나쎄게내려찍기", stage: 4 },
+  { id: "megaFuckingReallySuperHardSmashDown", name: "개씨발진짜존나쎄게내려찍기", stage: 5 },
+  { id: "fullPowerSmashDown", name: "개씨발진짜존나쎄게전력으로내려찍기", stage: 6 },
+];
+
+const applySmashDownPower = (pokemon, stage) => {
+  if (!pokemon?.skill) return;
+  const newPower = 50 * Math.pow(2, stage);
+  [1, 2, 3, 4].forEach((slot) => {
+    const sk = pokemon.skill[slot];
+    if (sk && sk.name === "내려찍기") {
+      const originText = sk.originText || "상대를 힘껏 내려찍어 공격한다.";
+      pokemon.skill[slot] = {
+        ...sk,
+        power: newPower,
+        text: `위력 ${newPower} / 명중 ${sk.accur} / 물리${originText ? ` / ${originText}` : ""}`,
+      };
+    }
+  });
+};
+
+const createSmashDownUpgradeAugment = ({ id, name, stage }) => ({
+  id,
+  name,
+  desc: "내려찍기의 위력이 2배가 됩니다.",
+  screenText: function (target) {
+    const names = target?.names ? target.names("는") : "포켓몬은";
+    return `[증강] ${names} 내려찍기를 더욱 강하게 연마했다!`;
+  },
+  logModalText: function (target) {
+    const names = target?.names ? target.names("는") : "포켓몬은";
+    return `${names} 내려찍기의 위력이 2배로 증가했다!`;
+  },
+  cost: "-",
+  weight: "-",
+  isRandom: false,
+  isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("smashDown") && Number(pokemon?.smashDownStage || 0) === stage - 1),
+  onApply: function (pokemon) {
+    if (!pokemon) return;
+    const nextStage = Math.max(Number(pokemon.smashDownStage || 0), stage);
+    pokemon.smashDownStage = nextStage;
+    const baseAug = pokemon.augments?.find((a) => a && a.id === "smashDown");
+    if (baseAug) {
+      baseAug.smashDownStage = nextStage;
+      baseAug.name = name;
+    }
+    applySmashDownPower(pokemon, nextStage);
+  },
+});
 
 export const AUGMENT_LIST = [
   // 단순 구현 ==========================================================
@@ -1971,6 +2030,67 @@ export const AUGMENT_LIST = [
   createOnceUpgradeAugment({ id: "thunderBagua", skillName: "뇌명팔괘", type: "드래곤", category: "atk", cost: 3 }),
   createOnceUpgradeAugment({ id: "worldCuttingSlash", skillName: "세계를가르는참격", type: "격투", category: "catk", cost: 3 }),
   createOnceUpgradeAugment({ id: "domainExpansion", skillName: "영역전개", type: "에스퍼", category: "atk", cost: 3 }),
+  {
+    id: "smashDown",
+    name: "내려찍기",
+    desc: "해당 포켓몬의 기술 중 하나를 내려찍기와 교체합니다.\n내려찍기를 강화하는 증강이 추가로 6번에 걸쳐서 등장합니다.",
+    screenText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`[증강] ${names} ${prevSkillName}#{을} 내려찍기와 교체했다!`);
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`${names} ${prevSkillName}#{을} 내려찍기와 교체했다!`);
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName;
+      const names = pokemon?.names ? pokemon.names("는") : "포켓몬은";
+      if (prevSkillName) {
+        return josa(`${names} ${prevSkillName}#{을} 내려찍기로 교체했습니다.`);
+      }
+      return this.desc;
+    },
+    cost: 1,
+    weight: 100,
+    isEligible: (pokemon) => isPhysicalPokemon(pokemon) && !hasSkill(pokemon, "내려찍기") && [1, 2, 3, 4].some((slot) => Boolean(pokemon?.skill?.[slot])),
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon?.skill) return;
+      const slot = Number(options?.replaceSlot || options?.chosenSlot || this?.replacedSlot) || 4;
+      const prevSkill = pokemon.skill[slot];
+      const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
+      const stage = Number(options?.smashDownStage ?? pokemon.smashDownStage ?? this?.smashDownStage ?? 0);
+      const stageName = SMASH_DOWN_UPGRADE_CHAIN.find((c) => c.stage === stage)?.name || "내려찍기";
+
+      this.replacedSlot = slot;
+      this.replacedSkillName = prevSkillName;
+      this.smashDownStage = stage;
+      pokemon.smashDownStage = stage;
+      const augOnPoke = pokemon.augments?.find((a) => a && a.id === "smashDown");
+      if (augOnPoke) {
+        augOnPoke.replacedSlot = slot;
+        augOnPoke.replacedSkillName = prevSkillName;
+        augOnPoke.smashDownStage = stage;
+        augOnPoke.name = stageName;
+      }
+
+      const baseSmashDown = skillList.search("내려찍기");
+      if (!baseSmashDown) return;
+      const smashSkill = {
+        ...baseSmashDown,
+        skillNumber: slot,
+      };
+      pokemon.skill[slot] = smashSkill;
+      if (pokemon.pp) {
+        pokemon.pp[slot] = smashSkill.pp;
+      }
+      if (stage > 0) {
+        applySmashDownPower(pokemon, stage);
+      }
+    },
+  },
+  ...SMASH_DOWN_UPGRADE_CHAIN.map((cfg) => createSmashDownUpgradeAugment(cfg)),
 
   // 다이 시리즈
   ...createMaxMoveAugments(renamePokemonSkill),
