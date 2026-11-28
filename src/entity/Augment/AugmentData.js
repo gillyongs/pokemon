@@ -308,6 +308,7 @@ export const AUGMENT_LIST = [
     desc: "화면에 짜증나는 개가 나타납니다.\n딱히 특별한 효과는 없습니다.",
     cost: 10,
     weight: 100,
+    isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("strongestAttackFirst") && pokemon?.hasAugment?.("butItRefused")),
     // BattleScreen.js에 구현
   },
   {
@@ -605,6 +606,15 @@ export const AUGMENT_LIST = [
       }
       this.airmanRemainCount = remain;
     },
+  },
+  {
+    id: "temmieArmor",
+    name: "테미 갑빠옷!!!",
+    desc: "방어와 특수방어가 200, 공격과 특수공격이 100 증가하고\n매 턴 HP를 10 회복합니다.\n전투를 넘무 쉽께 만들어 줌",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // getStat.js, turnEnd.js에 구현
   },
   {
     id: "letsExplodeTogether",
@@ -3568,6 +3578,7 @@ export const AUGMENT_SYNERGY_MAP = {
   millenniumShield: ["holyElfBlessing", "giantSoldierOfStone", "waterOmotics"], // 천년 방패: [홀리엘프의 축복, 암석거인, 물의 조종자]
   superheatedGladius: ["salamandra", "flamingKatana", "aThousandBlazingSuns"], // 초고열 글라디우스: [사라만도라, 화염의 카타나, 타오르는 천 개의 태양]
   ekzahar: ["brionac", "gungnir", "trishula"], // 빙결용윤 에크하자르: 빙룡창 3종
+  temmieArmor: ["strongestAttackFirst", "butItRefused", "annoyingDog"], // 테미 갑빠옷!!!
 };
 
 const SYNERGY_INFO_MAP = {
@@ -3600,6 +3611,12 @@ const SYNERGY_INFO_MAP = {
     theme: "에어맨",
     title: "에어맨이 쓰러지지 않아",
     desc: "기절할 데미지를 받을 때 총 20번 HP 1로 버팁니다.",
+  },
+  temmieArmor: {
+    emoji: "🛡️",
+    theme: "테미 갑빠옷",
+    title: "테미 갑빠옷!!!",
+    desc: "방어와 특수방어가 200, 공격과 특수공격이 100 증가하고 매 턴 HP를 10 회복합니다.",
   },
   symphonyFor100Metronomes: {
     emoji: "🎼",

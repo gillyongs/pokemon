@@ -43,6 +43,10 @@ export const turnEnd = (battle, enqueue) => {
   applyWarmogsArmor(battle, enqueue, fastUser);
   applyWarmogsArmor(battle, enqueue, slowUser);
 
+  // [증강] 테미 갑빠옷!!! (매 턴 HP 10 회복)
+  applyTemmieArmor(battle, enqueue, fastUser);
+  applyTemmieArmor(battle, enqueue, slowUser);
+
   // 기술 ==========================================================================================
 
   // 씨뿌리기
@@ -316,6 +320,15 @@ function applyWarmogsArmor(battle, enqueue, user) {
   const heal = Math.max(1, Math.floor(maxHp * ratio));
   const text = undamaged ? `[증강 워모그의 갑옷] ${p.names("는")} 체력을 크게 회복했다!` : `[증강 워모그의 갑옷] ${p.names("는")} 체력을 조금 회복했다!`;
   p.recover(battle, heal, enqueue, text);
+}
+
+function applyTemmieArmor(battle, enqueue, user) {
+  const p = battle[user];
+  if (!p || p.faint || p.hp <= 0 || p.hp >= p.maxHp) return;
+  if (!p.hasAugment?.("temmieArmor")) return;
+
+  const text = `[증강 테미 갑빠옷!!!] ${p.names("는")} 체력을 10 회복했다!`;
+  p.recover(battle, 10, enqueue, text);
 }
 
 function applyRestAndStrike(battle, user) {

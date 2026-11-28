@@ -165,7 +165,7 @@ const AugmentSynergyPreviewModal = ({ synergy, activeAugmentId = null, activePok
             {synergyList.length > 1 ? (
               <SynergyTabRow>
                 {synergyList.map((item, idx) => (
-                  <SynergyTabButton key={item.buffId || idx} type="button" $active={idx === activeTabIdx} onClick={() => setActiveTabIdx(idx)}>
+                  <SynergyTabButton key={item.buffId || idx} type="button" $active={idx === activeTabIdx} $isLong={String(item.title || "").length >= 7} onClick={() => setActiveTabIdx(idx)}>
                     {item.title}
                   </SynergyTabButton>
                 ))}
@@ -314,9 +314,9 @@ const SynergyTabRow = styled.div`
 `;
 
 const SynergyTabButton = styled.button`
-  padding: 8px 14px;
+  padding: 5px 5px;
   border-radius: 8px;
-  font-size: 0.84rem;
+  font-size: ${(props) => (props.$isLong ? "0.7rem" : "0.82rem")};
   font-weight: 700;
   cursor: pointer;
   transition: all 0.18s ease;
