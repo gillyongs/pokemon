@@ -744,6 +744,12 @@ function skillEffectSearch(name) {
       atkPokemon.getDamage(battle, enqueue, needHp, atkPokemon.name + "의 대타가 나타났다!");
     },
 
+    전자부유: (battle, enqueue) => {
+      const atkPokemon = battle[battle.turn.atk];
+      atkPokemon.tempStatus.magnetRise = 5;
+      enqueue(battle, `${atkPokemon.names("은")} 전자력으로 공중에 떴다!`, "eff_magnet_rise");
+    },
+
     스핀: (battle, enqueue, skillEffect) => {
       const atk = battle[battle.turn.atk];
       const field = battle.field[battle.turn.atk];

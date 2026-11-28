@@ -142,6 +142,7 @@ class PokemonInstance {
       restAndStrikeReady: null, // [증강 쉬었다 때리기] 다음 턴 공격 데미지 1.5배
       trishulaFrost: 0, // [증강 빙룡창 트리슈라] 서리 중첩
       soak: null, // 물붓기 상태
+      magnetRise: null, // 전자부유 남은 턴
       dynamax: null, // 다이맥스 남은 턴
       dynamaxOriginSkills: null, // 다이맥스 전 원본 기술 백업
     };
@@ -340,6 +341,11 @@ class PokemonInstance {
 
     // 풍선
     if (pokemon.item === "풍선") {
+      return true;
+    }
+
+    // 전자부유
+    if (pokemon.tempStatus?.magnetRise > 0) {
       return true;
     }
 

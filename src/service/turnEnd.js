@@ -72,6 +72,8 @@ export const turnEnd = (battle, enqueue) => {
   // 기술 봉인 (저주받은 바디,)
   disable(battle, enqueue, fastUser);
   disable(battle, enqueue, slowUser);
+  magnetRiseTurnEnd(battle, enqueue, fastUser);
+  magnetRiseTurnEnd(battle, enqueue, slowUser);
 
   // 상태이상 처리 ============================================================================
   applyStatusDamage(battle, enqueue, fastUser);
@@ -426,6 +428,17 @@ function disable(battle, enqueue, getter) {
     skillGetter.tempStatus.disableTurnRemain = null;
     let wakeUpText = `${skillGetter.name}의 ${disabledSkill} 봉인이 풀렸다!`;
     enqueue(battle, wakeUpText, "end_disable_free");
+  }
+}
+
+function magnetRiseTurnEnd(battle, enqueue, user) {
+  const p = battle[user];
+  if (!p || p.faint || !p.tempStatus?.magnetRise) return;
+
+  p.tempStatus.magnetRise--;
+  if (p.tempStatus.magnetRise <= 0) {
+    p.tempStatus.magnetRise = null;
+    enqueue(battle, `${p.names("의")} 전자부유가 풀렸다!`, "end_magnet_rise");
   }
 }
 
