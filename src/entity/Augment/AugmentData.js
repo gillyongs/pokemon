@@ -20,7 +20,7 @@ export const getReplacementAugmentWeight = (pokemon) => {
 };
 
 // 포켓몬 교체 증강
-export const REPLACEMENT_AUGMENT_IDS = ["legendaryTitan", "rouletteWheel", "scout", "soaring", "marriedPokemon", "magikarpJump", "klinklangGear", "blackNight", "mewtwoStrikesBack", "veteranPrivilege", "sacrificeGod", "threeBears", "threeThousandYears", "evioliteShuckle", "ninjaAppeared", "geniusOfTransformation"];
+export const REPLACEMENT_AUGMENT_IDS = ["rouletteWheel", "scout", "soaring", "marriedPokemon", "magikarpJump", "klinklangGear", "blackNight", "mewtwoStrikesBack", "veteranPrivilege", "sacrificeGod", "threeBears", "threeThousandYears", "evioliteShuckle", "ninjaAppeared", "geniusOfTransformation"];
 
 export const isReplacementAugment = (augmentOrId) => {
   const id = typeof augmentOrId === "string" ? augmentOrId : augmentOrId?.id;
@@ -2217,27 +2217,6 @@ export const AUGMENT_LIST = [
     },
   },
   {
-    id: "legendaryTitan",
-    name: "전설의 거인",
-    desc: `현재 포켓몬을 레지기가스와 교체합니다.\n특성과 관련된 증강을 추가로 획득합니다.`,
-    screenText: function (target, prevPokeName) {
-      const fromName = prevPokeName || "포켓몬";
-      return josa(`[증강] ${fromName}#{이} 레지기가스로 교체되었다!`);
-    },
-    logModalText: function (target, prevPokeName) {
-      const fromName = prevPokeName || "포켓몬";
-      return josa(`${fromName}#{이} 레지기가스로 교체되었다!`);
-    },
-    cost: "-",
-    weight: (pokemon) => getReplacementAugmentWeight(pokemon),
-    shiftUp: true,
-    imageOptions: { shiftUp: true, offsetY: -5, scale: 1.15 },
-    isEligible: (pokemon, battle, team) => isHpAtLeast(pokemon, 0.5) && !hasPokemonOnTeam(team, "0486"),
-    onApply: function (pokemon, battle) {
-      replacePokemon(pokemon, "레지기가스", battle, { resetAugments: true });
-    },
-  },
-  {
     id: "magikarpJump",
     name: "튀어올라라! 잉어킹",
     desc: "현재 포켓몬을 조금 많이 특별한 잉어킹과 교체합니다.",
@@ -3085,22 +3064,6 @@ export const AUGMENT_LIST = [
     },
   },
   {
-    id: "fastStarter",
-    name: "패스트스타트",
-    desc: "현재 포켓몬의 특성을 패스트스타트로 변경합니다.\n(전투에 나오고 5턴 뒤 공격과 스피드가 2배가 됩니다.)",
-    cost: "-",
-    buf: true,
-    permanent: true,
-    isRandom: false,
-    weight: "-",
-    shiftUp: true,
-    imageOptions: { shiftUp: true, offsetY: -5, scale: 1.15 },
-    isEligible: (pokemon) => hasPokemonName(pokemon, "레지기가스") && (pokemon?.abil?.name || pokemon?.abil) === "슬로스타트",
-    onApply: (pokemon) => {
-      pokemon.changeAbil("패스트스타트");
-    },
-  },
-  {
     id: "randomAbility",
     name: "특성 야바위",
     desc: "현재 포켓몬의 특성을 랜덤으로 변경합니다.",
@@ -3879,7 +3842,7 @@ const MUTUALLY_EXCLUSIVE_AUGMENT_GROUPS = [
   ["revivePiece", "maxRevive"],
 
   // 2. 포켓몬 교체/변환 증강: 동시에 2개 이상 나오지 않음
-  ["klinklangGear", "legendaryTitan", "marriedPokemon", "rouletteWheel", "scout", "soaring", "magikarpJump", "blackNight", "mewtwoStrikesBack", "veteranPrivilege", "sacrificeGod", "threeBears", "threeThousandYears", "evioliteShuckle", "ninjaAppeared", "geniusOfTransformation"],
+  ["klinklangGear", "marriedPokemon", "rouletteWheel", "scout", "soaring", "magikarpJump", "blackNight", "mewtwoStrikesBack", "veteranPrivilege", "sacrificeGod", "threeBears", "threeThousandYears", "evioliteShuckle", "ninjaAppeared", "geniusOfTransformation"],
 
   // 3. 능력치 전환 증강: 동시에 2개 이상 나오지 않음
   ["swordAndShield", "specialSwordAndShield", "ksante", "hhgghgg"],
@@ -4537,3 +4500,44 @@ function canInflictBurn(pokemon) {
     return Array.isArray(sk.skillEffectList) && sk.skillEffectList.some((eff) => eff.name === "화상" || eff.name === "트라이어택");
   });
 }
+
+// 삭제된 증강 목록
+export const deleted_augment = [
+  {
+    id: "legendaryTitan",
+    name: "전설의 거인",
+    desc: `현재 포켓몬을 레지기가스와 교체합니다.\n특성과 관련된 증강을 추가로 획득합니다.`,
+    screenText: function (target, prevPokeName) {
+      const fromName = prevPokeName || "포켓몬";
+      return josa(`[증강] ${fromName}#{이} 레지기가스로 교체되었다!`);
+    },
+    logModalText: function (target, prevPokeName) {
+      const fromName = prevPokeName || "포켓몬";
+      return josa(`${fromName}#{이} 레지기가스로 교체되었다!`);
+    },
+    cost: "-",
+    weight: (pokemon) => getReplacementAugmentWeight(pokemon),
+    shiftUp: true,
+    imageOptions: { shiftUp: true, offsetY: -5, scale: 1.15 },
+    isEligible: (pokemon, battle, team) => isHpAtLeast(pokemon, 0.5) && !hasPokemonOnTeam(team, "0486"),
+    onApply: function (pokemon, battle) {
+      replacePokemon(pokemon, "레지기가스", battle, { resetAugments: true });
+    },
+  },
+  {
+    id: "fastStarter",
+    name: "패스트스타트",
+    desc: "현재 포켓몬의 특성을 패스트스타트로 변경합니다.\n(전투에 나오고 5턴 뒤 공격과 스피드가 2배가 됩니다.)",
+    cost: "-",
+    buf: true,
+    permanent: true,
+    isRandom: false,
+    weight: "-",
+    shiftUp: true,
+    imageOptions: { shiftUp: true, offsetY: -5, scale: 1.15 },
+    isEligible: (pokemon) => hasPokemonName(pokemon, "레지기가스") && (pokemon?.abil?.name || pokemon?.abil) === "슬로스타트",
+    onApply: (pokemon) => {
+      pokemon.changeAbil("패스트스타트");
+    },
+  },
+];

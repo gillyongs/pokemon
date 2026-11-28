@@ -544,22 +544,8 @@ export const useBattleStore = createStore((set, get) => ({
       }
     });
 
-    const isTitanFirst = selectedAugment.id === "legendaryTitan";
     const isTitanSecond = isTitanSelection;
-
-    if (isTitanFirst) {
-      const titanChoices = [AUGMENT_LIST.find((a) => a.id === "fastStarter"), AUGMENT_LIST.find((a) => a.id === "hugePower"), AUGMENT_LIST.find((a) => a.id === "randomAbility")].filter(Boolean);
-      set({
-        augmentChoices: titanChoices,
-        augmentTargetPoke: target,
-        isTitanSelection: true,
-      });
-      setTimeout(() => {
-        set({ augmentModalOpen: true });
-      }, 150);
-    } else {
-      set({ isTitanSelection: false });
-    }
+    set({ isTitanSelection: false });
 
     let dropRemaining = false;
     let handledStartAbilities = false;
@@ -641,11 +627,7 @@ export const useBattleStore = createStore((set, get) => ({
       }
     }
 
-    if (isTitanFirst) {
-      if (isStartAugment) {
-        set({ isTitanPendingStart: true });
-      }
-    } else if (!handledStartAbilities) {
+    if (!handledStartAbilities) {
       const shouldTriggerStart = isStartAugment || (isTitanSecond && isTitanPendingStart);
       if (shouldTriggerStart) {
         const fastUser = speedCheck(curBattle);

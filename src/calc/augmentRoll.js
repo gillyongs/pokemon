@@ -7,9 +7,6 @@ function filterExclusiveAugments(pool, pickedId) {
   return pool.filter((aug) => !blockedIds.has(aug.id));
 }
 
-
-
-
 const isRollableAugmentType = (aug) => {
   if (!aug) return false;
   if (isNormalAugment(aug)) return true;
@@ -126,14 +123,7 @@ export function getForcedSynergyAugment(pokemon, availablePool = null, battle = 
   if (Array.isArray(availablePool)) {
     candidates = availablePool.filter((a) => missingCandidates.includes(a.id));
   } else {
-    candidates = AUGMENT_LIST.filter(
-      (a) =>
-        missingCandidates.includes(a.id) &&
-        !pokemon.hasAugment?.(a.id) &&
-        isRollableAugmentType(a) &&
-        a.weight !== "-" &&
-        (typeof a.isEligible !== "function" || a.isEligible(pokemon, battle, team))
-    );
+    candidates = AUGMENT_LIST.filter((a) => missingCandidates.includes(a.id) && !pokemon.hasAugment?.(a.id) && isRollableAugmentType(a) && a.weight !== "-" && (typeof a.isEligible !== "function" || a.isEligible(pokemon, battle, team)));
   }
 
   if (candidates.length === 0) {
@@ -143,26 +133,15 @@ export function getForcedSynergyAugment(pokemon, availablePool = null, battle = 
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
-
 /**
  * 특정 조건을 만족할 때 증강 선택지 최상단(0번 슬롯)에 확정 등장하는 증강 반환
  */
 function getPriorityTopAugment(pokemon) {
   if (!pokemon) return null;
-  const abilName = pokemon.abil?.name || pokemon.abil;
   const itemName = pokemon.item?.name || pokemon.item;
 
-  // 1. 레지기가스의 특성이 슬로스타트일 때 -> 패스트스타트 (영구 버프)
-  if ((pokemon.dexNo === "0486" || pokemon.name?.includes("레지기가스")) && abilName === "슬로스타트" && !pokemon.hasAugment?.("fastStarter")) {
-    return AUGMENT_LIST.find((a) => a.id === "fastStarter") || null;
-  }
-
-  // 2. 플라엣테 또는 단단지의 지닌 물건이 진화의휘석일 때 -> 진화의 휘석 증강
-  const isFloetteOrShuckle =
-    pokemon.dexNo === "0670" ||
-    pokemon.dexNo === "0213" ||
-    pokemon.name?.includes("플라엣테") ||
-    pokemon.name?.includes("단단지");
+  // 플라엣테 또는 단단지의 지닌 물건이 진화의휘석일 때 -> 진화의 휘석 증강
+  const isFloetteOrShuckle = pokemon.dexNo === "0670" || pokemon.dexNo === "0213" || pokemon.name?.includes("플라엣테") || pokemon.name?.includes("단단지");
   if (isFloetteOrShuckle && itemName === "진화의휘석" && !pokemon.hasAugment?.("eviolite")) {
     return AUGMENT_LIST.find((a) => a.id === "eviolite") || null;
   }
@@ -271,7 +250,6 @@ export function rollAugments(pokemon, count = 3, battle = null) {
 
   return selected;
 }
-
 
 /**
  * 팀 내 포켓몬별로 서로 다른 3개의 증강을 가중치 기반으로 추첨합니다.

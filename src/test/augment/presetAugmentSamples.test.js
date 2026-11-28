@@ -1,6 +1,8 @@
 import sampleList from "../../entity/Pokemon/pokemonSampleList";
+import PokemonData from "../../entity/Pokemon/PokemonData";
+import { getSkillListForPokemon } from "../../entity/Skill/PokemonSkillList";
 import { useBattleStore } from "../../store/battleStore";
-import { AUGMENT_LIST, getAugmentDesc, isNormalAugment } from "../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, deleted_augment, getAugmentDesc, isNormalAugment } from "../../entity/Augment/AugmentData";
 
 const createMockQueue = () => {
   const entries = [];
@@ -14,7 +16,16 @@ const createMockQueue = () => {
 };
 
 test("presetAugments are configured on the specified mayhem-exclusive samples only", () => {
-  expect(sampleList.getDataBySampleName("레지기가스").presetAugments).toEqual(["fastStarter"]);
+  expect(sampleList.getDataBySampleName("레지기가스").presetAugments).toEqual([]);
+  expect(sampleList.getDataBySampleName("레지기가스").abil.name).toBe("패스트스타트");
+  expect(PokemonData.getPokemonDataByUniqueKey("0486").abilList).toEqual(["패스트스타트", "슬로스타트"]);
+  expect(AUGMENT_LIST.some((a) => a.id === "legendaryTitan" || a.id === "fastStarter")).toBe(false);
+  expect(deleted_augment.map((a) => a.id)).toEqual(["legendaryTitan", "fastStarter"]);
+  const regigigasSkills = getSkillListForPokemon("0486").map((s) => s.name);
+  expect(regigigasSkills).toContain("묵사발");
+  expect(regigigasSkills).toContain("하드프레스");
+  expect(regigigasSkills).toContain("탁쳐서떨구기");
+
   expect(sampleList.getDataBySampleName("켄타로스 (1세대)").presetAugments).toEqual([
     "specialSwordAndShield",
     "lostTechnologyBlizzard",
@@ -48,8 +59,7 @@ test("initBattleRound applies preset augments and synergies when mayhemMode is t
 
   const battle = useBattleStore.getState().battleLive;
 
-  // 레지기가스: 패스트스타트 (버프) -> 특성 변경 & 일반 증강 0개이므로 시작 증강 선택창 유지
-  expect(battle.player.hasAugment("fastStarter")).toBe(true);
+  // 레지기가스: 샘플 기본 특성이 패스트스타트이며 일반 증강 슬롯은 비어 있음
   expect(battle.player.abil.name).toBe("패스트스타트");
   expect((battle.player.augments || []).filter((a) => isNormalAugment(a))).toHaveLength(0);
   expect(queue.entries.some((e) => e.id === "bs_start_augment")).toBe(true);
