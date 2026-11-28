@@ -199,6 +199,17 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
       logText += " * 1.1 (인생의 동반자)";
     }
 
+    // 어둠의 자식들: 모든 능력치 1.2배 상승, 날씨가 쾌청 상태일 경우 절반으로 감소
+    if (augId === "childrenOfDarkness") {
+      if (battle?.isSunny) {
+        val = Math.round(val * 0.5);
+        logText += " * 0.5 (어둠의 자식들-쾌청)";
+      } else {
+        val = Math.round(val * 1.2);
+        logText += " * 1.2 (어둠의 자식들)";
+      }
+    }
+
     if (augId === "revolution" && STAT_KEYS.includes(statKey)) {
       const result = aug?.revolutionResult ?? pokemon?.revolutionResult;
       const multiplier = result === "success" ? 1.5 : result === "failure" ? 0.7 : null;

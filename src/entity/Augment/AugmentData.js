@@ -20,7 +20,7 @@ export const getReplacementAugmentWeight = (pokemon) => {
 };
 
 // 포켓몬 교체 증강
-export const REPLACEMENT_AUGMENT_IDS = ["rouletteWheel", "scout", "marriedPokemon", "magikarpJump", "blackNight", "sacrificeGod", "threeBears", "evioliteShuckle", "ninjaAppeared", "geniusOfTransformation"];
+export const REPLACEMENT_AUGMENT_IDS = ["rouletteWheel", "scout", "marriedPokemon", "magikarpJump", "blackNight", "sacrificeGod", "threeBears", "ninjaAppeared", "geniusOfTransformation"];
 
 export const isReplacementAugment = (augmentOrId) => {
   const id = typeof augmentOrId === "string" ? augmentOrId : augmentOrId?.id;
@@ -278,6 +278,15 @@ export const AUGMENT_LIST = [
     weight: 100,
     isEligible: (pokemon) => hasAttackSkill(pokemon),
     // skillCheck.js, damageCalculate.js에 구현
+  },
+  {
+    id: "childrenOfDarkness",
+    name: "어둠의 자식들",
+    desc: "모든 능력치가 1.2배 상승합니다.\n날씨가 쾌청상태일 경우 모든 능력치가 절반으로 감소합니다.",
+    cost: 1,
+    weight: 100,
+    isEligible: (pokemon) => !["가뭄", "진홍빛고동", "끝의대지", "엽록소", "선파워", "선가드", "리프가드", "수확", "플라워기프트", "고대활성"].some((abil) => hasSomeAbil(pokemon, abil)),
+    // getStat.js에 구현
   },
   {
     id: "sunBreathing",
@@ -2259,34 +2268,6 @@ export const AUGMENT_LIST = [
   },
 
   // 특정 포켓몬 전용 증강 =============================================================================
-  {
-    id: "evioliteShuckle",
-    name: "휘석 단단지",
-    desc: "현재 포켓몬을 단단지와 교체합니다.\n진화의 휘석 증강을 추가로 획득합니다.",
-    screenText: function (target, prevPokeName) {
-      const fromName = prevPokeName || "포켓몬";
-      return josa(`[증강] ${fromName}#{이} 단단지로 교체되었다!`);
-    },
-    logModalText: function (target, prevPokeName) {
-      const fromName = prevPokeName || "포켓몬";
-      return josa(`${fromName}#{이} 단단지로 교체되었다!`);
-    },
-    cost: "-",
-    weight: (pokemon) => getReplacementAugmentWeight(pokemon),
-    shiftUp: true,
-    imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
-    isEligible: (pokemon, battle, team) => Boolean(pokemon?.isFirst) && isHpAtLeast(pokemon, 0.5) && !hasPokemonOnTeam(team, "0213"),
-    onApply: function (pokemon, battle, options) {
-      const newPoke = replacePokemon(pokemon, "단단지", battle, { resetAugments: true });
-      if (newPoke) {
-        const evioliteAug = AUGMENT_LIST.find((a) => a.id === "eviolite");
-        if (evioliteAug) {
-          const grantOptions = { ...options, replaceSlot: undefined };
-          newPoke.applyAugment(evioliteAug, battle, grantOptions);
-        }
-      }
-    },
-  },
   // =================================================================================================
   {
     id: "ninjaAppeared",
@@ -3699,7 +3680,7 @@ const MUTUALLY_EXCLUSIVE_AUGMENT_GROUPS = [
   ["revivePiece", "maxRevive"],
 
   // 2. 포켓몬 교체/변환 증강: 동시에 2개 이상 나오지 않음
-  ["marriedPokemon", "rouletteWheel", "scout", "magikarpJump", "blackNight", "sacrificeGod", "threeBears", "evioliteShuckle", "ninjaAppeared", "geniusOfTransformation"],
+  ["marriedPokemon", "rouletteWheel", "scout", "magikarpJump", "blackNight", "sacrificeGod", "threeBears", "ninjaAppeared", "geniusOfTransformation"],
 
   // 3. 능력치 전환 증강: 동시에 2개 이상 나오지 않음
   ["swordAndShield", "specialSwordAndShield", "ksante", "hhgghgg"],
@@ -4217,6 +4198,9 @@ function hasSomeAbil(pokemon, abilName) {
   if (pokemon.abil.name === abilName) return true;
   if (pokemon.originalAbil.name === abilName) return true;
   if (pokemon.megaData?.abil === abilName) return true;
+  if (pokemon?.abil?.name === abilName) return true;
+  if (pokemon?.originalAbil?.name === abilName) return true;
+  if (pokemon?.megaData?.abil === abilName) return true;
 
   return false;
 }
@@ -4531,6 +4515,34 @@ export const deleted_augment = [
       const picked = options?.selectedSampleName || candidateNames[Math.floor(Math.random() * candidateNames.length)];
       const newPoke = replacePokemon(pokemon, picked, battle, { resetAugments: true });
       if (newPoke && (picked === "휘석 플라엣테" || options?.grantEviolite)) {
+        const evioliteAug = AUGMENT_LIST.find((a) => a.id === "eviolite");
+        if (evioliteAug) {
+          const grantOptions = { ...options, replaceSlot: undefined };
+          newPoke.applyAugment(evioliteAug, battle, grantOptions);
+        }
+      }
+    },
+  },
+  {
+    id: "evioliteShuckle",
+    name: "휘석 단단지",
+    desc: "현재 포켓몬을 단단지와 교체합니다.\n진화의 휘석 증강을 추가로 획득합니다.",
+    screenText: function (target, prevPokeName) {
+      const fromName = prevPokeName || "포켓몬";
+      return josa(`[증강] ${fromName}#{이} 단단지로 교체되었다!`);
+    },
+    logModalText: function (target, prevPokeName) {
+      const fromName = prevPokeName || "포켓몬";
+      return josa(`${fromName}#{이} 단단지로 교체되었다!`);
+    },
+    cost: "-",
+    weight: (pokemon) => getReplacementAugmentWeight(pokemon),
+    shiftUp: true,
+    imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
+    isEligible: (pokemon, battle, team) => Boolean(pokemon?.isFirst) && isHpAtLeast(pokemon, 0.5) && !hasPokemonOnTeam(team, "0213"),
+    onApply: function (pokemon, battle, options) {
+      const newPoke = replacePokemon(pokemon, "단단지", battle, { resetAugments: true });
+      if (newPoke) {
         const evioliteAug = AUGMENT_LIST.find((a) => a.id === "eviolite");
         if (evioliteAug) {
           const grantOptions = { ...options, replaceSlot: undefined };

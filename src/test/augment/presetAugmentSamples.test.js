@@ -20,8 +20,8 @@ test("presetAugments are configured on the specified mayhem-exclusive samples on
   expect(sampleList.getDataBySampleName("레지기가스").presetAugments).toEqual([]);
   expect(sampleList.getDataBySampleName("레지기가스").abil.name).toBe("패스트스타트");
   expect(PokemonData.getPokemonDataByUniqueKey("0486").abilList).toEqual(["패스트스타트", "슬로스타트"]);
-  expect(AUGMENT_LIST.some((a) => ["legendaryTitan", "fastStarter", "soaring", "klinklangGear", "mewtwoStrikesBack", "veteranPrivilege", "threeThousandYears"].includes(a.id))).toBe(false);
-  expect(deleted_augment.map((a) => a.id)).toEqual(["legendaryTitan", "fastStarter", "soaring", "klinklangGear", "mewtwoStrikesBack", "veteranPrivilege", "threeThousandYears"]);
+  expect(AUGMENT_LIST.some((a) => ["legendaryTitan", "fastStarter", "soaring", "klinklangGear", "mewtwoStrikesBack", "veteranPrivilege", "threeThousandYears", "evioliteShuckle"].includes(a.id))).toBe(false);
+  expect(deleted_augment.map((a) => a.id)).toEqual(["legendaryTitan", "fastStarter", "soaring", "klinklangGear", "mewtwoStrikesBack", "veteranPrivilege", "threeThousandYears", "evioliteShuckle"]);
   const regigigasSkills = getSkillListForPokemon("0486").map((s) => s.name);
   expect(regigigasSkills).toContain("묵사발");
   expect(regigigasSkills).toContain("하드프레스");
@@ -39,7 +39,7 @@ test("presetAugments are configured on the specified mayhem-exclusive samples on
   ]);
   expect(sampleList.getDataBySampleName("휘석 플라엣테").presetAugments).toEqual(["eviolite"]);
   expect(sampleList.getDataBySampleName("휘석 단단지").presetAugments).toEqual(["eviolite"]);
-  expect(sampleList.getDataBySampleName("절각참 (7세대)").presetAugments).toEqual(["eviolite"]);
+  expect(sampleList.getDataBySampleName("절각참 (6세대)").presetAugments).toEqual(["eviolite"]);
 
   expect(sampleList.getDataBySampleName("이븐곰").presetAugments).toEqual([]);
   expect(sampleList.getDataBySampleName("에이스번").presetAugments).toEqual([]);
@@ -112,8 +112,8 @@ test("Tauros augment descriptions evaluate without hasAugmentOnTeam error and Bi
   const queue = createMockQueue();
   useBattleStore.getState().initBattleRound({
     locationState: {
-      team1: ["절각참 (7세대)", "에이스번", "팬텀"],
-      team2: ["럭키", "윈디", "파르셀"],
+      team1: ["절각참 (6세대)", "에이스번", "팬텀"],
+      team2: ["에이스번", "팬텀", "럭키"],
       mayhemMode: true,
     },
     gameOption: { difficulty: "normal", teamOption: "자율", mayhemMode: true },
