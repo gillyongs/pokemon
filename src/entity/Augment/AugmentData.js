@@ -303,6 +303,14 @@ export const AUGMENT_LIST = [
     // damageCalculate.js, battleStart.js에 구현
   },
   {
+    id: "annoyingDog",
+    name: "짜증나는 개",
+    desc: "화면에 짜증나는 개가 나타납니다.\n딱히 특별한 효과는 없습니다.",
+    cost: 10,
+    weight: 100,
+    // BattleScreen.js에 구현
+  },
+  {
     id: "sunBreathing",
     name: "태양의 호흡",
     desc: "상대에게 중첩하여 화상을 걸 수 있습니다.\n화상은 중첩될수록 데미지가 강해지며\n추가로 적에게 치유 감소 효과를 부여합니다.",

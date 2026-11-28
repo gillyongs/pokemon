@@ -17,6 +17,7 @@ import PokemonInfo from "../component/battleScreen/top/PokemonInfo";
 import PokemonImage from "../component/battleScreen/top/PokemonImage";
 import ItemImage from "../component/battleScreen/top/ItemImage";
 import TriggerBanner from "../component/battleScreen/top/TriggerBanner";
+import AnnoyingDogWalker from "../component/battleScreen/top/AnnoyingDogWalker";
 import BottomSectionSkill from "../component/battleScreen/bottom/skill/Bottom-Skill";
 import BottomSectionSwitch from "../component/battleScreen/bottom/switch/Bottom-Switch";
 import BottomSectionInfo from "../component/battleScreen/bottom/info/Bottom-Info";
@@ -165,6 +166,7 @@ const Battle = () => {
 
   const activeBattle = battleLive || battle;
   const activeTriggerBanner = queueObject.queue?.[0]?.text === text ? queueObject.queue?.[0]?.triggerBanner || null : null;
+  const hasAnnoyingDog = [activeBattle?.player, activeBattle?.playerBench1, activeBattle?.playerBench2].some((p) => p?.hasAugment?.("annoyingDog"));
 
   return (
     <>
@@ -224,6 +226,7 @@ const Battle = () => {
           </IMAGE>
           <PokemonInfo battle={battle} type="npc" />
           <PokemonInfo battle={battle} type="plr" />
+          {hasAnnoyingDog && <AnnoyingDogWalker />}
           <TriggerBanner banner={activeTriggerBanner} />
         </TOP>
         <BOTTOM>
