@@ -310,6 +310,9 @@ export const getSkillFailResult = (battle, atk, skill, options = {}) => {
   if (skillObj.name === "희망사항" && battle.field?.[atkSide]?.noClean?.wish !== null) {
     return { text: "하지만 실패했다!", code: "field_wish_fail" };
   }
+  if (skillObj.name === "전자부유" && Number(atkPokemon.tempStatus?.magnetRise || 0) > 0) {
+    return { text: "하지만 실패했다!", code: "eff_magnet_rise_fail" };
+  }
 
   // 14. 도발 / 씨뿌리기 / 하품 / 상태이상 변화기 / 트릭 / 물붓기
   if (skillObj.name === "도발") {

@@ -3,6 +3,8 @@ import { random } from "../../util/randomCheck";
 function skillRequirementSearch(name) {
   // 특수 성공조건이 있는 기술들 (기습, 카운터, 방어, 만나자마자, 폴터가이스트)
   // 해당 기술들은 실패해도 리베로/변환자재가 발동되지 않는다
+  // 기본적인 기술 실패 로직은 skillFailCheck에서 처리하는게 디폴트이며
+  // 사용자의 별도 언급이 있을 때만 skillRequirement에 작성한다.
   const functions = {
     기습: (battle, enqueue) => {
       if (battle.turn.atk !== battle.turn.fastActUser) {

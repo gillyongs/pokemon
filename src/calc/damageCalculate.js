@@ -947,6 +947,34 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage2 += " * 1.4 (레투다 피격)";
   }
 
+  // [증강] 땅따먹기: 땅타입 무효 수단당 피격 데미지 20% 감소 + 비행 테라스탈 시 20% 추가 감소
+
+  if (defensePokemon.hasAugment?.("landClaim")) {
+    let groundNullifyCount = 0;
+    if ((defensePokemon.type1 === "비행" || defensePokemon.type2 === "비행") && !defensePokemon.turn?.roost) {
+      groundNullifyCount++;
+    }
+    if (defAbil === "부유" && noTggAtk) {
+      groundNullifyCount++;
+    }
+    if (Number(defensePokemon.tempStatus?.magnetRise || 0) > 0) {
+      groundNullifyCount++;
+    }
+    if (defensePokemon.item === "풍선") {
+      groundNullifyCount++;
+    }
+    if (defensePokemon.isTera && defensePokemon.teraType === "비행") {
+      groundNullifyCount++;
+    }
+
+    let landClaimReduction = Math.min(100, groundNullifyCount * 20);
+    if (landClaimReduction > 0) {
+      const mult = Number((1 - landClaimReduction / 100).toFixed(2));
+      damage *= mult;
+      attackPokemon.log.damage2 += ` * ${mult} (땅따먹기 -${landClaimReduction}%)`;
+    }
+  }
+
   // 랜덤값 ======================================================================================================
 
   let randomNum = getRandomNumber(); // 랜덤값
@@ -954,7 +982,7 @@ export const damageCalculate = (battle, num, ai) => {
   damage = (damage * randomNum) / 100;
   attackPokemon.log.damage2 += " * " + randomNum + "(랜덤값) / 100 = " + Math.floor(damage);
 
-  let finalDamage = Math.floor(damage);
+  let finalDamage = Math.max(Math.floor(damage), 1);
 
   // [증강] 몰락한 왕의 검: 적의 현재 체력의 15% 만큼 추가 데미지
   const hasBotRK = attackPokemon?.hasAugment?.("bladeOfTheRuinedKing");
