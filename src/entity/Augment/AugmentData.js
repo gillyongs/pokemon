@@ -402,8 +402,8 @@ export const AUGMENT_LIST = [
   {
     id: "restAndStrike",
     name: "쉬었다 때리기",
-    desc: "이번 턴 상대를 공격하지 않았을 경우 다음 턴 공격의 데미지가 1.5배가 됩니다.",
-    cost: 1,
+    desc: "이번 턴 상대를 공격하지 않았을 경우 다음 턴 공격의 데미지가 2배가 됩니다.",
+    cost: 3,
     weight: 100,
     // damageCalculate.js, turnEnd.js에 구현
   },
@@ -411,7 +411,7 @@ export const AUGMENT_LIST = [
     id: "doubleUpChance",
     name: "더블 업 찬스!",
     desc: "기술이 빗나가거나 방어에 막혔을 경우 다시 한번 공격을 실행합니다.\n해당 공격의 데미지는 2배가 됩니다.",
-    cost: 3,
+    cost: 0,
     weight: 100,
     isEligible: (pokemon) => hasAttackSkill(pokemon),
     // skillCheck.js, damageCalculate.js에 구현
@@ -419,8 +419,8 @@ export const AUGMENT_LIST = [
   {
     id: "childrenOfDarkness",
     name: "어둠의 자식들",
-    desc: "모든 능력치가 1.2배 상승합니다.\n날씨가 쾌청상태일 경우 모든 능력치가 절반으로 감소합니다.",
-    cost: 1,
+    desc: "모든 능력치가 1.5배 상승합니다.\n날씨가 쾌청상태일 경우 모든 능력치가 절반으로 감소합니다.",
+    cost: 3,
     weight: 100,
     isEligible: (pokemon) => !["가뭄", "진홍빛고동", "끝의대지", "엽록소", "선파워", "선가드", "리프가드", "수확", "플라워기프트", "고대활성"].some((abil) => hasSomeAbil(pokemon, abil)),
     // getStat.js에 구현
@@ -429,7 +429,7 @@ export const AUGMENT_LIST = [
     id: "strongestAttackFirst",
     name: "왜 다들 처음부터 강한 공격을 하지 않는지 모르겠다니까.",
     desc: "매 배틀의 첫번째 턴에 사용하는 기술의 데미지가 2배가 됩니다.",
-    cost: 5,
+    cost: 3,
     weight: 100,
     shortName: "와! 샌즈!",
     isEligible: (pokemon, battle, team, options) => {
@@ -481,7 +481,7 @@ export const AUGMENT_LIST = [
     id: "easyToDodge",
     name: "잘 보고 피하면 쉬움",
     desc: "적의 공격을 30% 확률로 회피합니다.",
-    cost: 3,
+    cost: 1,
     weight: 100,
     // skillCheck.js에 구현
   },
@@ -489,7 +489,7 @@ export const AUGMENT_LIST = [
     id: "easyToBlock",
     name: "잘 보고 막으면 쉬움",
     desc: "적의 공격을 30% 확률로 막습니다.",
-    cost: 3,
+    cost: 1,
     weight: 100,
     // skillCheck.js에 구현
   },
@@ -506,7 +506,7 @@ export const AUGMENT_LIST = [
     id: "sunBreathing",
     name: "태양의 호흡",
     desc: "상대에게 중첩하여 화상을 걸 수 있습니다.\n화상은 중첩될수록 데미지가 강해지며\n추가로 적에게 치유 감소 효과를 부여합니다.",
-    cost: 2,
+    cost: 1,
     weight: 100,
     isEligible: (pokemon) => canInflictBurn(pokemon),
     // ailment.js, turnEnd.js, PokemonRecover.js에 구현
@@ -531,8 +531,8 @@ export const AUGMENT_LIST = [
   {
     id: "aThousandBlazingSuns",
     name: "타오르는 천 개의 태양",
-    desc: "매 턴 필드 위 모든 포켓몬에게 화상을 입힙니다. 화상 상태인 상대에게 입히는 데미지가 1.5배로 증가합니다.",
-    cost: 3,
+    desc: "매 턴 필드 위 모든 포켓몬에게 화상을 입힙니다. 화상 상태인 상대에게 입히는 데미지가 2배로 증가합니다.",
+    cost: 2,
     weight: 100,
     // damageCalculate.js, turnEnd.js에 구현
   },
@@ -540,7 +540,7 @@ export const AUGMENT_LIST = [
     id: "sunfireCape",
     name: "태양불꽃망토",
     desc: "피격 시 30% 확률로 적에게 화상을 입힙니다. 불꽃타입 포켓몬일 경우 방어와 특수방어가 추가로 70 증가합니다.",
-    cost: 2,
+    cost: 1,
     weight: 100,
     // getStat.js, onHit.js에 구현
   },
@@ -548,7 +548,7 @@ export const AUGMENT_LIST = [
     id: "flamingKatana",
     name: "화염의 카타나",
     desc: `공격: +65 특공: +40 스피드: +17\n공격 시 50% 확률로 상대 또는 자신이 화상을 입습니다.`,
-    cost: 2,
+    cost: 1,
     weight: 100,
     // getStat.js, SkillEffect.js에 구현
   },
@@ -556,7 +556,7 @@ export const AUGMENT_LIST = [
     id: "salamandra",
     name: "사라만도라",
     desc: "공격 시 30% 확률로 적에게 화상을 입힙니다. 불꽃타입 포켓몬일 경우 공격과 특수공격이 추가로 70 증가합니다.",
-    cost: 2,
+    cost: 1,
     weight: 100,
     // getStat.js, SkillEffect.js에 구현
   },
@@ -564,7 +564,7 @@ export const AUGMENT_LIST = [
     id: "brionac",
     name: "빙룡창 브류나크",
     desc: "공격 시 15% 확률로 적을 얼립니다. 얼음 또는 드래곤 타입 포켓몬일 경우 공격과 특수공격이 추가로 70 증가합니다.",
-    cost: 3,
+    cost: 1,
     weight: 100,
     // getStat.js, SkillEffect.js에 구현
   },
@@ -572,7 +572,7 @@ export const AUGMENT_LIST = [
     id: "gungnir",
     name: "빙룡창 궁니르",
     desc: "공격 시 50% 확률로 상대 또는 자신이 얼어붙습니다.",
-    cost: 3,
+    cost: 1,
     weight: 100,
     // SkillEffect.js에 구현
   },
@@ -580,7 +580,7 @@ export const AUGMENT_LIST = [
     id: "trishula",
     name: "빙룡창 트리슈라",
     desc: "공격 시 적에게 서리를 쌓아 스피드를 15% 감소시킵니다. 서리가 3번 쌓이면 얼어붙습니다.",
-    cost: 3,
+    cost: 1,
     weight: 100,
     // PokemonInstance.js, speedCheck.js, SkillEffect.js에 구현
   },
@@ -588,7 +588,7 @@ export const AUGMENT_LIST = [
     id: "giantSoldierOfStone",
     name: "암석거인",
     desc: "모든 아군 바위, 땅타입 포켓몬의 방어와 특수방어가 200 증가합니다.",
-    cost: 7,
+    cost: 5,
     weight: (pokemon, battle) => getTypeDefenseAugmentWeight(pokemon, battle, ["바위", "땅"]),
     isEligible: (pokemon, battle, team) => {
       return !pokemon?.hasAugmentOnTeam?.("giantSoldierOfStone", team || battle);
@@ -606,7 +606,7 @@ export const AUGMENT_LIST = [
     id: "waterOmotics",
     name: "물의 조종자",
     desc: "모든 아군 물, 얼음타입 포켓몬의 방어와 특수방어가 200 증가합니다.",
-    cost: 7,
+    cost: 5,
     weight: (pokemon, battle) => getTypeDefenseAugmentWeight(pokemon, battle, ["물", "얼음"]),
     isEligible: (pokemon, battle, team) => {
       return !pokemon?.hasAugmentOnTeam?.("waterOmotics", team || battle);
@@ -624,7 +624,7 @@ export const AUGMENT_LIST = [
     id: "holyElfBlessing",
     name: "홀리엘프의 축복",
     desc: "해당 포켓몬의 방어와 특수방어가 200 증가합니다.",
-    cost: 5,
+    cost: 3,
     weight: 100,
     isEligible: (pokemon, battle, team) => {
       return !pokemon?.hasAugmentOnTeam?.("holyElfBlessing", team || battle);
@@ -653,7 +653,7 @@ export const AUGMENT_LIST = [
     id: "fatalStrike",
     name: "치명적인 일격",
     desc: "사용한 기술이 급소에 맞았을 경우, 해당 기술은 계속 급소에 적중합니다.",
-    cost: 1,
+    cost: 0,
     weight: 100,
     isEligible: (pokemon) => hasAttackSkill(pokemon),
     // skillUse.js 및 damageCalculate.js에 구현
@@ -661,8 +661,8 @@ export const AUGMENT_LIST = [
   {
     id: "focusOne",
     name: "한놈만",
-    desc: "맨 처음 공격한 상대에게 1.5배의 데미지를 입힙니다. 그 외에 상대에겐 0.8배의 데미지를 입힙니다.",
-    cost: 1,
+    desc: "맨 처음 공격한 상대에게 2배의 데미지를 입힙니다. 그 외에 상대에겐 0.8배의 데미지를 입힙니다.",
+    cost: 3,
     weight: 100,
     isEligible: (pokemon) => hasAttackSkill(pokemon),
     statusModalText: function (pokemon) {
@@ -746,7 +746,7 @@ export const AUGMENT_LIST = [
     id: "noUnfairMiss",
     name: "억까 방지",
     desc: "명중률이 80% 이상인 기술이 절대 빗나가지 않습니다.",
-    cost: 1,
+    cost: 0,
     weight: 100,
     //명중률이 80~99인 기술이 존재할 때만 등장
     isEligible: (pokemon) => getPokemonSkills(pokemon).some((sk) => typeof sk?.accur === "number" && sk.accur >= 80 && sk.accur <= 99),
@@ -756,7 +756,7 @@ export const AUGMENT_LIST = [
     id: "mandoocornEndure",
     name: "슬프게 하지 않게 하려고 버텼다!",
     desc: "기절할 공격을 받을 때 30% 확률로 HP 1로 버팁니다.",
-    cost: 2,
+    cost: 1,
     weight: 100,
     // damege.js의 attackDamage에 구현
   },
@@ -764,7 +764,7 @@ export const AUGMENT_LIST = [
     id: "butItRefused",
     name: "하지만 버텨냈다.",
     desc: "기절할 공격을 받을 때 한번 HP 1로 버팁니다. 해당 턴 무슨 일이 있어도 기절하지 않습니다.",
-    cost: 3,
+    cost: 1,
     weight: 100,
     isEligible: (pokemon) => (pokemon?.item?.name || pokemon?.item) !== "기합의띠",
     // damage.js, PokemonGetDamage.js에 구현
@@ -773,7 +773,7 @@ export const AUGMENT_LIST = [
     id: "nothingHappened",
     name: "아무일도 없었다...!",
     desc: "기절할 데미지를 받을 때 한번 HP 1로 버팁니다.",
-    cost: 2,
+    cost: 1,
     weight: 100,
     // PokemonGetDamage.js에 구현
   },
@@ -838,7 +838,7 @@ export const AUGMENT_LIST = [
     id: "letsExplodeTogether",
     name: "함께 폭사하자",
     desc: "상대의 공격으로 기절했을 때, 공격받기 전 남은 HP만큼 상대에게 데미지를 줍니다",
-    cost: 2,
+    cost: 1,
     weight: 100,
     isEligible: (pokemon) => !hasSomeAbil(pokemon, "내용물분출") && !hasSomeItem(pokemon, "기합의띠"),
     // damage.js에 구현
@@ -846,8 +846,8 @@ export const AUGMENT_LIST = [
   {
     id: "choiceAndFocus",
     name: "선택과 집중",
-    desc: "선택한 공격기의 위력이 1.5배가 됩니다.\n다른 기술의 위력은 0.5배로 감소합니다.",
-    cost: 2,
+    desc: "선택한 공격기의 위력이 2배가 됩니다.\n다른 기술의 위력은 0.5배로 감소합니다.",
+    cost: 3,
     weight: 100,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("choiceAndFocus") && hasAttackSkill(pokemon),
     screenText: function (target, prevPokeName, options) {
@@ -860,7 +860,7 @@ export const AUGMENT_LIST = [
     },
     statusModalText: function (pokemon, battle, options) {
       const skillName = options?.chosenSkillName || this?.chosenSkillName || pokemon?.choiceAndFocusSkillName;
-      return skillName ? `${skillName}의 위력이 증가하였습니다.\n다른 기술의 위력은 0.5배로 감소합니다.` : "선택한 공격기의 위력이 1.5배가 됩니다.\n다른 기술의 위력은 0.5배로 감소합니다.";
+      return skillName ? `${skillName}의 위력이 증가하였습니다.\n다른 기술의 위력은 0.5배로 감소합니다.` : "선택한 공격기의 위력이 2배가 됩니다.\n다른 기술의 위력은 0.5배로 감소합니다.";
     },
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
@@ -888,15 +888,15 @@ export const AUGMENT_LIST = [
   {
     id: "zeroSumGame",
     name: "제로섬게임",
-    desc: "랜덤한 기술 하나의 위력이 1.5배가 됩니다.\n다른 기술 하나의 위력이 0.5배가 됩니다.",
-    cost: 1,
+    desc: "랜덤한 기술 하나의 위력이 2배가 됩니다.\n다른 기술 하나의 위력이 0.5배가 됩니다.",
+    cost: 0,
     weight: 100,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("zeroSumGame") && getAttackSkills(pokemon).length >= 2,
     screenText: function (target, prevPokeName, options) {
       const buff = options?.zeroSumBuffSkillName || this?.zeroSumBuffSkillName || target?.zeroSumBuffSkillName;
       const nerf = options?.zeroSumNerfSkillName || this?.zeroSumNerfSkillName || target?.zeroSumNerfSkillName;
       if (buff && nerf) {
-        return `[증강] ${buff}의 위력이 1.5배, ${nerf}의 위력이 0.5배가 되었다!`;
+        return `[증강] ${buff}의 위력이 2배, ${nerf}의 위력이 0.5배가 되었다!`;
       }
       return "[증강] 제로섬게임의 효과가 적용되었다!";
     },
@@ -904,17 +904,17 @@ export const AUGMENT_LIST = [
       const buff = options?.zeroSumBuffSkillName || this?.zeroSumBuffSkillName || target?.zeroSumBuffSkillName;
       const nerf = options?.zeroSumNerfSkillName || this?.zeroSumNerfSkillName || target?.zeroSumNerfSkillName;
       if (buff && nerf) {
-        return `${buff}의 위력이 1.5배, ${nerf}의 위력이 0.5배가 되었다!`;
+        return `${buff}의 위력이 2배, ${nerf}의 위력이 0.5배가 되었다!`;
       }
-      return "랜덤한 기술 하나의 위력이 1.5배, 다른 기술 하나의 위력이 0.5배가 되었다!";
+      return "랜덤한 기술 하나의 위력이 2배, 다른 기술 하나의 위력이 0.5배가 되었다!";
     },
     statusModalText: function (pokemon, battle, options) {
       const buff = options?.zeroSumBuffSkillName || this?.zeroSumBuffSkillName || pokemon?.zeroSumBuffSkillName;
       const nerf = options?.zeroSumNerfSkillName || this?.zeroSumNerfSkillName || pokemon?.zeroSumNerfSkillName;
       if (buff && nerf) {
-        return `${buff}의 위력이 1.5배가 됩니다.\n${nerf}의 위력은 0.5배로 감소합니다.`;
+        return `${buff}의 위력이 2배가 됩니다.\n${nerf}의 위력은 0.5배로 감소합니다.`;
       }
-      return "랜덤한 기술 하나의 위력이 1.5배가 됩니다.\n다른 기술 하나의 위력이 0.5배가 됩니다.";
+      return "랜덤한 기술 하나의 위력이 2배가 됩니다.\n다른 기술 하나의 위력이 0.5배가 됩니다.";
     },
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
@@ -954,7 +954,7 @@ export const AUGMENT_LIST = [
   {
     id: "limiterRemoval",
     name: "리미터 해제",
-    desc: "해당 포켓몬의 공격과 특공, 스피드가 1.5배가 됩니다. 상대를 공격할 때마다 최대 HP 40%의 피해를 입습니다.",
+    desc: "해당 포켓몬의 공격과 특공, 스피드가 2배가 됩니다. 상대를 공격할 때마다 최대 HP 40%의 피해를 입습니다.",
     cost: 3,
     weight: 100,
     // getStat.js, SkillEffect.js에 구현
@@ -1031,7 +1031,7 @@ export const AUGMENT_LIST = [
     id: "dragonSlayer",
     name: "드래곤 슬레이어",
     desc: "드래곤 타입인 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승합니다.",
-    cost: 1,
+    cost: 0,
     weight: 100,
     isEligible: (pokemon) => {
       const t1 = pokemon?.type1;
@@ -1044,7 +1044,7 @@ export const AUGMENT_LIST = [
     id: "dragonKiller",
     name: "용살자",
     desc: "드래곤 타입인 포켓몬에게 2배 데미지를 입힙니다.",
-    cost: 1,
+    cost: 0,
     weight: 100,
     isEligible: (pokemon) => {
       const t1 = pokemon?.type1;
@@ -1089,7 +1089,7 @@ export const AUGMENT_LIST = [
     id: "believeInMyself",
     name: "나를 믿는 내가 최강이다!",
     desc: "아군의 남은 포켓몬 수가 상대보다 적을 때, 해당 포켓몬의 모든 능력치가 2배로 증가합니다.",
-    cost: 1,
+    cost: 0,
     weight: 100,
     // damageCalculate.js, speedCheck.js에 구현
   },
@@ -1098,7 +1098,7 @@ export const AUGMENT_LIST = [
     id: "unboundChoice",
     name: "구애받지않는",
     desc: "기술 고정 효과를 받지 않습니다.",
-    cost: 2,
+    cost: 1,
     weight: 300,
     isEligible: (pokemon) => Boolean((pokemon?.item && pokemon.item.startsWith("구애")) || pokemon?.abil?.name === "무아지경"),
     onApply: (pokemon) => {
@@ -1111,8 +1111,8 @@ export const AUGMENT_LIST = [
   {
     id: "grandmasChiliOil",
     name: "할머니의 고추기름",
-    desc: "화상을 입힐 확률이 3배 증가합니다.\n추가로 화상 데미지가 3배 증가합니다.",
-    cost: 2,
+    desc: "화상을 입힐 확률이 5배 증가합니다.\n추가로 화상 데미지가 5배 증가합니다.",
+    cost: 3,
     weight: 100,
     // 적에게 화상을 입힐 수 있을때만 등장
     isEligible: (pokemon) => canInflictBurn(pokemon),
@@ -1121,7 +1121,7 @@ export const AUGMENT_LIST = [
     id: "thornmail",
     name: "가시갑옷",
     desc: "적에게 공격을 받을 때 상대방에게 최대 HP의 1/8 데미지를 입힙니다.",
-    cost: 2,
+    cost: 1,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 200 : 30),
     // onHit.js에 구현
   },
@@ -1181,34 +1181,34 @@ export const AUGMENT_LIST = [
     id: "axeOfDespair",
     name: "데몬의 도끼",
     desc: "장착 몬스터의 공격력을 100 올린다.",
-    cost: 3,
+    cost: 1,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
     isEligible: (pokemon) => isPhysicalPokemon(pokemon),
   },
   {
     id: "powerOfKing",
     name: "그 힘이야말로 왕인 까닭이다",
-    desc: "해당 포켓몬의 공격과 특수공격을 최대 200만큼 올립니다. 수치 20당 코스트가 1 증가합니다.",
+    desc: "해당 포켓몬의 공격과 특수공격을 최대 500만큼 올립니다. 수치 50당 코스트가 1 증가합니다.",
     screenText: function (target, prevPokeName, options) {
-      const bonus = Number(options?.kingStatBonus ?? this?.kingStatBonus ?? target?.kingStatBonus ?? 20);
+      const bonus = Number(options?.kingStatBonus ?? this?.kingStatBonus ?? target?.kingStatBonus ?? 50);
       return `[증강] 공격과 특수공격을 ${bonus} 얻었다!`;
     },
     logModalText: function (target, prevPokeName, options) {
-      const bonus = Number(options?.kingStatBonus ?? this?.kingStatBonus ?? target?.kingStatBonus ?? 20);
-      const cost = Number(options?.kingCost ?? this?.cost ?? bonus / 20);
+      const bonus = Number(options?.kingStatBonus ?? this?.kingStatBonus ?? target?.kingStatBonus ?? 50);
+      const cost = Number(options?.kingCost ?? this?.cost ?? bonus / 50);
       return `공격과 특수공격을 ${bonus} 획득하였습니다.`;
     },
     statusModalText: function (pokemon, battle, options) {
-      const bonus = Number(options?.kingStatBonus ?? this?.kingStatBonus ?? pokemon?.kingStatBonus ?? 20);
-      const cost = Number(options?.kingCost ?? this?.cost ?? bonus / 20);
+      const bonus = Number(options?.kingStatBonus ?? this?.kingStatBonus ?? pokemon?.kingStatBonus ?? 50);
+      const cost = Number(options?.kingCost ?? this?.cost ?? bonus / 50);
       return `공격과 특수공격을 ${bonus} 획득하였습니다.`;
     },
     cost: "?",
     weight: 100,
     onApply: function (pokemon, battle, options) {
       if (!pokemon) return;
-      const bonus = Number(options?.kingStatBonus ?? this?.kingStatBonus ?? 20);
-      const cost = Number(options?.kingCost ?? this?.cost ?? bonus / 20);
+      const bonus = Number(options?.kingStatBonus ?? this?.kingStatBonus ?? 50);
+      const cost = Number(options?.kingCost ?? this?.cost ?? bonus / 50);
       this.kingStatBonus = bonus;
       this.cost = cost;
       pokemon.kingStatBonus = bonus;
@@ -1217,18 +1217,18 @@ export const AUGMENT_LIST = [
   {
     id: "revolution",
     name: `실패하면 반역,\n성공하면 혁명 아닙니까!`,
-    desc: `n% 확률로 모든 능력치가 1.5배가 됩니다.\n실패하면 모든 능력치가 0.7배가 됩니다.\n코스트 1당 성공 확률이 10% 증가합니다.`,
+    desc: `n% 확률로 모든 능력치가 2배가 됩니다.\n실패하면 모든 능력치가 0.5배가 됩니다.\n코스트 1당 성공 확률이 10% 증가합니다.`,
     screenText: function (target, prevPokeName, options) {
       const result = options?.revolutionResult ?? this?.revolutionResult ?? "failure";
       return result === "success" ? `[증강] ${target.name}의 모든 능력치가 증가하였다!` : `[증강] ${target.name}의 모든 능력치가 감소하였다...`;
     },
     logModalText: function (target, prevPokeName, options) {
       const result = options?.revolutionResult ?? this?.revolutionResult ?? "failure";
-      return result === "success" ? `모든 능력치가 1.5배 증가하였다!` : `모든 능력치가 0.7배 감소했다...`;
+      return result === "success" ? `모든 능력치가 2배 증가하였다!` : `모든 능력치가 0.5배 감소했다...`;
     },
     statusModalText: function (pokemon, battle, options) {
       const result = options?.revolutionResult ?? this?.revolutionResult ?? "failure";
-      return result === "success" ? `모든 능력치가 1.5배 증가하였습니다.` : `모든 능력치가 0.7배 감소하였습니다.`;
+      return result === "success" ? `모든 능력치가 2배 증가하였습니다.` : `모든 능력치가 0.5배 감소하였습니다.`;
     },
     cost: "?",
     weight: 100,
@@ -1246,7 +1246,7 @@ export const AUGMENT_LIST = [
     id: "sunfireAegis",
     name: "태양불꽃방패",
     desc: "매 턴 내 최대 HP의 10%만큼 상대에게 데미지를 입힙니다.",
-    cost: 2,
+    cost: 1,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 200 : 30),
     // turnEnd.js에 구현
   },
@@ -1254,7 +1254,7 @@ export const AUGMENT_LIST = [
     id: "warmogsArmor",
     name: "워모그의 갑옷",
     desc: "매 턴 최대 HP의 3%만큼 회복합니다.\n데미지를 입지 않은 경우 2배로 회복합니다.",
-    cost: 2,
+    cost: 1,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 200 : 30),
     // turnEnd.js에 구현
   },
@@ -1557,7 +1557,7 @@ export const AUGMENT_LIST = [
       const chosen = this?.selectedType || pokemon?._nullifyType || pokemon?.augments?.find((a) => a.id === "nullifyGetto")?.selectedType;
       return `${chosen} 타입 무효 효과를 획득하였습니다.`;
     },
-    cost: 2,
+    cost: 1,
     weight: 100,
     onApply: function (pokemon, battle, options) {
       this.selectedType = options?.selectedType;
@@ -1654,7 +1654,7 @@ export const AUGMENT_LIST = [
     screenText: function (target) {
       return `[증강] ${target?.name}의 기본 특성과 메가진화 특성이 뒤바뀌었다!`;
     },
-    cost: 1,
+    cost: 0,
     weight: 300,
     // 선파워 리자몽Y와 예리함 엘레이드
     isEligible: (pokemon) => {
@@ -1977,7 +1977,7 @@ export const AUGMENT_LIST = [
       }
       return this.desc;
     },
-    cost: 1,
+    cost: 0,
     weight: (pokemon) => (isSpecialPokemon(pokemon) ? 100 : 50),
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
@@ -2025,7 +2025,7 @@ export const AUGMENT_LIST = [
       }
       return this.desc;
     },
-    cost: 1,
+    cost: 0,
     weight: 100,
     isEligible: (pokemon) => !hasSkill(pokemon, "생츄어리"),
     onApply: function (pokemon, battle, options) {
@@ -2669,7 +2669,7 @@ export const AUGMENT_LIST = [
       const skillName = options?.nimbleSkillName || this?.nimbleSkillName || pokemon?.nimbleSkillName;
       return skillName ? `${skillName}의 우선도가 1 증가했습니다.` : "랜덤한 기술 하나의 우선도가 1 증가합니다.";
     },
-    cost: 4,
+    cost: 3,
     weight: 100,
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
@@ -2709,7 +2709,7 @@ export const AUGMENT_LIST = [
   {
     id: "rampagingPower",
     name: "폭주하는 힘",
-    desc: "적을 쓰러뜨렸을 경우 다음 턴까지 모든 능력치가 1.5배 증가합니다.",
+    desc: "적을 쓰러뜨렸을 경우 다음 턴까지 모든 능력치가 2배 증가합니다.",
     cost: 1,
     weight: 100,
   },
@@ -2717,14 +2717,14 @@ export const AUGMENT_LIST = [
     id: "armorBreak",
     name: "방어구 부수기",
     desc: "적을 공격하여 데미지를 줄때마다 적의 방어와 특수방어를 5% 깎습니다.\n최대 15번 중첩됩니다.",
-    cost: 1,
+    cost: 0,
     weight: 100,
   },
   {
     id: "powerStrike",
     name: "파워 스트라이크",
     desc: "공격 후 적에게 입힌 데미지의 10%에 해당하는 추가 고정 데미지를 입힙니다.",
-    cost: 2,
+    cost: 1,
     weight: 100,
   },
   {
@@ -2809,7 +2809,7 @@ export const AUGMENT_LIST = [
     id: "readyToDie",
     name: "레디 투 다이",
     desc: "해당 포켓몬을 향한 모든 기술이 필중이 됩니다. 피격 데미지가 40% 증가하지만 공격 데미지가 2배로 증가합니다.",
-    cost: 3,
+    cost: 0,
     weight: 100,
   },
   {

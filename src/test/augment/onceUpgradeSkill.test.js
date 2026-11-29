@@ -33,7 +33,7 @@ test("once-upgrade augments (tigerSlash, dragonSnivel) share common builder and 
   expect(p.skill[1].name).toBe("초절맹호살격난참");
   expect(p.skill[1].type).toBe("격투");
   expect(p.skill[1].stype).toBe("atk");
-  expect(p.skill[1].power).toBe(200);
+  expect(p.skill[1].power).toBe(250);
   expect(p.skill[1].feature.once).toBe(true);
 
   battle.turn.atk = "player";

@@ -506,7 +506,7 @@ function applyStatusDamage(battle, enqueue, user) {
 
     const burnStack = typeof p.ailment.burn === "number" ? Math.min(13, Math.max(1, p.ailment.burn)) : 1;
     const baseBurn = Math.max(1, Math.floor((maxHp * burnStack) / 16));
-    const burnDamage = hasChiliOil ? baseBurn * 3 : baseBurn;
+    const burnDamage = hasChiliOil ? baseBurn * 5 : baseBurn;
     const text = hasChiliOil ? `[증강 할머니의 고추기름] ${p.names("는")} 극심한 화상 데미지를 입었다!` : `${p.names("는")} 화상 데미지를 입었다!`;
 
     const actualBurnDmg = p.getDamage(battle, enqueue, burnDamage, text);

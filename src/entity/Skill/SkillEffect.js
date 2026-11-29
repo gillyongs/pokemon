@@ -283,7 +283,7 @@ function skillEffectSearch(name) {
 
     화상: (battle, enqueue, skillEffect) => {
       const atkPokemon = battle[battle.turn?.atk];
-      const chiliMult = atkPokemon?.hasAugment?.("grandmasChiliOil") ? 3 : 1;
+      const chiliMult = atkPokemon?.hasAugment?.("grandmasChiliOil") ? 5 : 1;
       const prob = Math.min(100, (skillEffect.probability || 10) * chiliMult);
       if (isEffectMiss(prob, battle?.[battle?.turn?.atk])) {
         return;
@@ -362,7 +362,7 @@ function skillEffectSearch(name) {
       // 20% 확률로 상태이상을 걸고,
       // 상태이상이 걸릴때 각각 33% 확률로 화상 마비 얼음중 하나가 결정
       const atkPokemon = battle[battle.turn?.atk];
-      const chiliMult = atkPokemon?.hasAugment?.("grandmasChiliOil") ? 3 : 1;
+      const chiliMult = atkPokemon?.hasAugment?.("grandmasChiliOil") ? 5 : 1;
       const prob = Math.min(100, (skillEffect.probability || 20) * chiliMult);
       if (isEffectMiss(prob, battle?.[battle?.turn?.atk])) {
         return;

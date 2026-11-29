@@ -3,10 +3,10 @@ import styled from "styled-components";
 import { AugmentIcon } from "../AugmentIcon";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, ActionButton } from "./selectStyles";
 
-const MIN_BONUS = 20;
-const MAX_BONUS = 200;
-const STEP = 20;
-const TOTAL_SEGMENTS = 20; // 20개의 세그먼트 (10포인트당 1칸, 20당 2칸씩 깔끔하게 점등)
+const MIN_BONUS = 50;
+const MAX_BONUS = 500;
+const STEP = 50;
+const TOTAL_SEGMENTS = 20; // 20개의 세그먼트 (25포인트당 1칸, 50당 2칸씩 깔끔하게 점등)
 
 const AugmentPowerOfKingView = ({
   powerOfKingAug,
@@ -14,17 +14,17 @@ const AugmentPowerOfKingView = ({
   onSelect,
   onCancel,
 }) => {
-  const [bonus, setBonus] = useState(20);
+  const [bonus, setBonus] = useState(50);
   const isDraggingRef = useRef(false);
   const trackRef = useRef(null);
-  const cost = bonus / 20;
+  const cost = bonus / 50;
 
   const updateBonusFromClientX = (clientX) => {
     if (!trackRef.current) return;
     const rect = trackRef.current.getBoundingClientRect();
     const offsetX = Math.max(0, Math.min(rect.width, clientX - rect.left));
     const ratio = offsetX / rect.width;
-    // ratio: 0 ~ 1 -> 20 ~ 200
+    // ratio: 0 ~ 1 -> 50 ~ 500
     const rawVal = MIN_BONUS + ratio * (MAX_BONUS - MIN_BONUS);
     const steppedVal = Math.round(rawVal / STEP) * STEP;
     const clampedVal = Math.max(MIN_BONUS, Math.min(MAX_BONUS, steppedVal));
@@ -122,7 +122,7 @@ const AugmentPowerOfKingView = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // 세그먼트 활성화 개수 (20일 때 2칸, 200일 때 20칸)
+  // 세그먼트 활성화 개수 (50일 때 2칸, 500일 때 20칸)
   const activeSegmentsCount = Math.round((bonus / MAX_BONUS) * TOTAL_SEGMENTS);
 
   return (
@@ -131,7 +131,7 @@ const AugmentPowerOfKingView = ({
         <HeaderTopRow>
           <Title>그 힘이야말로 왕인 까닭이다</Title>
         </HeaderTopRow>
-        <SubTitleText>수치 20당 코스트가 1 증가합니다. (최대 200)</SubTitleText>
+        <SubTitleText>수치 50당 코스트가 1 증가합니다. (최대 500)</SubTitleText>
       </HeaderArea>
 
       <ContentBody>
@@ -151,7 +151,7 @@ const AugmentPowerOfKingView = ({
         <PokemonSliderContainer>
           <SliderCapsule>
             {/* MIN 버튼 */}
-            <TriggerButton type="button" onClick={handleMin} title="최소 수치 (20)">
+            <TriggerButton type="button" onClick={handleMin} title="최소 수치 (50)">
               <ButtonKeyBadge>MIN</ButtonKeyBadge>
             </TriggerButton>
 
@@ -160,7 +160,7 @@ const AugmentPowerOfKingView = ({
               type="button"
               onClick={handleDecrease}
               disabled={bonus <= MIN_BONUS}
-              title="20 감소 (-)"
+              title="50 감소 (-)"
             >
               <ArrowGlyph>-</ArrowGlyph>
             </CircleArrowButton>
@@ -188,13 +188,13 @@ const AugmentPowerOfKingView = ({
               type="button"
               onClick={handleIncrease}
               disabled={bonus >= MAX_BONUS}
-              title="20 증가 (+)"
+              title="50 증가 (+)"
             >
               <ArrowGlyph>+</ArrowGlyph>
             </CircleArrowButton>
 
             {/* MAX 버튼 */}
-            <TriggerButton type="button" onClick={handleMax} title="최대 수치 (200)">
+            <TriggerButton type="button" onClick={handleMax} title="최대 수치 (500)">
               <ButtonKeyBadge>MAX</ButtonKeyBadge>
             </TriggerButton>
           </SliderCapsule>

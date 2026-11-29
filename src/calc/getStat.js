@@ -115,7 +115,7 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
       val += 70;
       logText += ` + 70 (돌진)`;
     } else if (augId === "powerOfKing" && (statKey === "atk" || statKey === "catk")) {
-      const bonus = Number(aug?.kingStatBonus ?? pokemon?.kingStatBonus ?? 20);
+      const bonus = Number(aug?.kingStatBonus ?? pokemon?.kingStatBonus ?? 50);
       if (bonus > 0) {
         val += bonus;
         logText += ` + ${bonus} (그 힘이야말로 왕인 까닭이다)`;
@@ -207,20 +207,20 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
       logText += " * 1.1 (인생의 동반자)";
     }
 
-    // 어둠의 자식들: 모든 능력치 1.2배 상승, 날씨가 쾌청 상태일 경우 절반으로 감소
+    // 어둠의 자식들: 모든 능력치 1.5배 상승, 날씨가 쾌청 상태일 경우 절반으로 감소
     if (augId === "childrenOfDarkness") {
       if (battle?.isSunny) {
         val = Math.round(val * 0.5);
         logText += " * 0.5 (어둠의 자식들-쾌청)";
       } else {
-        val = Math.round(val * 1.2);
-        logText += " * 1.2 (어둠의 자식들)";
+        val = Math.round(val * 1.5);
+        logText += " * 1.5 (어둠의 자식들)";
       }
     }
 
     if (augId === "revolution" && STAT_KEYS.includes(statKey)) {
       const result = aug?.revolutionResult ?? pokemon?.revolutionResult;
-      const multiplier = result === "success" ? 1.5 : result === "failure" ? 0.7 : null;
+      const multiplier = result === "success" ? 2 : result === "failure" ? 0.5 : null;
       if (multiplier !== null) {
         val = Math.round(val * multiplier);
         logText += ` * ${multiplier} (혁명 ${result === "success" ? "성공" : "실패"})`;
@@ -245,10 +245,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
       logText += " * 1.3 (포잘알)";
     }
 
-    // 폭주하는 힘: 적을 쓰러뜨린 후 다음 턴까지 모든 능력치 1.5배
+    // 폭주하는 힘: 적을 쓰러뜨린 후 다음 턴까지 모든 능력치 2배
     if (augId === "rampagingPower" && Number(pokemon?.tempStatus?.rampagingPower) > 0) {
-      val = Math.round(val * 1.5);
-      logText += " * 1.5 (폭주하는 힘)";
+      val = Math.round(val * 2);
+      logText += " * 2 (폭주하는 힘)";
     }
 
     // [시너지 버프] 그냥 쉬움: 모든 포켓몬이 생존한 상태로 승리 시 모든 능력치가 0.5배 증가
@@ -306,11 +306,11 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
         logText += " / 2 (방어력 올인)";
       }
     }
-    // 리미터 해제: 공격, 특수공격, 스피드 1.5배
+    // 리미터 해제: 공격, 특수공격, 스피드 2배
     else if (augId === "limiterRemoval") {
       if (statKey === "atk" || statKey === "catk" || statKey === "speed") {
-        val = Math.round(val * 1.5);
-        logText += " * 1.5 (리미터 해제)";
+        val = Math.round(val * 2);
+        logText += " * 2 (리미터 해제)";
       }
     }
     // 드래곤 로어: HP가 절반 이상일 때 스피드 2배 증가

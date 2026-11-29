@@ -7,7 +7,7 @@ test("strongestAttackFirst doubles damage on battle turn 1 only", () => {
   const battle = createBattle(["갸라도스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"]);
   const aug = AUGMENT_LIST.find((a) => a.id === "strongestAttackFirst");
   expect(aug).toBeDefined();
-  expect(aug.cost).toBe(5);
+  expect(aug.cost).toBe(3);
   expect(aug.name).toBe("왜 다들 처음부터 강한 공격을 하지 않는지 모르겠다니까.");
 
   const team = [battle.player, battle.playerBench1, battle.playerBench2];

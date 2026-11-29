@@ -10,7 +10,7 @@ export { confuseDamage } from "./confuseDamage.js";
 
 // 공격으로 데미지를 줄때
 // skillUse에서 호출
-export function attackDamage(battle, enqueue, num) {
+export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
   const skillDamage = damageCalculate(battle, num);
 
   const atkPokemon = battle[battle.turn.atk];
@@ -28,25 +28,38 @@ export function attackDamage(battle, enqueue, num) {
 
   let commonText = num ? `(${num}타) ` : null;
 
+  const isDeltaStreamWeaken = Boolean(battle?.isDeltaStream && (defPokemon.type1 === "비행" || defPokemon.type2 === "비행") && ["전기", "얼음", "바위"].includes(useSkill?.type));
+
+  // 연속기 종료(마지막 타격 또는 기절) 시 1회만 출력하는 난기류/상성 텍스트
+  const enqueueSerialFinalEffectiveness = (isSubstitute = false) => {
+    if (!num || !isAttackSkill(useSkill)) return;
+    if (isDeltaStreamWeaken) {
+      enqueue(battle, "수수께끼의 난기류가 공격을 약하게 만들었다!", "dmg_delta_weaken");
+    }
+    if (typeText) {
+      enqueue(battle, typeText, isSubstitute ? "dmg_sub_type" : "dmg_type_text");
+    }
+  };
+
   // 상성 텍스트(ex: 효과가 굉장했다!), 급소, 난기류 텍스트 출력 (대타출동 / 본체 공통)
   // 일격기나 고정데미지 스킬(!isAttackSkill)은 상성, 급소 텍스트가 뜨지 않는다
   const enqueueSkillEffectiveness = (isSubstitute = false) => {
     if (!isAttackSkill(useSkill)) return false;
 
     let hasOutput = false;
-    if (defPokemon.turn?.protect === true && (useSkill?.feature?.isMaxMove || useSkill?.feature?.isZMove)) {
-      enqueue(battle, `${defPokemon.names("는")} 공격을 완전히 막아내지 못하고 데미지를 입었다!`, "dmg_maxmove_pierce_protect");
-      hasOutput = true;
-    }
-    const isDeltaStreamWeaken = Boolean(battle?.isDeltaStream && (defPokemon.type1 === "비행" || defPokemon.type2 === "비행") && ["전기", "얼음", "바위"].includes(useSkill?.type));
-    if (isDeltaStreamWeaken) {
-      enqueue(battle, (commonText || "") + "수수께끼의 난기류가 공격을 약하게 만들었다!", "dmg_delta_weaken");
-      hasOutput = true;
-    }
-    if (typeText && !num) {
-      // 효과가 굉장했다! (단발기는 피격 시 바로 출력, 연속기는 마지막 타격 또는 기절 시 1회 출력)
-      enqueue(battle, (commonText || "") + typeText, isSubstitute ? "dmg_sub_type" : "dmg_type_text");
-      hasOutput = true;
+    if (!num) {
+      if (defPokemon.turn?.protect === true && (useSkill?.feature?.isMaxMove || useSkill?.feature?.isZMove)) {
+        enqueue(battle, `${defPokemon.names("는")} 공격을 완전히 막아내지 못하고 데미지를 입었다!`, "dmg_maxmove_pierce_protect");
+        hasOutput = true;
+      }
+      if (isDeltaStreamWeaken) {
+        enqueue(battle, "수수께끼의 난기류가 공격을 약하게 만들었다!", "dmg_delta_weaken");
+        hasOutput = true;
+      }
+      if (typeText) {
+        enqueue(battle, typeText, isSubstitute ? "dmg_sub_type" : "dmg_type_text");
+        hasOutput = true;
+      }
     }
     if (atkPokemon.turn.critical) {
       enqueue(battle, (commonText || "") + "급소에 맞았다!", isSubstitute ? "dmg_sub_crit" : "dmg_crit");
@@ -80,6 +93,9 @@ export function attackDamage(battle, enqueue, num) {
         enqueue(battle, defPokemon.name + "의 대타는 사라져 버렸다...", "dmg_sub_break");
       } else {
         defPokemon.tempStatus.substituteHp -= skDamage;
+      }
+      if (isFinalSerialHit) {
+        enqueueSerialFinalEffectiveness(true);
       }
       atkPokemon.turn.recentDamageGive = actualGiveDamage;
       // defPokemon.turn.recentDamageGet = actualGiveDamage;
@@ -160,7 +176,9 @@ export function attackDamage(battle, enqueue, num) {
   }
 
   if (endureResult) {
-    enqueue(battle, (commonText || "") + endureResult.endureText, endureResult.endureKey);
+    const tagMatch = commonText ? endureResult.endureText.match(/^(\[[^\]]+\]\s*)(.*)$/) : null;
+    const formattedEndureText = tagMatch ? `${tagMatch[1]}${commonText}${tagMatch[2]}` : (commonText || "") + endureResult.endureText;
+    enqueue(battle, formattedEndureText, endureResult.endureKey);
     defaultText = false;
   }
 
@@ -174,6 +192,9 @@ export function attackDamage(battle, enqueue, num) {
       // 출력 텍스트가 하나도 없을 때
       enqueue(battle, (commonText || "") + defPokemon.name + "에게 데미지를 주었다!", "dmg_default");
       defaultText = false;
+    }
+    if (isFinalSerialHit) {
+      enqueueSerialFinalEffectiveness(false);
     }
 
     // [증강] 징수의 총: 상대 포켓몬의 체력이 5% 이하일 경우 처형
@@ -201,14 +222,11 @@ export function attackDamage(battle, enqueue, num) {
       enqueue(battle, "일격필살!", "dmg_ohko");
     }
     if (num) {
-      if (typeText && isAttackSkill(useSkill)) {
-        //연속기일때 텍스트 없으면 출력
-        enqueue(battle, typeText, "dmg_serial_ko_type");
-      }
       if (defaultText) {
-        //연속기일때 텍스트 없으면 출력
+        // 연속기일때 텍스트 없으면 출력
         enqueue(battle, (commonText || "") + defPokemon.name + "에게 데미지를 주었다!", "dmg_serial_ko_default");
       }
+      enqueueSerialFinalEffectiveness(false);
     }
     // 길동무 (다이맥스 상태일땐 길동무에 당하지 않음)
     // handleFaint에서 tempStatus가 초기화되므로 faint 처리 전에 battle.turn에 기록 (발동은 SkillEffect 공통에서 처리)

@@ -41,7 +41,7 @@ const AugmentRevolutionView = ({ revolutionAug, activePokemon, onSelect, onCance
         <SubTitleText>
           코스트 1당 성공 확률이 10% 증가합니다.
           <br />
-          성공시 모든 능력치가 1.5배, 실패시 0.7배가 됩니다.
+          성공시 모든 능력치가 2배, 실패시 0.5배가 됩니다.
         </SubTitleText>
       </RevolutionHeaderArea>
 

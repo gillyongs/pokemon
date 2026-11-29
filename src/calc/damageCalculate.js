@@ -785,35 +785,35 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 0.5 (하이 리스크)";
   }
 
-  // 선택과 집중: 선택한 공격기 1.5배, 다른 기술 0.5배
+  // 선택과 집중: 선택한 공격기 2배, 다른 기술 0.5배
   if (attackPokemon?.hasAugment?.("choiceAndFocus")) {
     if (skill.name === attackPokemon.choiceAndFocusSkillName) {
-      damage *= 1.5;
-      attackPokemon.log.damage1 += ` * 1.5 (선택과 집중+)`;
+      damage *= 2;
+      attackPokemon.log.damage1 += ` * 2 (선택과 집중+)`;
     } else {
       damage *= 0.5;
       attackPokemon.log.damage1 += " * 0.5 (선택과 집중-)";
     }
   }
 
-  // 제로섬게임: 랜덤한 기술 하나의 위력이 1.5배, 다른 기술 하나의 위력이 0.5배
+  // 제로섬게임: 랜덤한 기술 하나의 위력이 2배, 다른 기술 하나의 위력이 0.5배
   if (attackPokemon?.hasAugment?.("zeroSumGame")) {
     if (skill.name === attackPokemon.zeroSumBuffSkillName) {
-      damage *= 1.5;
-      attackPokemon.log.damage1 += ` * 1.5 (제로섬게임+)`;
+      damage *= 2;
+      attackPokemon.log.damage1 += ` * 2 (제로섬게임+)`;
     } else if (skill.name === attackPokemon.zeroSumNerfSkillName) {
       damage *= 0.5;
       attackPokemon.log.damage1 += ` * 0.5 (제로섬게임-)`;
     }
   }
 
-  // 한놈만: 맨 처음 공격한 상대에게 1.5배, 그 외 상대에겐 0.8배
+  // 한놈만: 맨 처음 공격한 상대에게 2배, 그 외 상대에겐 0.8배
   if (attackPokemon?.hasAugment?.("focusOne")) {
     const isTarget = defensePokemon.baseName === attackPokemon.focusOneTarget;
 
     if (isTarget) {
-      damage *= 1.5;
-      attackPokemon.log.damage1 += " * 1.5 (한놈만+)";
+      damage *= 2;
+      attackPokemon.log.damage1 += " * 2 (한놈만+)";
     } else {
       damage *= 0.8;
       attackPokemon.log.damage1 += " * 0.8 (한놈만-)";
@@ -921,16 +921,16 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
-  // [증강] 타오르는 천 개의 태양: 화상 상태인 상대에게 입히는 데미지가 1.5배로 증가
+  // [증강] 타오르는 천 개의 태양: 화상 상태인 상대에게 입히는 데미지가 2배로 증가
   if (attackPokemon.hasAugment("aThousandBlazingSuns") && Boolean(defensePokemon?.ailment?.burn)) {
-    damage *= 1.5;
-    attackPokemon.log.damage2 += " * 1.5 (타오르는 천 개의 태양)";
+    damage *= 2;
+    attackPokemon.log.damage2 += " * 2 (타오르는 천 개의 태양)";
   }
 
-  // [증강] 쉬었다 때리기: 이전 턴 공격하지 않았을 경우 데미지 1.5배
+  // [증강] 쉬었다 때리기: 이전 턴 공격하지 않았을 경우 데미지 2배
   if (attackPokemon.hasAugment("restAndStrike") && attackPokemon.tempStatus.restAndStrikeReady) {
-    damage *= 1.5;
-    attackPokemon.log.damage2 += " * 1.5 (쉬었다 때리기)";
+    damage *= 2;
+    attackPokemon.log.damage2 += " * 2 (쉬었다 때리기)";
   }
 
   // [증강] 더블 업 찬스!: 빗나가거나 방어에 막힌 뒤 재공격 시 데미지 2배

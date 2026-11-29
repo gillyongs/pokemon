@@ -190,7 +190,7 @@ export const skillUse = (bt, enqueue) => {
           if (atk.hasAugment("fatalStrike") && atk.turn.critical) {
             skill.fatalStrike = true;
           }
-          attackDamage(bt, enqueue, i);
+          attackDamage(bt, enqueue, i, i === num);
           if (def.faint || atk.faint) {
             break;
             // 상대 또는 공격자 기절하면 연속기 종료

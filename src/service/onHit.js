@@ -136,7 +136,7 @@ export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = fa
     touch = false;
   }
   if (defPokemon.abil?.name === "불꽃몸" && touch && !atkPokemon.faint) {
-    const chiliMult = defPokemon.hasAugment?.("grandmasChiliOil") ? 3 : 1;
+    const chiliMult = defPokemon.hasAugment?.("grandmasChiliOil") ? 5 : 1;
     const flameBodyChance = Math.min(100, 30 * chiliMult);
     if (random(flameBodyChance, defPokemon)) {
       applyAilment("화상", battle, battle.turn.atk, enqueue, `[특성 불꽃몸] ${atkPokemon.names("는")} 화상을 입었다!`);

@@ -7,9 +7,9 @@ test("waterOmotics (cost 7) buffs Water/Ice, giantSoldierOfStone (cost 7) buffs 
   const giantSoldierOfStone = AUGMENT_LIST.find((a) => a.id === "giantSoldierOfStone");
   const holyElfBlessing = AUGMENT_LIST.find((a) => a.id === "holyElfBlessing");
 
-  expect(waterOmotics.cost).toBe(7);
-  expect(giantSoldierOfStone.cost).toBe(7);
-  expect(holyElfBlessing.cost).toBe(5);
+  expect(waterOmotics.cost).toBe(5);
+  expect(giantSoldierOfStone.cost).toBe(5);
+  expect(holyElfBlessing.cost).toBe(3);
 
   // waterOmotics: 갸라도스(물/비행), 얼음단일타입(얼음), 윈디(불꽃)
   const b1 = createBattle(["갸라도스", "팬텀", "윈디"], ["나인테일", "파르셀", "팬텀"]);
