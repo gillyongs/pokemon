@@ -6,11 +6,13 @@ import { defaultOption } from "../config/defaultOption";
 import { testmode, subscribeTestMode } from "../config/testMode";
 import { gameOptionState } from "../store/recoilState";
 import { getRandomTeam } from "../calc/randomTeam";
+import FeedbackModal from "../component/mainScreen/FeedbackModal";
 
 const MainScreen = () => {
   const navigate = useNavigate();
   const gameOption = useRecoilValue(gameOptionState);
   const [isTestMode, setIsTestMode] = useState(testmode);
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [hostIp, setHostIp] = useState(() => {
     if (
       typeof window !== "undefined" &&
@@ -104,6 +106,17 @@ const MainScreen = () => {
             </QrImageWrapper>
           </QrContainer>
         )}
+        <FeedbackButtonContainer>
+          <FeedbackImageButton
+            type="button"
+            onClick={() => setIsFeedbackOpen(true)}
+            aria-label="게시판 열기"
+            title="게시판"
+          >
+            <FeedbackButtonImg src="/pokemon/img/ui/feedback_mailbox.png" alt="피드백환영" />
+          </FeedbackImageButton>
+        </FeedbackButtonContainer>
+        {isFeedbackOpen && <FeedbackModal onClose={() => setIsFeedbackOpen(false)} />}
       </BackgroundWrapper>
     </>
   );
@@ -445,7 +458,7 @@ const MenuButton = styled.button`
 
 const QrContainer = styled.div`
   position: fixed;
-  right: 16px;
+  left: 16px;
   bottom: 16px;
   z-index: 10;
   display: flex;
@@ -474,5 +487,43 @@ const QrImage = styled.img`
   @media (max-width: 768px) {
     width: 48px;
     height: 48px;
+  }
+`;
+
+const FeedbackButtonContainer = styled.div`
+  position: fixed;
+  right: 18px;
+  bottom: 16px;
+  z-index: 10;
+`;
+
+const FeedbackImageButton = styled.button`
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, filter 0.2s ease;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+
+  &:hover {
+    transform: translateY(-3px) scale(1.06);
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+`;
+
+const FeedbackButtonImg = styled.img`
+  width: 92px;
+  height: auto;
+  display: block;
+
+  @media (max-width: 768px) {
+    width: 74px;
   }
 `;
