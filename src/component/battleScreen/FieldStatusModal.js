@@ -438,7 +438,7 @@ const FieldStatusModal = ({ battle, onClose }) => {
           <SideTitleBadge $isNpc={isNpc}>{title}</SideTitleBadge>
         </FieldSideHeader>
         {allItems.length === 0 ? (
-          <EmptyHint>{""}</EmptyHint>
+          <EmptyHint>없음</EmptyHint>
         ) : (
           <EffectList>
             {allItems.map((item, i) => {
@@ -480,7 +480,7 @@ const FieldStatusModal = ({ battle, onClose }) => {
         <StatusGroup>
           <GroupLabel>랭크 변화</GroupLabel>
           {ranks.length === 0 ? (
-            <EmptyHint>{""}</EmptyHint>
+            <EmptyHint>없음</EmptyHint>
           ) : (
             <ChipWrap>
               {ranks.map((r) => {
@@ -500,7 +500,7 @@ const FieldStatusModal = ({ battle, onClose }) => {
         <StatusGroup>
           <GroupLabel>상태 변화</GroupLabel>
           {effects.length === 0 ? (
-            <EmptyHint>{""}</EmptyHint>
+            <EmptyHint>없음</EmptyHint>
           ) : (
             <EffectList>
               {effects.map((ef, idx) => {
@@ -552,7 +552,7 @@ const FieldStatusModal = ({ battle, onClose }) => {
                 {weatherType && <TurnTag>{weatherTurn != null ? `${weatherTurn}턴` : "특성"}</TurnTag>}
               </GlobalHeader>
               <GlobalValue $active={Boolean(weatherType)} $suppressed={isWeatherSuppressed}>
-                {[weatherType, suppressAbil ? `(${suppressAbil})` : ""].filter(Boolean).join(" ")}
+                {[weatherType, suppressAbil ? `(${suppressAbil})` : ""].filter(Boolean).join(" ") || "없음"}
               </GlobalValue>
             </GlobalCard>
 
@@ -571,7 +571,7 @@ const FieldStatusModal = ({ battle, onClose }) => {
                 <GlobalCategory $active={Boolean(terrainType)}>필드</GlobalCategory>
                 {terrainType && <TurnTag>{terrainTurn != null ? `${terrainTurn}턴` : "활성"}</TurnTag>}
               </GlobalHeader>
-              <GlobalValue $active={Boolean(terrainType)}>{terrainType || ""}</GlobalValue>
+              <GlobalValue $active={Boolean(terrainType)}>{terrainType || "없음"}</GlobalValue>
             </GlobalCard>
 
             <GlobalCard
@@ -588,7 +588,7 @@ const FieldStatusModal = ({ battle, onClose }) => {
                 <GlobalCategory $active={trickRoomTurn != null}>공간</GlobalCategory>
                 {trickRoomTurn != null && <TurnTag>{trickRoomTurn}턴</TurnTag>}
               </GlobalHeader>
-              <GlobalValue $active={trickRoomTurn != null}>{trickRoomTurn != null ? "트릭룸" : ""}</GlobalValue>
+              <GlobalValue $active={trickRoomTurn != null}>{trickRoomTurn != null ? "트릭룸" : "없음"}</GlobalValue>
             </GlobalCard>
           </GlobalGrid>
 

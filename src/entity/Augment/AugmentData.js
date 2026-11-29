@@ -563,9 +563,9 @@ export const AUGMENT_LIST = [
   {
     id: "giantSoldierOfStone",
     name: "암석거인",
-    desc: "모든 아군 바위타입 포켓몬의 방어와 특수방어가 200 증가합니다.",
-    cost: 3,
-    weight: (pokemon, battle) => getTypeDefenseAugmentWeight(pokemon, battle, "바위"),
+    desc: "모든 아군 바위, 땅타입 포켓몬의 방어와 특수방어가 200 증가합니다.",
+    cost: 7,
+    weight: (pokemon, battle) => getTypeDefenseAugmentWeight(pokemon, battle, ["바위", "땅"]),
     isEligible: (pokemon, battle, team) => {
       return !pokemon?.hasAugmentOnTeam?.("giantSoldierOfStone", team || battle);
     },
@@ -581,9 +581,9 @@ export const AUGMENT_LIST = [
   {
     id: "waterOmotics",
     name: "물의 조종자",
-    desc: "모든 아군 물타입 포켓몬의 방어와 특수방어가 200 증가합니다.",
-    cost: 3,
-    weight: (pokemon, battle) => getTypeDefenseAugmentWeight(pokemon, battle, "물"),
+    desc: "모든 아군 물, 얼음타입 포켓몬의 방어와 특수방어가 200 증가합니다.",
+    cost: 7,
+    weight: (pokemon, battle) => getTypeDefenseAugmentWeight(pokemon, battle, ["물", "얼음"]),
     isEligible: (pokemon, battle, team) => {
       return !pokemon?.hasAugmentOnTeam?.("waterOmotics", team || battle);
     },
@@ -600,8 +600,11 @@ export const AUGMENT_LIST = [
     id: "holyElfBlessing",
     name: "홀리엘프의 축복",
     desc: "해당 포켓몬의 방어와 특수방어가 200 증가합니다.",
-    cost: 3,
+    cost: 5,
     weight: 100,
+    isEligible: (pokemon, battle, team) => {
+      return !pokemon?.hasAugmentOnTeam?.("holyElfBlessing", team || battle);
+    },
     // getStat.js에 구현
   },
   {
@@ -919,7 +922,7 @@ export const AUGMENT_LIST = [
     id: "allInDefense",
     name: "아픈 건 싫으니까 방어력에 올인하려고 합니다.",
     desc: "공격과 특수공격, 스피드가 절반이 됩니다.\n방어와 특수방어가 2배가 됩니다.",
-    cost: 2,
+    cost: 0,
     weight: 150,
     isEligible: (pokemon) => isTankPokemon(pokemon),
     // getStat.js에 구현
@@ -4563,14 +4566,16 @@ const getStatCompareDesc = (pokemon, stat1, stat2, battle = null, label1 = null,
 };
 
 // 물의 조종자 / 암석거인 등장 가중치 계산
-function getTypeDefenseAugmentWeight(pokemon, battle, targetType) {
+function getTypeDefenseAugmentWeight(pokemon, battle, targetTypes) {
+  const types = Array.isArray(targetTypes) ? targetTypes : [targetTypes];
+  const hasTargetType = (p) => Boolean(p && (types.includes(p.type1) || types.includes(p.type2)));
   let w = 0;
-  if (pokemon?.type1 === targetType || pokemon?.type2 === targetType) {
+  if (hasTargetType(pokemon)) {
     w += 100;
   }
   const side = pokemon?.team === "npc" ? "npc" : "player";
   const team = battle ? (side === "npc" ? [battle.npc, battle.npcBench1, battle.npcBench2] : [battle.player, battle.playerBench1, battle.playerBench2]).filter(Boolean) : [];
-  const otherTypeCount = team.filter((p) => p !== pokemon && (p.type1 === targetType || p.type2 === targetType)).length;
+  const otherTypeCount = team.filter((p) => p !== pokemon && hasTargetType(p)).length;
   w += otherTypeCount * 50;
   if (pokemon?.hasAugment?.("holyElfBlessing")) {
     w += 50;

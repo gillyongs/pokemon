@@ -160,14 +160,14 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     logText += ` + 40 (헤이스트)`;
   }
 
-  // 물의 조종자: 모든 아군 물타입 포켓몬의 방어와 특수방어가 200 증가
-  if (pokemon?.hasAugmentOnTeam?.("waterOmotics", battle) && (pokemon?.type1 === "물" || pokemon?.type2 === "물") && (statKey === "def" || statKey === "cdef")) {
+  // 물의 조종자: 모든 아군 물, 얼음타입 포켓몬의 방어와 특수방어가 200 증가
+  if (pokemon?.hasAugmentOnTeam?.("waterOmotics", battle) && (["물", "얼음"].includes(pokemon?.type1) || ["물", "얼음"].includes(pokemon?.type2)) && (statKey === "def" || statKey === "cdef")) {
     val += 200;
     logText += ` + 200 (물의 조종자)`;
   }
 
-  // 암석거인: 모든 아군 바위타입 포켓몬의 방어와 특수방어가 200 증가
-  if (pokemon?.hasAugmentOnTeam?.("giantSoldierOfStone", battle) && (pokemon?.type1 === "바위" || pokemon?.type2 === "바위") && (statKey === "def" || statKey === "cdef")) {
+  // 암석거인: 모든 아군 바위, 땅타입 포켓몬의 방어와 특수방어가 200 증가
+  if (pokemon?.hasAugmentOnTeam?.("giantSoldierOfStone", battle) && (["바위", "땅"].includes(pokemon?.type1) || ["바위", "땅"].includes(pokemon?.type2)) && (statKey === "def" || statKey === "cdef")) {
     val += 200;
     logText += ` + 200 (암석거인)`;
   }
