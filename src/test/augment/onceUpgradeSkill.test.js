@@ -11,6 +11,10 @@ test("once-upgrade augments (tigerSlash, dragonSnivel) share common builder and 
   expect(isOnceUpgradeAugment("thunderBagua")).toBe(true);
   expect(isOnceUpgradeAugment("worldCuttingSlash")).toBe(true);
   expect(isOnceUpgradeAugment("domainExpansion")).toBe(true);
+  expect(isOnceUpgradeAugment("honoikazuchi")).toBe(true);
+  expect(isOnceUpgradeAugment("chaosThunderSword")).toBe(true);
+  expect(isOnceUpgradeAugment("mancheonhwau")).toBe(true);
+  expect(isOnceUpgradeAugment("gworenda")).toBe(true);
   expect(getOnceUpgradeSkillName("dragonSnivel")).toBe("용의 콧물");
   expect(getOnceUpgradeSkillName("heavenAndEarth")).toBe("천상천하유아독존");
   expect(getOnceUpgradeSkillName("unlimitedVoid")).toBe("무량공처");
@@ -18,6 +22,10 @@ test("once-upgrade augments (tigerSlash, dragonSnivel) share common builder and 
   expect(getOnceUpgradeSkillName("thunderBagua")).toBe("뇌명팔괘");
   expect(getOnceUpgradeSkillName("worldCuttingSlash")).toBe("세계를가르는참격");
   expect(getOnceUpgradeSkillName("domainExpansion")).toBe("영역전개");
+  expect(getOnceUpgradeSkillName("honoikazuchi")).toBe("화뢰신");
+  expect(getOnceUpgradeSkillName("chaosThunderSword")).toBe("카오스번개검");
+  expect(getOnceUpgradeSkillName("mancheonhwau")).toBe("만천화우");
+  expect(getOnceUpgradeSkillName("gworenda")).toBe("궈렌다");
 
   const battle = createBattle(["갸라도스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"]);
   const p = battle.player;
@@ -56,4 +64,74 @@ test("once-upgrade augments (tigerSlash, dragonSnivel) share common builder and 
   expect(tigerSlash.isEligible(specialPoke)).toBe(false);
   expect(dragonSnivel.weight({ type1: "물", type2: null })).toBe(80);
   expect(dragonSnivel.weight({ type1: "드래곤", type2: null })).toBe(120);
+
+  const honoikazuchi = AUGMENT_LIST.find((a) => a.id === "honoikazuchi");
+  expect(honoikazuchi).toBeDefined();
+  expect(honoikazuchi.name).toBe("번개의 호흡 제7형 화뢰신");
+  expect(honoikazuchi.isEligible(p)).toBe(true);
+  expect(honoikazuchi.isEligible(specialPoke)).toBe(false);
+  expect(honoikazuchi.weight({ type1: "전기", type2: null })).toBe(120);
+  p.applyAugment(honoikazuchi, battle, { replaceSlot: 2 });
+  expect(p.skill[2].name).toBe("화뢰신");
+  expect(p.skill[2].type).toBe("전기");
+  expect(p.skill[2].stype).toBe("atk");
+  expect(p.skill[2].power).toBe(250);
+  expect(p.skill[2].feature.once).toBe(true);
+
+  const chaosThunderSword = AUGMENT_LIST.find((a) => a.id === "chaosThunderSword");
+  expect(chaosThunderSword).toBeDefined();
+  expect(chaosThunderSword.name).toBe("카오스번개검");
+  expect(chaosThunderSword.isEligible(p)).toBe(false);
+  expect(chaosThunderSword.isEligible(specialPoke)).toBe(true);
+  expect(chaosThunderSword.weight({ type1: "전기", type2: null })).toBe(120);
+  specialPoke.applyAugment(chaosThunderSword, battle, { replaceSlot: 1 });
+  expect(specialPoke.skill[1].name).toBe("카오스번개검");
+  expect(specialPoke.skill[1].type).toBe("전기");
+  expect(specialPoke.skill[1].stype).toBe("catk");
+  expect(specialPoke.skill[1].power).toBe(250);
+  expect(specialPoke.skill[1].feature.once).toBe(true);
+
+  const mancheonhwau = AUGMENT_LIST.find((a) => a.id === "mancheonhwau");
+  expect(mancheonhwau).toBeDefined();
+  expect(mancheonhwau.name).toBe("만천화우");
+  expect(mancheonhwau.isEligible(p)).toBe(true);
+  expect(mancheonhwau.isEligible(specialPoke)).toBe(false);
+  expect(mancheonhwau.weight({ type1: "독", type2: null })).toBe(120);
+  p.applyAugment(mancheonhwau, battle, { replaceSlot: 3 });
+  expect(p.skill[3].name).toBe("만천화우");
+  expect(p.skill[3].type).toBe("독");
+  expect(p.skill[3].stype).toBe("atk");
+  expect(p.skill[3].power).toBe(250);
+  expect(p.skill[3].skillEffectList).toContainEqual({ name: "맹독", probability: 100 });
+  expect(p.skill[3].feature.once).toBe(true);
+
+  const gworenda = AUGMENT_LIST.find((a) => a.id === "gworenda");
+  expect(gworenda).toBeDefined();
+  expect(gworenda.name).toBe("궈렌다!!!!!");
+  expect(gworenda.isEligible(p)).toBe(false);
+  expect(gworenda.isEligible(specialPoke)).toBe(true);
+  expect(gworenda.weight({ type1: "강철", type2: null })).toBe(120);
+  specialPoke.applyAugment(gworenda, battle, { replaceSlot: 2 });
+  expect(specialPoke.skill[2].name).toBe("궈렌다");
+  expect(specialPoke.skill[2].type).toBe("강철");
+  expect(specialPoke.skill[2].stype).toBe("catk");
+  expect(specialPoke.skill[2].power).toBe(50);
+  expect(specialPoke.skill[2].feature.serial).toBe("five");
+  expect(specialPoke.skill[2].feature.once).toBe(true);
+
+  // 궈렌다 5회 타격 후 원래 기술 복구 검증
+  const b2 = createBattle(["팬텀", "갸라도스", "럭키"], ["럭키", "윈디", "파르셀"]);
+  const attacker = b2.player;
+  const defender = b2.npc;
+  const origSlot1 = attacker.skill[1].name;
+  attacker.applyAugment(gworenda, b2, { replaceSlot: 1 });
+  b2.turn.atk = "player";
+  b2.turn.def = "npc";
+  b2.turn.atkSN = 1;
+  b2.turn.fastActUser = "player";
+  attacker.turn.useSkill = attacker.skill[1];
+  const logs = [];
+  skillUse(b2, (_bt, text) => logs.push(text));
+  expect(defender.faint ? logs.length : logs.filter((t) => /^\([1-5]타\)/.test(t)).length).toBe(5);
+  expect(attacker.skill[1].name).toBe(origSlot1);
 });

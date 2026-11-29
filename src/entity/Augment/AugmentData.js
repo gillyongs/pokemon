@@ -261,17 +261,21 @@ export const ONCE_UPGRADE_SKILL_MAP = {
   thunderBagua: "뇌명팔괘",
   worldCuttingSlash: "세계를가르는참격",
   domainExpansion: "영역전개",
+  honoikazuchi: "화뢰신",
+  chaosThunderSword: "카오스번개검",
+  mancheonhwau: "만천화우",
+  gworenda: "궈렌다",
 };
 
 export const isOnceUpgradeAugment = (augId) => Boolean(augId && ONCE_UPGRADE_SKILL_MAP[augId]);
 export const getOnceUpgradeSkillName = (augId) => ONCE_UPGRADE_SKILL_MAP[augId] || null;
 
 // 1회용 강화 기술 증강 공통 생성기
-const createOnceUpgradeAugment = ({ id, skillName, type, category = "atk", cost = 3 }) => {
+const createOnceUpgradeAugment = ({ id, name, skillName, type, category = "atk", cost = 3 }) => {
   const categoryKor = category === "atk" ? "물리기" : "특수기";
   return {
     id,
-    name: skillName,
+    name: name || skillName,
     desc: `해당 포켓몬의 기술 중 하나를 강력한 ${type}타입 ${categoryKor}와 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다.`,
     screenText: function (target, prevPokeName, options) {
       const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
@@ -2057,6 +2061,10 @@ export const AUGMENT_LIST = [
   createOnceUpgradeAugment({ id: "thunderBagua", skillName: "뇌명팔괘", type: "드래곤", category: "atk", cost: 3 }),
   createOnceUpgradeAugment({ id: "worldCuttingSlash", skillName: "세계를가르는참격", type: "격투", category: "catk", cost: 3 }),
   createOnceUpgradeAugment({ id: "domainExpansion", skillName: "영역전개", type: "에스퍼", category: "atk", cost: 3 }),
+  createOnceUpgradeAugment({ id: "honoikazuchi", name: "번개의 호흡 제7형 화뢰신", skillName: "화뢰신", type: "전기", category: "atk", cost: 3 }),
+  createOnceUpgradeAugment({ id: "chaosThunderSword", skillName: "카오스번개검", type: "전기", category: "catk", cost: 3 }),
+  createOnceUpgradeAugment({ id: "mancheonhwau", skillName: "만천화우", type: "독", category: "atk", cost: 3 }),
+  createOnceUpgradeAugment({ id: "gworenda", name: "궈렌다!!!!!", skillName: "궈렌다", type: "강철", category: "catk", cost: 3 }),
   {
     id: "smashDown",
     name: "내려찍기",

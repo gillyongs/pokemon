@@ -1104,6 +1104,7 @@ const powerCalculate = (battle, skill, num, ai) => {
   if (ai) {
     if (skill.name === "트리플악셀") return 94;
     if (skill.feature?.serial === "suru") return skill.power * 3;
+    if (skill.feature?.serial === "five") return skill.power * 5;
     if (skill.feature?.serial === "double") return skill.power * 2;
 
     if (skill.feature?.serial === "twoFive") {

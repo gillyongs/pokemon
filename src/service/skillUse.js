@@ -166,6 +166,9 @@ export const skillUse = (bt, enqueue) => {
         } else if (serialType === "suru") {
           // 수류연타 3회 고정
           num = 3;
+        } else if (serialType === "five") {
+          // 5회 고정 연속기 (궈렌다 등)
+          num = 5;
         } else if (serialType === "double") {
           num = 2;
         } else if (serialType === "triple") {
