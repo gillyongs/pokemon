@@ -7,6 +7,7 @@ import { testmode } from "../../../config/testMode";
 // 다음 라운드로 넘길 증강 선택 모달
 
 const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
+  const [showEmptyConfirm, setShowEmptyConfirm] = useState(false);
   // 라운드 * 3 값 (1라운드: 3pt, 2라운드: 6pt, 3라운드: 9pt...)
   const maxPoints = (round || 1) * 3;
 
@@ -68,8 +69,7 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
     }
   };
 
-  const handleComplete = () => {
-    if (isCostOver) return;
+  const proceedCarryover = () => {
     // 포켓몬별로 선택된 증강 맵핑 { 0: [aug...], 1: [...], 2: [...] }
     const carriedMap = { 0: [], 1: [], 2: [] };
     // 영구 버프/저주/시너지 및 스택은 무조건 같이 넘어감
@@ -144,11 +144,7 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
         const isSwordEnhance = item.augment.id === "swordEnhance";
         carriedMap[item.pokeIndex].push({
           id: item.augment.id,
-          name: isArcaneSword
-            ? item.augment.arcaneSwordName || item.pokemon?.arcaneSwordName || item.augment.name
-            : isSwordEnhance
-            ? item.augment.swordName || item.augment.name
-            : item.augment.name,
+          name: isArcaneSword ? item.augment.arcaneSwordName || item.pokemon?.arcaneSwordName || item.augment.name : isSwordEnhance ? item.augment.swordName || item.augment.name : item.augment.name,
           cost: item.augment.cost,
           replacedSlot: item.augment.replacedSlot,
           selectedType: item.augment.selectedType,
@@ -163,11 +159,11 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
           arcaneScrollAtk: isArcaneSword ? (item.augment.arcaneScrollAtk ?? item.pokemon?.arcaneScrollAtk ?? 0) : undefined,
           arcaneScrollCatk: isArcaneSword ? (item.augment.arcaneScrollCatk ?? item.pokemon?.arcaneScrollCatk ?? 0) : undefined,
           arcaneScrollSpeed: isArcaneSword ? (item.augment.arcaneScrollSpeed ?? item.pokemon?.arcaneScrollSpeed ?? 0) : undefined,
-          arcaneSwordName: isArcaneSword ? (item.augment.arcaneSwordName || item.pokemon?.arcaneSwordName || item.augment.name) : undefined,
-          hasGreatTuskSoul: isArcaneSword ? (item.augment.hasGreatTuskSoul || item.pokemon?.hasGreatTuskSoul || false) : undefined,
-          cubeLines: isArcaneSword ? (item.augment.cubeLines || item.pokemon?.cubeLines || null) : undefined,
-          cubeStats: isArcaneSword ? (item.augment.cubeStats || item.pokemon?.cubeStats || null) : undefined,
-          hasRolledCube: isArcaneSword ? (item.augment.hasRolledCube || item.pokemon?.hasRolledCube || false) : undefined,
+          arcaneSwordName: isArcaneSword ? item.augment.arcaneSwordName || item.pokemon?.arcaneSwordName || item.augment.name : undefined,
+          hasGreatTuskSoul: isArcaneSword ? item.augment.hasGreatTuskSoul || item.pokemon?.hasGreatTuskSoul || false : undefined,
+          cubeLines: isArcaneSword ? item.augment.cubeLines || item.pokemon?.cubeLines || null : undefined,
+          cubeStats: isArcaneSword ? item.augment.cubeStats || item.pokemon?.cubeStats || null : undefined,
+          hasRolledCube: isArcaneSword ? item.augment.hasRolledCube || item.pokemon?.hasRolledCube || false : undefined,
           pickedAbility: item.augment.pickedAbility || (item.augment.id === "randomAbility" ? item.pokemon?.abil?.name || item.pokemon?.abil : undefined),
           nimbleSkillName: item.augment.nimbleSkillName || item.pokemon?.nimbleSkillName,
           choiceAndFocusSkillName: item.augment.choiceAndFocusSkillName || item.pokemon?.choiceAndFocusSkillName,
@@ -180,6 +176,18 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
       }
     });
     onConfirm(carriedMap);
+  };
+
+  const handleComplete = () => {
+    if (isCostOver) return;
+    const hasSelectableWithinBudget = allOwnedAugments.some(
+      (item) => isTestMode || Number(item.augment.cost ?? 1) <= maxPoints
+    );
+    if (selectedKeys.size === 0 && hasSelectableWithinBudget) {
+      setShowEmptyConfirm(true);
+      return;
+    }
+    proceedCarryover();
   };
 
   return (
@@ -243,11 +251,115 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
           </ConfirmButton>
         </FooterArea>
       </ModalContainer>
+      {showEmptyConfirm && (
+        <ConfirmOverlay onClick={() => setShowEmptyConfirm(false)}>
+          <ConfirmDialog onClick={(e) => e.stopPropagation()}>
+            <ConfirmTitle>유지할 증강 미선택</ConfirmTitle>
+            <ConfirmMessage>
+              현재 코스트 내에서 유지할 수 있는 증강이 있습니다.
+              {"\n"}증강을 선택하지 않고 다음 라운드로 넘어가시겠습니까?
+            </ConfirmMessage>
+            <ConfirmActions>
+              <CancelBtn type="button" onClick={() => setShowEmptyConfirm(false)}>
+                돌아가기
+              </CancelBtn>
+              <ProceedBtn
+                type="button"
+                onClick={() => {
+                  setShowEmptyConfirm(false);
+                  proceedCarryover();
+                }}
+              >
+                넘어가기
+              </ProceedBtn>
+            </ConfirmActions>
+          </ConfirmDialog>
+        </ConfirmOverlay>
+      )}
     </ModalOverlay>
   );
 };
 
 export default AugmentCarryoverModal;
+
+const ConfirmOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 12, 22, 0.72);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1200;
+`;
+
+const ConfirmDialog = styled.div`
+  width: 100%;
+  max-width: 360px;
+  background: #141c2b;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-radius: 14px;
+  padding: 20px 18px 16px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  text-align: center;
+  color: #f8fafc;
+`;
+
+const ConfirmTitle = styled.h3`
+  margin: 0 0 8px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #fde68a;
+`;
+
+const ConfirmMessage = styled.p`
+  margin: 0 0 18px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+  white-space: pre-line;
+`;
+
+const ConfirmActions = styled.div`
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+`;
+
+const CancelBtn = styled.button`
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(51, 65, 85, 0.95);
+  }
+`;
+
+const ProceedBtn = styled.button`
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+`;
 
 const fadeIn = keyframes`
   from {
