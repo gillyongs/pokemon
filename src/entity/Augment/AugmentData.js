@@ -335,11 +335,6 @@ const createOnceUpgradeAugment = ({ id, skillName, type, category = "atk", cost 
 };
 
 export const SMASH_DOWN_UPGRADE_CHAIN = [
-  { id: "hardSmashDown", name: "쎄개내려찍기", stage: 1 },
-  { id: "superHardSmashDown", name: "존나쎄개내려찍기", stage: 2 },
-  { id: "reallySuperHardSmashDown", name: "진짜존나쎼개내려찍기", stage: 3 },
-  { id: "fuckingReallySuperHardSmashDown", name: "씨발진짜존나쎼개내려찍기", stage: 4 },
-  { id: "megaFuckingReallySuperHardSmashDown", name: "개씨발진짜존나쎄개내려찍기", stage: 5 },
   { id: "hardSmashDown", name: "쎄게내려찍기", stage: 1 },
   { id: "superHardSmashDown", name: "존나쎄게내려찍기", stage: 2 },
   { id: "reallySuperHardSmashDown", name: "진짜존나쎄게내려찍기", stage: 3 },
