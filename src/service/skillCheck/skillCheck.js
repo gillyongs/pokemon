@@ -177,6 +177,25 @@ export const afterSkillCheck = (bt, enqueue) => {
     }
   }
 
+  // 특성 맞춤가구: 불꽃/물/풀/비행/얼음 기술 사용 시 해당 로토무 폼과 타입(전기/해당타입)으로 변화
+  if (atk.abil?.name === "맞춤가구") {
+    const customApplianceMap = {
+      불꽃: { formName: "히트로토무", imgId: "0479-h" },
+      물: { formName: "워시로토무", imgId: "0479-w" },
+      풀: { formName: "커트로토무", imgId: "0479-c" },
+      비행: { formName: "스핀로토무", imgId: "0479-s" },
+      얼음: { formName: "프로스트로토무", imgId: "0479-f" },
+    };
+    const nextForm = customApplianceMap[skill.type];
+    if (nextForm && (atk.type1 !== "전기" || atk.type2 !== skill.type || atk.img_id !== nextForm.imgId)) {
+      atk.type1 = "전기";
+      atk.type2 = skill.type;
+      atk.img_id = nextForm.imgId;
+      if (atk.tempStatus) atk.tempStatus.soak = null;
+      enqueue(bt, `[특성 맞춤가구] ${atk.name}의 모습이 변했다!`, "chk_custom_appliance");
+    }
+  }
+
   // ==================================================================================================================
 
   // 일반 기술 실패 및 무효 판정 (skillFailCheck에서 통합 관리)
