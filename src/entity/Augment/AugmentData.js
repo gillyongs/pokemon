@@ -448,6 +448,15 @@ export const AUGMENT_LIST = [
     isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("strongestAttackFirst") && pokemon?.hasAugment?.("butItRefused")),
     // BattleScreen.js에 구현
   },
+  ...["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3"].map((id) => ({
+    id,
+    name: "먼가 작고 귀여운 녀석",
+    desc: "먼가 작고 귀여운게 텍스트창 위를 돌아다닙니다.\n별건 없고 귀엽습니다.",
+    cost: 0,
+    weight: 100,
+    isEligible: (pokemon, battle, team) => !pokemon?.hasAugmentOnTeam?.(id, team || battle),
+    // BattleScreen.js, SmallCuteWalker.js에 구현
+  })),
   {
     id: "easyToDodge",
     name: "잘 보고 피하면 쉬움",

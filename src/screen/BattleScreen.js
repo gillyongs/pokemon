@@ -18,6 +18,7 @@ import PokemonImage from "../component/battleScreen/top/PokemonImage";
 import ItemImage from "../component/battleScreen/top/ItemImage";
 import TriggerBanner from "../component/battleScreen/top/TriggerBanner";
 import AnnoyingDogWalker from "../component/battleScreen/top/AnnoyingDogWalker";
+import SmallCuteWalker from "../component/battleScreen/bottom/SmallCuteWalker";
 import BottomSectionSkill from "../component/battleScreen/bottom/skill/Bottom-Skill";
 import BottomSectionSwitch from "../component/battleScreen/bottom/switch/Bottom-Switch";
 import BottomSectionInfo from "../component/battleScreen/bottom/info/Bottom-Info";
@@ -167,6 +168,9 @@ const Battle = () => {
   const activeBattle = battleLive || battle;
   const activeTriggerBanner = queueObject.queue?.[0]?.text === text ? queueObject.queue?.[0]?.triggerBanner || null : null;
   const hasAnnoyingDog = [activeBattle?.player, activeBattle?.playerBench1, activeBattle?.playerBench2].some((p) => p?.hasAugment?.("annoyingDog"));
+  const smallCuteIds = ["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3"].filter((id) =>
+    [activeBattle?.player, activeBattle?.playerBench1, activeBattle?.playerBench2].some((p) => p?.hasAugment?.(id))
+  );
 
   return (
     <>
@@ -230,6 +234,7 @@ const Battle = () => {
           <TriggerBanner banner={activeTriggerBanner} />
         </TOP>
         <BOTTOM>
+          {smallCuteIds.length > 0 && <SmallCuteWalker ids={smallCuteIds} />}
           {bottom === "skill" && <BottomSectionSkill battle={battle} text={text} setText={setText} setBottom={setBottom} queueObject={queueObject} battleStartBySkillButton={battleStartBySkillButton} textSkip={textSkip} btObj={battleLive} />}
           {(bottom === "switch" || bottom === "mustSwitch" || bottom === "switchBySkill") && <BottomSectionSwitch battle={battle} text={text} bottom={bottom} setBottom={setBottom} setBench={setBench} queueObject={queueObject} setText={setText} btObj={battleLive} />}
           {bottom === "info" && <BottomSectionInfo battle={battle} text={text} setText={setText} setBottom={setBottom} bench={bench} setBench={setBench} onOpenAugmentStatus={(poke) => openAugmentStatus(poke || null)} />}
