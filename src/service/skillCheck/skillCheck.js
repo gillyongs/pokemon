@@ -80,7 +80,7 @@ export const beforeSkillCheck = (bt, enqueue) => {
   } else if (atk.tempStatus.confuse && atk.tempStatus.confuse > 0) {
     enqueue(bt, atk.names("는") + " 혼란에 빠져 있다!", "chk_confused");
     atk.tempStatus.confuse -= 1;
-    if (random(33)) {
+    if (!random(67, atk)) {
       // 혼란 자해는 마비에 막히지 않음
       confuseDamage(bt, enqueue);
       return false;
@@ -91,7 +91,7 @@ export const beforeSkillCheck = (bt, enqueue) => {
   // 풀죽음, 잠듦 등으로 행동하지 못한 턴은 혼란이 차감되지 않지만 마비는 차감됨
 
   if (atk.ailment.mabi !== null) {
-    if (random(25)) {
+    if (!random(75, atk)) {
       let mabiText = atk.names("는") + " 몸이 저려서 움직일 수 없다!";
       enqueue(bt, mabiText, "chk_paralyzed");
       return false;
@@ -225,7 +225,7 @@ export const afterSkillCheck = (bt, enqueue) => {
   // 필중기는 random 안에서 처리
   if (skillType !== "buf") {
     const accurPercent = getAccuracy(bt, skill, atk);
-    const accurCheck = random(accurPercent, true);
+    const accurCheck = random(accurPercent, atk);
     if (!accurCheck) {
       enqueue(bt, "하지만 빗나갔다!", "chk_miss");
       if (atk?.hasAugment?.("doubleUpChance") && (skillType === "atk" || skillType === "catk") && !atk.faint) {

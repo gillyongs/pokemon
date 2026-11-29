@@ -1,3 +1,5 @@
+import { random } from "../../util/randomCheck";
+
 /**
  * 간접 피해(반동, 상태이상, 장판, 도구 등)에 대한 버티기 판정
  * - 자폭, 초승달춤 등엔 발동하지 않지만 길동무엔 예외적으로 발동
@@ -71,7 +73,7 @@ export function checkEndure(defPokemon, prevHp, atkPokemon = null) {
       endureKey = "dmg_focus_sash";
       defPokemon.consumeItem();
     }
-  } else if (defPokemon.hasAugment?.("mandoocornEndure") && Math.random() < 0.3) {
+  } else if (defPokemon.hasAugment?.("mandoocornEndure") && random(30)) {
     // [증강] 슬프게 하지 않게 하려고 버텼다! (30% 확률로 HP 1로 버팀)
     endureText = `[증강 슬프게 하지 않게 하려고 버텼다!] ${defPokemon.names("는")} 플레이어를 슬프게 하지 않으려고 버텼다!`;
     endureKey = "dmg_mandoo_endure";

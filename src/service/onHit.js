@@ -117,7 +117,7 @@ export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = fa
   }
 
   if (defPokemon.abil?.name === "저주받은바디" && !atkPokemon.faint && !atkPokemon.tempStatus.disable && !(atkPokemon.tempStatus?.dynamax > 0) && useSkill.name && useSkill.name !== "발버둥") {
-    if (random(30)) {
+    if (random(30, defPokemon)) {
       atkPokemon.tempStatus.disable = useSkill.name;
       atkPokemon.tempStatus.disableTurnRemain = 4;
       // 역린은 기술 봉인당하면 끊긴다 (혼란 디메리트 없음)
@@ -138,12 +138,12 @@ export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = fa
   if (defPokemon.abil?.name === "불꽃몸" && touch && !atkPokemon.faint) {
     const chiliMult = defPokemon.hasAugment?.("grandmasChiliOil") ? 3 : 1;
     const flameBodyChance = Math.min(100, 30 * chiliMult);
-    if (random(flameBodyChance)) {
+    if (random(flameBodyChance, defPokemon)) {
       applyAilment("화상", battle, battle.turn.atk, enqueue, `[특성 불꽃몸] ${atkPokemon.names("는")} 화상을 입었다!`);
     }
   }
   if (defPokemon.abil?.name === "정전기" && touch && !atkPokemon.faint) {
-    if (random(30)) {
+    if (random(30, defPokemon)) {
       applyAilment("마비", battle, battle.turn.atk, enqueue, `[특성 정전기] ${atkPokemon.names("는")} 마비되어 기술을 쓰기 어려워졌다!`);
     }
   }

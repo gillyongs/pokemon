@@ -7,6 +7,7 @@ import { skillTypeCalculate } from "./skillTypeCalculate";
 import { consoleLog } from "../util/consoleLog";
 import { getAugmentedStat } from "./getStat";
 import { getStabMultiplier } from "../entity/Skill/Terastal";
+import { hasSomehowWorkOut } from "../util/randomCheck";
 
 // 3. atk랑 catk중 더 높은 값 구하는 공통함수 (테라버스트, 파괴광선 등)
 export const getHigherAtkStat = (atkVal, catkVal) => {
@@ -1052,12 +1053,13 @@ export const confuseDamageCalculate = (battle) => {
   if (pokemon.turn.critical) {
     damage *= 1.5;
   }
-  const randomNum = getRandomNumber();
+  const randomNum = getRandomNumber(battle?.[battle?.turn?.atk]);
   damage = (damage * randomNum) / 100;
   return Math.floor(damage);
 };
 
-const getRandomNumber = () => {
+const getRandomNumber = (atk = null) => {
+  if (hasSomehowWorkOut(atk)) return 100;
   // 데미지 보정 난수
   const numbers = [
     { num: 85, prob: 7.69 },

@@ -2,7 +2,7 @@ import { getPokemonCombatStats, getHigherAtkStat } from "../calc/damageCalculate
 import { attackDamage } from "./damage/damage";
 import skillEffectSearch from "../entity/Skill/SkillEffect";
 import { beforeSkillCheck, afterSkillCheck } from "./skillCheck/skillCheck";
-import { random } from "../util/randomCheck";
+import { random, hasSomehowWorkOut } from "../util/randomCheck";
 import { getAccuracy } from "../calc/accuracyCalculate";
 import { skillTypeCalculate } from "../calc/skillTypeCalculate";
 import { criticalCalculate } from "../calc/criticalCalculate";
@@ -295,7 +295,8 @@ const randomTwoFive = (battle, item) => {
   // 부가효과는 attackDamage 안에 applyOnHitEvents에서 처리
   const r = Math.random() * 100; // 0 ~ 99.999...
 
-  if (battle[battle.turn.atk].abil?.name === "스킬링크") {
+  const atk = battle[battle.turn.atk];
+  if (atk.abil?.name === "스킬링크" || hasSomehowWorkOut(atk)) {
     return 5;
   }
 
@@ -317,9 +318,10 @@ const randomTwoFive = (battle, item) => {
 };
 
 const randomTriple = (battle, item, accur) => {
+  const atk = battle[battle.turn.atk];
   let finalAccur = accur;
-  if (!random(finalAccur)) return 1; // 이미 앞에서 명중 한번 체크 했으므로 최소 1 리턴
-  if (!random(finalAccur)) return 2;
+  if (!random(finalAccur, atk)) return 1; // 이미 앞에서 명중 한번 체크 했으므로 최소 1 리턴
+  if (!random(finalAccur, atk)) return 2;
   return 3;
 };
 

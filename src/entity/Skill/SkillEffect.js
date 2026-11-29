@@ -1,4 +1,4 @@
-import { random } from "../../util/randomCheck";
+import { isEffectMiss } from "../../util/randomCheck";
 import { applyAilment, isAilmentCheck } from "../../service/ailment";
 import { josa } from "josa";
 import { noNullItem } from "../Item";
@@ -241,7 +241,7 @@ function skillEffectSearch(name) {
     },
 
     랭크변화: (battle, enqueue, skillEffect) => {
-      if (random(100 - skillEffect.probability)) {
+      if (isEffectMiss(skillEffect.probability, battle?.[battle?.turn?.atk])) {
         return;
       }
 
@@ -261,7 +261,7 @@ function skillEffectSearch(name) {
     },
 
     랭크다수변화: (battle, enqueue, skillEffect) => {
-      if (random(100 - skillEffect.probability)) {
+      if (isEffectMiss(skillEffect.probability, battle?.[battle?.turn?.atk])) {
         return;
       }
 
@@ -285,7 +285,7 @@ function skillEffectSearch(name) {
       const atkPokemon = battle[battle.turn?.atk];
       const chiliMult = atkPokemon?.hasAugment?.("grandmasChiliOil") ? 3 : 1;
       const prob = Math.min(100, (skillEffect.probability || 10) * chiliMult);
-      if (random(100 - prob)) {
+      if (isEffectMiss(prob, battle?.[battle?.turn?.atk])) {
         return;
       }
       if (isTargetSubstituteBlocked(battle)) {
@@ -294,7 +294,7 @@ function skillEffectSearch(name) {
       applyAilment("화상", battle, battle.turn.def, enqueue);
     },
     독: (battle, enqueue, skillEffect) => {
-      if (random(100 - skillEffect.probability)) {
+      if (isEffectMiss(skillEffect.probability, battle?.[battle?.turn?.atk])) {
         return;
       }
       if (isTargetSubstituteBlocked(battle)) {
@@ -303,7 +303,7 @@ function skillEffectSearch(name) {
       applyAilment("독", battle, battle.turn.def, enqueue);
     },
     맹독: (battle, enqueue, skillEffect) => {
-      if (random(100 - skillEffect.probability)) {
+      if (isEffectMiss(skillEffect.probability, battle?.[battle?.turn?.atk])) {
         return;
       }
       if (isTargetSubstituteBlocked(battle)) {
@@ -313,7 +313,7 @@ function skillEffectSearch(name) {
     },
 
     마비: (battle, enqueue, skillEffect) => {
-      if (random(100 - skillEffect.probability)) {
+      if (isEffectMiss(skillEffect.probability, battle?.[battle?.turn?.atk])) {
         return;
       }
       if (isTargetSubstituteBlocked(battle)) {
@@ -322,7 +322,7 @@ function skillEffectSearch(name) {
       applyAilment("마비", battle, battle.turn.def, enqueue);
     },
     얼음: (battle, enqueue, skillEffect) => {
-      if (random(100 - skillEffect.probability)) {
+      if (isEffectMiss(skillEffect.probability, battle?.[battle?.turn?.atk])) {
         return;
       }
       if (isTargetSubstituteBlocked(battle)) {
@@ -331,7 +331,7 @@ function skillEffectSearch(name) {
       applyAilment("얼음", battle, battle.turn.def, enqueue);
     },
     freezeBug: (battle, enqueue, skillEffect) => {
-      if (random(100 - skillEffect.probability)) {
+      if (isEffectMiss(skillEffect.probability, battle?.[battle?.turn?.atk])) {
         return;
       }
       if (isTargetSubstituteBlocked(battle)) {
@@ -340,7 +340,7 @@ function skillEffectSearch(name) {
       applyAilment("freezeBug", battle, battle.turn.def, enqueue);
     },
     잠듦: (battle, enqueue, skillEffect) => {
-      if (random(100 - skillEffect.probability)) {
+      if (isEffectMiss(skillEffect.probability, battle?.[battle?.turn?.atk])) {
         return;
       }
       if (isTargetSubstituteBlocked(battle)) {
@@ -364,7 +364,7 @@ function skillEffectSearch(name) {
       const atkPokemon = battle[battle.turn?.atk];
       const chiliMult = atkPokemon?.hasAugment?.("grandmasChiliOil") ? 3 : 1;
       const prob = Math.min(100, (skillEffect.probability || 20) * chiliMult);
-      if (random(100 - prob)) {
+      if (isEffectMiss(prob, battle?.[battle?.turn?.atk])) {
         return;
       }
       if (isTargetSubstituteBlocked(battle)) {
@@ -378,7 +378,7 @@ function skillEffectSearch(name) {
     페이탈클로: (battle, enqueue, skillEffect) => {
       // 50% 확률로 상태이상을 걸고,
       // 상태이상이 걸릴때 각각 33% 확률로 독 마비 잠듦 중 하나가 결정
-      if (random(100 - skillEffect.probability)) {
+      if (isEffectMiss(skillEffect.probability, battle?.[battle?.turn?.atk])) {
         return;
       }
       if (isTargetSubstituteBlocked(battle)) {
@@ -390,7 +390,7 @@ function skillEffectSearch(name) {
       else return applyAilment("잠듦", battle, battle.turn.def, enqueue);
     },
     혼란: (battle, enqueue, skillEffect) => {
-      if (random(100 - skillEffect.probability)) {
+      if (isEffectMiss(skillEffect.probability, battle?.[battle?.turn?.atk])) {
         return;
       }
       if (isTargetSubstituteBlocked(battle)) {
@@ -411,7 +411,7 @@ function skillEffectSearch(name) {
       if (isTargetSubstituteBlocked(battle)) {
         return;
       }
-      if (random(100 - skillEffect.probability)) {
+      if (isEffectMiss(skillEffect.probability, battle?.[battle?.turn?.atk])) {
         return;
       }
       def.turn.fullDeath = true;

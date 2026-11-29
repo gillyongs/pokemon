@@ -1,4 +1,5 @@
 import PokemonData from "../entity/Pokemon/PokemonData";
+import { hasSomehowWorkOut } from "../util/randomCheck";
 
 export const criticalCalculate = (input, pokemon = null) => {
   let probability = 0;
@@ -58,6 +59,8 @@ export const criticalCalculate = (input, pokemon = null) => {
   }
 
   if (probability >= 1) return true;
+  if (probability <= 0) return false;
+  if (hasSomehowWorkOut(pokemon)) return true;
   return Math.random() < probability;
 };
 

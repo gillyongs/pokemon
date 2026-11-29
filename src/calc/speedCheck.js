@@ -1,6 +1,7 @@
 import { getMultiplier } from "./rankStat";
 import { getAugmentedStat, getHighestStatInfo } from "./getStat";
 import { skillTypeCalculate } from "./skillTypeCalculate";
+import { hasSomehowWorkOut } from "../util/randomCheck";
 
 // 스피드 실 수치 계산 함수
 export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = pokemon?.abil?.name || pokemon?.abil, rankOverride = null) => {
@@ -140,6 +141,10 @@ export const speedCheck = (battle) => {
   // 원본 스탯에 랭크업과 아이템을 적용한다
   if (playerSpeed === npcSpeed) {
     battle.player.log.speedVS += " (동점)";
+    const playerLucky = hasSomehowWorkOut(battle.player);
+    const npcLucky = hasSomehowWorkOut(battle.npc);
+    if (playerLucky && !npcLucky) return "player";
+    if (npcLucky && !playerLucky) return "npc";
     return Math.random() < 0.5 ? "player" : "npc";
   }
 

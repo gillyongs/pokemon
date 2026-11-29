@@ -448,15 +448,35 @@ export const AUGMENT_LIST = [
     isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("strongestAttackFirst") && pokemon?.hasAugment?.("butItRefused")),
     // BattleScreen.js에 구현
   },
-  ...["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3"].map((id) => ({
+  ...["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3"].map((id, idx, arr) => ({
     id,
     name: "먼가 작고 귀여운 녀석",
-    desc: "먼가 작고 귀여운게 텍스트창 위를 돌아다닙니다.\n별건 없고 귀엽습니다.",
+    desc: "먼가 작고 귀여운 녀석입니다.\n별건 없고 귀엽습니다.",
     cost: 0,
     weight: 100,
-    isEligible: (pokemon, battle, team) => !pokemon?.hasAugmentOnTeam?.(id, team || battle),
+    isEligible: (pokemon, battle, team) => {
+      if (pokemon?.hasAugmentOnTeam?.(id, team || battle)) return false;
+      if (idx > 0 && !pokemon?.hasAugmentOnTeam?.(arr[idx - 1], team || battle)) return false;
+      return true;
+    },
     // BattleScreen.js, SmallCuteWalker.js에 구현
   })),
+  {
+    id: "somehowWorkOut",
+    name: "어떻게든 되어라!",
+    desc: "어떻게든 됩니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // 적용 위치:
+    // - skillCheck.js: 본인 기술 필중, 혼란 자해/마비 저림 무효
+    // - SkillEffect.js: 기술 부가효과 100% 발동
+    // - onHit.js: 피격 특성(저주받은바디, 불꽃몸, 정전기) 100% 발동
+    // - criticalCalculate.js: 급소 100% 발동 (확률 > 0)
+    // - damageCalculate.js: 데미지 난수 100 고정
+    // - skillUse.js: 연속기(2~5타, 3연타) 최대 타수 고정
+    // - speedCheck.js: 스피드 동률 시 선공
+  },
   {
     id: "easyToDodge",
     name: "잘 보고 피하면 쉬움",
@@ -1273,7 +1293,7 @@ export const AUGMENT_LIST = [
       return `검 강화에 성공하여 공격과 특수공격을 ${bonusAtk} 획득하였습니다.`;
     },
     cost: 1,
-    weight: 50,
+    weight: 100,
     onApply: function (pokemon, battle, options) {
       const level = Number(options?.swordLevel ?? 0);
       const failed = Boolean(options?.swordFailed ?? false);
@@ -3786,6 +3806,7 @@ export const AUGMENT_SYNERGY_MAP = {
   ekzahar: ["brionac", "gungnir", "trishula"], // 빙결용윤 에크하자르: 빙룡창 3종
   temmieArmor: ["strongestAttackFirst", "butItRefused", "annoyingDog"], // 테미 갑빠옷!!!
   justEasy: ["easyToDodge", "easyToBlock", "easyToSeeThrough"], // 그냥 쉬움
+  somehowWorkOut: ["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3"], // 어떻게든 되어라!
 };
 
 const SYNERGY_INFO_MAP = {
@@ -3830,6 +3851,12 @@ const SYNERGY_INFO_MAP = {
     theme: "그냥 쉬움",
     title: "그냥 쉬움",
     desc: "모든 포켓몬이 생존한 상태로 승리시 모든 능력치가 0.5배 증가합니다.",
+  },
+  somehowWorkOut: {
+    emoji: "✨",
+    theme: "먼가 작고 귀여운 녀석",
+    title: "어떻게든 되어라!",
+    desc: "모든 확률적인 요소가 긍정적으로 작용합니다.",
   },
   symphonyFor100Metronomes: {
     emoji: "🎼",

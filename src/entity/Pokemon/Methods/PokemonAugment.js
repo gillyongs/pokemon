@@ -69,14 +69,17 @@ export const PokemonAugment = {
       }
 
       const threshold = typeof getSynergyThreshold === "function" ? getSynergyThreshold(synergyId, requiredIds) : requiredIds.length;
-      const ownedCount = requiredIds.filter((reqId) => this.hasAugment(reqId)).length;
+      const ownedCount =
+        synergyId === "somehowWorkOut" && team.length > 0
+          ? requiredIds.filter((reqId) => team.some((p) => p?.hasAugment?.(reqId))).length
+          : requiredIds.filter((reqId) => this.hasAugment(reqId)).length;
       const hasAllConditions = ownedCount >= threshold;
       const hasSynergyNow = Boolean(existingAug);
 
       if (hasAllConditions) {
         // 활성화 조건 만족: 아직 활성화되지 않았다면 추가
         if (!hasSynergyNow) {
-          // 영메, 메용, 천년방패는 팀 단위 버프이므로 한 명만 활성화
+          // 영메, 메용, 천년방패, 어떻게든 되어라!는 시너지 1명만 활성화
           const alreadyHasEchoOnTeam = synergyId === "echoOfHero" && team.some((p) => p !== this && (p?.hasAugment?.("echoOfHero") || p?.hasEchoOfHeroBuff));
           if (alreadyHasEchoOnTeam) return;
 
@@ -85,6 +88,9 @@ export const PokemonAugment = {
 
           const alreadyHasMillenniumShieldOnTeam = synergyId === "millenniumShield" && team.some((p) => p !== this && (p?.hasAugment?.("millenniumShield") || p?.hasMillenniumShieldBuff));
           if (alreadyHasMillenniumShieldOnTeam) return;
+
+          const alreadyHasSomehowWorkOutOnTeam = synergyId === "somehowWorkOut" && team.some((p) => p !== this && p?.hasAugment?.("somehowWorkOut"));
+          if (alreadyHasSomehowWorkOutOnTeam) return;
 
           const synergyAug = AUGMENT_LIST.find((a) => a.id === synergyId);
           if (synergyAug) {

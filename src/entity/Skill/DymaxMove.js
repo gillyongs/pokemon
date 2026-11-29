@@ -528,7 +528,7 @@ const MAX_MOVE_AUGMENT_CONFIGS = {
   },
   maxStrike: {
     augmentId: "maxStrike",
-    moveName: "다이아택",
+    moveName: "다이어택",
     type: "노말",
     cost: 3,
     isLowPowerTable: false,
