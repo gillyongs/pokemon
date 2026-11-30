@@ -2738,7 +2738,7 @@ export const AUGMENT_LIST = [
   {
     id: "hyperBody",
     name: "하이퍼 바디",
-    desc: "파티 전원의 Max HP가 60% 증가합니다.",
+    desc: "배틀이 사작할 때 파티 전원의 최대 HP가 60% 증가하는 버프를 겁니다.\n(현재 체력은 유지됩니다.)",
     cost: 3,
     weight: 100,
     isEligible: (pokemon, battle, team) => {
@@ -2755,7 +2755,7 @@ export const AUGMENT_LIST = [
   {
     id: "ironWall",
     name: "아이언 월",
-    desc: "해당 포켓몬의 최대 HP가 100% 증가합니다.",
+    desc: "배틀이 시작할 때 해당 포켓몬의 최대 HP가 100% 증가하는 버프를 겁니다. (현재 HP는 유지됩니다.)",
     cost: 2,
     weight: 100,
   },
