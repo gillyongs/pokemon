@@ -1,7 +1,6 @@
 import { switchNpcAuto } from "./switch";
 import { speedCheck } from "../calc/speedCheck";
 import { applyAilment } from "./ailment";
-import { isNormalAugment } from "../entity/Augment/AugmentData";
 import { restoreDynamax } from "../entity/Skill/DymaxMove";
 
 export const turnEnd = (battle, enqueue) => {
@@ -215,14 +214,11 @@ export const turnEnd = (battle, enqueue) => {
   const hasSurvivingKnockoutAttacker = playerTeam.some((p) => Boolean(p.turn?.knockedOutNpcThisTurn) && !p.faint && p.hp > 0);
 
   if (battle.isMayhem && !battle.hasKnockoutAugmentThisRound && hasSurvivingKnockoutAttacker) {
-    const hasSlot = playerTeam.some((p) => (p.augments || []).filter((a) => isNormalAugment(a)).length < 3);
-    if (hasSlot) {
-      enqueue(battle, "증강을 선택하세요.", "end_ko_augment", {
-        logText: "증강을 선택하지 않았습니다.",
-        isAugment: true,
-        isKnockoutAugment: true,
-      });
-    }
+    enqueue(battle, "증강을 선택하세요.", "end_ko_augment", {
+      logText: "증강을 선택하지 않았습니다.",
+      isAugment: true,
+      isKnockoutAugment: true,
+    });
   }
 
   if (battle.player.faint) {

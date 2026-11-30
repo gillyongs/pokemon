@@ -321,17 +321,12 @@ export const useBattleStore = createStore((set, get) => ({
 
     if (isMayhem) {
       // 무조건 "배틀시작!"이 먼저 나오고 그 다음에 "증강을 선택하세요"가 나옴
-      const target = [nextBattle.player, nextBattle.playerBench1, nextBattle.playerBench2].find((p) => p && (p.augments || []).filter((a) => isNormalAugment(a)).length < 3);
-      if (target) {
-        get().enqueueBattleStart(nextBattle, queueObject, { skipAbilities: true });
-        queueObject.enqueue(nextBattle, "증강을 선택하세요.", "bs_start_augment", {
-          logText: "증강을 선택하지 않았습니다.",
-          isAugment: true,
-          isBattleStartAugment: true,
-        });
-      } else {
-        get().enqueueBattleStart(nextBattle, queueObject);
-      }
+      get().enqueueBattleStart(nextBattle, queueObject, { skipAbilities: true });
+      queueObject.enqueue(nextBattle, "증강을 선택하세요.", "bs_start_augment", {
+        logText: "증강을 선택하지 않았습니다.",
+        isAugment: true,
+        isBattleStartAugment: true,
+      });
     } else {
       get().enqueueBattleStart(nextBattle, queueObject);
     }
