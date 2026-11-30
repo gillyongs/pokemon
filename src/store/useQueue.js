@@ -179,6 +179,10 @@ export function useQueue() {
       insertAfterHead,
       resetQueue,
       initQueue,
+      restore: (nextQueue, nextLog) => {
+        setQueue(nextQueue);
+        setLog(nextLog);
+      },
       queueCheck,
     },
   };

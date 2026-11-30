@@ -87,7 +87,7 @@ test("initBattleRound applies preset augments and synergies when mayhemMode is t
   expect(battle.npcBench1.hasAugment("eviolite")).toBe(true);
 });
 
-test("initBattleRound skips start augment prompt when all teammates already have 3 normal preset augments", () => {
+test("initBattleRound shows start augment prompt when all teammates already have 3 normal preset augments", () => {
   const queue = createMockQueue();
   useBattleStore.getState().initBattleRound({
     locationState: {
@@ -99,7 +99,7 @@ test("initBattleRound skips start augment prompt when all teammates already have
     queueObject: queue,
   });
 
-  expect(queue.entries.some((e) => e.id === "bs_start_augment")).toBe(false);
+  expect(queue.entries.some((e) => e.id === "bs_start_augment")).toBe(true);
 });
 
 test("Tauros augment descriptions evaluate without hasAugmentOnTeam error and Bisharp gets Knock Off", () => {

@@ -25,6 +25,7 @@ import BottomSectionInfo from "../component/battleScreen/bottom/info/Bottom-Info
 import { useLocation, useNavigate } from "react-router-dom";
 import { makeNpcChoice } from "../npc/npc";
 import { useBattleStore } from "../store/battleStore";
+import { createBattleSave } from "../util/battleSave";
 
 const Battle = () => {
   const location = useLocation();
@@ -152,6 +153,34 @@ const Battle = () => {
     useBattleStore.getState().textSkip(queueObject);
   };
 
+  const handleSaveBattle = () => {
+    try {
+      const currentState = useBattleStore.getState();
+      const content = createBattleSave({
+        routeState: location.state?.savedGame?.routeState || location.state,
+        battleLive: currentState.battleLive || currentState.battle,
+        queue: queueObject.queue,
+        log: queueObject.log,
+        text: currentState.text,
+        bottom: currentState.bottom,
+        selectedNpcChoice: currentState.selectedNpcChoice,
+        gameResult: currentState.gameResult,
+        round: location.state?.round || defaultOption.round,
+      });
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `pokemon_battle_round_${location.state?.round || defaultOption.round}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      window.alert(`저장에 실패했습니다: ${error.message}`);
+    }
+  };
+
   const handleSelectAugment = (selectedAugment, options = null) => {
     useBattleStore.getState().handleSelectAugment(selectedAugment, options, queueObject);
   };
@@ -249,7 +278,7 @@ const Battle = () => {
             </AugmentStatusButton>
           )}
         </BOTTOM>
-        <GameResultModal gameResult={!isTradeModalOpen ? gameResult : null} onMainMenu={() => navigate("/")} onNextRound={handleNextRound} />
+        <GameResultModal gameResult={!isTradeModalOpen ? gameResult : null} onMainMenu={() => navigate("/")} onNextRound={handleNextRound} onSave={handleSaveBattle} />
         <AfterBattleTradeModal isOpen={isTradeModalOpen} battle={activeBattle} onConfirmTrade={submitTrade} onSkipTrade={handleSkipTrade} />
         {augmentModalOpen && <AugmentSelectModal team={isTitanSelection && augmentTargetPoke ? [augmentTargetPoke] : [battleLive?.player, battleLive?.playerBench1, battleLive?.playerBench2].filter(Boolean)} initialTarget={augmentTargetPoke || battleLive?.player} augments={augmentChoices} targetPokemon={augmentTargetPoke || battleLive?.player} battle={activeBattle} onSelect={handleSelectAugment} onClose={handleCloseAugment} isTestMode={testmode} isTitanSelection={isTitanSelection} isBattleStartAugment={isBattleStartAugment} />}
         {isAugmentStatusOpen && <AugmentStatusModal battle={battle} initialPokemon={augmentStatusInitialPoke} onClose={closeAugmentStatus} />}

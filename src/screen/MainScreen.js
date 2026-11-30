@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import styled, { createGlobalStyle, keyframes } from "styled-components";
 import { useRecoilValue } from "recoil";
@@ -7,12 +7,14 @@ import { testmode, subscribeTestMode } from "../config/testMode";
 import { gameOptionState } from "../store/recoilState";
 import { getRandomTeam } from "../calc/randomTeam";
 import FeedbackModal from "../component/mainScreen/FeedbackModal";
+import { parseBattleSave } from "../util/battleSave";
 
 const MainScreen = () => {
   const navigate = useNavigate();
   const gameOption = useRecoilValue(gameOptionState);
   const [isTestMode, setIsTestMode] = useState(testmode);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const saveFileInput = useRef(null);
   const [hostIp, setHostIp] = useState(() => {
     if (
       typeof window !== "undefined" &&
@@ -72,6 +74,36 @@ const MainScreen = () => {
     });
   };
 
+  const handleLoadSave = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".txt")) {
+      window.alert("txt 저장 파일을 선택해 주세요.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const savedGame = parseBattleSave(String(reader.result || ""));
+        navigate("/battle", {
+          state: {
+            ...savedGame.routeState,
+            round: savedGame.round || savedGame.routeState.round,
+            savedGame,
+          },
+        });
+      } catch (error) {
+        window.alert(`불러오기에 실패했습니다: ${error.message}`);
+      }
+    };
+    reader.onerror = () => {
+      window.alert("저장 파일을 읽지 못했습니다.");
+    };
+    reader.readAsText(file);
+  };
+
   return (
     <>
       <GlobalStyle />
@@ -97,6 +129,19 @@ const MainScreen = () => {
               </IconWrapper>
               커스텀 배틀
             </MenuButton>
+            <MenuButton onClick={() => saveFileInput.current?.click()}>
+              <IconWrapper>
+                <PokeballIcon />
+              </IconWrapper>
+              불러오기
+            </MenuButton>
+            <input
+              ref={saveFileInput}
+              type="file"
+              accept=".txt,text/plain"
+              style={{ display: "none" }}
+              onChange={handleLoadSave}
+            />
           </MenuContainer>
         </Container>
         {isTestMode && qrUrl && (

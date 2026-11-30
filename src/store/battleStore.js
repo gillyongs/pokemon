@@ -13,6 +13,7 @@ import { npcChoice } from "../npc/npc";
 import { cloneWithMethods } from "../util/cloneWithMethods";
 import { applyAbilityEffects } from "../entity/Ability";
 import { getRandomTeam } from "../calc/randomTeam";
+import { restoreBattleSave } from "../util/battleSave";
 
 const initialBattle = createBattle(["갸라도스", "어써러셔", "어써러셔"], ["코터스", "어써러셔", "어써러셔"]);
 
@@ -104,6 +105,23 @@ export const useBattleStore = createStore((set, get) => ({
   },
 
   initBattleRound: ({ locationState, gameOption, queueObject }) => {
+    if (locationState?.savedGame) {
+      const restored = restoreBattleSave(locationState.savedGame);
+      queueObject.restore(restored.queue, restored.log);
+      set({
+        battleLive: restored.battleLive,
+        battle: restored.battleLive,
+        text: restored.text,
+        bottom: restored.bottom,
+        selectedNpcChoice: restored.selectedNpcChoice,
+        gameResult: restored.gameResult,
+        isTradeModalOpen: false,
+        isAugmentCarryModalOpen: false,
+        pendingNextTeam: null,
+      });
+      return;
+    }
+
     const { team1, team2, difficulty = gameOption.difficulty, teamOption = gameOption.teamOption, round = defaultOption.round, mayhemMode = gameOption.mayhemMode, carriedAugments, carriedAnvilStats } = locationState || {};
 
     queueObject.initQueue();
@@ -845,7 +863,7 @@ export const useBattleStore = createStore((set, get) => ({
   },
 
   openCarryoverOrProceed: ({ nextTeam = null, locationState, gameOption, queueObject, navigate }) => {
-    set({ pendingNextTeam: nextTeam });
+    set({ pendingNextTeam: nextTeam, gameResult: null });
     const { mayhemMode = gameOption.mayhemMode } = locationState || {};
     const isMayhem = mayhemMode !== undefined ? mayhemMode : gameOption.mayhemMode;
     const currentBattle = get().battleLive || get().battle;

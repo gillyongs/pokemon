@@ -1,7 +1,7 @@
 import React from "react";
 import styled from "styled-components";
 
-const GameResultModal = ({ gameResult, onMainMenu, onNextRound }) => {
+const GameResultModal = ({ gameResult, onMainMenu, onNextRound, onSave }) => {
   if (!gameResult) return null;
 
   const isWin = gameResult === "win";
@@ -14,10 +14,14 @@ const GameResultModal = ({ gameResult, onMainMenu, onNextRound }) => {
           <ModalButton
             onClick={(e) => {
               e.stopPropagation();
-              onMainMenu();
+              if (isWin) {
+                onSave();
+              } else {
+                onMainMenu();
+              }
             }}
           >
-            메인으로
+            {isWin ? "저장" : "메인으로"}
           </ModalButton>
           {isWin && (
             <ModalButton
