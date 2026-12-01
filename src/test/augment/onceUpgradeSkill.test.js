@@ -110,8 +110,10 @@ test("once-upgrade augments (tigerSlash, dragonSnivel) share common builder and 
   const gworenda = AUGMENT_LIST.find((a) => a.id === "gworenda");
   expect(gworenda).toBeDefined();
   expect(gworenda.name).toBe("궈렌다!!!!!");
-  expect(gworenda.isEligible(p)).toBe(false);
+  expect(gworenda.isEligible(p)).toBe(true);
   expect(gworenda.isEligible(specialPoke)).toBe(true);
+  const steelPhysicalPoke = createBattle(["메타그로스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"]).player;
+  expect(gworenda.isEligible(steelPhysicalPoke)).toBe(true);
   expect(gworenda.weight({ type1: "강철", type2: null })).toBe(120);
   specialPoke.applyAugment(gworenda, battle, { replaceSlot: 2 });
   expect(specialPoke.skill[2].name).toBe("궈렌다");

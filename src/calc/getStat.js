@@ -313,21 +313,22 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
         logText += " / 2 (방어력 올인)";
       }
     }
-    // 리미터 해제: 공격, 특수공격, 스피드 2배
+    // 리미터 해제: 공격, 특수공격 2배
     else if (augId === "limiterRemoval") {
-      if (statKey === "atk" || statKey === "catk" || statKey === "speed") {
+      if (statKey === "atk" || statKey === "catk") {
         val = Math.round(val * 2);
         logText += " * 2 (리미터 해제)";
       }
     }
-    // 파워본드: 공격, 특수공격 2배, 방어, 특수방어 절반
-    else if (augId === "powerBond") {
-      if (statKey === "atk" || statKey === "catk") {
-        val = Math.round(val * 2);
-        logText += " * 2 (파워본드)";
-      } else if (statKey === "def" || statKey === "cdef") {
-        val = Math.max(1, Math.floor(val / 2));
-        logText += " / 2 (파워본드)";
+    // 미래융합－퓨처 퓨전: 팀의 강철/드래곤 포켓몬 수당 공/특공/스피드 0.5배씩 상승(1 + 0.5 * n)
+    else if (augId === "futureFusion") {
+      const team = pokemon?.team === "npc" ? [battle?.npc, battle?.npcBench1, battle?.npcBench2].filter(Boolean) : [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
+      const list = team.length > 0 ? team : [pokemon].filter(Boolean);
+      const count = list.filter((p) => p?.type1 === "강철" || p?.type2 === "강철" || p?.type1 === "드래곤" || p?.type2 === "드래곤").length;
+      if (count > 0 && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
+        const mult = 1 + 0.5 * count;
+        val = Math.round(val * mult);
+        logText += ` * ${mult} (미래융합[${count}])`;
       }
     }
     // 드래곤 로어: HP가 절반 이상일 때 스피드 2배 증가
@@ -360,6 +361,17 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
   if (pokemon?.hasAugmentOnTeam?.("millenniumShield", battle) && (statKey === "def" || statKey === "cdef")) {
     val = Math.round(val * 2);
     logText += " * 2 (천년방패)";
+  }
+
+  // 파워 본드: 모든 아군 강철 포켓몬의 공격과 특공 2배, 방어와 특수방어 절반
+  if (pokemon?.hasAugmentOnTeam?.("powerBond", battle) && (pokemon?.type1 === "강철" || pokemon?.type2 === "강철")) {
+    if (statKey === "atk" || statKey === "catk") {
+      val = Math.round(val * 2);
+      logText += " * 2 (파워 본드)";
+    } else if (statKey === "def" || statKey === "cdef") {
+      val = Math.max(1, Math.floor(val / 2));
+      logText += " / 2 (파워 본드)";
+    }
   }
 
   // 방어구 부수기: 피격 포켓몬의 방어와 특수방어 스택당 5% 감소 (최대 15스택 = 75%)

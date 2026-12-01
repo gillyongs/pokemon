@@ -2,6 +2,7 @@ import { josa } from "josa";
 import { applyOnHitEvents } from "../onHit.js";
 import { isAttackSkill } from "../../entity/Skill/Skill.js";
 import { damageCalculate } from "../../calc/damageCalculate.js";
+import { getAugmentedStat } from "../../calc/getStat.js";
 import { getTypeText, typeCheckOnBattle } from "../../calc/typeEffectCalculate.js";
 import { checkEndure } from "./endure.js";
 export { confuseDamage } from "./confuseDamage.js";
@@ -272,6 +273,15 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
       if (atkPokemon && !atkPokemon.faint && defPokemon.hasAugment?.("letsExplodeTogether")) {
         const explodeText = `[증강 함께 폭사하자] ${atkPokemon.name}은 데미지를 입었다!`;
         atkPokemon.getDamage(battle, enqueue, innardsDamage, explodeText);
+      }
+    }
+
+    // [버프 결전융합-파이널 퓨전] 상대의 공격으로 기절했을 때, 해당 포켓몬의 공격력 수치만큼 상대에게 데미지
+    if (atkPokemon && !atkPokemon.faint && defPokemon.hasAugment?.("finalFusion")) {
+      const finalFusionDamage = Math.max(0, Math.floor(getAugmentedStat(defPokemon, "atk", battle)));
+      if (finalFusionDamage > 0) {
+        const finalFusionText = `[버프 결전융합-파이널 퓨전] ${atkPokemon.names("는")} 데미지를 입었다!`;
+        atkPokemon.getDamage(battle, enqueue, finalFusionDamage, finalFusionText);
       }
     }
 

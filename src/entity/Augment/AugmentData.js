@@ -274,7 +274,7 @@ export const isOnceUpgradeAugment = (augId) => Boolean(augId && ONCE_UPGRADE_SKI
 export const getOnceUpgradeSkillName = (augId) => ONCE_UPGRADE_SKILL_MAP[augId] || null;
 
 // 1회용 강화 기술 증강 공통 생성기
-const createOnceUpgradeAugment = ({ id, name, skillName, type, category = "atk", cost = 3 }) => {
+const createOnceUpgradeAugment = ({ id, name, skillName, type, category = "atk", cost = 3, isEligible: customIsEligible = null }) => {
   const categoryKor = category === "atk" ? "물리기" : "특수기";
   return {
     id,
@@ -304,7 +304,7 @@ const createOnceUpgradeAugment = ({ id, name, skillName, type, category = "atk",
       return 80;
     },
     isEligible: (pokemon) => {
-      const matchesCategory = category === "atk" ? isPhysicalPokemon(pokemon) : isSpecialPokemon(pokemon);
+      const matchesCategory = typeof customIsEligible === "function" ? customIsEligible(pokemon) : category === "atk" ? isPhysicalPokemon(pokemon) : isSpecialPokemon(pokemon);
       return matchesCategory && !hasSkill(pokemon, skillName) && [1, 2, 3, 4].some((slot) => Boolean(pokemon?.skill?.[slot]));
     },
     onApply: function (pokemon, battle, options) {
@@ -961,18 +961,41 @@ export const AUGMENT_LIST = [
   {
     id: "limiterRemoval",
     name: "리미터 해제",
-    desc: "해당 포켓몬의 공격과 특공, 스피드가 2배가 됩니다. 상대를 공격한 턴 최대 HP 40%의 피해를 입습니다.",
-    cost: 3,
+    desc: "해당 포켓몬의 공격과 특공이 2배가 됩니다. 상대 포켓몬을 공격한 턴 최대 HP의 45% 피해를 입습니다.",
+    cost: 5,
     weight: 100,
     // getStat.js, SkillEffect.js에 구현
   },
   {
     id: "powerBond",
-    name: "파워본드",
-    desc: "해당 포켓몬의 공격과 특공이 2배,\n방어와 특방이 절반이 됩니다.",
-    cost: 3,
+    name: "파워 본드",
+    desc: "모든 아군 강철 포켓몬의 공격과 특공이 2배, 방어와 특수방어가 절반이 됩니다.",
+    cost: 5,
     weight: 100,
+    isEligible: (pokemon) => pokemon?.type1 === "강철" || pokemon?.type2 === "강철",
+    isEligible: (pokemon, battle, team) => (pokemon?.type1 === "강철" || pokemon?.type2 === "강철") && !pokemon?.hasAugmentOnTeam?.("powerBond", team || battle),
     // getStat.js에 구현
+  },
+  {
+    id: "futureFusion",
+    name: "미래융합－퓨처 퓨전",
+    desc: "팀의 강철 또는 드래곤 타입 포켓몬의 숫자 당\n공격과 특공, 스피드가 0.5배씩 상승합니다.",
+    cost: 5,
+    weight: 100,
+    isEligible: (pokemon, battle) => {
+      const team = [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
+      const list = team.length > 0 ? team : [pokemon].filter(Boolean);
+      return list.some((p) => ["강철", "드래곤"].includes(p?.type1) || ["강철", "드래곤"].includes(p?.type2));
+    },
+    // getStat.js에 구현
+  },
+  {
+    id: "finalFusion",
+    name: "결전융합-파이널 퓨전",
+    desc: "해당 포켓몬이 상대의 공격으로 기절했을 때, 해당 포켓몬의 공격력 수치만큼 상대에게 데미지를 줍니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
   },
   {
     id: "rudePureLove",
@@ -2075,7 +2098,15 @@ export const AUGMENT_LIST = [
   createOnceUpgradeAugment({ id: "honoikazuchi", name: "번개의 호흡 제7형 화뢰신", skillName: "화뢰신", type: "전기", category: "atk", cost: 3 }),
   createOnceUpgradeAugment({ id: "chaosThunderSword", skillName: "카오스번개검", type: "전기", category: "catk", cost: 3 }),
   createOnceUpgradeAugment({ id: "mancheonhwau", skillName: "만천화우", type: "독", category: "atk", cost: 3 }),
-  createOnceUpgradeAugment({ id: "gworenda", name: "궈렌다!!!!!", skillName: "궈렌다", type: "강철", category: "catk", cost: 3 }),
+  createOnceUpgradeAugment({
+    id: "gworenda",
+    name: "궈렌다!!!!!",
+    skillName: "궈렌다",
+    type: "강철",
+    category: "catk",
+    cost: 5,
+    isEligible: () => true,
+  }),
   createOnceUpgradeAugment({ id: "justiceRainsFromAbove", name: "하늘에서 정의가 빗발친다!", skillName: "포화", type: "불꽃", category: "catk", cost: 3 }),
   {
     id: "smashDown",
@@ -3876,6 +3907,7 @@ const SYNERGY_ACTIVATION_THRESHOLD = {
   giantAbsorption: 3, // 가시갑옷, 워모그의 갑옷, 태양불꽃방패, 정령의 형상, 태양불꽃망토 5개 중 3개 이상 보유 시 활성화
   praiseTheSun: 3, // 태양불꽃망토, 태양불꽃방패, 타오르는 천 개의 태양, 태양의 호흡 4개 중 3개 이상 보유 시 활성화
   ekzahar: 3,
+  finalFusion: 3, // 파워 본드, 리미터 해제, 미래융합－퓨처 퓨전, 사이버네틱 퓨전 서포트, 궈렌다!!!!! 5개 중 3개 이상 보유 시 활성화
 };
 
 export const getSynergyThreshold = (synergyId, requiredIds = []) => {
@@ -3905,6 +3937,7 @@ export const AUGMENT_SYNERGY_MAP = {
   temmieArmor: ["strongestAttackFirst", "butItRefused", "annoyingDog"], // 테미 갑빠옷!!!
   justEasy: ["easyToDodge", "easyToBlock", "easyToSeeThrough"], // 그냥 쉬움
   somehowWorkOut: ["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3"], // 어떻게든 되어라!
+  finalFusion: ["powerBond", "limiterRemoval", "futureFusion", "gworenda"], // 결전융합-파이널 퓨전
 };
 
 const SYNERGY_INFO_MAP = {
@@ -4020,6 +4053,12 @@ const SYNERGY_INFO_MAP = {
     theme: "과거의 영광",
     title: "과거의 영광 (급소)",
     desc: "과거의 급소 확률 공식을 사용합니다. 스피드 종족값이 높을수록 급소에 맞을 확률이 높아집니다.",
+  },
+  finalFusion: {
+    emoji: "⚡",
+    theme: "결전융합",
+    title: "결전융합-파이널 퓨전",
+    desc: "해당 포켓몬이 상대의 공격으로 기절했을 때, 해당 포켓몬의 공격력 수치만큼 상대에게 데미지를 줍니다.",
   },
 };
 
@@ -4951,6 +4990,23 @@ export const deleted_augment = [
           const grantOptions = { ...options, replaceSlot: undefined };
           newPoke.applyAugment(evioliteAug, battle, grantOptions);
         }
+      }
+    },
+  },
+  {
+    id: "cyberneticFusionSupport",
+    name: "사이버네틱 퓨전 서포트",
+    desc: "해당 포켓몬의 최대 HP가 절반으로 감소합니다. 팀의 강철 타입 포켓몬의 숫자 당 공격, 특공이 1.5배 증가합니다.\n해당 포켓몬이 강철 타입일 경우 스피드도 1.5배씩 증가합니다.",
+    cost: 3,
+    weight: 100,
+    isEligible: (pokemon, battle) => {
+      const team = [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
+      const list = team.length > 0 ? team : [pokemon].filter(Boolean);
+      return list.some((p) => p?.type1 === "강철" || p?.type2 === "강철");
+    },
+    onApply: (pokemon) => {
+      if (pokemon && typeof pokemon.hp === "number") {
+        pokemon.hp = Math.min(pokemon.hp, pokemon.maxHp);
       }
     },
   },
