@@ -137,6 +137,13 @@ export const turnEnd = (battle, enqueue) => {
       p.img_id = `0601-${visualStack}`;
       enqueue(battle, `[특성 기어메이킹] ${p.name}의 새로운 ${p.gearStack}번째 기어가 맞물렸다!`, "end_gear_making");
     }
+    if (p.abil?.name === "천은강림") {
+      if (p.celestialGraceStack >= 5) return;
+      p.celestialGraceStack = (p.celestialGraceStack || 0) + 1;
+      const bodyCount = Math.min(p.celestialGraceStack + 2, 7);
+      p.img_id = `0982-${bodyCount}`;
+      enqueue(battle, `[특성 천은강림] ${p.name}는 하늘의 은혜를 받았다!`, "end_celestial_grace");
+    }
   });
 
   // [증강 폭주하는 힘] 턴 종료 시 지속 턴 1 차감 및 종료 메시지 출력

@@ -13,6 +13,13 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     logText = `999(${statKey}: 최강의잉어킹)`;
   }
 
+  const celestialGraceStack = Number(pokemon?.celestialGraceStack || 0);
+  if (celestialGraceStack > 0 && (statKey === "def" || statKey === "cdef")) {
+    const bonus = celestialGraceStack * 30;
+    val += bonus;
+    logText += ` + ${bonus} (천은강림 ${celestialGraceStack}중첩)`;
+  }
+
   // 기기기어르 기어메이킹 / 기어 중첩: 중첩 * 20 만큼 HP 제외 모든 능력치(atk, def, catk, cdef, speed) 상승
   const gearStack = Number(pokemon?.gearStack || 0);
   if (gearStack > 0 && STAT_KEYS.includes(statKey)) {

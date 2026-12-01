@@ -26,7 +26,7 @@ export function isEffectMiss(probability, atkPokemon = null) {
 
 export function getEffectiveEffectProbability(probability, atkPokemon = null) {
   const p = Number(probability);
-  if (Number.isNaN(p) || atkPokemon?.abil?.name !== "하늘의은총") return p;
+  if (Number.isNaN(p) || !["하늘의은총", "천은강림"].includes(atkPokemon?.abil?.name)) return p;
   return Math.min(100, p * 2);
 }
 
