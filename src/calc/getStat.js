@@ -48,6 +48,28 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     }
   }
 
+  // 불멸의무구 특성: 불요의검폼(공격*1.5, 방어/1.5), 불멸의방패폼(방어*1.5, 공격/1.5)
+  if (abilName === "불멸의무구" && pokemon?.o?.stanceData) {
+    const isBlade = pokemon.o.stanceData.form === "blade";
+    if (isBlade) {
+      if (statKey === "atk") {
+        val = Math.round(val * 1.5);
+        logText += " * 1.5 (불요의검)";
+      } else if (statKey === "def") {
+        val = Math.max(1, Math.floor(val / 1.5));
+        logText += " / 1.5 (불요의검)";
+      }
+    } else {
+      if (statKey === "def") {
+        val = Math.round(val * 1.5);
+        logText += " * 1.5 (불굴의방패)";
+      } else if (statKey === "atk") {
+        val = Math.max(1, Math.floor(val / 1.5));
+        logText += " / 1.5 (불굴의방패)";
+      }
+    }
+  }
+
   const augments = pokemon?.augments || [];
 
   // 합적용 ==============================================================================

@@ -73,7 +73,7 @@ export const skillUse = (bt, enqueue) => {
 
     // 킬가르도 배틀스위치
     // 킹실드 실패해도 전환되는게 맞음
-    if (atk.abil?.name === "배틀스위치" && atk.o?.stanceData) {
+    if ((atk.abil?.name === "배틀스위치" || atk.abil?.name === "불멸의무구") && atk.o?.stanceData) {
       if (skill.stype === "atk" || skill.stype === "catk") {
         atk.setStanceForm?.("blade", bt, enqueue);
       } else if (skill.name === "킹실드") {

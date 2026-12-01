@@ -125,7 +125,15 @@ export const PokemonAbil = {
     this.img_id = form === "blade" ? stanceData.bladeImgId : stanceData.shieldImgId;
 
     if (enqueue && battle) {
-      enqueue(battle, `[특성 배틀스위치] ${this.name}의 모습이 변했다!`, `chk_stance_${form}`);
+      if (stanceData.mode === "immortal" || this.abil?.name === "불멸의무구") {
+        if (form === "blade") {
+          enqueue(battle, `[특성 불요의검] ${this.name}의 공격이 강화됐다!`, "chk_stance_blade_atk");
+        } else {
+          enqueue(battle, `[특성 불굴의방패] ${this.name}의 방어가 강화됐다!`, "chk_stance_shield_def");
+        }
+      } else {
+        enqueue(battle, `[특성 배틀스위치] ${this.name}의 모습이 변했다!`, `chk_stance_${form}`);
+      }
     }
     return true;
   },

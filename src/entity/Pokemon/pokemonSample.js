@@ -65,11 +65,13 @@ class samplePokemon {
 
 
 
-    if (pokemon.uniqueKey === "0681" || abil === "배틀스위치") {
+    if (pokemon.uniqueKey === "0681" || pokemon.uniqueKey === "0681-k" || abil === "배틀스위치" || abil === "불멸의무구") {
+      const isImmortalArmament = pokemon.uniqueKey === "0681-k" || abil === "불멸의무구";
       this.stanceData = {
+        mode: isImmortalArmament ? "immortal" : "stance",
         form: "shield",
         shieldImgId: img_id || null,
-        bladeImgId: "0681-b",
+        bladeImgId: isImmortalArmament ? "0681-k-b" : "0681-b",
         shieldStat: calcBattleStats({ atk: 50, def: 140, catk: 50, cdef: 140, speed: pokemon.speed }, this.evs, up, down),
         bladeStat: calcBattleStats({ atk: 140, def: 50, catk: 140, cdef: 50, speed: pokemon.speed }, this.evs, up, down),
       };
