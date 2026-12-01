@@ -9,10 +9,11 @@ import { getAugmentedStat } from "./getStat";
 import { getStabMultiplier } from "../entity/Skill/Terastal";
 import { hasSomehowWorkOut } from "../util/randomCheck";
 
-// 3. atk랑 catk중 더 높은 값 구하는 공통함수 (테라버스트, 파괴광선 등)
+// 3. atk랑 catk중 더 높은 값 구하는 공통함수 (adaptiveAtk feature / 마법공학 파괴광선 등)
 export const getHigherAtkStat = (atkVal, catkVal) => {
   return atkVal > catkVal ? "atk" : "catk";
 };
+
 
 export const getPokemonCombatStats = (pokemon, battle, noRank = false) => {
   const rankMult = (statKey) => (noRank ? 1 : getMultiplier(pokemon?.tempStatus?.rank?.[statKey] ?? 0));
@@ -107,10 +108,8 @@ export const damageCalculate = (battle, num, ai) => {
   // 2. 오른손엔 방패, 과거의 영광(특수), 그 긴거는 getPokemonCombatStats(applyStatSwapAugments)에서 우선 처리됨
   // (atk와 def 중 높은 값으로 덮어 씌움, catk와 cdef 중 높은 값으로 덮어 씌움 등)
 
-  // 3. atk랑 catk중 더 높은 값 구하는 공통함수를 파서 테라버스트랑 파괴광선에서 사용
-  const isAdaptiveSkill = skill?.name === "테라버스트" || (attackPokemon?.hasAugment?.("lostTechnologyHyperBeam") && skill?.name === "파괴광선");
-
-  if (isAdaptiveSkill) {
+  // 3. atk랑 catk중 더 높은 값 구하는 공통함수를 파서 테라버스트, 파괴광선, 궈렌다, 만천화우에서 사용
+  if (isAdaptiveAtkSkill(skill, attackPokemon)) {
     skill = { ...skill, stype: getHigherAtkStat(atk, catk) };
   }
 

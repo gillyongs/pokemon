@@ -275,7 +275,7 @@ export const getOnceUpgradeSkillName = (augId) => ONCE_UPGRADE_SKILL_MAP[augId] 
 
 // 1회용 강화 기술 증강 공통 생성기
 const createOnceUpgradeAugment = ({ id, name, skillName, type, category = "atk", cost = 3, isEligible: customIsEligible = null }) => {
-  const categoryKor = category === "atk" ? "물리기" : "특수기";
+  const categoryKor = category === "all" ? "공격기" : category === "atk" ? "물리기" : "특수기";
   return {
     id,
     name: name || skillName,
@@ -304,7 +304,14 @@ const createOnceUpgradeAugment = ({ id, name, skillName, type, category = "atk",
       return 80;
     },
     isEligible: (pokemon) => {
-      const matchesCategory = typeof customIsEligible === "function" ? customIsEligible(pokemon) : category === "atk" ? isPhysicalPokemon(pokemon) : isSpecialPokemon(pokemon);
+      const matchesCategory =
+        typeof customIsEligible === "function"
+          ? customIsEligible(pokemon)
+          : category === "all"
+          ? true
+          : category === "atk"
+          ? isPhysicalPokemon(pokemon)
+          : isSpecialPokemon(pokemon);
       return matchesCategory && !hasSkill(pokemon, skillName) && [1, 2, 3, 4].some((slot) => Boolean(pokemon?.skill?.[slot]));
     },
     onApply: function (pokemon, battle, options) {
@@ -2100,13 +2107,13 @@ export const AUGMENT_LIST = [
   createOnceUpgradeAugment({ id: "domainExpansion", skillName: "영역전개", type: "에스퍼", category: "atk", cost: 3 }),
   createOnceUpgradeAugment({ id: "honoikazuchi", name: "번개의 호흡 제7형 화뢰신", skillName: "화뢰신", type: "전기", category: "atk", cost: 3 }),
   createOnceUpgradeAugment({ id: "chaosThunderSword", skillName: "카오스번개검", type: "전기", category: "catk", cost: 3 }),
-  createOnceUpgradeAugment({ id: "mancheonhwau", skillName: "만천화우", type: "독", category: "atk", cost: 3 }),
+  createOnceUpgradeAugment({ id: "mancheonhwau", skillName: "만천화우", type: "독", category: "all", cost: 3, isEligible: () => true }),
   createOnceUpgradeAugment({
     id: "gworenda",
     name: "궈렌다!!!!!",
     skillName: "궈렌다",
     type: "강철",
-    category: "catk",
+    category: "all",
     cost: 5,
     isEligible: () => true,
   }),

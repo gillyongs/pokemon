@@ -1,4 +1,4 @@
-import { getPokemonCombatStats, getHigherAtkStat } from "../calc/damageCalculate";
+import { getPokemonCombatStats, getHigherAtkStat, isAdaptiveAtkSkill } from "../calc/damageCalculate";
 import { attackDamage } from "./damage/damage";
 import skillEffectSearch from "../entity/Skill/SkillEffect";
 import { beforeSkillCheck, afterSkillCheck } from "./skillCheck/skillCheck";
@@ -20,8 +20,7 @@ export const skillUse = (bt, enqueue) => {
     skill = { ...skill, type: calculatedType };
     atk.turn.useSkill = skill;
   }
-  const isAdaptiveSkill = skill?.name === "테라버스트" || (atk?.hasAugment?.("lostTechnologyHyperBeam") && skill?.name === "파괴광선");
-  if (isAdaptiveSkill) {
+  if (isAdaptiveAtkSkill(skill, atk)) {
     const stats = getPokemonCombatStats(atk, bt);
     skill = { ...skill, stype: getHigherAtkStat(stats.atk, stats.catk) };
     atk.turn.useSkill = skill;
@@ -195,7 +194,7 @@ export const skillUse = (bt, enqueue) => {
           console.error("연속기 횟수 에러");
         }
 
-        const serialOnHitSkillEffect = ["풀죽음"]; // 연속기의 매 타격마다 부여되는 부가효과
+        const serialOnHitSkillEffect = ["풀죽음", "맹독"]; // 연속기의 매 타격마다 부여되는 부가효과
         for (let i = 1; i <= num; i++) {
           atk.turn.critical = null;
           // 급소 여부 계산 (연속기는 매 타격마다 독립 판정)

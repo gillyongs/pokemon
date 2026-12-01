@@ -97,13 +97,14 @@ test("once-upgrade augments (tigerSlash, dragonSnivel) share common builder and 
   expect(mancheonhwau).toBeDefined();
   expect(mancheonhwau.name).toBe("만천화우");
   expect(mancheonhwau.isEligible(p)).toBe(true);
-  expect(mancheonhwau.isEligible(specialPoke)).toBe(false);
+  expect(mancheonhwau.isEligible(specialPoke)).toBe(true);
   expect(mancheonhwau.weight({ type1: "독", type2: null })).toBe(120);
   p.applyAugment(mancheonhwau, battle, { replaceSlot: 3 });
   expect(p.skill[3].name).toBe("만천화우");
   expect(p.skill[3].type).toBe("독");
   expect(p.skill[3].stype).toBe("atk");
-  expect(p.skill[3].power).toBe(250);
+  expect(p.skill[3].power).toBe(50);
+  expect(p.skill[3].feature.serial).toBe("five");
   expect(p.skill[3].skillEffectList).toContainEqual({ name: "맹독", probability: 100 });
   expect(p.skill[3].feature.once).toBe(true);
 
@@ -150,5 +151,41 @@ test("once-upgrade augments (tigerSlash, dragonSnivel) share common builder and 
   expect(specialPoke.skill[3].type).toBe("불꽃");
   expect(specialPoke.skill[3].stype).toBe("catk");
   expect(specialPoke.skill[3].power).toBe(250);
+  expect(justice.skill?.feature?.once).toBeUndefined();
   expect(specialPoke.skill[3].feature.once).toBe(true);
+});
+
+test("mancheonhwau and gworenda use higher of atk/catk and mancheonhwau applies toxic on each hit", () => {
+  const { isAdaptiveAtkSkill, getHigherAtkStat } = require("../../calc/damageCalculate");
+  const skillList = require("../../entity/Skill/SkillList").default;
+  const mancheon = skillList.search("만천화우");
+  const gworendaSkill = skillList.search("궈렌다");
+
+  expect(isAdaptiveAtkSkill(mancheon)).toBe(true);
+  expect(isAdaptiveAtkSkill(gworendaSkill)).toBe(true);
+  expect(getHigherAtkStat(200, 100)).toBe("atk");
+  expect(getHigherAtkStat(100, 200)).toBe("catk");
+
+  // 만천화우 5타 + 맹독 매 타격 발동 + 높은 공격 스탯(catk) 사용 검증
+  const b = createBattle(["팬텀", "갸라도스", "럭키"], ["럭키", "윈디", "파르셀"]);
+  const attacker = b.player;
+  const defender = b.npc;
+  const mancheonAug = AUGMENT_LIST.find((a) => a.id === "mancheonhwau");
+  const origSlot1 = attacker.skill[1].name;
+  attacker.applyAugment(mancheonAug, b, { replaceSlot: 1 });
+  b.turn.atk = "player";
+  b.turn.def = "npc";
+  b.turn.atkSN = 1;
+  b.turn.fastActUser = "player";
+  attacker.turn.useSkill = attacker.skill[1];
+  const ailmentModule = require("../../service/ailment");
+  const ailmentSpy = jest.spyOn(ailmentModule, "applyAilment");
+  const logs = [];
+  skillUse(b, (_bt, text) => logs.push(text));
+  expect(attacker.turn.useSkill.stype).toBe("catk");
+  expect(defender.faint ? logs.length : logs.filter((t) => /^\([1-5]타\)/.test(t)).length).toBe(5);
+  expect(ailmentSpy.mock.calls.filter((call) => call[0] === "맹독").length).toBe(5);
+  expect(defender.ailment?.mpoison).not.toBeNull();
+  expect(attacker.skill[1].name).toBe(origSlot1);
+  ailmentSpy.mockRestore();
 });

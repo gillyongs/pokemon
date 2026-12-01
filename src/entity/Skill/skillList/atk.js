@@ -228,6 +228,6 @@ export const atkSkills = [
   new Skill("뇌명팔괘", "드래곤", 250, "-", 1, 0, "atk", "용과 같이 방망이를 휘둘러 상대를 강하게 내리친다.", [], { touch: true, once: true }),
   new Skill("영역전개", "에스퍼", 250, "-", 1, 0, "atk", "자신의 영역을 전개하여 필중의 일격을 가한다.", [], { touch: true, once: true }),
   new Skill("화뢰신", "전기", 250, "-", 1, 0, "atk", "눈으로 쫓을 수 없는 번개 같은 일섬으로 상대를 베어낸다.", [], { touch: true, slice: true, once: true }),
-  new Skill("만천화우", "독", 250, "-", 1, 0, "atk", "하늘을 가득 메운 맹독의 비를 쏟아 상대를 공격한다. 상대를 반드시 맹독 상태로 만든다.", [{ name: "맹독", probability: 100 }], { once: true }),
+  new Skill("만천화우", "독", 50, "-", 1, 0, "atk", "5회 연속으로 상대를 공격하며 반드시 맹독 상태로 만든다. 공격과 특수공격 중 높은 쪽을 사용한다.", [{ name: "맹독", probability: 100 }], { serial: "five", once: true, adaptiveAtk: true }),
 
 ];
