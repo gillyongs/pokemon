@@ -232,6 +232,10 @@ export const switchPokemon = (battle, IN, OUT, options = {}, enqueue = null) => 
   }
 
   restoreDynamax(pokemonIn);
+  if (pokemonIn.abil?.name === "배틀스위치") {
+    pokemonIn.setStanceForm?.("shield");
+    //인자로 enqueue를 넣지 않으면 메시지 출력 x
+  }
 
   const ts = pokemonIn.tempStatus;
 

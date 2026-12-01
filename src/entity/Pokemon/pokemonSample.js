@@ -20,36 +20,13 @@ class samplePokemon {
     this.feature = pokemon.feature;
 
     const parsedEvs = parseEvs(evs);
-    let { hp: hps, atk: atks, def: defs, catk: catks, cdef: cdefs, speed: speeds } = parsedEvs;
-    this.evs = { hp: hps, atk: atks, def: defs, catk: catks, cdef: cdefs, speed: speeds };
+    let { hp: hps } = parsedEvs;
+    this.evs = { ...parsedEvs };
     this.nature = { up, down }; // 성격, battle 중에는 안 쓰지만 custom UI에 필요
 
-    this.stat = {
-      atk: null,
-      def: null,
-      catk: null,
-      cdef: null,
-      speed: null,
-    }
-
     // 노력치 보정 + 개체값, 개체값은 그냥 31로 all 고정
-    this.hp = pokemon.hp * 2 + Math.floor(hps / 4) + 31;
-    this.stat.atk = pokemon.atk * 2 + Math.floor(atks / 4) + 31;
-    this.stat.def = pokemon.def * 2 + Math.floor(defs / 4) + 31;
-    this.stat.catk = pokemon.catk * 2 + Math.floor(catks / 4) + 31;
-    this.stat.cdef = pokemon.cdef * 2 + Math.floor(cdefs / 4) + 31;
-    this.stat.speed = pokemon.speed * 2 + Math.floor(speeds / 4) + 31;
-
-    this.hp = Math.floor(this.hp / 2) + 60;
-    this.stat.atk = Math.floor(this.stat.atk / 2) + 5;
-    this.stat.def = Math.floor(this.stat.def / 2) + 5;
-    this.stat.catk = Math.floor(this.stat.catk / 2) + 5;
-    this.stat.cdef = Math.floor(this.stat.cdef / 2) + 5;
-    this.stat.speed = Math.floor(this.stat.speed / 2) + 5;
-
-    // 성격 보정
-    this.stat[up] = Math.floor(this.stat[up] * 1.1);
-    this.stat[down] = Math.floor(this.stat[down] * 0.9);
+    this.hp = Math.floor((pokemon.hp * 2 + Math.floor(hps / 4) + 31) / 2) + 60;
+    this.stat = calcBattleStats(pokemon, this.evs, up, down);
 
     // 최강의잉어킹 증강: 체력을 제외한 모든 능력치가 999로 고정
     if (this.abil?.name === "최강의잉어킹") {
@@ -88,19 +65,21 @@ class samplePokemon {
 
 
 
+    if (pokemon.uniqueKey === "0681" || abil === "배틀스위치") {
+      this.stanceData = {
+        form: "shield",
+        shieldImgId: img_id || null,
+        bladeImgId: "0681-b",
+        shieldStat: calcBattleStats({ atk: 50, def: 140, catk: 50, cdef: 140, speed: pokemon.speed }, this.evs, up, down),
+        bladeStat: calcBattleStats({ atk: 140, def: 50, catk: 140, cdef: 50, speed: pokemon.speed }, this.evs, up, down),
+      };
+    }
+
     const targetMega = getMegaData(this);
     if (targetMega) {
       const megaPokemon = PokemonData.getPokemonDataByUniqueKey(targetMega.megaFormId);
       if (megaPokemon) {
-        let mAtk = Math.floor((megaPokemon.atk * 2 + Math.floor(atks / 4) + 31) / 2) + 5;
-        let mDef = Math.floor((megaPokemon.def * 2 + Math.floor(defs / 4) + 31) / 2) + 5;
-        let mCatk = Math.floor((megaPokemon.catk * 2 + Math.floor(catks / 4) + 31) / 2) + 5;
-        let mCdef = Math.floor((megaPokemon.cdef * 2 + Math.floor(cdefs / 4) + 31) / 2) + 5;
-        let mSpeed = Math.floor((megaPokemon.speed * 2 + Math.floor(speeds / 4) + 31) / 2) + 5;
-
-        const mStat = { atk: mAtk, def: mDef, catk: mCatk, cdef: mCdef, speed: mSpeed };
-        if (mStat[up]) mStat[up] = Math.floor(mStat[up] * 1.1);
-        if (mStat[down]) mStat[down] = Math.floor(mStat[down] * 0.9);
+        const mStat = calcBattleStats(megaPokemon, this.evs, up, down);
 
         this.megaData = {
           name: megaPokemon.name,
@@ -184,3 +163,16 @@ function parseEvs(evs) {
   console.error("유효하지 않은 노력치 포맷입니다:", evs);
   return { hp: 0, atk: 0, def: 0, catk: 0, cdef: 0, speed: 0 };
 }
+
+const calcBattleStats = (basePokemon, evs, up, down) => {
+  const stat = {
+    atk: Math.floor((basePokemon.atk * 2 + Math.floor(evs.atk / 4) + 31) / 2) + 5,
+    def: Math.floor((basePokemon.def * 2 + Math.floor(evs.def / 4) + 31) / 2) + 5,
+    catk: Math.floor((basePokemon.catk * 2 + Math.floor(evs.catk / 4) + 31) / 2) + 5,
+    cdef: Math.floor((basePokemon.cdef * 2 + Math.floor(evs.cdef / 4) + 31) / 2) + 5,
+    speed: Math.floor((basePokemon.speed * 2 + Math.floor(evs.speed / 4) + 31) / 2) + 5,
+  };
+  if (stat[up]) stat[up] = Math.floor(stat[up] * 1.1);
+  if (stat[down]) stat[down] = Math.floor(stat[down] * 0.9);
+  return stat;
+};

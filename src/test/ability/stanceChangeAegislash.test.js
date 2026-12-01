@@ -1,0 +1,81 @@
+import { createBattle } from "../../entity/Battle";
+import { skillUse } from "../../service/skillUse";
+import { switchPokemon } from "../../service/switch";
+import skillList from "../../entity/Skill/skillList";
+import { getSkillListForPokemon } from "../../entity/Skill/PokemonSkillList";
+
+test("Aegislash Stance Change switches between Shield and Blade Formes on attack, King's Shield, and switch", () => {
+  const battle = createBattle(["킬가르도", "팬텀", "럭키"], ["갸라도스", "윈디", "파르셀"]);
+  const aegislash = battle.player;
+  const opp = battle.npc;
+
+  // Starts in Shield Forme (right image: 0681.webp via img_id=null)
+  expect(aegislash.uniqueKey).toBe("0681");
+  expect(aegislash.img_id).toBeNull();
+  expect(aegislash.item).toBe("먹다남은음식");
+  expect(aegislash.role).toBe("물리딜탱");
+  expect(aegislash.abil.name).toBe("배틀스위치");
+
+  const shieldAtk = aegislash.stat.atk;
+  const shieldDef = aegislash.stat.def;
+  expect(shieldDef).toBeGreaterThan(shieldAtk);
+
+  // Learnset registered
+  const learnsetNames = getSkillListForPokemon(aegislash).map((s) => s.name);
+  expect(learnsetNames).toContain("폴터가이스트");
+  expect(learnsetNames).toContain("킹실드");
+  expect(learnsetNames).toContain("성스러운칼");
+  expect(learnsetNames).toContain("야습");
+
+  // Using an attack move switches to Blade Forme (left image: 0681-b.webp)
+  battle.turn.atk = "player";
+  battle.turn.def = "npc";
+  battle.turn.atkSN = 1;
+  battle.turn.fastActUser = "player";
+  aegislash.turn.useSkill = aegislash.skill[4]; // 야습
+  skillUse(battle, () => {});
+
+  expect(aegislash.img_id).toBe("0681-b");
+  expect(aegislash.stat.atk).toBeGreaterThan(shieldAtk);
+  expect(aegislash.stat.def).toBeLessThan(shieldDef);
+
+  // Using King's Shield switches back to Shield Forme and lowers contact attacker's atk
+  aegislash.resetTurn();
+  opp.resetTurn();
+  battle.turn.atk = "player";
+  battle.turn.def = "npc";
+  battle.turn.atkSN = 1;
+  battle.turn.fastActUser = "player";
+  aegislash.turn.useSkill = aegislash.skill[2]; // 킹실드
+  skillUse(battle, () => {});
+
+  expect(aegislash.img_id).toBeNull();
+  expect(aegislash.stat.atk).toBe(shieldAtk);
+  expect(aegislash.stat.def).toBe(shieldDef);
+  expect(aegislash.turn.protect).toBe(true);
+  expect(aegislash.turn.kingsShield).toBe(true);
+
+  // Opponent uses a contact attack -> blocked & atk drops by 1
+  battle.turn.atk = "npc";
+  battle.turn.def = "player";
+  opp.skill[1] = { ...skillList.search("폭포오르기") };
+  opp.turn.useSkill = opp.skill[1];
+  const aegislashHpBefore = aegislash.hp;
+  skillUse(battle, () => {});
+
+  expect(aegislash.hp).toBe(aegislashHpBefore);
+  expect(opp.tempStatus.rank.atk).toBe(-1);
+
+  // Attacking again enters Blade Forme, then switching out resets to Shield Forme
+  aegislash.resetTurn();
+  battle.turn.atk = "player";
+  battle.turn.def = "npc";
+  aegislash.turn.useSkill = aegislash.skill[3]; // 성스러운칼
+  skillUse(battle, () => {});
+  expect(aegislash.img_id).toBe("0681-b");
+
+  switchPokemon(battle, "player", "playerBench1");
+  expect(aegislash.img_id).toBeNull();
+  expect(aegislash.stat.atk).toBe(shieldAtk);
+  expect(aegislash.stat.def).toBe(shieldDef);
+});

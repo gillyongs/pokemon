@@ -154,6 +154,9 @@ export const getSkillFailResult = (battle, atk, skill, options = {}) => {
             const spikyText = `${atkPokemon.names("는")} 가시에 찔려 데미지를 입었다!`;
             atkPokemon.getDamage(bt, enqueue, spikyDmg, spikyText);
           }
+          if (defPokemon.turn?.kingsShield && isTouch && !atkPokemon.faint) {
+            atkPokemon.applyRankChange(bt, enqueue, "atk", -1, null, true);
+          }
         },
       };
     }

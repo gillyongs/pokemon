@@ -972,7 +972,6 @@ export const AUGMENT_LIST = [
     desc: "모든 아군 강철 포켓몬의 공격과 특공이 2배, 방어와 특수방어가 절반이 됩니다.",
     cost: 5,
     weight: 100,
-    isEligible: (pokemon) => pokemon?.type1 === "강철" || pokemon?.type2 === "강철",
     isEligible: (pokemon, battle, team) => (pokemon?.type1 === "강철" || pokemon?.type2 === "강철") && !pokemon?.hasAugmentOnTeam?.("powerBond", team || battle),
     // getStat.js에 구현
   },

@@ -589,6 +589,12 @@ function skillEffectSearch(name) {
       skillUser.turn.spikyShield = true;
       enqueue(battle, skillUser.names("는") + " 방어 태세에 들어갔다!", "eff_spiky_shield");
     },
+    킹실드: (battle, enqueue, skillEffect) => {
+      const skillUser = battle[battle.turn.atk];
+      skillUser.turn.protect = true;
+      skillUser.turn.kingsShield = true;
+      enqueue(battle, skillUser.names("는") + " 방어 태세에 들어갔다!", "eff_kings_shield");
+    },
     다이윌: (battle, enqueue, skillEffect) => {
       const skillUser = battle[battle.turn.atk];
       skillUser.turn.protect = true;

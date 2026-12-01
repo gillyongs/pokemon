@@ -25,11 +25,19 @@ class PokemonInstance {
       const multiplier = 1.0 + (options.round - 1) * 0.1;
       this.o.hp = Math.floor(this.o.hp * multiplier);
       if (options.difficulty === "하드") {
-        this.o.stat.atk = Math.floor(this.o.stat.atk * multiplier);
-        this.o.stat.def = Math.floor(this.o.stat.def * multiplier);
-        this.o.stat.catk = Math.floor(this.o.stat.catk * multiplier);
-        this.o.stat.cdef = Math.floor(this.o.stat.cdef * multiplier);
-        this.o.stat.speed = Math.floor(this.o.stat.speed * multiplier);
+        const scaleStatObj = (statObj) => {
+          if (!statObj) return;
+          statObj.atk = Math.floor(statObj.atk * multiplier);
+          statObj.def = Math.floor(statObj.def * multiplier);
+          statObj.catk = Math.floor(statObj.catk * multiplier);
+          statObj.cdef = Math.floor(statObj.cdef * multiplier);
+          statObj.speed = Math.floor(statObj.speed * multiplier);
+        };
+        scaleStatObj(this.o.stat);
+
+        //킬가르도 스탯
+        scaleStatObj(this.o.stanceData?.shieldStat);
+        scaleStatObj(this.o.stanceData?.bladeStat);
       }
     }
 

@@ -14,6 +14,7 @@ export const PokemonAbil = {
 
     return baseObj;
   },
+
   // 고대활성 발동
   handleProtosynthesis(battle, enqueue) {
     // 특성이 고대활성이 아니거나 이미 고대활성이 적용된 경우 발동하지 않음
@@ -106,5 +107,27 @@ export const PokemonAbil = {
       this.tempStatus.quarkDrive = maxKey;
       enqueue(battle, `[특성 쿼크차지] ${this.name}의 ${getStatName(maxKey)} 강화되었다!`, "quark_re_stat");
     }
+  },
+
+  // 킬가르도 배틀스위치 폼 전환 ("shield" | "blade")
+  setStanceForm(form, battle = null, enqueue = null) {
+    const stanceData = this.o?.stanceData;
+    if (!stanceData || stanceData.form === form) return false;
+    const nextStat = form === "blade" ? stanceData.bladeStat : stanceData.shieldStat;
+    if (!nextStat) return false;
+
+    this.o.stat.atk = nextStat.atk;
+    this.o.stat.def = nextStat.def;
+    this.o.stat.catk = nextStat.catk;
+    this.o.stat.cdef = nextStat.cdef;
+    this.o.stat.speed = nextStat.speed;
+    stanceData.form = form;
+    this.img_id = form === "blade" ? stanceData.bladeImgId : stanceData.shieldImgId;
+
+    if (enqueue && battle) {
+      const formLabel = form === "blade" ? "블레이드폼" : "실드폼";
+      enqueue(battle, `[특성 배틀스위치] ${this.names("는")} ${formLabel}으로 변했다!`, `chk_stance_${form}`);
+    }
+    return true;
   },
 };
