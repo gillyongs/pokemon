@@ -39,6 +39,10 @@ export const PokemonInstanceAccess = {
     return this.o.evs;
   },
 
+  get totalShield() {
+    return (this.shields || []).reduce((sum, s) => sum + Math.max(0, Number(s?.amount || 0)), 0);
+  },
+
   get megaData() {
     return this.o.megaData;
   },

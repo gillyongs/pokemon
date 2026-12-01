@@ -2,25 +2,99 @@ import { checkPassiveEndure } from "../../../service/damage/endure";
 import { restoreDynamax } from "../../Skill/DymaxMove";
 
 export const PokemonGetDamage = {
-  getDamage(battle, enqueue, damageValue, text) {
+  addShield(shieldConfig) {
+    if (!this.shields) this.shields = [];
+    const amount = Math.max(0, Math.floor(Number(shieldConfig?.amount || 0)));
+    if (amount <= 0) return null;
+
+    const entry = {
+      id: shieldConfig.id || `shield_${Date.now()}`,
+      name: shieldConfig.name || "보호막",
+      amount,
+      maxAmount: Math.max(amount, Math.floor(Number(shieldConfig.maxAmount || amount))),
+      decayPerTurn: Math.max(0, Math.floor(Number(shieldConfig.decayPerTurn || 0))),
+      damageScale: typeof shieldConfig.damageScale === "number" ? shieldConfig.damageScale : 1,
+      accepts: shieldConfig.accepts || "all",
+      color: shieldConfig.color || "#38bdf8",
+    };
+
+    const existingIdx = this.shields.findIndex((s) => s.id === entry.id);
+    if (existingIdx !== -1 && !shieldConfig.stack) {
+      this.shields[existingIdx] = entry;
+    } else {
+      this.shields.push(entry);
+    }
+    return entry;
+  },
+
+  _doesShieldAccept(shield, context = {}) {
+    const { accepts } = shield;
+    if (!accepts || accepts === "all") return true;
+    if (typeof accepts === "function") return Boolean(accepts(context));
+    if (accepts === "atk" || accepts === "catk") return context?.stype === accepts;
+    if (accepts === "direct") return context?.source === "direct";
+    return true;
+  },
+
+  absorbShieldDamage(damage, context = {}) {
+    let remaining = Math.max(0, Math.floor(Number(damage || 0)));
+    if (remaining <= 0 || !Array.isArray(this.shields) || this.shields.length === 0) {
+      return { absorbed: 0, remaining };
+    }
+
+    let totalAbsorbed = 0;
+    for (const shield of this.shields) {
+      if (remaining <= 0) break;
+      if (!shield || shield.amount <= 0 || !this._doesShieldAccept(shield, context)) continue;
+
+      const scale = typeof shield.damageScale === "number" && shield.damageScale > 0 ? shield.damageScale : 1;
+      const maxAbsorbable = scale === 1 ? shield.amount : Math.floor(shield.amount / scale);
+      const absorbed = Math.min(remaining, Math.max(1, maxAbsorbable));
+      const shieldCost = scale === 1 ? absorbed : Math.min(shield.amount, Math.ceil(absorbed * scale));
+
+      shield.amount = Math.max(0, shield.amount - shieldCost);
+      remaining -= absorbed;
+      totalAbsorbed += absorbed;
+    }
+
+    this.shields = this.shields.filter((s) => s && s.amount > 0);
+    return { absorbed: totalAbsorbed, remaining };
+  },
+
+  decayShields() {
+    if (!Array.isArray(this.shields) || this.shields.length === 0) return [];
+    const expired = [];
+    this.shields.forEach((shield) => {
+      if (!shield || shield.amount <= 0 || !shield.decayPerTurn) return;
+      shield.amount = Math.max(0, shield.amount - shield.decayPerTurn);
+      if (shield.amount === 0) {
+        expired.push(shield);
+      }
+    });
+    this.shields = this.shields.filter((s) => s && s.amount > 0);
+    return expired;
+  },
+
+  getDamage(battle, enqueue, damageValue, text, context = {}) {
     // 기준 = 급소 없음, 탈 안 까임, 멀스 적용 안됨
     // field: 스텔스록
     // onHit: 특성(철가시), 울멧
     // turnEnd: 상태이상(독, 화상), 씨뿌리기, 마그마스톰
     // skillEffect: 생구, 무릎차기 빗나감, 반동, 대다출동
-    const damage = Math.floor(damageValue);
+    const rawDamage = Math.floor(damageValue);
+    const { remaining: damage } = this.absorbShieldDamage(rawDamage, { source: "direct", ...context });
     const prevHp = this.hp;
     let actualDamage = 0;
     let endureResult = null;
 
-    if (this.hp - damage <= 0) {
+    if (damage > 0 && this.hp - damage <= 0) {
       endureResult = checkPassiveEndure(this);
     }
 
     if (endureResult) {
       // [증강] 하지만 버텨냈다(사전발동), 아무일도 없었다, 에어맨이 쓰러지지않아
       actualDamage = Math.max(0, prevHp - 1);
-    } else {
+    } else if (damage > 0) {
       actualDamage = this._applyDamage(damage);
     }
 
@@ -58,6 +132,7 @@ export const PokemonGetDamage = {
     // 길동무, 치유소원 & 초승달춤, 자폭, 목숨걸기, [증강] 러시안룰렛/동귀어진에서도 사용
     this.hp = 0;
     this.faint = true;
+    this.shields = [];
     // resetTurn은 하지 않는다
     this.resetAilment();
     restoreDynamax(this);

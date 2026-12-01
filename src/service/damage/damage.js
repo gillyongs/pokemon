@@ -133,18 +133,25 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
   }
   let endureResult = null;
 
-  // HP 차감
+  // HP 차감 (일시적 추가 HP/보호막 우선 소모)
+  const { absorbed: shieldAbsorbed, remaining: hpDamage } = defPokemon.absorbShieldDamage(skDamage, {
+    source: "attack",
+    stype: useSkill?.stype,
+    skill: useSkill,
+    atkPokemon,
+    battle,
+  });
   const prevHp = defPokemon.hp;
-  defPokemon.hp -= skDamage;
+  defPokemon.hp -= hpDamage;
   if (defPokemon.hp <= 0) {
-    actualGiveDamage = prevHp;
+    actualGiveDamage = prevHp + shieldAbsorbed;
     defPokemon.hp = 0;
 
     endureResult = checkEndure(defPokemon, prevHp, atkPokemon);
     if (endureResult) {
       // 버티기 체크
       // 기합의띠, 옹골참, [증강] 하지만 버텨냈다, 아무일도 없었다, 슬프게하지 않으려고 버텼다!, 에어맨이 쓰러지지않아
-      actualGiveDamage = Math.max(0, prevHp - 1);
+      actualGiveDamage = Math.max(0, prevHp - 1) + shieldAbsorbed;
     }
   }
 

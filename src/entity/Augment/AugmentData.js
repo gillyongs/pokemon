@@ -397,17 +397,7 @@ const createSmashDownUpgradeAugment = ({ id, name, stage }) => ({
 
 const EXCLUDED_CHANGE_SKILL_NAMES = new Set(["발버둥", "임시스킬", "내려찍기", "생츄어리"]);
 
-export const getChangeSkillCandidates = () =>
-  allSkills.filter(
-    (skill) =>
-      skill &&
-      skill.name &&
-      !skill.name.endsWith("+") &&
-      !EXCLUDED_CHANGE_SKILL_NAMES.has(skill.name) &&
-      !skill.feature?.once &&
-      !skill.feature?.isMaxMove &&
-      !skill.feature?.isZMove
-  );
+export const getChangeSkillCandidates = () => allSkills.filter((skill) => skill && skill.name && !skill.name.endsWith("+") && !EXCLUDED_CHANGE_SKILL_NAMES.has(skill.name) && !skill.feature?.once && !skill.feature?.isMaxMove && !skill.feature?.isZMove);
 
 export const AUGMENT_LIST = [
   // 단순 구현 ==========================================================
@@ -2751,6 +2741,38 @@ export const AUGMENT_LIST = [
       if (pokemon.pp) {
         pokemon.pp[slot] = baseSkill.pp;
       }
+    },
+  },
+  {
+    id: "soundBarrier",
+    name: "비트에 몸을 맡겨라!",
+    desc: "아군 전체에게 600의 일시적인 추가 HP를 부여합니다.\n추가된 HP는 매 턴 200씩 감소합니다.",
+    screenText: function (target) {
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return `[증강] ${names} 아군 전체에게 소리 방벽을 부여했다!`;
+    },
+    logModalText: function (target) {
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return `${names} 아군 전체에게 소리 방벽을 부여했다!`;
+    },
+    cost: "-",
+    weight: 100,
+    onApply: function (pokemon, battle) {
+      const allies = pokemon?.team === "npc" ? [battle?.npc, battle?.npcBench1, battle?.npcBench2] : [battle?.player, battle?.playerBench1, battle?.playerBench2];
+      const list = allies.filter(Boolean);
+      const targets = list.length > 0 ? list : [pokemon].filter(Boolean);
+      targets.forEach((ally) => {
+        if (!ally || ally.faint) return;
+        ally.addShield?.({
+          id: "soundBarrier",
+          name: "비트에 몸을 맡겨라!",
+          amount: 600,
+          maxAmount: 600,
+          decayPerTurn: 200,
+          damageScale: 1,
+          accepts: "all",
+        });
+      });
     },
   },
   {

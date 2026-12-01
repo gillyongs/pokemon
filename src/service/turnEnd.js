@@ -240,6 +240,13 @@ export const turnEnd = (battle, enqueue) => {
     });
   }
 
+  // 일시적 추가 HP(보호막) 턴 종료 감소
+  [battle.player, battle.playerBench1, battle.playerBench2, battle.npc, battle.npcBench1, battle.npcBench2].forEach((p) => {
+    if (p && !p.faint) {
+      p.decayShields?.();
+    }
+  });
+
   if (battle.player.faint) {
     battle.turn.textFreeze = true;
     enqueue(battle, "누구로 교체할까?", "end_must_switch", {
