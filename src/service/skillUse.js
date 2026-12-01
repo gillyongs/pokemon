@@ -71,6 +71,16 @@ export const skillUse = (bt, enqueue) => {
     const skillUseText = atk.name + "의 " + skill.name + "!";
     enqueue(bt, skillUseText, "use_skill");
 
+    // 킬가르도 배틀스위치
+    // 킹실드 실패해도 전환되는게 맞음
+    if (atk.abil?.name === "배틀스위치" && atk.o?.stanceData) {
+      if (skill.stype === "atk" || skill.stype === "catk") {
+        atk.setStanceForm?.("blade", bt, enqueue);
+      } else if (skill.name === "킹실드") {
+        atk.setStanceForm?.("shield", bt, enqueue);
+      }
+    }
+
     //충전 기술
     // 충전 후 리베로가 발동된다
     if (skill.feature?.charge) {

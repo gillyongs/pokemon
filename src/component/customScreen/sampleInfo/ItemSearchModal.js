@@ -105,6 +105,7 @@ const getFavoriteItemsForPokemon = (pokemon) => {
   const hasIceSkill = skillTypes.includes("얼음");
   const hasSteelSkill = skillTypes.includes("강철");
   const hasFairySkill = skillTypes.includes("페어리");
+  const hasGhostSkill = skillTypes.includes("고스트");
 
   // 타입별 데미지 증가 아이템
   if (isAttacker) {
@@ -131,6 +132,11 @@ const getFavoriteItemsForPokemon = (pokemon) => {
     // 페어리타입 & 페어리기술 -> 요정의깃털
     if (types.includes("페어리") && hasFairySkill) {
       add("요정의깃털");
+    }
+
+    // 고스트타입 & 고스트기술 -> 저주의부적
+    if (types.includes("고스트") && hasGhostSkill) {
+      add("저주의부적");
     }
   }
 

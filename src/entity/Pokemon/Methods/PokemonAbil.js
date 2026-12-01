@@ -125,8 +125,7 @@ export const PokemonAbil = {
     this.img_id = form === "blade" ? stanceData.bladeImgId : stanceData.shieldImgId;
 
     if (enqueue && battle) {
-      const formLabel = form === "blade" ? "블레이드폼" : "실드폼";
-      enqueue(battle, `[특성 배틀스위치] ${this.names("는")} ${formLabel}으로 변했다!`, `chk_stance_${form}`);
+      enqueue(battle, `[특성 배틀스위치] ${this.name}의 모습이 변했다!`, `chk_stance_${form}`);
     }
     return true;
   },

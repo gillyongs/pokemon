@@ -548,6 +548,11 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 1.2 (금속코트)";
   }
 
+  if (skill.type === "고스트" && attackPokemon.item === "저주의부적") {
+    damage *= 1.2;
+    attackPokemon.log.damage1 += " * 1.2 (저주의부적)";
+  }
+
   if (skill.type === "페어리" && attackPokemon.item === "요정의깃털") {
     damage *= 1.2;
     attackPokemon.log.damage1 += " * 1.2 (요정의깃털)";

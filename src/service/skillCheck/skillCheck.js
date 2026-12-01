@@ -196,15 +196,6 @@ export const afterSkillCheck = (bt, enqueue) => {
     }
   }
 
-  // 특성 배틀스위치: 공격기 사용 시 블레이드폼, 킹실드 사용 시 실드폼으로 전환
-  if (atk.abil?.name === "배틀스위치" && atk.o?.stanceData) {
-    if (skillType === "atk" || skillType === "catk") {
-      atk.setStanceForm?.("blade", bt, enqueue);
-    } else if (skill.name === "킹실드") {
-      atk.setStanceForm?.("shield", bt, enqueue);
-    }
-  }
-
   // ==================================================================================================================
 
   // 일반 기술 실패 및 무효 판정 (skillFailCheck에서 통합 관리)

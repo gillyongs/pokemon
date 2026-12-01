@@ -66,6 +66,29 @@ test("Aegislash Stance Change switches between Shield and Blade Formes on attack
   expect(aegislash.hp).toBe(aegislashHpBefore);
   expect(opp.tempStatus.rank.atk).toBe(-1);
 
+  // Attacking again enters Blade Forme, then even if King's Shield fails (e.g. high protectUse), it still reverts to Shield Forme
+  aegislash.resetTurn();
+  battle.turn.atk = "player";
+  battle.turn.def = "npc";
+  aegislash.turn.useSkill = aegislash.skill[3]; // 성스러운칼
+  skillUse(battle, () => {});
+  expect(aegislash.img_id).toBe("0681-b");
+
+  const origRandom = Math.random;
+  Math.random = () => 0.99; // force consecutive protect failure
+  try {
+    aegislash.resetTurn();
+    aegislash.tempStatus.protectUse = 2;
+    battle.turn.atk = "player";
+    battle.turn.def = "npc";
+    aegislash.turn.useSkill = aegislash.skill[2]; // 킹실드 (실패해도 실드폼 복귀)
+    skillUse(battle, () => {});
+  } finally {
+    Math.random = origRandom;
+  }
+  expect(aegislash.img_id).toBeNull();
+  expect(aegislash.stat.def).toBe(shieldDef);
+
   // Attacking again enters Blade Forme, then switching out resets to Shield Forme
   aegislash.resetTurn();
   battle.turn.atk = "player";
