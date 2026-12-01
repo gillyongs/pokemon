@@ -105,9 +105,12 @@ const CustomScreen = () => {
   };
 
   const HIDDEN_CUSTOM_SAMPLES = new Set(["이븐곰", "툰베어", "휘석 플라엣테"]);
-  const filteredSamples = filterSamplePokemons(
-    sampleList.items.filter((p) => !HIDDEN_CUSTOM_SAMPLES.has(p.sampleName)),
-    filterOptions
+  const sortByDexNo = (list) => [...list].sort((a, b) => Number(a.dexNo) - Number(b.dexNo));
+  const filteredSamples = sortByDexNo(
+    filterSamplePokemons(
+      sampleList.items.filter((p) => !HIDDEN_CUSTOM_SAMPLES.has(p.sampleName)),
+      filterOptions
+    )
   );
   const filteredAugmentSamples = filterSamplePokemons(
     (sampleList.augmentItems || []).filter((p) => !HIDDEN_CUSTOM_SAMPLES.has(p.sampleName)),

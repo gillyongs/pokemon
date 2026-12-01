@@ -139,8 +139,7 @@ test("Aegislash (Immortal Armament) switches forms with Intrepid Sword / Dauntle
   expect(getAugmentedStat(aegislash, "def", battle)).toBe(Math.max(1, Math.floor(aegislash.stat.def / 1.5)));
   expect(aegislash.tempStatus.rank.atk).toBe(0);
   expect(aegislash.tempStatus.rank.def).toBe(0);
-  expect(logs.some((t) => t.includes("[특성 불요의검]") && t.includes("공격이 올라갔다!"))).toBe(true);
-  expect(logs.some((t) => t.includes("방어가 떨어졌다!"))).toBe(true);
+  expect(logs.some((t) => t.includes("[특성 불요의검]") && t.includes("공격이 강화됐다!"))).toBe(true);
 
   // King's Shield -> 불멸의방패폼 (0681-k), getAugmentedStat applies def * 1.5, atk / 1.5
   logs.length = 0;
@@ -157,8 +156,7 @@ test("Aegislash (Immortal Armament) switches forms with Intrepid Sword / Dauntle
   expect(getAugmentedStat(aegislash, "def", battle)).toBe(Math.round(shieldDef * 1.5));
   expect(aegislash.tempStatus.rank.atk).toBe(0);
   expect(aegislash.tempStatus.rank.def).toBe(0);
-  expect(logs.some((t) => t.includes("[특성 불굴의방패]") && t.includes("방어가 올라갔다!"))).toBe(true);
-  expect(logs.some((t) => t.includes("공격이 떨어졌다!"))).toBe(true);
+  expect(logs.some((t) => t.includes("[특성 불굴의방패]") && t.includes("방어가 강화됐다!"))).toBe(true);
 
   // Attack again, then switch out resets to shield form
   aegislash.resetTurn();

@@ -155,7 +155,8 @@ class PokemonInstance {
       dynamaxOriginSkills: null, // 다이맥스 전 원본 기술 백업
       nanoEnhancerTurns: null, // 나노강화제 남은 턴
     };
-    this.img_id = this.o.img_id || null; // 포켓몬 스프라이트만 바꾸고 싶을때 사용 (기기기어르, 1세대 뮤츠)
+    const isStackVisualAbil = this.o.abil?.name === "기어메이킹" || this.o.abil?.name === "천은강림";
+    this.img_id = isStackVisualAbil ? null : this.o.img_id || null; // 포켓몬 스프라이트만 바꾸고 싶을때 사용 (1세대 뮤츠 등, 스택형 특성은 원본 이미지로 시작)
     this.faint = null; //기절 여부
     this.isFirst = false; // 라운드 시작 시 선봉(맨 처음 나오는) 포켓몬 여부
     this.isMega = false; //메가진화 여부
