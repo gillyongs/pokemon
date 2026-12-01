@@ -320,6 +320,16 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
         logText += " * 2 (리미터 해제)";
       }
     }
+    // 파워본드: 공격, 특수공격 2배, 방어, 특수방어 절반
+    else if (augId === "powerBond") {
+      if (statKey === "atk" || statKey === "catk") {
+        val = Math.round(val * 2);
+        logText += " * 2 (파워본드)";
+      } else if (statKey === "def" || statKey === "cdef") {
+        val = Math.max(1, Math.floor(val / 2));
+        logText += " / 2 (파워본드)";
+      }
+    }
     // 드래곤 로어: HP가 절반 이상일 때 스피드 2배 증가
     else if (augId === "dragonRoar") {
       if (statKey === "speed") {

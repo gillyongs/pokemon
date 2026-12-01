@@ -961,10 +961,18 @@ export const AUGMENT_LIST = [
   {
     id: "limiterRemoval",
     name: "리미터 해제",
-    desc: "해당 포켓몬의 공격과 특공, 스피드가 2배가 됩니다. 상대를 공격할 때마다 최대 HP 40%의 피해를 입습니다.",
+    desc: "해당 포켓몬의 공격과 특공, 스피드가 2배가 됩니다. 상대를 공격한 턴 최대 HP 40%의 피해를 입습니다.",
     cost: 3,
     weight: 100,
     // getStat.js, SkillEffect.js에 구현
+  },
+  {
+    id: "powerBond",
+    name: "파워본드",
+    desc: "해당 포켓몬의 공격과 특공이 2배,\n방어와 특방이 절반이 됩니다.",
+    cost: 3,
+    weight: 100,
+    // getStat.js에 구현
   },
   {
     id: "rudePureLove",
@@ -3285,7 +3293,6 @@ export const AUGMENT_LIST = [
     buf: true,
     noCarryover: true,
     weight: 100,
-    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle) && !(pokemon.tempStatus?.nanoEnhancerTurns > 0),
     isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle) && !(pokemon.tempStatus?.nanoEnhancerTurns > 0) && !pokemon.hasAugment?.("youArePoweredUp"),
     onApply: function (pokemon, battle) {
       if (!pokemon || !battle || pokemon.faint || pokemon.hp <= 0) return;
@@ -3314,10 +3321,8 @@ export const AUGMENT_LIST = [
       if (isNano(pokemon)) return false;
       const team = [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
       if (team.length > 0) {
-        return team.some((ally) => !ally.faint && ally.hp > 0 && !ally.hasAugment?.("youArePoweredUp"));
         return team.some((ally) => !ally.faint && ally.hp > 0 && !isNano(ally));
       }
-      return Boolean(pokemon && !pokemon.faint && pokemon.hp > 0 && !pokemon.hasAugment?.("youArePoweredUp"));
       return Boolean(pokemon && !pokemon.faint && pokemon.hp > 0);
     },
     onApply: function (pokemon) {
