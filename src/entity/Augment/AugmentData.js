@@ -304,14 +304,7 @@ const createOnceUpgradeAugment = ({ id, name, skillName, type, category = "atk",
       return 80;
     },
     isEligible: (pokemon) => {
-      const matchesCategory =
-        typeof customIsEligible === "function"
-          ? customIsEligible(pokemon)
-          : category === "all"
-          ? true
-          : category === "atk"
-          ? isPhysicalPokemon(pokemon)
-          : isSpecialPokemon(pokemon);
+      const matchesCategory = typeof customIsEligible === "function" ? customIsEligible(pokemon) : category === "all" ? true : category === "atk" ? isPhysicalPokemon(pokemon) : isSpecialPokemon(pokemon);
       return matchesCategory && !hasSkill(pokemon, skillName) && [1, 2, 3, 4].some((slot) => Boolean(pokemon?.skill?.[slot]));
     },
     onApply: function (pokemon, battle, options) {
@@ -569,6 +562,14 @@ export const AUGMENT_LIST = [
     cost: 1,
     weight: 100,
     // getStat.js, SkillEffect.js에 구현
+  },
+  {
+    id: "muhyeongjidok",
+    name: "무형지독",
+    desc: "공격 시 85% 확률로 상대를 독 상태로 만듭니다. 대신 15% 확률로 자신이 중독됩니다.",
+    cost: 1,
+    weight: 100,
+    // SkillEffect.js에 구현
   },
   {
     id: "salamandra",

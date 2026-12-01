@@ -192,6 +192,17 @@ function skillEffectSearch(name) {
         }
       }
 
+      // [증강: 무형지독] 공격 시 85% 확률로 상대를 독 상태로 만들고, 15% 확률로 자신이 중독됨
+      const hasMuhyeongjidok = atkPokemon.hasAugment("muhyeongjidok");
+      if (hasMuhyeongjidok && (skill.stype === "atk" || skill.stype === "catk")) {
+        if (!def.faint && !isTargetSubstituteBlocked(battle) && Math.random() < 0.85) {
+          applyAilment("독", battle, battle.turn.def, enqueue, `[증강 무형지독] ${def.names("는")} 독에 걸렸다!`);
+        }
+        if (!atkPokemon.faint && Math.random() < 0.15) {
+          applyAilment("독", battle, battle.turn.atk, enqueue, `[증강 무형지독] ${atkPokemon.names("는")} 독에 걸렸다!`, atkPokemon);
+        }
+      }
+
       if (atkPokemon.item === "생명의구슬") {
         if (skill.stype === "atk" || skill.stype === "catk") {
           const text = `[아이템 생명의구슬] ${atkPokemon.name}의 생명이 조금 깎였다!`;
