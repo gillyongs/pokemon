@@ -25,6 +25,7 @@ import AugmentSoulDiceView from "./select/AugmentSoulDiceView";
 import AugmentRouletteView from "./select/AugmentRouletteView";
 import AugmentSkillSelectView from "./select/AugmentSkillSelectView";
 import AugmentSwitchSelectView from "./select/AugmentSwitchSelectView";
+import AugmentAllySelectView from "./select/AugmentAllySelectView";
 import AugmentTypeSelectView from "./select/AugmentTypeSelectView";
 import AugmentQuizView from "./select/AugmentQuizView";
 import AugmentScoutView from "./select/AugmentScoutView";
@@ -68,6 +69,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
   const [noUnfairMissPreviewOpen, setNoUnfairMissPreviewOpen] = useState(false);
   const [skillSelectAug, setSkillSelectAug] = useState(null);
   const [switchSelectAug, setSwitchSelectAug] = useState(null);
+  const [allySelectAug, setAllySelectAug] = useState(null);
   const [typeSelectAug, setTypeSelectAug] = useState(null);
   const [selectedType, setSelectedType] = useState(null);
   const [selectedAugment, setSelectedAugment] = useState(null);
@@ -247,6 +249,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
     setSelectedType(null);
     setSkillSelectAug(null);
     setSwitchSelectAug(null);
+    setAllySelectAug(null);
     setSwordEnhanceAug(null);
     setArcaneShadeSwordAug(null);
     setStarforceAug(null);
@@ -355,6 +358,11 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
 
     if (targetAug.id === "scout") {
       setScoutAug(targetAug);
+      return;
+    }
+
+    if (targetAug.id === "youArePoweredUp") {
+      setAllySelectAug(targetAug);
       return;
     }
 
@@ -525,6 +533,19 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                   setSwitchSelectAug(null);
                 }}
               />
+            ) : allySelectAug ? (
+              <AugmentAllySelectView
+                allySelectAug={allySelectAug}
+                battle={battle}
+                team={resolvedTeam}
+                onSelect={(aug, opts) => {
+                  onSelect(aug, opts);
+                  setAllySelectAug(null);
+                }}
+                onCancel={() => {
+                  setAllySelectAug(null);
+                }}
+              />
             ) : skillSelectAug ? (
               <AugmentSkillSelectView
                 skillSelectAug={skillSelectAug}
@@ -537,6 +558,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                   onSelect(aug, opts);
                   setSkillSelectAug(null);
     setSwitchSelectAug(null);
+    setAllySelectAug(null);
                   setSelectedType(null);
                 }}
                 onBack={() => {
@@ -544,9 +566,11 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                     setTypeSelectAug(skillSelectAug);
                     setSkillSelectAug(null);
     setSwitchSelectAug(null);
+    setAllySelectAug(null);
                   } else {
                     setSkillSelectAug(null);
     setSwitchSelectAug(null);
+    setAllySelectAug(null);
                   }
                 }}
               />

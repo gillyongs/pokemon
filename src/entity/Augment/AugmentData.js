@@ -3277,15 +3277,45 @@ export const AUGMENT_LIST = [
     name: "나노강화제",
     desc: "해당 포켓몬의 체력을 250 회복하고\n8턴 동안 입히는 피해량이 50% 증가,\n받는 피해량이 50% 감소합니다.",
     screenText: function (pokemon) {
-      return `[증강 나노강화제] ${pokemon?.names?.("는") || `${pokemon?.name || "포켓몬"}은`} 나노강화 효과를 받았다!`;
+      return `[증강 나노강화제] ${pokemon?.names?.("는")} 나노강화 효과를 받았다!`;
     },
     cost: "-",
+    buf: true,
+    noCarryover: true,
     weight: 100,
     isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle) && !(pokemon.tempStatus?.nanoEnhancerTurns > 0),
     onApply: function (pokemon, battle) {
       if (!pokemon || !battle || pokemon.faint || pokemon.hp <= 0) return;
       pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 250);
       pokemon.tempStatus.nanoEnhancerTurns = 8;
+    },
+  },
+  {
+    id: "youArePoweredUp",
+    name: "넌 강해졌다 돌격해!",
+    desc: "아군 포켓몬에게 나노강화제를 부여합니다.\n해당 포켓몬의 체력을 250 회복하고\n입히는 피해량이 50% 증가,\n받는 피해량이 50% 감소합니다.",
+    screenText: function (pokemon) {
+      const targetName = typeof pokemon?.names === "function" ? pokemon.names("는") : `${pokemon?.name || "포켓몬"}은`;
+      return `[증강 넌 강해졌다 돌격해!] ${targetName} 나노강화 효과를 받았다!`;
+    },
+    statusModalText: function () {
+      return "이번 라운드 동안 입히는 피해량이 50% 증가하고 받는 피해량이 50% 감소합니다.";
+    },
+    cost: "-",
+    buf: true,
+    noCarryover: true,
+    weight: 100,
+    isEligible: (pokemon, battle) => {
+      if (!isBattlePlayerActive(pokemon, battle)) return false;
+      const team = [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
+      if (team.length > 0) {
+        return team.some((ally) => !ally.faint && ally.hp > 0 && !ally.hasAugment?.("youArePoweredUp"));
+      }
+      return Boolean(pokemon && !pokemon.faint && pokemon.hp > 0 && !pokemon.hasAugment?.("youArePoweredUp"));
+    },
+    onApply: function (pokemon) {
+      if (!pokemon || pokemon.faint || pokemon.hp <= 0) return;
+      pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 250);
     },
   },
   {
@@ -4033,6 +4063,9 @@ const MUTUALLY_EXCLUSIVE_AUGMENT_GROUPS = [
 
   // 4. 테라스탈/다이맥스 기믹 증강: 동일 포켓몬 선택지에 중복 등장 방지
   ["terastal", "terastalOrb", "dynamax", "dynamaxBand"],
+
+  // 5. 나노강화제 / 넌 강해졌다 돌격해!: 동시에 나오지 않음
+  ["nanoEnhancer", "youArePoweredUp"],
 ];
 
 // O(1) 배타 조회를 위한 맵: { [augId]: Set([배타_증강_ID들]) }
