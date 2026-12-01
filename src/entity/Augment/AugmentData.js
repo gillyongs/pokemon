@@ -3286,6 +3286,7 @@ export const AUGMENT_LIST = [
     noCarryover: true,
     weight: 100,
     isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle) && !(pokemon.tempStatus?.nanoEnhancerTurns > 0),
+    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle) && !(pokemon.tempStatus?.nanoEnhancerTurns > 0) && !pokemon.hasAugment?.("youArePoweredUp"),
     onApply: function (pokemon, battle) {
       if (!pokemon || !battle || pokemon.faint || pokemon.hp <= 0) return;
       pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 250);
@@ -3309,11 +3310,15 @@ export const AUGMENT_LIST = [
     weight: 100,
     isEligible: (pokemon, battle) => {
       if (!isBattlePlayerActive(pokemon, battle)) return false;
+      const isNano = (p) => Boolean(p?.tempStatus?.nanoEnhancerTurns > 0 || p?.hasAugment?.("youArePoweredUp"));
+      if (isNano(pokemon)) return false;
       const team = [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
       if (team.length > 0) {
         return team.some((ally) => !ally.faint && ally.hp > 0 && !ally.hasAugment?.("youArePoweredUp"));
+        return team.some((ally) => !ally.faint && ally.hp > 0 && !isNano(ally));
       }
       return Boolean(pokemon && !pokemon.faint && pokemon.hp > 0 && !pokemon.hasAugment?.("youArePoweredUp"));
+      return Boolean(pokemon && !pokemon.faint && pokemon.hp > 0);
     },
     onApply: function (pokemon) {
       if (!pokemon || pokemon.faint || pokemon.hp <= 0) return;

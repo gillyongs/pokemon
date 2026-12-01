@@ -102,6 +102,17 @@ test("youArePoweredUp heals 250 HP and grants permanent 1.5x outgoing / 0.5x inc
   expect(MUTUALLY_EXCLUSIVE_MAP.nanoEnhancer?.has("youArePoweredUp")).toBe(true);
   expect(MUTUALLY_EXCLUSIVE_MAP.youArePoweredUp?.has("nanoEnhancer")).toBe(true);
 
+  // 나노강화제(8턴) 상태면 nanoEnhancer, youArePoweredUp 모두 미등장
+  battle.player.tempStatus.nanoEnhancerTurns = 8;
+  expect(nanoEnhancer.isEligible(battle.player, battle)).toBe(false);
+  expect(youArePoweredUp.isEligible(battle.player, battle)).toBe(false);
+  battle.player.tempStatus.nanoEnhancerTurns = null;
+
+  // youArePoweredUp 상태여도 nanoEnhancer, youArePoweredUp 모두 미등장
+  battle.player.applyAugment(youArePoweredUp, battle);
+  expect(nanoEnhancer.isEligible(battle.player, battle)).toBe(false);
+  expect(youArePoweredUp.isEligible(battle.player, battle)).toBe(false);
+
   bench.applyAugment(youArePoweredUp, battle);
   expect(bench.hp).toBe(expectedHp);
   expect(bench.hasAugment("youArePoweredUp")).toBe(true);

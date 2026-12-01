@@ -5,10 +5,7 @@ import { HeaderArea, HeaderTopRow, Title, SubTitleText, CloseButton, ButtonGroup
 const AugmentAllySelectView = ({ allySelectAug, battle, team = [], onSelect, onCancel }) => {
   const [selectedIndex, setSelectedIndex] = useState(null);
 
-  const rawTeam =
-    team && team.length > 0
-      ? team
-      : [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
+  const rawTeam = team && team.length > 0 ? team : [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
 
   const allyEntries = rawTeam.map((poke, idx) => ({
     key: poke?.originalIndex ?? poke?.id ?? idx,
@@ -48,7 +45,7 @@ const AugmentAllySelectView = ({ allySelectAug, battle, team = [], onSelect, onC
       <AllyList>
         {allyEntries.map(({ key, poke, isActive }, idx) => {
           const isFainted = Boolean(poke.faint || poke.hp <= 0);
-          const alreadyEnhanced = Boolean(poke.hasAugment?.("youArePoweredUp"));
+          const alreadyEnhanced = Boolean(poke.tempStatus?.nanoEnhancerTurns > 0 || poke.hasAugment?.("youArePoweredUp"));
           const isDisabled = isFainted || alreadyEnhanced;
           const isSelected = selectedIndex === idx;
           const maxHp = poke.maxHp || 1;
@@ -99,11 +96,7 @@ const AugmentAllySelectView = ({ allySelectAug, battle, team = [], onSelect, onC
                   </MetaText>
                 </BottomRow>
               </InfoCol>
-              {isFainted ? (
-                <StatusBadge $variant="fainted">기절</StatusBadge>
-              ) : alreadyEnhanced ? (
-                <StatusBadge $variant="applied">적용됨</StatusBadge>
-              ) : null}
+              {isFainted ? <StatusBadge $variant="fainted">기절</StatusBadge> : alreadyEnhanced ? <StatusBadge $variant="applied">적용됨</StatusBadge> : null}
             </AllyCard>
           );
         })}
