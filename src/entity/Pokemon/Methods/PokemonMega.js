@@ -88,6 +88,9 @@ export const PokemonMega = {
     this.o.type2 = mega.type2;
     this.o.dexNo = mega.dexNo;
     this.o.uniqueKey = mega.uniqueKey;
+    if (mega.uniqueKey === "0998-m" && this.hasAugment?.("megaIntrepidSword")) {
+      this.img_id = "0998-b";
+    }
 
     // 체력은 변하지 않는다
     this.o.stat.atk = mega.stat.atk;

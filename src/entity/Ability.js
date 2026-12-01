@@ -273,8 +273,9 @@ export const applyAbilityEffects = (bt, atks, enqueue, trace) => {
 
   // ==================================================================================
   // 랭크 관련
+  const hasMegaIntrepidSword = atk.isMega && atk.item === "드닐레이브나이트" && atk.hasAugment?.("megaIntrepidSword");
   const rankUpAbilities = {
-    불요의검: { cond: atk.item === "녹슨검", stat: "atk", value: 1, augId: "intrepidSword" },
+    불요의검: { cond: atk.item === "녹슨검" || hasMegaIntrepidSword, stat: "atk", value: 1, augId: "intrepidSword" },
     불굴의방패: { cond: atk.item === "녹슨방패", stat: "def", value: 1, augId: "dauntlessShield" },
   };
 

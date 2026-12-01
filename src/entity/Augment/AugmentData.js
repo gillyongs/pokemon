@@ -3694,6 +3694,19 @@ export const AUGMENT_LIST = [
       }
     },
   },
+  {
+    id: "megaIntrepidSword",
+    name: "불요의 검",
+    desc: "메가진화 특성이 불요의검으로 변경됩니다.\n(배틀 중 단 한 번, 등장했을 때 공격이 1랭크 올라갑니다.)",
+    cost: 0,
+    weight: 500,
+    isEligible: (pokemon) => !pokemon?.isMega && pokemon?.uniqueKey === "0998" && pokemon?.item === "드닐레이브나이트" && Boolean(pokemon?.megaData),
+    onApply: (pokemon) => {
+      if (pokemon?.megaData) {
+        pokemon.megaData.abil = "불요의검";
+      }
+    },
+  },
   // 불굴의 방패
   {
     id: "dauntlessShield",
