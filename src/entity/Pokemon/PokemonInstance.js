@@ -157,6 +157,19 @@ class PokemonInstance {
     };
     const isStackVisualAbil = this.o.abil?.name === "기어메이킹" || this.o.abil?.name === "천은강림";
     this.img_id = isStackVisualAbil ? null : this.o.img_id || null; // 포켓몬 스프라이트만 바꾸고 싶을때 사용 (1세대 뮤츠 등, 스택형 특성은 원본 이미지로 시작)
+    /**
+     * 일시적 추가 HP(보호막) 레이어 배열 (PokemonGetDamage.js / PokemonInstanceAccess.js.totalShield)
+     * 각 요소 구조:
+     * - id: string (고유 식별자, 기본값은 중복 시 갱신 / stack: true면 중첩 추가)
+     * - name: string (보호막 이름)
+     * - amount: number (현재 남은 보호막 수치)
+     * - maxAmount: number (최대 보호막 수치)
+     * - decayPerTurn: number (턴 종료 시 감소량, 0이면 감소 없음)
+     * - damageScale: number (보호막이 받는 데미지 배율, 기본 1 / 0.5면 데미지를 절반만 소모)
+     * - accepts: "all" | "atk" | "catk" | "direct" | ((context) => boolean) (흡수할 피해 조건)
+     * - color: string (HP바 세그먼트 및 배지 기본 색상 hex)
+     * - stripeColor: string | null (스트라이프 색상 hex, 미지정 시 color 기반 자동 어둡게 처리)
+     */
     this.shields = []; // 확장형 일시적 추가 HP(보호막) 레이어
     this.faint = null; //기절 여부
     this.isFirst = false; // 라운드 시작 시 선봉(맨 처음 나오는) 포켓몬 여부

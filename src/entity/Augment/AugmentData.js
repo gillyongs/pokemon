@@ -2757,6 +2757,7 @@ export const AUGMENT_LIST = [
     },
     cost: "-",
     weight: 100,
+    isEligible: (pokemon, battle) => Boolean(battle && (battle.player === pokemon || battle.npc === pokemon)),
     onApply: function (pokemon, battle) {
       const allies = pokemon?.team === "npc" ? [battle?.npc, battle?.npcBench1, battle?.npcBench2] : [battle?.player, battle?.playerBench1, battle?.playerBench2];
       const list = allies.filter(Boolean);
@@ -2771,6 +2772,8 @@ export const AUGMENT_LIST = [
           decayPerTurn: 200,
           damageScale: 1,
           accepts: "all",
+          color: "#38bdf8",
+          stripeColor: "#0ea5e9",
         });
       });
     },

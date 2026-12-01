@@ -20,7 +20,7 @@ const PokemonInfo = ({ battle, type }) => {
         ) : null
       )}
 
-      <HpBar hp={pokemon.hp} maxHp={pokemon.maxHp} shield={pokemon.totalShield || 0} />
+      <HpBar hp={pokemon.hp} maxHp={pokemon.maxHp} shield={pokemon.totalShield || 0} shields={pokemon.shields || []} />
     </INFO>
   );
 };

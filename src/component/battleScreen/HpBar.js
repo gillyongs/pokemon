@@ -1,17 +1,51 @@
 import React from "react";
 import styled from "styled-components";
 
-const HpBar = ({ hp, maxHp, shield = 0 }) => {
+const darkenHex = (hex, factor = 0.78) => {
+  if (typeof hex !== "string" || !hex.startsWith("#") || (hex.length !== 7 && hex.length !== 4)) {
+    return "#0ea5e9";
+  }
+  const full = hex.length === 4 ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex;
+  const r = Math.max(0, Math.round(parseInt(full.slice(1, 3), 16) * factor));
+  const g = Math.max(0, Math.round(parseInt(full.slice(3, 5), 16) * factor));
+  const b = Math.max(0, Math.round(parseInt(full.slice(5, 7), 16) * factor));
+  return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+};
+
+const HpBar = ({ hp, maxHp, shield = 0, shields = [] }) => {
   const safeMaxHp = Math.max(1, maxHp || 1);
   const safeHp = Math.max(0, hp || 0);
-  const safeShield = Math.max(0, Math.floor(Number(shield || 0)));
+  const activeShields = Array.isArray(shields) ? shields.filter((s) => s && Number(s.amount) > 0) : [];
+  const shieldFromList = activeShields.reduce((sum, s) => sum + Math.floor(Number(s.amount || 0)), 0);
+  const safeShield = Math.max(0, shieldFromList > 0 ? shieldFromList : Math.floor(Number(shield || 0)));
 
   // 총 표시 기준: 기본 maxHp와 (현재 HP + 추가 HP) 중 큰 값
   const effectiveMax = Math.max(safeMaxHp, safeHp + safeShield);
   const hpRatio = Math.max(0, safeHp / safeMaxHp);
   const hpWidth = Math.min(100, (safeHp / effectiveMax) * 100);
-  const shieldWidth = safeShield > 0 ? Math.min(100 - hpWidth, (safeShield / effectiveMax) * 100) : 0;
   const baseMaxMarkLeft = safeHp + safeShield > safeMaxHp ? (safeMaxHp / effectiveMax) * 100 : null;
+
+  const segments = [];
+  if (activeShields.length > 0) {
+    let cursor = hpWidth;
+    for (const s of activeShields) {
+      const amt = Math.floor(Number(s.amount || 0));
+      const w = Math.min(100 - cursor, (amt / effectiveMax) * 100);
+      if (w <= 0) continue;
+      const baseColor = s.color || "#38bdf8";
+      const stripeColor = s.stripeColor || darkenHex(baseColor);
+      segments.push({ key: s.id || cursor, left: cursor, width: w, baseColor, stripeColor });
+      cursor += w;
+    }
+  } else if (safeShield > 0) {
+    const w = Math.min(100 - hpWidth, (safeShield / effectiveMax) * 100);
+    if (w > 0) {
+      segments.push({ key: "default", left: hpWidth, width: w, baseColor: "#38bdf8", stripeColor: "#0ea5e9" });
+    }
+  }
+
+  const pillColor = segments[0]?.baseColor || "#38bdf8";
+  const pillDark = segments[0]?.stripeColor || "#0284c7";
 
   // 색상 결정 (초록 → 노랑 → 빨강)
   let barColor = "#81ff47"; // 기본: 초록
@@ -22,10 +56,21 @@ const HpBar = ({ hp, maxHp, shield = 0 }) => {
     <HpBarWrapper>
       <BarTrack>
         <CurrentHp style={{ width: `${hpWidth}%`, backgroundColor: barColor }} />
-        {shieldWidth > 0 && <ShieldSegment style={{ left: `${hpWidth}%`, width: `${shieldWidth}%` }} />}
+        {segments.map((seg) => (
+          <ShieldSegment
+            key={seg.key}
+            $baseColor={seg.baseColor}
+            $stripeColor={seg.stripeColor}
+            style={{ left: `${seg.left}%`, width: `${seg.width}%` }}
+          />
+        ))}
         {baseMaxMarkLeft !== null && <BaseMaxDivider style={{ left: `${baseMaxMarkLeft}%` }} />}
       </BarTrack>
-      {safeShield > 0 && <ShieldPill>+{safeShield}</ShieldPill>}
+      {safeShield > 0 && (
+        <ShieldPill $baseColor={pillColor} $darkColor={pillDark}>
+          +{safeShield}
+        </ShieldPill>
+      )}
       <HpBarText>
         <HpBarTextMargin>
           {hp}/{maxHp}
@@ -89,13 +134,13 @@ const ShieldSegment = styled.div`
   position: absolute;
   top: 0;
   height: 100%;
-  background: repeating-linear-gradient(
+  background: ${(p) => `repeating-linear-gradient(
     -45deg,
-    #38bdf8,
-    #38bdf8 4px,
-    #0ea5e9 4px,
-    #0ea5e9 8px
-  );
+    ${p.$baseColor || "#38bdf8"},
+    ${p.$baseColor || "#38bdf8"} 4px,
+    ${p.$stripeColor || "#0ea5e9"} 4px,
+    ${p.$stripeColor || "#0ea5e9"} 8px
+  )`};
   border-left: 1.5px solid #ffffff;
   box-sizing: border-box;
   transition: left 0.3s ease, width 0.3s ease;
@@ -116,13 +161,13 @@ const ShieldPill = styled.div`
   right: -2px;
   padding: 0.1vh 0.6vh;
   border-radius: 999px;
-  background: linear-gradient(135deg, #0284c7, #38bdf8);
-  border: 1px solid #e0f2fe;
+  background: ${(p) => `linear-gradient(135deg, ${p.$darkColor || "#0284c7"}, ${p.$baseColor || "#38bdf8"})`};
+  border: 1px solid #ffffff;
   color: #ffffff;
   font-size: 1.45vh;
   font-weight: 800;
   line-height: 1.25;
-  box-shadow: 0 2px 6px rgba(14, 165, 233, 0.45);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
   pointer-events: none;
   z-index: 3;
 `;

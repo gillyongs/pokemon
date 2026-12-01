@@ -8,6 +8,8 @@ test("soundBarrier grants 600 temporary shield to all allies, absorbs damage bef
   expect(aug).toBeDefined();
   expect(aug.name).toBe("비트에 몸을 맡겨라!");
   expect(aug.cost).toBe("-");
+  expect(aug.isEligible(battle.player, battle)).toBe(true);
+  expect(aug.isEligible(battle.playerBench1, battle)).toBe(false);
 
   const p = battle.player;
   const maxHp = p.maxHp;
@@ -18,6 +20,7 @@ test("soundBarrier grants 600 temporary shield to all allies, absorbs damage bef
   // All allies receive 600 shield without modifying maxHp
   expect(p.maxHp).toBe(maxHp);
   expect(p.totalShield).toBe(600);
+  expect(p.shields[0].color).toBe("#38bdf8");
   expect(battle.playerBench1.totalShield).toBe(600);
   expect(battle.playerBench2.totalShield).toBe(600);
 

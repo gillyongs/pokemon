@@ -11,7 +11,7 @@ const BenchPokemon = ({ battle, index, selected, handleSelected, setBench, setBo
       </PokemonName>
       <PokemonImage className={`${index}`} src={`/pokemon/img/pokemon/${pokemon.img_id || pokemon.uniqueKey}.webp`} alt={`bench2`} />
       <SwitchHpBar>
-        <HpBar hp={pokemon.hp} maxHp={pokemon.maxHp} shield={pokemon.totalShield || 0} />
+        <HpBar hp={pokemon.hp} maxHp={pokemon.maxHp} shield={pokemon.totalShield || 0} shields={pokemon.shields || []} />
       </SwitchHpBar>
 
       {Object.entries(pokemon.ailment).map(([key, value]) =>

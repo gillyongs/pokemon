@@ -16,6 +16,7 @@ export const PokemonGetDamage = {
       damageScale: typeof shieldConfig.damageScale === "number" ? shieldConfig.damageScale : 1,
       accepts: shieldConfig.accepts || "all",
       color: shieldConfig.color || "#38bdf8",
+      stripeColor: shieldConfig.stripeColor || null,
     };
 
     const existingIdx = this.shields.findIndex((s) => s.id === entry.id);
