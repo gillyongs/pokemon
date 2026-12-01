@@ -404,6 +404,15 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     logText += ` * ${(1 - reductionPercent / 100).toFixed(2)} (방어구 부수기 -${reductionPercent}%)`;
   }
 
+  // 고독: 필드에 고독 증강을 지닌 상대가 있을 때 독/맹독 상태인 포켓몬의 모든 능력치 0.3배 감소 (* 0.7)
+  if (battle && (pokemon?.ailment?.poison || pokemon?.ailment?.mpoison)) {
+    const opponent = battle.player === pokemon ? battle.npc : battle.npc === pokemon ? battle.player : null;
+    if (opponent?.hasAugment?.("godok")) {
+      val = Math.max(1, Math.round(val * 0.7));
+      logText += " * 0.7 (고독)";
+    }
+  }
+
   logText += ` = ${val}`;
   if (pokemon?.log?.getStat) {
     pokemon.log.getStat[statKey] = logText;

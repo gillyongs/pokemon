@@ -86,10 +86,11 @@ export function ailmentAbleCheck(battle, ailment, pokemon, attacker = null) {
   }
 
   if (isPoison) {
-    // 특성 부식: 상대가 독, 강철 타입이라도 독/맹독 상태로 만들 수 있다
+    // 특성 부식 / [증강] 고독: 상대가 독, 강철 타입이나 특성이라도 독/맹독 상태로 만들 수 있다
     const hasCorrosion = atkPokemon?.abil?.name === "부식";
-    // 독, 강철 타입은 독에 걸리지 않는다 (부식 특성 제외)
-    if (!hasCorrosion && (t1 === "독" || t2 === "독" || t1 === "강철" || t2 === "강철")) {
+    const hasGodok = Boolean(atkPokemon?.hasAugment?.("godok") || burnInflicter?.hasAugment?.("godok"));
+    // 독, 강철 타입은 독에 걸리지 않는다 (부식 특성, 고독 증강 제외)
+    if (!hasCorrosion && !hasGodok && (t1 === "독" || t2 === "독" || t1 === "강철" || t2 === "강철")) {
       return false;
     }
   }

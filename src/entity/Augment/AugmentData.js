@@ -581,6 +581,15 @@ export const AUGMENT_LIST = [
     // SkillEffect.js에 구현
   },
   {
+    id: "godok",
+    name: "고독",
+    desc: "타입과 특성에 상관없이 상대를 중독시킬 수 있습니다.\n중독된 상대는 모든 능력치가 0.3배 감소합니다.",
+    cost: 3,
+    weight: (pokemon) => (pokemon?.type1 === "독" || pokemon?.type2 === "독" ? 100 : 50),
+    isEligible: (pokemon) => canInflictPoison(pokemon),
+    // ailment.js, getStat.js, speedCheck.js에 구현
+  },
+  {
     id: "salamandra",
     name: "사라만도라",
     desc: "공격 시 30% 확률로 적에게 화상을 입힙니다. 불꽃타입 포켓몬일 경우 공격과 특수공격이 추가로 70 증가합니다.",
@@ -4023,6 +4032,7 @@ const SYNERGY_ACTIVATION_THRESHOLD = {
   praiseTheSun: 3, // 태양불꽃망토, 태양불꽃방패, 타오르는 천 개의 태양, 태양의 호흡 4개 중 3개 이상 보유 시 활성화
   ekzahar: 3,
   finalFusion: 3, // 파워 본드, 리미터 해제, 미래융합－퓨처 퓨전, 사이버네틱 퓨전 서포트, 궈렌다!!!!! 5개 중 3개 이상 보유 시 활성화
+  mandoksingun: 3, // 만천화우, 만독불침, 무형지독, 고독 4개 중 3개 이상 보유 시 활성화
 };
 
 export const getSynergyThreshold = (synergyId, requiredIds = []) => {
@@ -4053,7 +4063,7 @@ export const AUGMENT_SYNERGY_MAP = {
   justEasy: ["easyToDodge", "easyToBlock", "easyToSeeThrough"], // 그냥 쉬움
   somehowWorkOut: ["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3"], // 어떻게든 되어라!
   finalFusion: ["powerBond", "limiterRemoval", "futureFusion", "gworenda"], // 결전융합-파이널 퓨전
-  mandoksingun: ["mancheonhwau", "mandokbulchim", "muhyeongjidok"], // 만독신군: [만천화우, 만독불침, 무형지독]
+  mandoksingun: ["mancheonhwau", "mandokbulchim", "muhyeongjidok", "godok"], // 만독신군: [만천화우, 만독불침, 무형지독, 고독]
 };
 
 const SYNERGY_INFO_MAP = {
@@ -4903,6 +4913,20 @@ function canInflictBurn(pokemon) {
   return skills.some((sk) => {
     if (!sk) return false;
     return Array.isArray(sk.skillEffectList) && sk.skillEffectList.some((eff) => eff.name === "화상" || eff.name === "트라이어택");
+  });
+}
+
+function canInflictPoison(pokemon) {
+  if (["독수", "포자"].includes(pokemon.abil?.name)) return true;
+  const poisonAugments = ["muhyeongjidok", "mancheonhwau"];
+  if (poisonAugments.some((augment) => pokemon.hasAugment?.(augment))) {
+    return true;
+  }
+  const skills = Object.values(pokemon.skill || {}).filter(Boolean);
+  return skills.some((sk) => {
+    if (!sk) return false;
+    if (sk.name === "독압정") return true;
+    return Array.isArray(sk.skillEffectList) && sk.skillEffectList.some((eff) => eff.name === "독" || eff.name === "맹독");
   });
 }
 

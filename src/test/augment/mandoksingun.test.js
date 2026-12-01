@@ -6,7 +6,7 @@ import { hasAnyFieldOrStatusActive } from "../../component/battleScreen/FieldSta
 
 describe("mandoksingun synergy", () => {
   test("activates when mancheonhwau, mandokbulchim, and muhyeongjidok are acquired", () => {
-    expect(AUGMENT_SYNERGY_MAP.mandoksingun).toEqual(["mancheonhwau", "mandokbulchim", "muhyeongjidok"]);
+    expect(AUGMENT_SYNERGY_MAP.mandoksingun).toEqual(["mancheonhwau", "mandokbulchim", "muhyeongjidok", "godok"]);
 
     const battle = createBattle(["갸라도스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"]);
     const player = battle.player;
