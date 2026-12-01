@@ -12,6 +12,11 @@ export function ailmentAbleCheck(battle, ailment, pokemon, attacker = null) {
   const isPoison = ailment === "독" || ailment === "맹독" || ailment === "poison" || ailment === "mpoison";
   const isSleep = ailment === "수면" || ailment === "sleep" || ailment === "잠듦";
 
+  // [증강] 만독불침: 모든 주요 상태이상(화상, 마비, 얼음, 독, 맹독, 잠듦) 면역 (혼란 제외)
+  if (pokemon?.hasAugment?.("mandokbulchim")) {
+    return false;
+  }
+
   const atkStr = battle?.turn?.atk;
   const atkPokemon = attacker || (atkStr ? battle[atkStr] : null);
   const opponentOfTarget = battle ? (pokemon === battle.player ? battle.npc : pokemon === battle.npc ? battle.player : null) : null;

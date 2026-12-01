@@ -2786,6 +2786,17 @@ export const AUGMENT_LIST = [
     },
   },
   {
+    id: "mandokbulchim",
+    name: "만독불침",
+    desc: "해당 포켓몬은 모든 주요 상태이상으로부터 면역이됩니다.",
+    cost: 3,
+    weight: 100,
+    onApply: function (pokemon) {
+      if (!pokemon) return;
+      pokemon.resetAilment?.();
+    },
+  },
+  {
     id: "harmfulBird",
     name: "저 새는 해로운 새다",
     desc: "특성 질풍날개의 HP 조건이 삭제됩니다.",

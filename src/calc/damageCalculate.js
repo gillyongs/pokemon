@@ -14,6 +14,10 @@ export const getHigherAtkStat = (atkVal, catkVal) => {
   return atkVal > catkVal ? "atk" : "catk";
 };
 
+export const isAdaptiveAtkSkill = (skill, attackPokemon) =>
+  Boolean(skill?.feature?.adaptiveAtk) ||
+  Boolean(attackPokemon?.hasAugment?.("lostTechnologyHyperBeam") && skill?.name === "파괴광선");
+
 
 export const getPokemonCombatStats = (pokemon, battle, noRank = false) => {
   const rankMult = (statKey) => (noRank ? 1 : getMultiplier(pokemon?.tempStatus?.rank?.[statKey] ?? 0));
