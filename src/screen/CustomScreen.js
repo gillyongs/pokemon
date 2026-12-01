@@ -485,7 +485,8 @@ const CustomScreen = () => {
           </TopButton>
         )}
         <SectionHeader>
-          <SectionTitle>포켓몬 샘플 ({filteredSamples.length}종)</SectionTitle>
+          {mayhemMode && <SectionTitle>포켓몬 샘플 ({filteredSamples.length + filteredAugmentSamples.length}종)</SectionTitle>}
+          {!mayhemMode && <SectionTitle>포켓몬 샘플 ({filteredSamples.length}종)</SectionTitle>}
           <SearchWrapper>
             <InputContainer>
               <SearchInput
@@ -596,7 +597,7 @@ const CustomScreen = () => {
                 <>
                   <MayhemDivider>
                     <MayhemDividerLine />
-                    <MayhemDividerText>아수라장</MayhemDividerText>
+                    <MayhemDividerText>아수라장 샘플</MayhemDividerText>
                     <MayhemDividerLine />
                   </MayhemDivider>
                   <Grid>{filteredAugmentSamples.map((pokemon) => renderSampleCard(pokemon))}</Grid>

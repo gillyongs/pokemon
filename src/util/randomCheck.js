@@ -21,7 +21,13 @@ export function isEffectMiss(probability, atkPokemon = null) {
   if (probability === undefined || probability === null) return false;
   const p = Number(probability);
   if (Number.isNaN(p)) return false;
-  return !random(p, atkPokemon);
+  return !random(getEffectiveEffectProbability(p, atkPokemon), atkPokemon);
+}
+
+export function getEffectiveEffectProbability(probability, atkPokemon = null) {
+  const p = Number(probability);
+  if (Number.isNaN(p) || atkPokemon?.abil?.name !== "하늘의은총") return p;
+  return Math.min(100, p * 2);
 }
 
 // [증강] 어떻게든 되어라

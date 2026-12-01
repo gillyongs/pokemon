@@ -3,6 +3,7 @@ import { damageCalculate } from "../../calc/damageCalculate";
 import { getAccuracy } from "../../calc/accuracyCalculate";
 import { statusAbleCheck } from "./easy";
 import { skillFailCheck } from "../../service/skillCheck/skillFailCheck";
+import { getEffectiveEffectProbability } from "../../util/randomCheck";
 
 export const calculateSkillScore = (bt, sn, skObj, isAttack) => {
   // 메가진화 가능한 포켓몬이면 메가진화 상태 기준으로 계산
@@ -120,10 +121,11 @@ export const calculateSkillScore = (bt, sn, skObj, isAttack) => {
   // 부가효과 가중치 계산
   if (skill.skillEffectList && typeof skill.skillEffectList[Symbol.iterator] === "function") {
     for (const skillEffect of skill.skillEffectList) {
+      const effectProbability = getEffectiveEffectProbability(skillEffect.probability, npc);
       // 1) 랭크 변화 ============================================================================
       if (skillEffect?.name === "랭크변화") {
         if (skillEffect.stat === "all") {
-          let plus = 1.5 * skillEffect.probability;
+          let plus = 1.5 * effectProbability;
           score += plus;
           log += ` + ${plus} (모든 능력치 증가)`;
         } else {
@@ -145,14 +147,14 @@ export const calculateSkillScore = (bt, sn, skObj, isAttack) => {
 
       // 2) 상태이상 ===============================================================================
       if (["마비", "얼음", "트라이어택", "페이탈클로"].includes(skillEffect.name) && statusAbleCheck(skillEffect.name, player)) {
-        let plus = (50 * skillEffect.probability) / 100;
+        let plus = (50 * effectProbability) / 100;
         score += plus;
         log += ` + ${plus} (${skillEffect.name})`;
       }
 
       //상대가 물리형일때 화상 보정
       if (skillEffect.name === "화상" && (player.role === "물리어태커" || player.role === "물리딜탱") && statusAbleCheck("화상", player)) {
-        let plus = (50 * skillEffect.probability) / 100;
+        let plus = (50 * effectProbability) / 100;
         score += plus;
         log += ` + ${plus} (화상 물리 보정)`;
       }
@@ -161,14 +163,14 @@ export const calculateSkillScore = (bt, sn, skObj, isAttack) => {
 
       // 상대가 물리 어태커면 약간 추가 보정 필요
       if (skillEffect.name === "혼란" && player.tempStatus.confuse === null) {
-        let plus = (20 * skillEffect.probability) / 100;
+        let plus = (20 * effectProbability) / 100;
         score += plus;
         log += ` + ${plus} (${skillEffect.name})`;
       }
 
       // 내가 상대보다 빠른지 체크 필요
       if (skillEffect.name === "풀죽음") {
-        let plus = (50 * skillEffect.probability) / 100;
+        let plus = (50 * effectProbability) / 100;
         score += plus;
         log += ` + ${plus} (${skillEffect.name})`;
       }
@@ -400,7 +402,7 @@ export const calculateSkillScore = (bt, sn, skObj, isAttack) => {
         }
       }
       if (skillEffect.name === "마비" && statusAbleCheck(skillEffect.name, player)) {
-        let value = (50 * skillEffect.probability) / 100;
+        let value = (50 * effectProbability) / 100;
 
         const hasPsychoCut = ["1", "2", "3", "4"].some((key) => npc.skill[key]?.name === "병상첨병");
         if (hasPsychoCut) value *= 1.3;
@@ -412,7 +414,7 @@ export const calculateSkillScore = (bt, sn, skObj, isAttack) => {
       }
 
       if (skillEffect.name === "화상" && (player.role === "물리어태커" || player.role === "물리딜탱") && statusAbleCheck(skillEffect.name, player)) {
-        let value = (50 * skillEffect.probability) / 100;
+        let value = (50 * effectProbability) / 100;
 
         score += value;
         log += ` + ${value} (${skillEffect.name})`;
@@ -459,6 +461,7 @@ const rankScoreCalculate = (bt, sn, skillEffect) => {
   const skill = bt.npc.skill[sn];
   const npcRole = npc.role || "";
   const playerRole = player.role || "";
+  const effectProbability = getEffectiveEffectProbability(skillEffect.probability, npc);
 
   let rankUpValue = skillEffect.value;
   if ((npc.abil?.name === "심술꾸러기" && skillEffect.target === "atk") || (player.abil?.name === "심술꾸러기" && skillEffect.target === "def")) {
@@ -494,7 +497,7 @@ const rankScoreCalculate = (bt, sn, skillEffect) => {
       }
     }
 
-    let plus = (value * rankUpValue * skillEffect.probability) / 100; // 랭크업 확률과 수치 적용
+    let plus = (value * rankUpValue * effectProbability) / 100; // 랭크업 확률과 수치 적용
     if (player.abil?.name === "천진") plus = Math.floor(plus * 0.1);
     rankScore = plus;
     logText = ` + ${plus}(자벞 ${skillEffect.stat}(${value})*${rankUpValue})`;
@@ -514,7 +517,7 @@ const rankScoreCalculate = (bt, sn, skillEffect) => {
       value = playerRole === "특수어태커" ? 10 : 5;
     }
 
-    let minus = (value * rankUpValue * skillEffect.probability) / 100;
+    let minus = (value * rankUpValue * effectProbability) / 100;
     if (player.abil?.name === "천진") minus = Math.floor(minus * 0.1); // ex) 천진 상대로 용성군 난사
     rankScore = minus;
     logText = ` - ${-minus}(디메리트 ${skillEffect.stat}(${value})*${rankUpValue})`;
@@ -534,7 +537,7 @@ const rankScoreCalculate = (bt, sn, skillEffect) => {
       value = npcRole === "특수어태커" ? 15 : 5;
     }
 
-    let plus = (-1 * value * rankUpValue * skillEffect.probability) / 100;
+    let plus = (-1 * value * rankUpValue * effectProbability) / 100;
     rankScore = plus;
     logText = ` + ${plus}(상대디버프 ${skillEffect.stat}(${value})*${rankUpValue})`;
   }
@@ -554,7 +557,7 @@ const rankScoreCalculate = (bt, sn, skillEffect) => {
       value = npcRole === "특수어태커" ? 20 : 10;
     }
 
-    let minus = (-1 * value * rankUpValue * skillEffect.probability) / 100;
+    let minus = (-1 * value * rankUpValue * effectProbability) / 100;
     rankScore = minus;
     logText = ` - ${-minus}(상대 버프 ${skillEffect.stat}(${value})*${rankUpValue})`;
   }
