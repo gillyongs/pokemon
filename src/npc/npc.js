@@ -3,6 +3,7 @@ import { npcAiRandom } from "./ai/random";
 import { testmode, selectedNpcAct, setSelectedNpcAct } from "../config/testMode";
 import { isShadowTagged } from "../calc/shadowTag";
 import { isSkillUsable } from "../service/skillCheck/skillDisableCheck";
+import { cloneWithMethods } from "../util/cloneWithMethods";
 
 let before = null;
 export const npcChoice = (battle, actNumber) => {
@@ -13,11 +14,16 @@ export const npcChoice = (battle, actNumber) => {
     return isNaN(Number(act)) ? act : Number(act);
   }
 
-  const choices = makeNpcChoice(battle);
+  const choiceBattle = battle.turn?.turnEnd ? cloneWithMethods(battle) : battle;
+  if (choiceBattle !== battle) {
+    choiceBattle.resetBattleTurn();
+  }
+
+  const choices = makeNpcChoice(choiceBattle);
   if (choices.length === 1) return choices[0];
   else if (choices.length < 1) return null;
 
-  let result = npcAiEasy(choices, battle);
+  let result = npcAiEasy(choices, choiceBattle);
   return isNaN(Number(result)) ? result : Number(result);
 
   // 디버깅용
