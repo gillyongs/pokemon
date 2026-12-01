@@ -53,6 +53,8 @@ export const isBattlePlayerActive = (pokemon, battle) => {
   return false;
 };
 
+const getFaintedPlayerCount = (battle) => [battle?.player, battle?.playerBench1, battle?.playerBench2].filter((pokemon) => pokemon && (pokemon.faint || pokemon.hp <= 0)).length;
+
 export const SKILL_RENAME_ORIGIN_MAP = {
   바지락조개: "해수스파우팅",
 };
@@ -3251,6 +3253,23 @@ export const AUGMENT_LIST = [
     isEligible: (pokemon) => Boolean(pokemon && (pokemon.faint || pokemon.hp <= 0)),
     onApply: function (pokemon, battle, options) {
       pokemon.handleResurrection(battle, 1.0, options?.enqueue, options);
+    },
+  },
+  {
+    id: "heroesNeverDie",
+    name: "영웅은 죽지 않아요",
+    desc: "기절한 모든 아군 포켓몬을 부활시킵니다.",
+    screenText: function () {
+      return "[증강] 영웅은 죽지 않아요!";
+    },
+    logModalText: function () {
+      return "기절한 모든 아군 포켓몬을 부활시켰습니다.";
+    },
+    cost: "-",
+    weight: (pokemon, battle) => 70 * getFaintedPlayerCount(battle),
+    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle) && getFaintedPlayerCount(battle) > 0,
+    onApply: function (pokemon, battle, options) {
+      [battle?.player, battle?.playerBench1, battle?.playerBench2].filter((ally) => ally && (ally.faint || ally.hp <= 0)).forEach((ally) => ally.handleResurrection(battle, 1, options?.enqueue, options));
     },
   },
   {

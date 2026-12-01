@@ -4842,6 +4842,14 @@ export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, s
           </g>
         )}
 
+        {id === "heroesNeverDie" && (
+          <g clipPath="url(#lwClip)">
+            <image href="/pokemon/img/augment/heroesNeverDie.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#fef08a" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#ffffff" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
         {/* 회복약 (포켓몬 공식 회복약 스프레이 디스펜서 & 에메랄드 힐링 아우라) */}
         {id === "fullRestore" && (
           <g filter="url(#glow)">
