@@ -1,4 +1,5 @@
 import { createBattle } from "../entity/Battle";
+import { AUGMENT_LIST } from "../entity/Augment/AugmentData";
 
 const SAVE_FORMAT = "pokemon-battle-save";
 const SAVE_VERSION = 1;
@@ -6,6 +7,7 @@ const BATTLE_PARTY_KEYS = {
   player: ["player", "playerBench1", "playerBench2"],
   npc: ["npc", "npcBench1", "npcBench2"],
 };
+const DYNAMIC_NAMED_AUGMENT_IDS = new Set(["arcaneShadeSword", "swordEnhance", "smashDown"]);
 
 export const createBattleSave = (state) =>
   JSON.stringify(
@@ -23,7 +25,9 @@ export const parseBattleSave = (text) => {
   const parsed = JSON.parse(text);
   if (
     parsed?.format !== SAVE_FORMAT ||
-    parsed?.version !== SAVE_VERSION ||
+    typeof parsed?.version !== "number" ||
+    parsed.version < 1 ||
+    parsed.version > SAVE_VERSION ||
     !parsed?.battleLive?.player ||
     !parsed?.battleLive?.npc ||
     !Array.isArray(parsed.queue) ||
@@ -35,6 +39,29 @@ export const parseBattleSave = (text) => {
     throw new Error("저장 파일에 라운드 정보가 없습니다.");
   }
   return parsed;
+};
+
+const mergeAugmentWithLatest = (savedAug) => {
+  if (!savedAug) return savedAug;
+  const augId = typeof savedAug === "string" ? savedAug : savedAug.id;
+  if (!augId) return savedAug;
+  const full = AUGMENT_LIST.find((a) => a.id === augId);
+  if (!full) return savedAug;
+  if (typeof savedAug === "string") return { ...full };
+
+  return {
+    ...full,
+    ...savedAug,
+    name: DYNAMIC_NAMED_AUGMENT_IDS.has(augId) && savedAug.name ? savedAug.name : full.name,
+    cost: full.cost === "?" ? savedAug.cost : full.cost,
+    desc: full.desc,
+    weight: full.weight,
+    buf: full.buf,
+    curse: full.curse,
+    synergy: full.synergy,
+    permanent: full.permanent,
+    noCarryover: full.noCarryover,
+  };
 };
 
 const reviveObject = (template, data) => {
@@ -95,6 +122,15 @@ const reviveBattle = (data, routeState) => {
     }
   }
   reviveObject(revived, data);
+  [...BATTLE_PARTY_KEYS.player, ...BATTLE_PARTY_KEYS.npc].forEach((key) => {
+    const poke = revived[key];
+    if (!poke) return;
+    const rawExtra = Number(data[key]?.extraAugmentSlots ?? poke.extraAugmentSlots ?? 0);
+    poke.extraAugmentSlots = Number.isFinite(rawExtra) && rawExtra > 0 ? rawExtra : 0;
+    if (Array.isArray(poke.augments)) {
+      poke.augments = poke.augments.map(mergeAugmentWithLatest);
+    }
+  });
   return revived;
 };
 

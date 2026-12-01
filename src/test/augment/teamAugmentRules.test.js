@@ -1,0 +1,131 @@
+import { createBattle } from "../../entity/Battle";
+import { AUGMENT_LIST, getBlockedAugmentIdsForPokemon, getMaxAugmentSlots, isAugmentSlotsFull } from "../../entity/Augment/AugmentData";
+import { rollAugments, rollTeamAugments, getForcedSynergyAugment } from "../../calc/augmentRoll";
+
+describe("team augment rules and slot behavior", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("blocks teammate-held augments, round buffs, and single-synergy sets, while allowing cross-synergy overlaps", () => {
+    const battle = createBattle(["팬텀", "갸라도스", "윈디"], ["나인테일", "파르셀", "럭키"]);
+    const [p1, p2, p3] = [battle.player, battle.playerBench1, battle.playerBench2];
+
+    const ludens = AUGMENT_LIST.find((a) => a.id === "ludensEcho");
+    const rush = AUGMENT_LIST.find((a) => a.id === "rush");
+    p1.applyAugment(ludens, battle);
+    p2.applyAugment(rush, battle);
+
+    // p2/p3 cannot roll ludensEcho, rabadonsDeathcap, voidStaff, or rush
+    const blockedForP2 = getBlockedAugmentIdsForPokemon(p2, battle);
+    expect(blockedForP2.has("ludensEcho")).toBe(true);
+    expect(blockedForP2.has("rabadonsDeathcap")).toBe(true);
+    expect(blockedForP2.has("voidStaff")).toBe(true);
+
+    const blockedForP3 = getBlockedAugmentIdsForPokemon(p3, battle);
+    expect(blockedForP3.has("rush")).toBe(true);
+    expect(blockedForP3.has("ludensEcho")).toBe(true);
+    expect(blockedForP3.has("rabadonsDeathcap")).toBe(true);
+    expect(blockedForP3.has("voidStaff")).toBe(true);
+
+    const rolledP3 = rollAugments(p3, 50, battle);
+    expect(rolledP3.some((a) => ["ludensEcho", "rabadonsDeathcap", "voidStaff", "rush"].includes(a.id))).toBe(false);
+  });
+
+  test("cross-synergy unlocks only for holders of matching synergy augments and stays blocked for blank teammate C", () => {
+    const battle = createBattle(["갸라도스", "윈디", "럭키"], ["팬텀", "파르셀", "나인테일"]);
+    const [p1, p2, p3] = [battle.player, battle.playerBench1, battle.playerBench2];
+
+    const spiritVisage = AUGMENT_LIST.find((a) => a.id === "spiritVisage");
+    const sunfireCape = AUGMENT_LIST.find((a) => a.id === "sunfireCape");
+    const aThousandBlazingSuns = AUGMENT_LIST.find((a) => a.id === "aThousandBlazingSuns");
+    p1.applyAugment(spiritVisage, battle);
+    p1.applyAugment(sunfireCape, battle);
+    p2.applyAugment(aThousandBlazingSuns, battle);
+
+    // B (holds aThousandBlazingSuns -> praiseTheSun & superheatedGladius): gets sunfireCape, sunfireAegis, sunBreathing; blocked from giantAbsorption-only
+    const blockedForP2 = getBlockedAugmentIdsForPokemon(p2, battle);
+    expect(blockedForP2.has("thornmail")).toBe(true);
+    expect(blockedForP2.has("warmogsArmor")).toBe(true);
+    expect(blockedForP2.has("sunfireCape")).toBe(false);
+    expect(blockedForP2.has("sunfireAegis")).toBe(false);
+    expect(blockedForP2.has("sunBreathing")).toBe(false);
+
+    // C (holds nothing): ALL giantAbsorption, praiseTheSun, superheatedGladius augments are blocked
+    const blockedForP3 = getBlockedAugmentIdsForPokemon(p3, battle);
+    ["thornmail", "warmogsArmor", "spiritVisage", "sunfireAegis", "sunfireCape", "aThousandBlazingSuns", "sunBreathing", "salamandra", "flamingKatana"].forEach((id) => {
+      expect(blockedForP3.has(id)).toBe(true);
+    });
+
+    // Self-owned cross-synergy augment is still blocked for A
+    const blockedForP1 = getBlockedAugmentIdsForPokemon(p1, battle);
+    expect(blockedForP1.has("sunfireCape")).toBe(true);
+    expect(blockedForP1.has("sunfireAegis")).toBe(false);
+  });
+
+  test("anvilStat only appears when slots are full and always takes slot 0 even with smashDown upgrade", () => {
+    const battle = createBattle(["갸라도스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"]);
+    const p1 = battle.player;
+    const anvilStat = AUGMENT_LIST.find((a) => a.id === "anvilStat");
+
+    expect(isAugmentSlotsFull(p1, battle)).toBe(false);
+    expect(anvilStat.isEligible(p1, battle)).toBe(false);
+    expect(rollAugments(p1, 100, battle).some((a) => a.id === "anvilStat")).toBe(false);
+
+    // Fill 3 slots including smashDown
+    const smashDown = AUGMENT_LIST.find((a) => a.id === "smashDown");
+    const normals = AUGMENT_LIST.filter((a) => a.cost !== "-" && a.id !== "smashDown" && a.weight !== "-" && !a.buf && !a.curse && !a.synergy).slice(0, 2);
+    p1.applyAugment(smashDown, battle, { replaceSlot: 1 });
+    normals.forEach((n) => p1.applyAugment(n, battle));
+
+    expect(isAugmentSlotsFull(p1, battle)).toBe(true);
+    expect(anvilStat.isEligible(p1, battle)).toBe(true);
+
+    const fullRoll = rollAugments(p1, 3, battle);
+    expect(fullRoll[0].id).toBe("anvilStat");
+    expect(fullRoll[1].id).toBe("hardSmashDown");
+
+    const teamMap = rollTeamAugments([p1, battle.playerBench1, battle.playerBench2], battle);
+    const p1Key = p1.originalIndex ?? p1.id ?? 0;
+    expect(teamMap[p1Key][0].id).toBe("anvilStat");
+    expect(teamMap[p1Key][1].id).toBe("hardSmashDown");
+  });
+
+  test("removes eviolite priority top logic and uses 50%/30% forced synergy rates", () => {
+    const battle = createBattle(["플라엣테", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"]);
+    const floette = battle.player;
+    floette.item = "진화의휘석";
+    const rolled = rollAugments(floette, 3, battle);
+    expect(rolled.some((a) => a.id === "eviolite")).toBe(false);
+
+    // Synergy rate: 1 owned -> 50% (0.49 passes, 0.51 fails)
+    const gengar = battle.playerBench1;
+    gengar.applyAugment(AUGMENT_LIST.find((a) => a.id === "ludensEcho"), battle);
+    jest.spyOn(Math, "random").mockReturnValueOnce(0.51);
+    expect(getForcedSynergyAugment(gengar, null, battle)).toBeNull();
+    jest.spyOn(Math, "random").mockReturnValueOnce(0.49).mockReturnValueOnce(0);
+    expect(getForcedSynergyAugment(gengar, null, battle)).not.toBeNull();
+
+    // 2 owned -> 30% (0.31 fails, 0.29 passes)
+    gengar.applyAugment(AUGMENT_LIST.find((a) => a.id === "rabadonsDeathcap"), battle);
+    jest.spyOn(Math, "random").mockReturnValueOnce(0.31);
+    expect(getForcedSynergyAugment(gengar, null, battle)).toBeNull();
+    jest.spyOn(Math, "random").mockReturnValueOnce(0.29).mockReturnValueOnce(0);
+    expect(getForcedSynergyAugment(gengar, null, battle)?.id).toBe("voidStaff");
+  });
+
+  test("supports dynamic extraAugmentSlots in getMaxAugmentSlots and applyAugment", () => {
+    const battle = createBattle(["갸라도스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"]);
+    const p1 = battle.player;
+    expect(getMaxAugmentSlots(p1, battle)).toBe(3);
+
+    p1.extraAugmentSlots = 1;
+    expect(getMaxAugmentSlots(p1, battle)).toBe(4);
+
+    const normals = AUGMENT_LIST.filter((a) => a.cost !== "-" && a.weight !== "-" && !a.buf && !a.curse && !a.synergy).slice(0, 4);
+    normals.slice(0, 3).forEach((n) => expect(p1.applyAugment(n, battle)).toBe(true));
+    expect(isAugmentSlotsFull(p1, battle)).toBe(false);
+    expect(p1.applyAugment(normals[3], battle)).toBe(true);
+    expect(isAugmentSlotsFull(p1, battle)).toBe(true);
+  });
+});

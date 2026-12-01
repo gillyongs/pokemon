@@ -9,7 +9,7 @@ import { getMultiplier } from "../../../../calc/rankStat";
 import { getTypeEffectText } from "../../../../calc/typeEffectCalculate";
 import { skillTypeCalculate } from "../../../../calc/skillTypeCalculate";
 import { abilObject } from "../../../../entity/Ability";
-import { isNormalAugment } from "../../../../entity/Augment/AugmentData";
+import { isNormalAugment, getMaxAugmentSlots } from "../../../../entity/Augment/AugmentData";
 import { itemText, getItemDesc } from "../../../../entity/Item";
 
 const statusTexts = {
@@ -270,7 +270,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
               <MetaLabel>특성:</MetaLabel>
               <ClickableBadge onClick={handleAbilClick}>
                 {pokemon.abil?.name || pokemon.abil}
-                {((pokemon.abil?.usedOnce && !pokemon.hasAugment?.("intrepidSword") && !pokemon.hasAugment?.("dauntlessShield")) || (pokemon.abil?.used && !pokemon.hasAugment?.("libero") && !pokemon.hasAugment?.("protean"))) ? " (사용됨)" : ""}
+                {(pokemon.abil?.usedOnce && !pokemon.hasAugment?.("intrepidSword") && !pokemon.hasAugment?.("dauntlessShield")) || (pokemon.abil?.used && !pokemon.hasAugment?.("libero") && !pokemon.hasAugment?.("protean")) ? " (사용됨)" : ""}
               </ClickableBadge>
             </MetaRow>
 
@@ -313,7 +313,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
                 }}
                 title="증강 현황 보기"
               >
-                증강 ({augmentCount}/3)
+                증강 ({augmentCount}/{getMaxAugmentSlots(pokemon, battle)})
               </AugmentCheckBtn>
             </LeftCol>
           ) : (

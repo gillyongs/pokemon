@@ -181,7 +181,7 @@ export const PokemonAugment = {
       this.augments = [];
     }
     const augId = typeof augment === "string" ? augment : augment.id;
-    const { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, isCurseAugment, isBuffAugment, isSynergyAugment, isNormalAugment } = require("../../Augment/AugmentData");
+    const { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, isCurseAugment, isBuffAugment, isSynergyAugment, isNormalAugment, getMaxAugmentSlots } = require("../../Augment/AugmentData");
     const fullAug = AUGMENT_LIST.find((a) => a.id === augId);
     const augObj = typeof augment === "object" ? { ...(fullAug || {}), ...augment } : { ...(fullAug || {}), id: augment };
     const isInstant = augObj.cost === "-";
@@ -201,10 +201,10 @@ export const PokemonAugment = {
       delete augObj.synergy;
     }
 
-    // 일반 증강만 3개 슬롯 제한 적용 (버프, 저주, 시너지는 슬롯 제한 없음)
+    // 일반 증강만 최대 슬롯 제한 적용 (버프, 저주, 시너지는 슬롯 제한 없음)
     if (isNormalAugment(augObj)) {
       const normalCount = this.augments.filter((a) => isNormalAugment(a)).length;
-      if (normalCount >= 3 && !isInstant) return false;
+      if (normalCount >= getMaxAugmentSlots(this, battle) && !isInstant) return false;
     }
     if (!isInstant && this.hasAugment(augId)) {
       if ((augObj.buf || augObj.synergy) && (options?.dragonKillCount !== undefined || options?.mejaiStack !== undefined || options?.practiceCritStack !== undefined || options?.giantBonusHp !== undefined || options?.airmanRemainCount !== undefined || options?.justEasyCount !== undefined)) {

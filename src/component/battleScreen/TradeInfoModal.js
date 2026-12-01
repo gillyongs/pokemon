@@ -7,7 +7,7 @@ import { TYPE_COLORS } from "../../entity/TypeData";
 import { abilObject } from "../../entity/Ability";
 import { itemText, getItemDesc } from "../../entity/Item";
 import { isOnlyPrioritySkillText } from "../customScreen/sampleInfo/SkillSearchModal";
-import { isNormalAugment } from "../../entity/Augment/AugmentData";
+import { isNormalAugment, getMaxAugmentSlots } from "../../entity/Augment/AugmentData";
 import AugmentStatusModal from "./augment/AugmentStatusModal";
 
 const statusTexts = {
@@ -312,7 +312,7 @@ const TradeInfoModal = ({ pokemon, pokemonList = [], battle, onClose }) => {
               }}
               title="증강 현황 보기"
             >
-              증강 ({normalAugmentCount}/3)
+              증강 ({normalAugmentCount}/{getMaxAugmentSlots(currentPoke, battle)})
             </AugmentCheckBtn>
           </LeftCol>
 

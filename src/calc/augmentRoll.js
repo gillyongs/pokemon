@@ -1,10 +1,75 @@
-import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, GAMBLE_BONUS_AUGMENT_IDS, hasGamblingAddict, MUTUALLY_EXCLUSIVE_MAP, isNormalAugment, getSynergyThreshold, REPLACEMENT_AUGMENT_IDS, getReplacementAugmentWeight, SMASH_DOWN_UPGRADE_CHAIN } from "../entity/Augment/AugmentData";
+import {
+  AUGMENT_LIST,
+  AUGMENT_SYNERGY_MAP,
+  GAMBLE_BONUS_AUGMENT_IDS,
+  hasGamblingAddict,
+  MUTUALLY_EXCLUSIVE_MAP,
+  isNormalAugment,
+  isSynergyComponentAugment,
+  getSynergiesForAugment,
+  isReplacementAugment,
+  isSkillAugment,
+  isBattleAugment,
+  isGimmickAugment,
+  getSynergyThreshold,
+  REPLACEMENT_AUGMENT_IDS,
+  getReplacementAugmentWeight,
+  SMASH_DOWN_UPGRADE_CHAIN,
+  getBlockedAugmentIdsForPokemon,
+  isAugmentSlotsFull,
+} from "../entity/Augment/AugmentData";
 
-function filterExclusiveAugments(pool, pickedId) {
-  if (!pickedId || !Array.isArray(pool)) return pool;
-  const blockedIds = MUTUALLY_EXCLUSIVE_MAP[pickedId];
-  if (!blockedIds || blockedIds.size === 0) return pool;
-  return pool.filter((aug) => !blockedIds.has(aug.id));
+function createRollConstraintTracker() {
+  const pickedIds = new Set();
+  const excludedIds = new Set();
+  const usedSynergies = new Set();
+  let synergyCount = 0;
+  let replacementCount = 0;
+  let skillCount = 0;
+  let battleCount = 0;
+  let gimmickCount = 0;
+
+  const canPick = (aug) => {
+    if (!aug || !aug.id) return false;
+    if (pickedIds.has(aug.id) || excludedIds.has(aug.id)) return false;
+
+    if (isSynergyComponentAugment(aug)) {
+      if (synergyCount >= 2) return false;
+      if (getSynergiesForAugment(aug.id).some((synId) => usedSynergies.has(synId))) {
+        return false;
+      }
+    }
+
+    if (isReplacementAugment(aug) && replacementCount >= 1) return false;
+    if (isSkillAugment(aug) && skillCount >= 1) return false;
+    if (isBattleAugment(aug) && battleCount >= 1) return false;
+    if (isGimmickAugment(aug) && gimmickCount >= 1) return false;
+
+    return true;
+  };
+
+  const recordPick = (aug) => {
+    if (!aug || !aug.id || pickedIds.has(aug.id)) return;
+    pickedIds.add(aug.id);
+
+    const exclusiveSet = MUTUALLY_EXCLUSIVE_MAP[aug.id];
+    if (exclusiveSet) {
+      exclusiveSet.forEach((id) => excludedIds.add(id));
+    }
+
+    if (isSynergyComponentAugment(aug)) {
+      synergyCount += 1;
+      getSynergiesForAugment(aug.id).forEach((synId) => usedSynergies.add(synId));
+    }
+    if (isReplacementAugment(aug)) replacementCount += 1;
+    if (isSkillAugment(aug)) skillCount += 1;
+    if (isBattleAugment(aug)) battleCount += 1;
+    if (isGimmickAugment(aug)) gimmickCount += 1;
+  };
+
+  const filterPool = (pool) => (Array.isArray(pool) ? pool.filter(canPick) : pool);
+
+  return { canPick, recordPick, filterPool };
 }
 
 const isRollableAugmentType = (aug) => {
@@ -53,7 +118,7 @@ function pickWeightedIndex(pool, pokemon = null, battle = null) {
   return pool.length - 1;
 }
 
-export function getForcedSynergyAugment(pokemon, availablePool = null, battle = null, team = null) {
+export function getForcedSynergyAugment(pokemon, availablePool = null, battle = null, team = null, preferAvoidIds = null) {
   if (!pokemon) return null;
 
   // 이미 활성화된 시너지 제외하고, 해당 포켓몬이 1개 이상 보유하고 아직 남은 구성 증강이 있는 시너지 수집
@@ -98,13 +163,13 @@ export function getForcedSynergyAugment(pokemon, availablePool = null, battle = 
 
   const synergiesWith2 = activeSynergies.filter((s) => s.owned.length === 2);
   if (synergiesWith2.length > 0) {
-    // 2개를 보유한 시너지가 있다면 50% 확률 적용
+    // 2개를 보유한 시너지가 있다면 30% 확률 적용
     missingCandidates = Array.from(new Set(synergiesWith2.flatMap((s) => s.missing)));
-    chance = 0.5;
+    chance = 0.3;
   } else if (uniqueOwnedIds.size === 1) {
-    // 시너지 증강이 하나 있을 때 (해당 증강이 여러 시너지에 속한 경우 합집합): 70% 확률
+    // 시너지 증강이 하나 있을 때 (해당 증강이 여러 시너지에 속한 경우 합집합): 50% 확률
     missingCandidates = Array.from(new Set(activeSynergies.flatMap((s) => s.missing)));
-    chance = 0.7;
+    chance = 0.5;
   } else {
     return null;
   }
@@ -113,7 +178,7 @@ export function getForcedSynergyAugment(pokemon, availablePool = null, battle = 
     return null;
   }
 
-  // 맨 처음에 70% or 50% 확률로 넣을지 말지 판단
+  // 맨 처음에 50% or 30% 확률로 넣을지 말지 판단
   if (Math.random() >= chance) {
     return null;
   }
@@ -123,11 +188,27 @@ export function getForcedSynergyAugment(pokemon, availablePool = null, battle = 
   if (Array.isArray(availablePool)) {
     candidates = availablePool.filter((a) => missingCandidates.includes(a.id));
   } else {
-    candidates = AUGMENT_LIST.filter((a) => missingCandidates.includes(a.id) && !pokemon.hasAugment?.(a.id) && isRollableAugmentType(a) && a.weight !== "-" && (typeof a.isEligible !== "function" || a.isEligible(pokemon, battle, team)));
+    const blockedIds = getBlockedAugmentIdsForPokemon(pokemon, team || battle);
+    candidates = AUGMENT_LIST.filter(
+      (a) =>
+        missingCandidates.includes(a.id) &&
+        !blockedIds.has(a.id) &&
+        !pokemon.hasAugment?.(a.id) &&
+        isRollableAugmentType(a) &&
+        a.weight !== "-" &&
+        (typeof a.isEligible !== "function" || a.isEligible(pokemon, battle, team))
+    );
   }
 
   if (candidates.length === 0) {
     return null;
+  }
+
+  if (preferAvoidIds && preferAvoidIds.size > 0) {
+    const preferred = candidates.filter((a) => !preferAvoidIds.has(a.id));
+    if (preferred.length > 0) {
+      candidates = preferred;
+    }
   }
 
   return candidates[Math.floor(Math.random() * candidates.length)];
@@ -138,7 +219,6 @@ export function getForcedSynergyAugment(pokemon, availablePool = null, battle = 
  */
 function getPriorityTopAugment(pokemon) {
   if (!pokemon) return null;
-  const itemName = pokemon.item?.name || pokemon.item;
 
   // 내려찍기 보유 시 현재 강화 단계에 맞는 후속 즉발형 증강이 조건 충족 시 최상단 확정 등장
   if (pokemon.hasAugment?.("smashDown")) {
@@ -152,87 +232,42 @@ function getPriorityTopAugment(pokemon) {
     }
   }
 
-  // 플라엣테 또는 단단지의 지닌 물건이 진화의휘석일 때 -> 진화의 휘석 증강
-  const isFloetteOrShuckle = pokemon.dexNo === "0670" || pokemon.dexNo === "0213" || pokemon.name?.includes("플라엣테") || pokemon.name?.includes("단단지");
-  if (isFloetteOrShuckle && itemName === "진화의휘석" && !pokemon.hasAugment?.("eviolite")) {
-    return AUGMENT_LIST.find((a) => a.id === "eviolite") || null;
-  }
-
   return null;
 }
 
 export const getForcedBeginnerAugment = getForcedSynergyAugment;
 
-/**
- * 포켓몬이 선택 가능한 증강을 가중치 기반 무작위(중복 없이) 추첨합니다.
- * 포켓몬당 증강은 최대 3개까지 보유할 수 있습니다.
- */
-export function rollAugments(pokemon, count = 3, battle = null, options = {}) {
-  if (!pokemon) return [];
-  const currentCount = Array.isArray(pokemon.augments) ? pokemon.augments.filter((a) => isNormalAugment(a)).length : 0;
-  const isFull = currentCount >= 3;
-  const team = battle ? [battle.player, battle.playerBench1, battle.playerBench2].filter(Boolean) : [pokemon];
-
-  // 이미 보유한 증강 제외
-  const available = AUGMENT_LIST.filter((aug) => {
+function getAvailableAugmentsForPokemon(pokemon, isFull, battle, team, options) {
+  const blockedIds = getBlockedAugmentIdsForPokemon(pokemon, team);
+  return AUGMENT_LIST.filter((aug) => {
     if (isFull && aug.cost !== "-") return false;
     if (!isRollableAugmentType(aug) || aug.isRandom === false || aug.weight === "-" || getAugmentWeight(aug, pokemon, battle) <= 0) return false;
-    if (pokemon.hasAugment?.(aug.id)) return false;
+    if (blockedIds.has(aug.id) || pokemon.hasAugment?.(aug.id)) return false;
     if (typeof aug.isEligible === "function" && !aug.isEligible(pokemon, battle, team, options)) return false;
     return true;
   });
+}
+
+function resolvePriorityTopAugment(pokemon, isFull) {
   const priorityTopRaw = getPriorityTopAugment(pokemon);
-  const priorityTop = priorityTopRaw && (!isFull || !isNormalAugment(priorityTopRaw)) ? priorityTopRaw : null;
-  const forced = getForcedSynergyAugment(pokemon, available, battle, team);
-  const selected = [];
-  let pool = [...available];
+  return priorityTopRaw && (!isFull || priorityTopRaw.cost === "-" || !isNormalAugment(priorityTopRaw)) ? priorityTopRaw : null;
+}
 
-  const filterExclusives = (pickedId) => {
-    pool = filterExclusiveAugments(pool, pickedId);
-  };
-
-  if (priorityTop) {
-    selected.push(priorityTop);
-    pool = pool.filter((a) => a.id !== priorityTop.id);
-    filterExclusives(priorityTop.id);
-  }
-
-  if (isFull) {
-    const anvilAug = AUGMENT_LIST.find((a) => a.id === "anvilStat");
-    if (anvilAug && selected.length < count && !selected.some((a) => a.id === "anvilStat")) {
-      selected.push(anvilAug);
-      pool = pool.filter((a) => a.id !== "anvilStat");
-      filterExclusives("anvilStat");
-    }
-  } else if (forced && selected.length < count && !selected.some((a) => a.id === forced.id) && pool.some((a) => a.id === forced.id)) {
-    selected.push(forced);
-    pool = pool.filter((a) => a.id !== forced.id);
-    filterExclusives(forced.id);
-  }
-
-  if (selected.length < count && hasGamblingAddict(team) && !selected.some((a) => GAMBLE_BONUS_AUGMENT_IDS.includes(a.id))) {
-    const gamblePool = pool.filter((a) => GAMBLE_BONUS_AUGMENT_IDS.includes(a.id));
-    if (gamblePool.length > 0) {
-      const gIdx = pickWeightedIndex(gamblePool, pokemon, battle);
-      const picked = gamblePool[gIdx === -1 ? 0 : gIdx];
-      selected.push(picked);
-      pool = pool.filter((a) => a.id !== picked.id);
-      filterExclusives(picked.id);
-    }
-  }
-
-  while (selected.length < count && pool.length > 0) {
-    const idx = pickWeightedIndex(pool, pokemon, battle);
-    if (idx === -1) break;
-    const picked = pool[idx];
-    selected.push(picked);
-    pool.splice(idx, 1);
-    filterExclusives(picked.id);
-  }
-
+function finalizeRolledChoices(selected, count, isFull, priorityTop) {
   for (let i = selected.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [selected[i], selected[j]] = [selected[j], selected[i]];
+  }
+
+  if (priorityTop) {
+    const pIdx = selected.findIndex((a) => a.id === priorityTop.id);
+    if (pIdx > 0) {
+      const [pAug] = selected.splice(pIdx, 1);
+      selected.unshift(pAug);
+    } else if (pIdx === -1) {
+      if (selected.length >= count) selected.pop();
+      selected.unshift(priorityTop);
+    }
   }
 
   if (isFull) {
@@ -249,18 +284,89 @@ export function rollAugments(pokemon, count = 3, battle = null, options = {}) {
     }
   }
 
+  return selected;
+}
+
+function buildRolledChoices({ pokemon, count = 3, battle = null, team = null, options = {}, globalPickedIds = null, weightContext = battle }) {
+  const isFull = isAugmentSlotsFull(pokemon, battle);
+  const available = getAvailableAugmentsForPokemon(pokemon, isFull, battle, team, options);
+  const priorityTop = resolvePriorityTopAugment(pokemon, isFull);
+  const tracker = createRollConstraintTracker();
+  const selected = [];
+
+  let unused = globalPickedIds ? available.filter((a) => !globalPickedIds.has(a.id)) : [...available];
+  let already = globalPickedIds ? available.filter((a) => globalPickedIds.has(a.id)) : [];
+
+  const pickAugment = (aug, trackGlobally = false) => {
+    selected.push(aug);
+    tracker.recordPick(aug);
+    if (trackGlobally && globalPickedIds) {
+      globalPickedIds.add(aug.id);
+    }
+    unused = tracker.filterPool(unused);
+    already = tracker.filterPool(already);
+  };
+
   if (priorityTop) {
-    const pIdx = selected.findIndex((a) => a.id === priorityTop.id);
-    if (pIdx > 0) {
-      const [pAug] = selected.splice(pIdx, 1);
-      selected.unshift(pAug);
-    } else if (pIdx === -1) {
-      if (selected.length >= count) selected.pop();
-      selected.unshift(priorityTop);
+    pickAugment(priorityTop, false);
+  }
+
+  if (isFull) {
+    const anvilAug = AUGMENT_LIST.find((a) => a.id === "anvilStat");
+    if (anvilAug && selected.length < count && tracker.canPick(anvilAug)) {
+      pickAugment(anvilAug, false);
+    }
+  } else {
+    const remainingPool = [...unused, ...already];
+    const forced = getForcedSynergyAugment(pokemon, remainingPool, battle, team, globalPickedIds);
+    if (forced && selected.length < count && tracker.canPick(forced) && remainingPool.some((a) => a.id === forced.id)) {
+      pickAugment(forced, true);
     }
   }
 
-  return selected;
+  if (selected.length < count && hasGamblingAddict(team) && !selected.some((a) => GAMBLE_BONUS_AUGMENT_IDS.includes(a.id))) {
+    const gambleUnused = unused.filter((a) => GAMBLE_BONUS_AUGMENT_IDS.includes(a.id));
+    const gambleAlready = already.filter((a) => GAMBLE_BONUS_AUGMENT_IDS.includes(a.id));
+    if (gambleUnused.length > 0) {
+      const gIdx = pickWeightedIndex(gambleUnused, pokemon, weightContext);
+      pickAugment(gambleUnused[gIdx === -1 ? 0 : gIdx], true);
+    } else if (gambleAlready.length > 0) {
+      const gIdx = pickWeightedIndex(gambleAlready, pokemon, weightContext);
+      pickAugment(gambleAlready[gIdx === -1 ? 0 : gIdx], false);
+    }
+  }
+
+  while (selected.length < count && unused.length > 0) {
+    const idx = pickWeightedIndex(unused, pokemon, weightContext);
+    if (idx === -1) break;
+    pickAugment(unused[idx], true);
+  }
+
+  while (selected.length < count && already.length > 0) {
+    const idx = pickWeightedIndex(already, pokemon, weightContext);
+    if (idx === -1) break;
+    pickAugment(already[idx], false);
+  }
+
+  return finalizeRolledChoices(selected, count, isFull, priorityTop);
+}
+
+/**
+ * 포켓몬이 선택 가능한 증강을 가중치 기반 무작위(중복 없이) 추첨합니다.
+ * 포켓몬당 증강은 최대 3개까지 보유할 수 있습니다.
+ */
+export function rollAugments(pokemon, count = 3, battle = null, options = {}) {
+  if (!pokemon) return [];
+  const team = battle ? [battle.player, battle.playerBench1, battle.playerBench2].filter(Boolean) : [pokemon];
+  return buildRolledChoices({
+    pokemon,
+    count,
+    battle,
+    team,
+    options,
+    globalPickedIds: null,
+    weightContext: battle,
+  });
 }
 
 /**
@@ -277,114 +383,15 @@ export function rollTeamAugments(team, battle = null, options = {}) {
   team.forEach((poke, idx) => {
     if (!poke) return;
     const key = poke.originalIndex ?? poke.id ?? idx;
-    const currentCount = Array.isArray(poke.augments) ? poke.augments.filter((a) => isNormalAugment(a)).length : 0;
-    const isFull = currentCount >= 3;
-
-    const available = AUGMENT_LIST.filter((aug) => {
-      if (isFull && aug.cost !== "-") return false;
-      if (!isRollableAugmentType(aug) || aug.isRandom === false || aug.weight === "-" || getAugmentWeight(aug, poke, battle) <= 0) return false;
-      if (poke.hasAugment?.(aug.id)) return false;
-      if (typeof aug.isEligible === "function" && !aug.isEligible(poke, battle, team, options)) return false;
-      return true;
+    choicesMap[key] = buildRolledChoices({
+      pokemon: poke,
+      count: 3,
+      battle,
+      team,
+      options,
+      globalPickedIds,
+      weightContext: battle || team,
     });
-
-    const priorityTopRaw = getPriorityTopAugment(poke);
-    const priorityTop = priorityTopRaw && (!isFull || !isNormalAugment(priorityTopRaw)) ? priorityTopRaw : null;
-    const forced = getForcedSynergyAugment(poke, available, battle, team);
-    const chosen = [];
-    if (priorityTop) {
-      chosen.push(priorityTop);
-    }
-    if (isFull) {
-      const anvilAug = AUGMENT_LIST.find((a) => a.id === "anvilStat");
-      if (anvilAug && chosen.length < 3 && !chosen.some((a) => a.id === "anvilStat")) {
-        chosen.push(anvilAug);
-      }
-    } else if (forced && chosen.length < 3 && !chosen.some((a) => a.id === forced.id) && available.some((a) => a.id === forced.id)) {
-      chosen.push(forced);
-      globalPickedIds.add(forced.id);
-    }
-
-    let unused = available.filter((a) => !globalPickedIds.has(a.id) && !chosen.some((c) => c.id === a.id));
-    let already = available.filter((a) => globalPickedIds.has(a.id) && !chosen.some((c) => c.id === a.id));
-
-    const filterExclusives = (pickedId) => {
-      unused = filterExclusiveAugments(unused, pickedId);
-      already = filterExclusiveAugments(already, pickedId);
-    };
-
-    if (chosen.length > 0) {
-      chosen.forEach((c) => filterExclusives(c.id));
-    }
-
-    if (chosen.length < 3 && hasGamblingAddict(team) && !chosen.some((a) => GAMBLE_BONUS_AUGMENT_IDS.includes(a.id))) {
-      const gambleUnused = unused.filter((a) => GAMBLE_BONUS_AUGMENT_IDS.includes(a.id));
-      const gambleAlready = already.filter((a) => GAMBLE_BONUS_AUGMENT_IDS.includes(a.id));
-      if (gambleUnused.length > 0) {
-        const gIdx = pickWeightedIndex(gambleUnused, poke, battle || team);
-        const picked = gambleUnused[gIdx === -1 ? 0 : gIdx];
-        chosen.push(picked);
-        globalPickedIds.add(picked.id);
-        const uIdx = unused.findIndex((a) => a.id === picked.id);
-        if (uIdx !== -1) unused.splice(uIdx, 1);
-        filterExclusives(picked.id);
-      } else if (gambleAlready.length > 0) {
-        const gIdx = pickWeightedIndex(gambleAlready, poke, battle || team);
-        const picked = gambleAlready[gIdx === -1 ? 0 : gIdx];
-        chosen.push(picked);
-        const aIdx = already.findIndex((a) => a.id === picked.id);
-        if (aIdx !== -1) already.splice(aIdx, 1);
-        filterExclusives(picked.id);
-      }
-    }
-
-    while (chosen.length < 3 && unused.length > 0) {
-      const idx = pickWeightedIndex(unused, poke, battle || team);
-      if (idx === -1) break;
-      const [pick] = unused.splice(idx, 1);
-      chosen.push(pick);
-      globalPickedIds.add(pick.id);
-      filterExclusives(pick.id);
-    }
-    while (chosen.length < 3 && already.length > 0) {
-      const idx = pickWeightedIndex(already, poke, battle || team);
-      if (idx === -1) break;
-      const [pick] = already.splice(idx, 1);
-      chosen.push(pick);
-      filterExclusives(pick.id);
-    }
-
-    for (let i = chosen.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [chosen[i], chosen[j]] = [chosen[j], chosen[i]];
-    }
-
-    if (isFull) {
-      const anvilIdx = chosen.findIndex((a) => a.id === "anvilStat");
-      if (anvilIdx > 0) {
-        const [anvil] = chosen.splice(anvilIdx, 1);
-        chosen.unshift(anvil);
-      } else if (anvilIdx === -1) {
-        const anvilAug = AUGMENT_LIST.find((a) => a.id === "anvilStat");
-        if (anvilAug) {
-          if (chosen.length >= 3) chosen.pop();
-          chosen.unshift(anvilAug);
-        }
-      }
-    }
-
-    if (priorityTop) {
-      const pIdx = chosen.findIndex((a) => a.id === priorityTop.id);
-      if (pIdx > 0) {
-        const [pAug] = chosen.splice(pIdx, 1);
-        chosen.unshift(pAug);
-      } else if (pIdx === -1) {
-        if (chosen.length >= 3) chosen.pop();
-        chosen.unshift(priorityTop);
-      }
-    }
-
-    choicesMap[key] = chosen;
   });
 
   return choicesMap;

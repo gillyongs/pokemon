@@ -2,7 +2,7 @@ import React from "react";
 import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
 import { getAugmentDesc } from "../../../entity/Augment/AugmentData";
-import { AUGMENT_LIST, MUTUALLY_EXCLUSIVE_MAP } from "../../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, MUTUALLY_EXCLUSIVE_MAP, getBlockedAugmentIdsForPokemon } from "../../../entity/Augment/AugmentData";
 
 const checkSynergyAugmentUnobtainable = (aug, pokemon, battle = null, team = null) => {
   if (!pokemon || !aug) return false;
@@ -12,7 +12,11 @@ const checkSynergyAugmentUnobtainable = (aug, pokemon, battle = null, team = nul
 
   const fullAug = AUGMENT_LIST.find((a) => a.id === aug.id) || aug;
 
-  // 2. 상호 배타적 증강을 이미 보유한 경우
+  // 2. 본인/팀원 보유 중복 및 타 팀원 시너지 차단 (교차 시너지 예외 포함)
+  const blockedIds = getBlockedAugmentIdsForPokemon(pokemon, team || battle);
+  if (blockedIds.has(fullAug.id)) return true;
+
+  // 3. 상호 배타적 증강을 이미 보유한 경우
   if (Array.isArray(pokemon.augments)) {
     const hasExclusive = pokemon.augments.some((owned) => {
       const ownedId = typeof owned === "string" ? owned : owned?.id;

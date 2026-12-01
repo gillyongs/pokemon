@@ -1,5 +1,5 @@
 import { createBattle } from "../../entity/Battle";
-import { AUGMENT_LIST, deleted_augment } from "../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, deleted_augment, getBlockedAugmentIdsForPokemon } from "../../entity/Augment/AugmentData";
 import { getAugmentedStat } from "../../calc/getStat";
 import { skillUse } from "../../service/skillUse";
 import skillList from "../../entity/Skill/skillList";
@@ -29,7 +29,7 @@ test("powerBond (cost 5, Steel-only) applies 2x atk/catk and 0.5x def/cdef to al
 
   p.applyAugment(aug, battle);
 
-  expect(aug.isEligible(allySteel, battle)).toBe(false);
+  expect(getBlockedAugmentIdsForPokemon(allySteel, battle).has("powerBond")).toBe(true);
 
   expect(getAugmentedStat(p, "atk", battle)).toBe(Math.round(baseAtk * 2));
   expect(getAugmentedStat(p, "catk", battle)).toBe(Math.round(baseCatk * 2));

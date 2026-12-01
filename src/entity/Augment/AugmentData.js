@@ -6,10 +6,10 @@ import sampleList from "../Pokemon/pokemonSampleList";
 import { generatePokemonInstance } from "../Pokemon/PokemonInstance";
 import skillList, { allSkills } from "../Skill/skillList";
 import { Skill, isAttackSkill } from "../Skill/Skill";
-import { createMaxMoveAugments, applyDynamax, isDynamaxAble } from "../Skill/DymaxMove";
-import { createZMoveAugments } from "../Skill/ZMove";
+import { createMaxMoveAugments, applyDynamax, isDynamaxAble, isMaxMoveAugment } from "../Skill/DymaxMove";
+import { createZMoveAugments, isZMoveAugment } from "../Skill/ZMove";
 import { isTeraAble, applyTerastal } from "../Skill/Terastal";
-import { isTeraOrbItem, isDynamaxBandItem } from "../Item";
+import { isTeraOrbItem, isDynamaxBandItem, isZCrystalItem, hasMegaCapability } from "../Item";
 import { rollSoulDiceStats } from "../../component/battleScreen/augment/select/AugmentSoulDiceView";
 import { getScoutCandidatePool } from "./scoutCandidates";
 
@@ -397,6 +397,14 @@ const createSmashDownUpgradeAugment = ({ id, name, stage }) => ({
 
 const EXCLUDED_CHANGE_SKILL_NAMES = new Set(["발버둥", "임시스킬", "내려찍기", "생츄어리"]);
 
+const withGimmickEligibility = (augments) =>
+  augments.map((aug) => ({
+    ...aug,
+    isEligible: (pokemon, battle, team) =>
+      !isGimmickAugmentBlocked(pokemon, aug.id, battle, team) &&
+      (typeof aug.isEligible !== "function" || aug.isEligible(pokemon, battle, team)),
+  }));
+
 export const getChangeSkillCandidates = () => allSkills.filter((skill) => skill && skill.name && !skill.name.endsWith("+") && !EXCLUDED_CHANGE_SKILL_NAMES.has(skill.name) && !skill.feature?.once && !skill.feature?.isMaxMove && !skill.feature?.isZMove);
 
 export const AUGMENT_LIST = [
@@ -465,11 +473,7 @@ export const AUGMENT_LIST = [
     desc: "먼가 작고 귀여운 녀석입니다.\n별건 없고 귀엽습니다.",
     cost: 0,
     weight: 100,
-    isEligible: (pokemon, battle, team) => {
-      if (pokemon?.hasAugmentOnTeam?.(id, team || battle)) return false;
-      if (idx > 0 && !pokemon?.hasAugmentOnTeam?.(arr[idx - 1], team || battle)) return false;
-      return true;
-    },
+    isEligible: (pokemon) => (idx > 0 ? Boolean(pokemon?.hasAugment?.(arr[idx - 1])) : true),
     // BattleScreen.js, SmallCuteWalker.js에 구현
   })),
   {
@@ -627,9 +631,6 @@ export const AUGMENT_LIST = [
     desc: "모든 아군 바위, 땅타입 포켓몬의 방어와 특수방어가 200 증가합니다.",
     cost: 13,
     weight: (pokemon, battle) => getTypeDefenseAugmentWeight(pokemon, battle, ["바위", "땅"]),
-    isEligible: (pokemon, battle, team) => {
-      return !pokemon?.hasAugmentOnTeam?.("giantSoldierOfStone", team || battle);
-    },
     onApply: function (pokemon, battle) {
       if (battle) {
         syncTeamGiantSoldierOfStoneBuff(battle, pokemon);
@@ -645,9 +646,6 @@ export const AUGMENT_LIST = [
     desc: "모든 아군 물, 얼음타입 포켓몬의 방어와 특수방어가 200 증가합니다.",
     cost: 12,
     weight: (pokemon, battle) => getTypeDefenseAugmentWeight(pokemon, battle, ["물", "얼음"]),
-    isEligible: (pokemon, battle, team) => {
-      return !pokemon?.hasAugmentOnTeam?.("waterOmotics", team || battle);
-    },
     onApply: function (pokemon, battle) {
       if (battle) {
         syncTeamWaterOmoticsBuff(battle, pokemon);
@@ -663,9 +661,6 @@ export const AUGMENT_LIST = [
     desc: "해당 포켓몬의 방어와 특수방어가 200 증가합니다.",
     cost: 8,
     weight: 100,
-    isEligible: (pokemon, battle, team) => {
-      return !pokemon?.hasAugmentOnTeam?.("holyElfBlessing", team || battle);
-    },
     // getStat.js에 구현
   },
   {
@@ -1002,7 +997,7 @@ export const AUGMENT_LIST = [
     desc: "모든 아군 강철 포켓몬의 공격과 특공이 2배, 방어와 특수방어가 절반이 됩니다.",
     cost: 5,
     weight: 100,
-    isEligible: (pokemon, battle, team) => (pokemon?.type1 === "강철" || pokemon?.type2 === "강철") && !pokemon?.hasAugmentOnTeam?.("powerBond", team || battle),
+    isEligible: (pokemon) => pokemon?.type1 === "강철" || pokemon?.type2 === "강철",
     // getStat.js에 구현
   },
   {
@@ -1857,7 +1852,7 @@ export const AUGMENT_LIST = [
     },
     cost: "-",
     weight: 100,
-    isEligible: () => true,
+    isEligible: (pokemon, battle) => isAugmentSlotsFull(pokemon, battle),
     onApply: function (pokemon, battle, options) {
       if (!pokemon) return;
       if (!pokemon.anvilStats) {
@@ -2200,10 +2195,10 @@ export const AUGMENT_LIST = [
   ...SMASH_DOWN_UPGRADE_CHAIN.map((cfg) => createSmashDownUpgradeAugment(cfg)),
 
   // 다이 시리즈
-  ...createMaxMoveAugments(renamePokemonSkill),
+  ...withGimmickEligibility(createMaxMoveAugments(renamePokemonSkill)),
 
   // Z기술 시리즈
-  ...createZMoveAugments(renamePokemonSkill),
+  ...withGimmickEligibility(createZMoveAugments(renamePokemonSkill)),
 
   // 포켓몬 교체 증강 ==============================================================================
 
@@ -2916,9 +2911,6 @@ export const AUGMENT_LIST = [
     desc: "배틀이 시작할 때 파티 전원의 최대 HP가 60% 증가하는 버프를 겁니다.\n(현재 체력은 유지됩니다.)",
     cost: 3,
     weight: 100,
-    isEligible: (pokemon, battle, team) => {
-      return !pokemon?.hasAugmentOnTeam?.("hyperBody", team || battle);
-    },
     onApply: function (pokemon, battle) {
       if (battle) {
         syncTeamHyperBodyBuff(battle, pokemon);
@@ -2953,9 +2945,6 @@ export const AUGMENT_LIST = [
     desc: "파티 전원의 스피드가 40 증가합니다.",
     cost: 5,
     weight: 100,
-    isEligible: (pokemon, battle, team) => {
-      return !pokemon?.hasAugmentOnTeam?.("haste", team || battle);
-    },
     onApply: function (pokemon, battle) {
       if (battle) {
         syncTeamHasteBuff(battle, pokemon);
@@ -2970,9 +2959,6 @@ export const AUGMENT_LIST = [
     desc: "파티 전원의 급소 확률이 15%, 급소 데미지가 40% 증가합니다.",
     cost: 2,
     weight: 100,
-    isEligible: (pokemon, battle, team) => {
-      return !pokemon?.hasAugmentOnTeam?.("sharpEyes", team || battle);
-    },
     onApply: function (pokemon, battle) {
       if (battle) {
         syncTeamSharpEyesBuff(battle, pokemon);
@@ -3648,9 +3634,7 @@ export const AUGMENT_LIST = [
     isEligible: (pokemon, battle, team) => {
       if (!isBattlePlayerActive(pokemon, battle)) return false;
       if (!isDynamaxAble(pokemon, battle)) return false;
-      if (isDynamaxBandItem(pokemon?.item) || pokemon?.hasAugment?.("dynamaxBand")) return false;
-      if (battle?.roundGimmickAugments?.dynamax) return false;
-      if (hasTeamGimmickItemOrAugment(pokemon, battle, team, "dynamaxBand", isDynamaxBandItem)) return false;
+      if (isGimmickAugmentBlocked(pokemon, "dynamax", battle, team)) return false;
       return true;
     },
     onApply: function (pokemon, battle) {
@@ -3688,9 +3672,7 @@ export const AUGMENT_LIST = [
     isEligible: (pokemon, battle, team) => {
       if (!isBattlePlayerActive(pokemon, battle)) return false;
       if (!isTeraAble(pokemon, battle)) return false;
-      if (isTeraOrbItem(pokemon?.item) || pokemon?.hasAugment?.("terastalOrb")) return false;
-      if (battle?.roundGimmickAugments?.terastal) return false;
-      if (hasTeamGimmickItemOrAugment(pokemon, battle, team, "terastalOrb", isTeraOrbItem)) return false;
+      if (isGimmickAugmentBlocked(pokemon, "terastal", battle, team)) return false;
       return true;
     },
     onApply: function (pokemon, battle, options) {
@@ -3754,9 +3736,7 @@ export const AUGMENT_LIST = [
     weight: 100,
     isEligible: (pokemon, battle, team) => {
       if (!isTeraAble(pokemon, battle)) return false;
-      if (isTeraOrbItem(pokemon?.item) || pokemon?.hasAugment?.("terastalOrb")) return false;
-      if (battle?.roundGimmickAugments?.terastal) return false;
-      if (hasTeamGimmickItemOrAugment(pokemon, battle, team, "terastalOrb", isTeraOrbItem)) return false;
+      if (isGimmickAugmentBlocked(pokemon, "terastalOrb", battle, team)) return false;
       return true;
     },
     onApply: function (pokemon, battle, options) {
@@ -3798,9 +3778,7 @@ export const AUGMENT_LIST = [
     weight: 100,
     isEligible: (pokemon, battle, team) => {
       if (!isDynamaxAble(pokemon, battle)) return false;
-      if (isDynamaxBandItem(pokemon?.item) || pokemon?.hasAugment?.("dynamaxBand")) return false;
-      if (battle?.roundGimmickAugments?.dynamax) return false;
-      if (hasTeamGimmickItemOrAugment(pokemon, battle, team, "dynamaxBand", isDynamaxBandItem)) return false;
+      if (isGimmickAugmentBlocked(pokemon, "dynamaxBand", battle, team)) return false;
       return true;
     },
     onApply: function (pokemon, battle) {
@@ -4752,6 +4730,261 @@ export const isNormalAugment = (augment) => {
   return !isCurseAugment(augment) && !isBuffAugment(augment) && !isSynergyAugment(augment);
 };
 
+const SKILL_AUGMENT_ID_SET = new Set(["changeSkill", "hiddenPower", "sanctuary", "smashDown", ...SMASH_DOWN_UPGRADE_CHAIN.map((cfg) => cfg.id), ...Object.keys(ONCE_UPGRADE_SKILL_MAP), "nameIsSalamence", "danceOfGarchomp", "giveMeKnockOff", "lostTechnologyBlizzard", "lostTechnologyHyperBeam", "manilaClam"]);
+
+const GAMBLE_AUGMENT_ID_SET = new Set(["russianRoulette", "oddEven", "highRiskHighReturn"]);
+
+const BATTLE_AUGMENT_ID_SET = new Set([
+  "tailwind",
+  "stealthRock",
+  "stickyWeb",
+  "intimidate",
+  "soundBarrier",
+  "furubeYurayura",
+  "heroesNeverDie",
+  "revivePiece",
+  "maxRevive",
+  "fullRestore",
+  "nanoEnhancer",
+  "youArePoweredUp",
+  "rush",
+  "growUp",
+  "dynamax",
+  "terastal",
+]);
+
+export const TOP_RIGHT_BADGE_STYLES = {
+  blue: { color: "#60a5fa", bg: "rgba(37, 99, 235, 0.2)", border: "rgba(96, 165, 250, 0.55)" },
+  purple: { color: "#c084fc", bg: "rgba(168, 85, 247, 0.2)", border: "rgba(192, 132, 252, 0.55)" },
+  pink: { color: "#f472b6", bg: "rgba(236, 72, 153, 0.2)", border: "rgba(244, 114, 182, 0.55)" },
+  orange: { color: "#fb923c", bg: "rgba(249, 115, 22, 0.2)", border: "rgba(251, 146, 60, 0.55)" },
+  green: { color: "#34d399", bg: "rgba(16, 185, 129, 0.2)", border: "rgba(52, 211, 153, 0.55)" },
+  lime: { color: "#a3e635", bg: "rgba(132, 204, 22, 0.2)", border: "rgba(163, 230, 53, 0.55)" },
+  red: { color: "#f87171", bg: "rgba(239, 68, 68, 0.2)", border: "rgba(248, 113, 113, 0.55)" },
+  yellow: { color: "#ffd700", bg: "rgba(255, 215, 0, 0.18)", border: "rgba(255, 215, 0, 0.5)" },
+};
+
+const getAugmentId = (augmentOrId) => (typeof augmentOrId === "string" ? augmentOrId : augmentOrId?.id) || "";
+
+export const isSkillAugment = (augmentOrId) => {
+  const id = getAugmentId(augmentOrId);
+  if (!id) return false;
+  return SKILL_AUGMENT_ID_SET.has(id) || isMaxMoveAugment(id) || isZMoveAugment(id);
+};
+
+export const isGambleAugment = (augmentOrId) => GAMBLE_AUGMENT_ID_SET.has(getAugmentId(augmentOrId));
+
+export const isBattleAugment = (augmentOrId) => BATTLE_AUGMENT_ID_SET.has(getAugmentId(augmentOrId));
+
+export const getGimmickFamily = (augmentOrId) => {
+  const id = getAugmentId(augmentOrId);
+  if (!id) return null;
+  if (id === "dynamax" || id === "dynamaxBand" || isMaxMoveAugment(id)) return "dynamax";
+  if (isZMoveAugment(id)) return "zMove";
+  if (id === "terastal" || id === "terastalOrb") return "terastal";
+  return null;
+};
+
+export const isGimmickAugment = (augmentOrId) => Boolean(getGimmickFamily(augmentOrId));
+
+export const getPokemonGimmickFamilies = (pokemon) => {
+  const families = new Set();
+  if (!pokemon) return families;
+
+  if (hasMegaCapability(pokemon) || pokemon.uniqueKey === "0890-m" || pokemon.isEternamax || pokemon.hasAugment?.("eternamax")) {
+    families.add("mega");
+  }
+
+  if (
+    isZCrystalItem(pokemon.item) ||
+    isZCrystalItem(pokemon.originalItem) ||
+    [1, 2, 3, 4].some((n) => pokemon.skill?.[n]?.feature?.isZMove) ||
+    (Array.isArray(pokemon.augments) && pokemon.augments.some((a) => isZMoveAugment(a)))
+  ) {
+    families.add("zMove");
+  }
+
+  if (
+    isDynamaxBandItem(pokemon.item) ||
+    isDynamaxBandItem(pokemon.originalItem) ||
+    pokemon.hasAugment?.("dynamaxBand") ||
+    pokemon.tempStatus?.dynamax > 0 ||
+    Boolean(pokemon.hasDynamaxed) ||
+    [1, 2, 3, 4].some((n) => pokemon.skill?.[n]?.feature?.isMaxMove) ||
+    (Array.isArray(pokemon.augments) && pokemon.augments.some((a) => isMaxMoveAugment(a)))
+  ) {
+    families.add("dynamax");
+  }
+
+  if (
+    isTeraOrbItem(pokemon.item) ||
+    isTeraOrbItem(pokemon.originalItem) ||
+    pokemon.hasAugment?.("terastalOrb") ||
+    Boolean(pokemon.isTera)
+  ) {
+    families.add("terastal");
+  }
+
+  return families;
+};
+
+export const hasPokemonAnyGimmick = (pokemon) => {
+  if (!pokemon) return false;
+  if (getPokemonGimmickFamilies(pokemon).size > 0) return true;
+  return Boolean(pokemon.isGimmik);
+};
+
+export const getTeamBlockedGimmickFamilies = (pokemon, battle = null, team = null) => {
+  const blockedFamilies = new Set();
+  if (!pokemon) return blockedFamilies;
+
+  const members = resolveTeamMembers(pokemon, battle, team);
+  members.forEach((member) => {
+    if (!member || isSamePokemonRef(member, pokemon)) return;
+    getPokemonGimmickFamilies(member).forEach((family) => {
+      if (family !== "mega") {
+        blockedFamilies.add(family);
+      }
+    });
+  });
+
+  const battleObj = battle || (!Array.isArray(team) ? team : null);
+  const side = pokemon?.team || "player";
+  if (battleObj?.system?.dynamaxUsed?.[side] || battleObj?.roundGimmickAugments?.dynamax) {
+    blockedFamilies.add("dynamax");
+  }
+  if (battleObj?.system?.zUsed?.[side]) {
+    blockedFamilies.add("zMove");
+  }
+  if (battleObj?.system?.teraUsed?.[side] || battleObj?.roundGimmickAugments?.terastal) {
+    blockedFamilies.add("terastal");
+  }
+
+  return blockedFamilies;
+};
+
+export const isGimmickAugmentBlocked = (pokemon, augOrId, battle = null, team = null) => {
+  const family = getGimmickFamily(augOrId);
+  if (!family || !pokemon) return false;
+  if (hasPokemonAnyGimmick(pokemon)) return true;
+  return getTeamBlockedGimmickFamilies(pokemon, battle, team).has(family);
+};
+
+export const getAugmentTopRightBadge = (augment, { includeSynergyComponent = true } = {}) => {
+  if (!augment) return null;
+  const id = getAugmentId(augment);
+  if (isSynergyAugment(augment)) return { label: "시너지", variant: "yellow" };
+  if (includeSynergyComponent && isSynergyComponentAugment(augment)) return { label: "시너지", variant: "blue" };
+  if (isReplacementAugment(augment)) return { label: "교체", variant: "purple" };
+  if (isMaxMoveAugment(id)) return { label: "다이기술", variant: "orange" };
+  if (isZMoveAugment(id)) return { label: "Z기술", variant: "orange" };
+  if (isSkillAugment(augment)) return { label: "기술", variant: "orange" };
+  if (isGambleAugment(id)) return { label: "도박", variant: "lime" };
+  if (isBattleAugment(id)) return { label: "배틀", variant: "green" };
+  return null;
+};
+
+export const getMaxAugmentSlots = (pokemon = null, battle = null) => {
+  const baseSlots = 3; // 추후 난이도별(이지 3, 노말 4, 하드 5) 기본 칸 확장 시 이 기준만 분기
+  const extraSlots = Math.max(0, Number(pokemon?.extraAugmentSlots || 0));
+  return baseSlots + extraSlots;
+};
+
+export const getNormalAugmentCount = (pokemon = null) => {
+  if (!pokemon || !Array.isArray(pokemon.augments)) return 0;
+  return pokemon.augments.filter((a) => a && isNormalAugment(a)).length;
+};
+
+export const isAugmentSlotsFull = (pokemon = null, battle = null) => {
+  if (!pokemon) return false;
+  return getNormalAugmentCount(pokemon) >= getMaxAugmentSlots(pokemon, battle);
+};
+
+export const getSynergiesForAugment = (augId) => {
+  if (!augId || !AUGMENT_SYNERGY_MAP) return [];
+  const synergies = [];
+  for (const [buffId, requiredIds] of Object.entries(AUGMENT_SYNERGY_MAP)) {
+    if (buffId === augId || (Array.isArray(requiredIds) && requiredIds.includes(augId))) {
+      synergies.push(buffId);
+    }
+  }
+  return synergies;
+};
+
+export const isCrossSynergyAugment = (augId) => {
+  if (!augId || isSynergyAugment(augId)) return false;
+  return getSynergiesForAugment(augId).length >= 2;
+};
+
+export const getBlockedAugmentIdsForPokemon = (pokemon, teamOrBattle = null) => {
+  const blocked = new Set();
+  if (!pokemon) return blocked;
+
+  const members = Array.isArray(teamOrBattle) ? teamOrBattle.filter(Boolean) : resolveTeamMembers(pokemon, teamOrBattle, null);
+  const effectiveMembers = members.length > 0 ? members : [pokemon];
+
+  const selfHasAnyGimmick = hasPokemonAnyGimmick(pokemon);
+  const teamBlockedGimmickFamilies = getTeamBlockedGimmickFamilies(pokemon, !Array.isArray(teamOrBattle) ? teamOrBattle : null, effectiveMembers);
+
+  const selfOwnedIds = new Set();
+  const selfSynergies = new Set();
+  const otherOwnedIds = new Set();
+  const otherBlockedSynergies = new Set();
+
+  effectiveMembers.forEach((member) => {
+    const isSelf = isSamePokemonRef(member, pokemon);
+    const augs = Array.isArray(member?.augments) ? member.augments : [];
+    augs.forEach((owned) => {
+      const ownedId = typeof owned === "string" ? owned : owned?.id;
+      if (!ownedId || ownedId === "anvilStat") return;
+      if (isSelf) {
+        selfOwnedIds.add(ownedId);
+        getSynergiesForAugment(ownedId).forEach((synId) => selfSynergies.add(synId));
+      } else {
+        otherOwnedIds.add(ownedId);
+        getSynergiesForAugment(ownedId).forEach((synId) => otherBlockedSynergies.add(synId));
+      }
+    });
+  });
+
+  AUGMENT_LIST.forEach((aug) => {
+    const augId = aug?.id;
+    if (!augId || augId === "anvilStat") return;
+
+    // 1. 본인이 이미 보유한 증강은 무조건 차단
+    if (selfOwnedIds.has(augId)) {
+      blocked.add(augId);
+      return;
+    }
+
+    // 2. 기믹 증강 차단: 본인 기믹 보유/사용 시 전체 기믹 차단, 파티원이 점유한 기믹 계열 차단
+    const gimmickFamily = getGimmickFamily(augId);
+    if (gimmickFamily && (selfHasAnyGimmick || teamBlockedGimmickFamilies.has(gimmickFamily))) {
+      blocked.add(augId);
+      return;
+    }
+
+    const augSynergies = getSynergiesForAugment(augId);
+    const matchesSelfSynergy = augSynergies.some((synId) => selfSynergies.has(synId));
+
+    // 3. 이미 지니고 있는 증강의 시너지 증강은 팀원 시너지 차단보다 우선 허용
+    //    (단, 교차 시너지가 아닌 단일 증강은 타 팀원이 이미 보유 중이면 중복 차단 유지)
+    if (matchesSelfSynergy) {
+      if (otherOwnedIds.has(augId) && !isCrossSynergyAugment(augId)) {
+        blocked.add(augId);
+      }
+      return;
+    }
+
+    // 4. 그 외에는 팀원이 이미 보유한 증강 및 팀원이 보유한 시너지에 속한 모든 증강 차단
+    if (otherOwnedIds.has(augId) || augSynergies.some((synId) => otherBlockedSynergies.has(synId))) {
+      blocked.add(augId);
+    }
+  });
+
+  return blocked;
+};
+
 export const stripEmoji = (str) => {
   if (typeof str !== "string") return str;
   return str.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "").trim();
@@ -4894,6 +5127,15 @@ function getTypeDefenseAugmentWeight(pokemon, battle, targetTypes) {
   return w;
 }
 
+// 포켓몬 동일 참조/인덱스 판별 헬퍼
+function isSamePokemonRef(a, b) {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  if (a.id && b.id && a.id === b.id) return true;
+  if (a.originalIndex !== undefined && b.originalIndex !== undefined && a.originalIndex === b.originalIndex) return true;
+  return false;
+}
+
 // 팀 목록 정규화 헬퍼
 function resolveTeamMembers(pokemon, battle, team) {
   if (Array.isArray(team) && team.length > 0) return team.filter(Boolean);
@@ -4902,12 +5144,6 @@ function resolveTeamMembers(pokemon, battle, team) {
     return list.filter(Boolean);
   }
   return pokemon ? [pokemon] : [];
-}
-
-// 팀 내 특정 기믹 증강/아이템 보유 여부 확인
-function hasTeamGimmickItemOrAugment(pokemon, battle, team, augId, itemPredicate) {
-  const members = resolveTeamMembers(pokemon, battle, team);
-  return members.some((p) => p && (p.hasAugment?.(augId) || itemPredicate(p.item)));
 }
 
 // 적에게 화상을 입힐 수 있는 상태인지 확인 (할머니의 고추기름, 태양의 호흡)

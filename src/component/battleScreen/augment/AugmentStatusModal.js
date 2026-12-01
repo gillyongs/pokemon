@@ -8,7 +8,7 @@ import AugmentPokemonPreviewModal from "./AugmentPokemonPreviewModal";
 import AugmentSynergyPreviewModal from "./AugmentSynergyPreviewModal";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
 import TradeInfoModal from "../TradeInfoModal";
-import { getAugmentDisplayName, getAugmentStatusModalText, isBuffAugment, isCurseAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isNormalAugment, isReplacementAugment, getAugmentSynergyInfo, hasAnvilStats, getAnvilStatsStatusDesc } from "../../../entity/Augment/AugmentData";
+import { getAugmentDisplayName, getAugmentStatusModalText, isBuffAugment, isCurseAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isNormalAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, hasAnvilStats, getAnvilStatsStatusDesc, getMaxAugmentSlots } from "../../../entity/Augment/AugmentData";
 
 const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose }) => {
   const [detailPokemon, setDetailPokemon] = useState(null);
@@ -35,10 +35,7 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
   if (!resolvedTeam || resolvedTeam.length === 0) return null;
 
   const currentAugments = [...(activePokemon?.augments || [])];
-  if (
-    hasAnvilStats(activePokemon) &&
-    !currentAugments.some((a) => (typeof a === "string" ? a === "anvilStat" : a?.id === "anvilStat"))
-  ) {
+  if (hasAnvilStats(activePokemon) && !currentAugments.some((a) => (typeof a === "string" ? a === "anvilStat" : a?.id === "anvilStat"))) {
     currentAugments.push({
       id: "anvilStat",
       name: "모루 능력치",
@@ -83,11 +80,17 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
               const isSelected = activePokemon === poke || (activePokemon?.sampleName || activePokemon?.id) === (poke.sampleName || poke.id);
               const pokeId = poke.uniqueKey;
               const count = (poke.augments || []).filter((a) => isNormalAugment(a)).length;
+              const maxSlots = getMaxAugmentSlots(poke, battle);
               return (
-                <EntryCard key={poke.originalIndex ?? poke.sampleName ?? poke.id ?? idx} $isSelected={isSelected} onClick={() => {
-                  setActivePokemon(poke);
-                  setSelectedAugId(null);
-                }} title={`${poke.name} (보유 증강 ${count}/3)`}>
+                <EntryCard
+                  key={poke.originalIndex ?? poke.sampleName ?? poke.id ?? idx}
+                  $isSelected={isSelected}
+                  onClick={() => {
+                    setActivePokemon(poke);
+                    setSelectedAugId(null);
+                  }}
+                  title={`${poke.name} (보유 증강 ${count}/${maxSlots})`}
+                >
                   <EntryPokemonImg
                     src={`/pokemon/img/pokemon/${pokeId}.webp`}
                     alt={poke.name}
@@ -96,7 +99,9 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
                     }}
                   />
                   <EntryPokemonName>{poke.name}</EntryPokemonName>
-                  <EntryCountBadge $hasAugment={count > 0}>{count}/3</EntryCountBadge>
+                  <EntryCountBadge $hasAugment={count > 0}>
+                    {count}/{maxSlots}
+                  </EntryCountBadge>
                   {false && isSelected && (
                     <EntryDetailOverlay>
                       <EntryDetailButton
@@ -126,7 +131,7 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
               const isCurse = isCurseAugment(aug);
               const isSynergy = isSynergyAugment(aug);
               const isBuff = isBuffAugment(aug);
-              const isReplacement = isReplacementAugment(aug);
+              const topRightBadge = getAugmentTopRightBadge(aug, { includeSynergyComponent: false });
               const sampleKey = AUGMENT_POKEMON_PREVIEW_MAP[aug.id];
               const previewSample = sampleKey ? sampleList.getDataBySampleName(sampleKey) : null;
               const synergyData = getAugmentSynergyInfo(aug.id);
@@ -134,19 +139,8 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
               const isNoUnfairMiss = aug.id === "noUnfairMiss";
               const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
               return (
-                <AugmentCard
-                  key={aug.id || index}
-                  $isSelected={isCardSelected}
-                  $isBuff={isBuff}
-                  $isCurse={isCurse}
-                  $isSynergy={isSynergy}
-                  onClick={(e) => handleCardClick(e, aug)}
-                >
-                  {isSynergy ? (
-                    <TopRightSynergyBadge $variant="yellow">시너지</TopRightSynergyBadge>
-                  ) : isReplacement ? (
-                    <TopRightSynergyBadge $variant="purple">교체</TopRightSynergyBadge>
-                  ) : null}
+                <AugmentCard key={aug.id || index} $isSelected={isCardSelected} $isBuff={isBuff} $isCurse={isCurse} $isSynergy={isSynergy} onClick={(e) => handleCardClick(e, aug)}>
+                  {topRightBadge && <TopRightSynergyBadge $variant={topRightBadge.variant}>{topRightBadge.label}</TopRightSynergyBadge>}
                   <IconCol>
                     <IconWrapper>
                       <AugmentIcon id={aug.id} size={38} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
@@ -176,15 +170,7 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
                             setGrantPreviewInfo({ augmentId: aug.id, grant: grantData });
                           }
                         }}
-                        title={
-                          isNoUnfairMiss
-                            ? "명중률 80~99% 기술 목록 보기"
-                            : previewSample
-                              ? (aug.id === "eternamax" || aug.id === "blackNight"
-                                  ? "무한다이맥스 / 무한다이노 상세정보 보기"
-                                  : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`)
-                              : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"
-                        }
+                        title={isNoUnfairMiss ? "명중률 80~99% 기술 목록 보기" : previewSample ? (aug.id === "eternamax" || aug.id === "blackNight" ? "무한다이맥스 / 무한다이노 상세정보 보기" : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`) : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"}
                       >
                         상세정보
                       </PreviewInfoButton>
@@ -202,47 +188,11 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
           </CloseActionButton>
         </ButtonGroup>
       </ModalContainer>
-      {previewInfo && (
-        <AugmentPokemonPreviewModal
-          augmentId={previewInfo.augmentId}
-          pokemon={previewInfo.pokemon}
-          onClose={() => setPreviewInfo(null)}
-        />
-      )}
-      {synergyPreviewInfo && (
-        <AugmentSynergyPreviewModal
-          synergy={synergyPreviewInfo.synergy}
-          activeAugmentId={synergyPreviewInfo.augmentId}
-          activePokemon={activePokemon}
-          battle={battle}
-          team={resolvedTeam}
-          onClose={() => setSynergyPreviewInfo(null)}
-        />
-      )}
-      {grantPreviewInfo && (
-        <AugmentGrantPreviewModal
-          augmentId={grantPreviewInfo.augmentId}
-          grantInfo={grantPreviewInfo.grant}
-          pokemon={activePokemon}
-          battle={battle}
-          onClose={() => setGrantPreviewInfo(null)}
-        />
-      )}
-      {noUnfairMissPreviewOpen && (
-        <AugmentNoUnfairMissPreviewModal
-          pokemon={activePokemon}
-          battle={battle}
-          onClose={() => setNoUnfairMissPreviewOpen(false)}
-        />
-      )}
-      {detailPokemon && (
-        <TradeInfoModal
-          pokemon={detailPokemon}
-          pokemonList={resolvedTeam}
-          battle={battle}
-          onClose={() => setDetailPokemon(null)}
-        />
-      )}
+      {previewInfo && <AugmentPokemonPreviewModal augmentId={previewInfo.augmentId} pokemon={previewInfo.pokemon} onClose={() => setPreviewInfo(null)} />}
+      {synergyPreviewInfo && <AugmentSynergyPreviewModal synergy={synergyPreviewInfo.synergy} activeAugmentId={synergyPreviewInfo.augmentId} activePokemon={activePokemon} battle={battle} team={resolvedTeam} onClose={() => setSynergyPreviewInfo(null)} />}
+      {grantPreviewInfo && <AugmentGrantPreviewModal augmentId={grantPreviewInfo.augmentId} grantInfo={grantPreviewInfo.grant} pokemon={activePokemon} battle={battle} onClose={() => setGrantPreviewInfo(null)} />}
+      {noUnfairMissPreviewOpen && <AugmentNoUnfairMissPreviewModal pokemon={activePokemon} battle={battle} onClose={() => setNoUnfairMissPreviewOpen(false)} />}
+      {detailPokemon && <TradeInfoModal pokemon={detailPokemon} pokemonList={resolvedTeam} battle={battle} onClose={() => setDetailPokemon(null)} />}
     </ModalOverlay>
   );
 };
@@ -431,7 +381,9 @@ const EntryDetailButton = styled.button`
   pointer-events: auto;
   user-select: none;
   white-space: nowrap;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6), 0 0 8px rgba(100, 255, 218, 0.25);
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.6),
+    0 0 8px rgba(100, 255, 218, 0.25);
   transition: all 0.15s ease;
   animation: ${fadeIn} 0.15s ease-out;
 
@@ -546,48 +498,9 @@ const AugmentCard = styled.div`
   width: 100%;
   cursor: pointer;
   user-select: none;
-  background: ${(props) =>
-    props.$isCurse
-      ? props.$isSelected
-        ? "rgba(68, 22, 26, 0.96)"
-        : "rgba(239, 68, 68, 0.12)"
-      : props.$isSynergy
-        ? props.$isSelected
-          ? "rgba(50, 42, 16, 0.98)"
-          : "rgba(255, 215, 0, 0.12)"
-        : props.$isBuff
-          ? props.$isSelected
-            ? "rgba(14, 45, 68, 0.98)"
-            : "rgba(56, 189, 248, 0.12)"
-          : props.$isSelected
-            ? "rgba(22, 45, 64, 0.98)"
-            : "rgba(0, 0, 0, 0.45)"};
-  border: ${(props) =>
-    props.$isCurse
-      ? props.$isSelected
-        ? "1.5px solid #ef4444"
-        : "1px solid rgba(239, 68, 68, 0.45)"
-      : props.$isSynergy
-        ? props.$isSelected
-          ? "1.5px solid #ffd700"
-          : "1px solid rgba(255, 215, 0, 0.4)"
-        : props.$isBuff
-          ? props.$isSelected
-            ? "1.5px solid #38bdf8"
-            : "1px solid rgba(56, 189, 248, 0.45)"
-          : props.$isSelected
-            ? "1.5px solid #64ffda"
-            : "1px solid rgba(255, 255, 255, 0.1)"};
-  border-left: 4px solid ${(props) =>
-    props.$isCurse
-      ? "#ef4444"
-      : props.$isSynergy
-        ? "#ffd700"
-        : props.$isBuff
-          ? "#38bdf8"
-          : props.$isSelected
-            ? "#38bdf8"
-            : "#64ffda"};
+  background: ${(props) => (props.$isCurse ? (props.$isSelected ? "rgba(68, 22, 26, 0.96)" : "rgba(239, 68, 68, 0.12)") : props.$isSynergy ? (props.$isSelected ? "rgba(50, 42, 16, 0.98)" : "rgba(255, 215, 0, 0.12)") : props.$isBuff ? (props.$isSelected ? "rgba(14, 45, 68, 0.98)" : "rgba(56, 189, 248, 0.12)") : props.$isSelected ? "rgba(22, 45, 64, 0.98)" : "rgba(0, 0, 0, 0.45)")};
+  border: ${(props) => (props.$isCurse ? (props.$isSelected ? "1.5px solid #ef4444" : "1px solid rgba(239, 68, 68, 0.45)") : props.$isSynergy ? (props.$isSelected ? "1.5px solid #ffd700" : "1px solid rgba(255, 215, 0, 0.4)") : props.$isBuff ? (props.$isSelected ? "1.5px solid #38bdf8" : "1px solid rgba(56, 189, 248, 0.45)") : props.$isSelected ? "1.5px solid #64ffda" : "1px solid rgba(255, 255, 255, 0.1)")};
+  border-left: 4px solid ${(props) => (props.$isCurse ? "#ef4444" : props.$isSynergy ? "#ffd700" : props.$isBuff ? "#38bdf8" : props.$isSelected ? "#38bdf8" : "#64ffda")};
   border-radius: 8px;
   padding: 12px 14px;
   display: flex;
@@ -595,16 +508,7 @@ const AugmentCard = styled.div`
   align-items: center;
   box-sizing: border-box;
   transition: all 0.2s ease;
-  box-shadow: ${(props) =>
-    props.$isSelected
-      ? props.$isCurse
-        ? "0 0 14px rgba(239, 68, 68, 0.45), inset 0 0 8px rgba(239, 68, 68, 0.15)"
-        : props.$isSynergy
-          ? "0 0 14px rgba(255, 215, 0, 0.45), inset 0 0 8px rgba(255, 215, 0, 0.15)"
-          : props.$isBuff
-            ? "0 0 14px rgba(56, 189, 248, 0.45), inset 0 0 8px rgba(56, 189, 248, 0.15)"
-            : "0 0 14px rgba(100, 255, 218, 0.45), inset 0 0 8px rgba(100, 255, 218, 0.15)"
-      : "none"};
+  box-shadow: ${(props) => (props.$isSelected ? (props.$isCurse ? "0 0 14px rgba(239, 68, 68, 0.45), inset 0 0 8px rgba(239, 68, 68, 0.15)" : props.$isSynergy ? "0 0 14px rgba(255, 215, 0, 0.45), inset 0 0 8px rgba(255, 215, 0, 0.15)" : props.$isBuff ? "0 0 14px rgba(56, 189, 248, 0.45), inset 0 0 8px rgba(56, 189, 248, 0.15)" : "0 0 14px rgba(100, 255, 218, 0.45), inset 0 0 8px rgba(100, 255, 218, 0.15)") : "none")};
 
   @media (max-width: 480px) {
     padding: 10px 10px;
@@ -612,62 +516,14 @@ const AugmentCard = styled.div`
 
   &:hover {
     transform: translateY(-2px);
-    border-color: ${(props) =>
-      props.$isSelected
-        ? props.$isCurse
-          ? "#ef4444"
-          : props.$isSynergy
-            ? "#ffd700"
-            : props.$isBuff
-              ? "#38bdf8"
-              : "#64ffda"
-        : props.$isCurse
-          ? "rgba(239, 68, 68, 0.7)"
-          : props.$isSynergy
-            ? "rgba(255, 215, 0, 0.7)"
-            : props.$isBuff
-              ? "rgba(56, 189, 248, 0.7)"
-              : "rgba(100, 255, 218, 0.5)"};
+    border-color: ${(props) => (props.$isSelected ? (props.$isCurse ? "#ef4444" : props.$isSynergy ? "#ffd700" : props.$isBuff ? "#38bdf8" : "#64ffda") : props.$isCurse ? "rgba(239, 68, 68, 0.7)" : props.$isSynergy ? "rgba(255, 215, 0, 0.7)" : props.$isBuff ? "rgba(56, 189, 248, 0.7)" : "rgba(100, 255, 218, 0.5)")};
     border-left: 4px solid ${(props) => (props.$isCurse ? "#ef4444" : props.$isSynergy ? "#ffd700" : props.$isBuff ? "#38bdf8" : "#64ffda")};
-    background: ${(props) =>
-      props.$isSelected
-        ? props.$isCurse
-          ? "rgba(68, 22, 26, 0.98)"
-          : props.$isSynergy
-            ? "rgba(50, 42, 16, 0.98)"
-            : props.$isBuff
-              ? "rgba(14, 45, 68, 0.98)"
-              : "rgba(22, 45, 64, 0.98)"
-        : props.$isCurse
-          ? "rgba(68, 22, 26, 0.25)"
-          : props.$isSynergy
-            ? "rgba(50, 42, 16, 0.25)"
-            : props.$isBuff
-              ? "rgba(14, 45, 68, 0.25)"
-              : "rgba(20, 30, 44, 0.75)"};
-    box-shadow: 0 4px 12px
-      ${(props) =>
-        props.$isCurse
-          ? "rgba(239, 68, 68, 0.25)"
-          : props.$isSynergy
-            ? "rgba(255, 215, 0, 0.25)"
-            : props.$isBuff
-              ? "rgba(56, 189, 248, 0.25)"
-              : "rgba(0, 0, 0, 0.4)"};
+    background: ${(props) => (props.$isSelected ? (props.$isCurse ? "rgba(68, 22, 26, 0.98)" : props.$isSynergy ? "rgba(50, 42, 16, 0.98)" : props.$isBuff ? "rgba(14, 45, 68, 0.98)" : "rgba(22, 45, 64, 0.98)") : props.$isCurse ? "rgba(68, 22, 26, 0.25)" : props.$isSynergy ? "rgba(50, 42, 16, 0.25)" : props.$isBuff ? "rgba(14, 45, 68, 0.25)" : "rgba(20, 30, 44, 0.75)")};
+    box-shadow: 0 4px 12px ${(props) => (props.$isCurse ? "rgba(239, 68, 68, 0.25)" : props.$isSynergy ? "rgba(255, 215, 0, 0.25)" : props.$isBuff ? "rgba(56, 189, 248, 0.25)" : "rgba(0, 0, 0, 0.4)")};
 
     ${IconWrapper} {
       transform: scale(1.05);
-      filter: drop-shadow(
-        0 0 6px
-          ${(props) =>
-            props.$isCurse
-              ? "rgba(239, 68, 68, 0.5)"
-              : props.$isSynergy
-                ? "rgba(255, 215, 0, 0.5)"
-                : props.$isBuff
-                  ? "rgba(56, 189, 248, 0.5)"
-                  : "rgba(100, 255, 218, 0.4)"}
-      );
+      filter: drop-shadow(0 0 6px ${(props) => (props.$isCurse ? "rgba(239, 68, 68, 0.5)" : props.$isSynergy ? "rgba(255, 215, 0, 0.5)" : props.$isBuff ? "rgba(56, 189, 248, 0.5)" : "rgba(100, 255, 218, 0.4)")});
     }
   }
 
@@ -709,9 +565,9 @@ const TopRightSynergyBadge = styled.span`
   padding: 1.5px 7px;
   font-size: 0.72rem;
   font-weight: 700;
-  color: ${(props) => (props.$variant === "purple" ? "#c084fc" : "#ffd700")};
-  background: ${(props) => (props.$variant === "purple" ? "rgba(168, 85, 247, 0.2)" : "rgba(255, 215, 0, 0.18)")};
-  border: 1px solid ${(props) => (props.$variant === "purple" ? "rgba(192, 132, 252, 0.55)" : "rgba(255, 215, 0, 0.5)")};
+  color: ${(props) => (TOP_RIGHT_BADGE_STYLES[props.$variant] || TOP_RIGHT_BADGE_STYLES.yellow).color};
+  background: ${(props) => (TOP_RIGHT_BADGE_STYLES[props.$variant] || TOP_RIGHT_BADGE_STYLES.yellow).bg};
+  border: 1px solid ${(props) => (TOP_RIGHT_BADGE_STYLES[props.$variant] || TOP_RIGHT_BADGE_STYLES.yellow).border};
   border-radius: 4px;
   letter-spacing: 0.5px;
   z-index: 2;
@@ -832,7 +688,6 @@ const CloseActionButton = styled.button`
   }
 `;
 
-
 const CardPreviewOverlay = styled.div`
   position: absolute;
   inset: 0;
@@ -862,13 +717,17 @@ const PreviewInfoButton = styled.button`
   transition: all 0.2s ease;
   user-select: none;
   white-space: nowrap;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.85), 0 0 14px rgba(100, 255, 218, 0.4);
+  box-shadow:
+    0 4px 18px rgba(0, 0, 0, 0.85),
+    0 0 14px rgba(100, 255, 218, 0.4);
   animation: ${fadeIn} 0.15s ease-out;
 
   &:hover {
     background: #64ffda;
     color: #0f172a;
-    box-shadow: 0 4px 22px rgba(0, 0, 0, 0.9), 0 0 18px rgba(100, 255, 218, 0.7);
+    box-shadow:
+      0 4px 22px rgba(0, 0, 0, 0.9),
+      0 0 18px rgba(100, 255, 218, 0.7);
     transform: scale(1.04);
   }
 

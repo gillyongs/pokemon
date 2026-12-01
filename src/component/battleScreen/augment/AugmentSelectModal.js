@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
-import { AUGMENT_LIST, getAugmentSelDesc, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isSynergyComponentAugment, isNormalAugment, isReplacementAugment, isOnceUpgradeAugment, getAugmentSynergyInfo } from "../../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, getAugmentSelDesc, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isNormalAugment, isReplacementAugment, isOnceUpgradeAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon } from "../../../entity/Augment/AugmentData";
 import { isMaxMoveAugment } from "../../../entity/Skill/DymaxMove";
 import { isZMoveAugment } from "../../../entity/Skill/ZMove";
 import { rollTeamAugments } from "../../../calc/augmentRoll";
@@ -145,10 +145,14 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       const isSpecialAug = isBuffAugment(aug) || isCurseAugment(aug) || isSynergyAugment(aug);
       const isInstant = aug.cost === "-";
       const normalAugs = (pokemon.augments || []).filter((a) => isNormalAugment(a));
-      if (normalAugs.length >= 3 && !isInstant && !isSpecialAug) {
+      if (normalAugs.length >= getMaxAugmentSlots(pokemon, battle) && !isInstant && !isSpecialAug) {
         return false;
       }
       if (pokemon.hasAugment?.(aug.id)) {
+        return false;
+      }
+      const blockedIds = getBlockedAugmentIdsForPokemon(pokemon, resolvedTeam.length > 0 ? resolvedTeam : battle);
+      if (blockedIds.has(aug.id)) {
         return false;
       }
       if (isReplacementAugment(aug) && (pokemon.hasAugment?.("jinanSangae") || pokemon.hasAugment?.("rudePureLove"))) {
@@ -206,8 +210,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
   const currentChoices = useMemo(() => {
     const rawChoices = isTitanSelection ? titanFixedChoices : choicesMap && choicesMap[activeKey] && choicesMap[activeKey].length > 0 ? choicesMap[activeKey] : augments && augments.length > 0 ? augments : [];
     let list = rawChoices;
-    const normalCount = (activePokemon?.augments || []).filter((a) => isNormalAugment(a)).length;
-    if (normalCount >= 3 && list.length > 0) {
+    if (isAugmentSlotsFull(activePokemon, battle) && list.length > 0) {
       const anvilIdx = list.findIndex((a) => a.id === "anvilStat");
       if (anvilIdx > 0) {
         const copy = [...list];
@@ -225,7 +228,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       }
     }
     return list;
-  }, [isTitanSelection, titanFixedChoices, choicesMap, activeKey, augments, activePokemon]);
+  }, [isTitanSelection, titanFixedChoices, choicesMap, activeKey, augments, activePokemon, battle]);
 
   const handleTogglePeek = (e) => {
     e.stopPropagation();
@@ -664,6 +667,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                     {resolvedTeam.map((poke, idx) => {
                       const isSelected = activePokemon === poke || activePokemon?.id === poke.id;
                       const count = (poke.augments || []).filter((a) => isNormalAugment(a)).length;
+                      const maxSlots = getMaxAugmentSlots(poke, battle);
                       const pokeId = poke.uniqueKey;
                       return (
                         <EntryCard
@@ -674,7 +678,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                             e.stopPropagation();
                             handleSelectPokemon(poke);
                           }}
-                          title={`${poke.name} (보유 증강 ${count}/3)`}
+                          title={`${poke.name} (보유 증강 ${count}/${maxSlots})`}
                         >
                           <EntryPokemonImg
                             src={`/pokemon/img/pokemon/${pokeId}.webp`}
@@ -684,7 +688,9 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                             }}
                           />
                           <EntryPokemonName>{poke.name}</EntryPokemonName>
-                          <EntryCountBadge $hasAugment={count > 0}>{count}/3</EntryCountBadge>
+                          <EntryCountBadge $hasAugment={count > 0}>
+                            {count}/{maxSlots}
+                          </EntryCountBadge>
                           {isSelected && (
                             <EntryDetailOverlay>
                               <EntryDetailButton
@@ -717,8 +723,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                           const isCurse = isCurseAugment(aug);
                           const isSynergy = isSynergyAugment(aug);
                           const isBuff = isBuffAugment(aug);
-                          const isSynergyComponent = isSynergyComponentAugment(aug);
-                          const isReplacement = isReplacementAugment(aug);
+                          const topRightBadge = getAugmentTopRightBadge(aug);
                           const previewSample = getPreviewSample(aug.id);
                           const synergyData = getAugmentSynergyInfo(aug.id);
                           const grantData = getAugmentGrantInfo(aug.id);
@@ -726,7 +731,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                           const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
                           return (
                             <AugmentCard key={aug.id || index} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isCurse={isCurse} $isSynergy={isSynergy} onClick={(e) => handleCardClick(e, aug)}>
-                              {isSynergy ? <TopRightSynergyBadge $variant="yellow">시너지</TopRightSynergyBadge> : isSynergyComponent ? <TopRightSynergyBadge $variant="blue">시너지</TopRightSynergyBadge> : isReplacement ? <TopRightSynergyBadge $variant="purple">교체</TopRightSynergyBadge> : null}
+                              {topRightBadge && <TopRightSynergyBadge $variant={topRightBadge.variant}>{topRightBadge.label}</TopRightSynergyBadge>}
                               <IconCol>
                                 <IconWrapper>
                                   <AugmentIcon id={aug.id} size={38} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
@@ -770,11 +775,10 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                               const isCurse = isCurseAugment(aug);
                               const isSynergy = isSynergyAugment(aug);
                               const isBuff = isBuffAugment(aug);
-                              const isSynergyComponent = isSynergyComponentAugment(aug);
-                              const isReplacement = isReplacementAugment(aug);
+                              const topRightBadge = getAugmentTopRightBadge(aug);
                               return (
                                 <AugmentCard key={`ineligible-${aug.id || index}`} $isPeek={isPeekMode} $disabled={true} $isBuff={isBuff} $isCurse={isCurse} $isSynergy={isSynergy} onClick={(e) => e.stopPropagation()} title="이 포켓몬은 해당 증강의 선택 조건을 만족하지 않거나 이미 보유 중입니다.">
-                                  {isSynergy ? <TopRightSynergyBadge $variant="yellow">시너지</TopRightSynergyBadge> : isSynergyComponent ? <TopRightSynergyBadge $variant="blue">시너지</TopRightSynergyBadge> : isReplacement ? <TopRightSynergyBadge $variant="purple">교체</TopRightSynergyBadge> : null}
+                                  {topRightBadge && <TopRightSynergyBadge $variant={topRightBadge.variant}>{topRightBadge.label}</TopRightSynergyBadge>}
                                   <IconCol>
                                     <IconWrapper>
                                       <AugmentIcon id={aug.id} size={38} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
@@ -804,8 +808,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                       const isCurse = isCurseAugment(aug);
                       const isSynergy = isSynergyAugment(aug);
                       const isBuff = isBuffAugment(aug);
-                      const isSynergyComponent = isSynergyComponentAugment(aug);
-                      const isReplacement = isReplacementAugment(aug);
+                      const topRightBadge = getAugmentTopRightBadge(aug);
                       const previewSample = getPreviewSample(aug.id);
                       const synergyData = getAugmentSynergyInfo(aug.id);
                       const grantData = getAugmentGrantInfo(aug.id);
@@ -813,7 +816,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                       const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
                       return (
                         <AugmentCard key={aug.id || index} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isCurse={isCurse} $isSynergy={isSynergy} onClick={(e) => handleCardClick(e, aug)}>
-                          {isSynergy ? <TopRightSynergyBadge $variant="yellow">시너지</TopRightSynergyBadge> : isSynergyComponent ? <TopRightSynergyBadge $variant="blue">시너지</TopRightSynergyBadge> : isReplacement ? <TopRightSynergyBadge $variant="purple">교체</TopRightSynergyBadge> : null}
+                          {topRightBadge && <TopRightSynergyBadge $variant={topRightBadge.variant}>{topRightBadge.label}</TopRightSynergyBadge>}
                           <IconCol>
                             <IconWrapper>
                               <AugmentIcon id={aug.id} size={38} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
@@ -1377,9 +1380,9 @@ const TopRightSynergyBadge = styled.span`
   padding: 1.5px 7px;
   font-size: 0.72rem;
   font-weight: 700;
-  color: ${(props) => (props.$variant === "blue" ? "#60a5fa" : props.$variant === "purple" ? "#c084fc" : "#ffd700")};
-  background: ${(props) => (props.$variant === "blue" ? "rgba(37, 99, 235, 0.2)" : props.$variant === "purple" ? "rgba(168, 85, 247, 0.2)" : "rgba(255, 215, 0, 0.18)")};
-  border: 1px solid ${(props) => (props.$variant === "blue" ? "rgba(96, 165, 250, 0.55)" : props.$variant === "purple" ? "rgba(192, 132, 252, 0.55)" : "rgba(255, 215, 0, 0.5)")};
+  color: ${(props) => (TOP_RIGHT_BADGE_STYLES[props.$variant] || TOP_RIGHT_BADGE_STYLES.yellow).color};
+  background: ${(props) => (TOP_RIGHT_BADGE_STYLES[props.$variant] || TOP_RIGHT_BADGE_STYLES.yellow).bg};
+  border: 1px solid ${(props) => (TOP_RIGHT_BADGE_STYLES[props.$variant] || TOP_RIGHT_BADGE_STYLES.yellow).border};
   border-radius: 4px;
   letter-spacing: 0.5px;
   z-index: 2;

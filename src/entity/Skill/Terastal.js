@@ -10,7 +10,7 @@ export const isTeraAble = (pokemon, battle = null) => {
   if (battle?.system?.teraUsed?.[pokemon.team]) return false;
   if (hasMegaCapability(pokemon)) return false;
   if (isZCrystalItem(pokemon.item) || isDynamaxBandItem(pokemon.item)) return false;
-  if (pokemon.tempStatus?.dynamax > 0) return false;
+  if (pokemon.tempStatus?.dynamax > 0 || pokemon.hasDynamaxed) return false;
   if (pokemon.uniqueKey === "0890-m" || pokemon.isEternamax || pokemon.hasAugment?.("eternamax")) return false;
   if (pokemon.hasAugment?.("dynamaxBand")) return false;
   if ([1, 2, 3, 4].some((n) => pokemon.skill?.[n]?.feature?.isMaxMove || pokemon.skill?.[n]?.feature?.isZMove)) {

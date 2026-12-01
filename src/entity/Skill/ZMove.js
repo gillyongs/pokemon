@@ -1,5 +1,6 @@
 import { josa } from "josa";
 import { hasMaxMove } from "./DymaxMove";
+import { hasGimmickItem } from "../Item";
 import { skillTypeCalculate } from "../../calc/skillTypeCalculate";
 import { isSkillUsable } from "../../service/skillCheck/skillDisableCheck";
 
@@ -80,7 +81,9 @@ export const isEligibleBaseSkillForZMove = (skill, configOrAugId) => {
 // 사용처: ZMove.js (createZMoveAugments)
 const hasEligibleSkillForZMove = (pokemon, configOrAugId) => {
   if (!pokemon?.skill) return false;
-  if (pokemon.isGimmik) return false;
+  if (pokemon.isGimmik || hasGimmickItem(pokemon) || pokemon.hasDynamaxed) return false;
+  if (pokemon.hasAugment?.("terastalOrb") || pokemon.hasAugment?.("dynamaxBand")) return false;
+  if (pokemon.uniqueKey === "0890-m" || pokemon.isEternamax || pokemon.hasAugment?.("eternamax")) return false;
   if (hasZMove(pokemon) || hasMaxMove(pokemon)) return false;
   return [1, 2, 3, 4].some((slot) => isEligibleBaseSkillForZMove(pokemon.skill[slot], configOrAugId));
 };

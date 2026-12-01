@@ -187,6 +187,17 @@ export const hasMegaCapability = (pokemon) => {
   return Boolean(mega.stone && pokemon.item === mega.stone);
 };
 
+// 포켓몬이 배틀 기믹 아이템/능력을 보유하고 있는지 판정 (메가진화, Z크리스탈, 테라스탈오브, 다이버섯)
+export const hasGimmickItem = (pokemon) => {
+  if (!pokemon) return false;
+  return Boolean(
+    hasMegaCapability(pokemon) ||
+      isZCrystalItem(pokemon.item) ||
+      isTeraOrbItem(pokemon.item) ||
+      isDynamaxBandItem(pokemon.item)
+  );
+};
+
 // 아이템 이미지 경로 반환 공통 헬퍼 (일반: item/, 메가스톤: item/mega/, Z크리스탈: item/z/)
 export const getItemImageSrc = (itemName) => {
   if (!itemName || itemName === "없음") {

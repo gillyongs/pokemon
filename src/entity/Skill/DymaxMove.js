@@ -1,5 +1,5 @@
 import { josa } from "josa";
-import { hasMegaCapability, isZCrystalItem, isTeraOrbItem } from "../Item";
+import { hasMegaCapability, isZCrystalItem, isTeraOrbItem, hasGimmickItem } from "../Item";
 
 // 다이맥스 기술 (EX: 다이번) 증강 관련 ==============================================================
 // 다이맥스 기술 증강 목록 생성
@@ -85,8 +85,11 @@ export const isMaxMoveAugment = (augOrId) => {
 
 // 다이맥스 기술로 변하게 할 해당 타입의 기술이 있는지 확인
 const hasEligibleSkillForMaxMove = (pokemon, configOrAugId) => {
-  if (pokemon.isGimmik) return false;
-  if (hasMaxMove(pokemon)) return false;
+  if (!pokemon?.skill) return false;
+  if (pokemon.isGimmik || hasGimmickItem(pokemon) || pokemon.hasDynamaxed) return false;
+  if (pokemon.hasAugment?.("terastalOrb") || pokemon.hasAugment?.("dynamaxBand")) return false;
+  if (pokemon.uniqueKey === "0890-m" || pokemon.isEternamax || pokemon.hasAugment?.("eternamax")) return false;
+  if (hasMaxMove(pokemon) || [1, 2, 3, 4].some((slot) => pokemon.skill[slot]?.feature?.isZMove)) return false;
   return [1, 2, 3, 4].some((slot) => isEligibleBaseSkillForMaxMove(pokemon.skill[slot], configOrAugId));
 };
 
@@ -105,10 +108,9 @@ export const isEligibleBaseSkillForMaxMove = (skill, configOrAugId) => {
 // 사용처: AugmentData.js, Bottom-Skill.js, battleStart.js
 export const isDynamaxAble = (pokemon, battle = null) => {
   if (!pokemon || pokemon.faint) return false;
-  if (pokemon.tempStatus?.dynamax > 0) return false;
+  if (pokemon.tempStatus?.dynamax > 0 || pokemon.hasDynamaxed) return false;
   if (battle?.system?.dynamaxUsed?.[pokemon.team]) return false;
-  if (hasMegaCapability(pokemon)) return false;
-  if (isZCrystalItem(pokemon.item) || isTeraOrbItem(pokemon.item)) return false;
+  if (hasMegaCapability(pokemon) || isZCrystalItem(pokemon.item) || isTeraOrbItem(pokemon.item)) return false;
   if (pokemon.isTera) return false;
   if (pokemon.uniqueKey === "0890-m" || pokemon.isEternamax || pokemon.hasAugment?.("eternamax")) return false;
   if (pokemon.hasAugment?.("terastalOrb")) return false;
@@ -142,6 +144,7 @@ export const applyDynamax = (pokemon, turns = 3, battle = null) => {
   }
 
   pokemon.isGimmik = true;
+  pokemon.hasDynamaxed = true;
   pokemon.tempStatus.dynamaxOriginSkills = originSkills;
   pokemon.tempStatus.dynamax = turns;
 

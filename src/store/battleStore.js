@@ -122,7 +122,7 @@ export const useBattleStore = createStore((set, get) => ({
       return;
     }
 
-    const { team1, team2, difficulty = gameOption.difficulty, teamOption = gameOption.teamOption, round = defaultOption.round, mayhemMode = gameOption.mayhemMode, carriedAugments, carriedAnvilStats } = locationState || {};
+    const { team1, team2, difficulty = gameOption.difficulty, teamOption = gameOption.teamOption, round = defaultOption.round, mayhemMode = gameOption.mayhemMode, carriedAugments, carriedAnvilStats, carriedExtraAugmentSlots } = locationState || {};
 
     queueObject.initQueue();
     set({
@@ -139,8 +139,17 @@ export const useBattleStore = createStore((set, get) => ({
     const nextBattle = createBattle(team1, team2, { difficulty, round, mayhemMode: isMayhem, teamOption });
     set({ battleLive: nextBattle, battle: nextBattle });
 
-    // 모루 능력치(carriedAnvilStats) 직접 복원
+    // 모루 능력치(carriedAnvilStats) 및 추가 증강 슬롯(carriedExtraAugmentSlots) 선복원
     const teamPokes = [nextBattle.player, nextBattle.playerBench1, nextBattle.playerBench2];
+    if (carriedExtraAugmentSlots) {
+      teamPokes.forEach((p, idx) => {
+        const targetIdx = p?.originalIndex ?? idx;
+        const extra = Number(carriedExtraAugmentSlots[targetIdx] ?? carriedExtraAugmentSlots[String(targetIdx)] ?? 0);
+        if (p && Number.isFinite(extra) && extra > 0) {
+          p.extraAugmentSlots = extra;
+        }
+      });
+    }
     if (carriedAnvilStats) {
       teamPokes.forEach((p, idx) => {
         const targetIdx = p?.originalIndex ?? idx;
@@ -1037,10 +1046,15 @@ export const useBattleStore = createStore((set, get) => ({
     }, {});
 
     const serializedAnvilStats = {};
+    const serializedExtraSlots = {};
     curPlayerTeam.forEach((p, idx) => {
       const pIdx = p.originalIndex ?? idx;
       if (p.anvilStats) {
         serializedAnvilStats[pIdx] = { ...p.anvilStats };
+      }
+      const extraSlots = Math.max(0, Number(p?.extraAugmentSlots || 0));
+      if (extraSlots > 0) {
+        serializedExtraSlots[pIdx] = extraSlots;
       }
     });
 
@@ -1056,6 +1070,7 @@ export const useBattleStore = createStore((set, get) => ({
         mayhemMode,
         carriedAugments: serializedCarried,
         carriedAnvilStats: serializedAnvilStats,
+        carriedExtraAugmentSlots: serializedExtraSlots,
       },
       replace: true,
     });
