@@ -16,6 +16,7 @@ const PokemonImage = ({ battle, type }) => {
   const pokemon = type === "npc" ? battle.npc : battle.player;
 
   const isSubstitute = !!pokemon?.tempStatus?.substitute;
+  const isNanoEnhanced = !isSubstitute && pokemon?.tempStatus?.nanoEnhancerTurns > 0;
   const isEternamax = !isSubstitute && pokemon?.uniqueKey === "0890-m";
   const isDynamax = !isSubstitute && !isEternamax && pokemon?.tempStatus?.dynamax > 0;
   const isTera = !isSubstitute && !isEternamax && !isDynamax && Boolean(pokemon?.isTera);
@@ -60,8 +61,17 @@ const PokemonImage = ({ battle, type }) => {
         $isTera={isTera}
         $teraColor={teraColor}
         $ailment={activeAilment}
+        $isNanoEnhanced={isNanoEnhanced}
         $type={type}
       />
+      {isNanoEnhanced && (
+        <NanoEnhancerOverlay $type={type} $isEternamax={isEternamax} $isDynamax={isDynamax} aria-hidden="true">
+          <NanoEnhancerSparkle $delay="0s" style={{ top: "12%", left: "7%" }}>✦</NanoEnhancerSparkle>
+          <NanoEnhancerSparkle $delay="0.45s" style={{ top: "27%", right: "3%" }}>✦</NanoEnhancerSparkle>
+          <NanoEnhancerSparkle $delay="0.9s" style={{ bottom: "18%", left: "12%" }}>✦</NanoEnhancerSparkle>
+          <NanoEnhancerSparkle $delay="0.25s" style={{ bottom: "25%", right: "9%" }}>✦</NanoEnhancerSparkle>
+        </NanoEnhancerOverlay>
+      )}
       {isTera && (
         <TeraCrystalOverlay className={type} $teraColor={teraColor} aria-hidden="true">
           <TeraCrownWrap>
@@ -116,7 +126,12 @@ const twinkle = keyframes`
   50% { opacity: 1; transform: scale(1.2); }
 `;
 
-const getPokemonFilter = ($ailment, $type, $isDynamax, $isTera, $teraColor) => {
+const nanoShimmer = keyframes`
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 1; }
+`;
+
+const getPokemonFilter = ($ailment, $type, $isDynamax, $isTera, $teraColor, $isNanoEnhanced) => {
   const parts = [];
   if ($ailment && AILMENT_TINTS[$ailment]) {
     parts.push(`url(#ailment-tint-${$type}-${$ailment})`);
@@ -141,6 +156,9 @@ const getPokemonFilter = ($ailment, $type, $isDynamax, $isTera, $teraColor) => {
   if ($isDynamax) {
     parts.push("drop-shadow(1.5px 0 0 #ff1e56)", "drop-shadow(-1.5px 0 0 #ff1e56)", "drop-shadow(0 1.5px 0 #ff1e56)", "drop-shadow(0 -1.5px 0 #ff1e56)", "drop-shadow(0 0 8px rgba(255, 20, 80, 0.85))");
   }
+  if ($isNanoEnhanced) {
+    parts.push("saturate(1.35)", "drop-shadow(0 0 3px rgba(125, 211, 252, 0.95))", "drop-shadow(0 0 8px rgba(59, 130, 246, 0.85))", "drop-shadow(0 0 15px rgba(37, 99, 235, 0.6))");
+  }
   return parts.length > 0 ? parts.join(" ") : "none";
 };
 
@@ -150,7 +168,7 @@ const StyledPokemonImage = styled.img`
   max-width: ${({ $isEternamax, $isDynamax }) => ($isEternamax ? "240px" : $isDynamax ? "360px" : "120px")};
   max-height: ${({ $isEternamax, $isDynamax }) => ($isEternamax ? "240px" : $isDynamax ? "360px" : "120px")};
   position: absolute;
-  filter: ${({ $ailment, $type, $isDynamax, $isTera, $teraColor }) => getPokemonFilter($ailment, $type, $isDynamax, $isTera, $teraColor)};
+  filter: ${({ $ailment, $type, $isDynamax, $isTera, $teraColor, $isNanoEnhanced }) => getPokemonFilter($ailment, $type, $isDynamax, $isTera, $teraColor, $isNanoEnhanced)};
   transition:
     filter 0.2s ease,
     width 0.25s ease,
@@ -160,7 +178,7 @@ const StyledPokemonImage = styled.img`
     left 0.25s ease,
     bottom 0.25s ease;
 
-  ${({ className, $isSubstitute, $isEternamax, $isDynamax }) =>
+  ${({ className, $isSubstitute, $isEternamax, $isDynamax, $isNanoEnhanced }) =>
     className === "plr"
       ? css`
           right: ${$isEternamax ? "1vw" : $isDynamax ? "calc(8.5vw - min(30vw, 120px))" : "8.5vw"};
@@ -169,6 +187,10 @@ const StyledPokemonImage = styled.img`
           css`
             transform: scaleX(-1);
             animation: ${breathFlip} 2s infinite ease-in-out;
+          `}
+          ${$isNanoEnhanced &&
+          css`
+            animation: ${breathFlip} 2s infinite ease-in-out, ${nanoShimmer} 1.4s infinite ease-in-out;
           `}
           ${$isSubstitute &&
           css`
@@ -181,6 +203,10 @@ const StyledPokemonImage = styled.img`
           left: ${$isEternamax ? "3vw" : $isDynamax ? "calc(8.5vw - min(30vw, 120px))" : "8.5vw"};
           bottom: ${$isEternamax ? "10vh" : "-2vh"};
           animation: ${breath} 3s infinite ease-in-out;
+          ${$isNanoEnhanced &&
+          css`
+            animation: ${breath} 3s infinite ease-in-out, ${nanoShimmer} 1.4s infinite ease-in-out;
+          `}
 
           ${$isSubstitute &&
           css`
@@ -188,6 +214,37 @@ const StyledPokemonImage = styled.img`
             bottom: auto; /* bottom 대신 top 적용을 위해 초기화 */
           `}
         `}
+`;
+
+const NanoEnhancerOverlay = styled.div`
+  position: absolute;
+  width: ${({ $isEternamax, $isDynamax }) => ($isEternamax ? "60vw" : $isDynamax ? "90vw" : "30vw")};
+  height: ${({ $isEternamax, $isDynamax }) => ($isEternamax ? "60vw" : $isDynamax ? "90vw" : "30vw")};
+  max-width: ${({ $isEternamax, $isDynamax }) => ($isEternamax ? "240px" : $isDynamax ? "360px" : "120px")};
+  max-height: ${({ $isEternamax, $isDynamax }) => ($isEternamax ? "240px" : $isDynamax ? "360px" : "120px")};
+  pointer-events: none;
+  z-index: 3;
+
+  ${({ $type, $isEternamax, $isDynamax }) =>
+    $type === "plr"
+      ? css`
+          right: ${$isEternamax ? "1vw" : $isDynamax ? "calc(8.5vw - min(30vw, 120px))" : "8.5vw"};
+          top: ${$isEternamax ? "-17vh" : $isDynamax ? "calc(-3vh - min(60vw, 240px))" : "-3vh"};
+        `
+      : css`
+          left: ${$isEternamax ? "3vw" : $isDynamax ? "calc(8.5vw - min(30vw, 120px))" : "8.5vw"};
+          bottom: ${$isEternamax ? "10vh" : "-2vh"};
+        `}
+`;
+
+const NanoEnhancerSparkle = styled.span`
+  position: absolute;
+  font-size: 15px;
+  line-height: 1;
+  color: #dbeafe;
+  text-shadow: 0 0 5px #ffffff, 0 0 10px #38bdf8, 0 0 18px #2563eb;
+  animation: ${twinkle} 1.35s infinite ease-in-out;
+  animation-delay: ${({ $delay }) => $delay || "0s"};
 `;
 
 const TeraCrystalOverlay = styled.div`

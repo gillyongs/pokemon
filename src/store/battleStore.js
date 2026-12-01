@@ -743,6 +743,7 @@ export const useBattleStore = createStore((set, get) => ({
             text: gainTexts[i],
             id: `bs_aug_gain_extra_${appliedAug.id}_${i}`,
             logText: gainTexts[i],
+            triggerPokemon: target,
             augmentData: i === 1 ? augmentData : undefined,
           })
         );
@@ -755,6 +756,7 @@ export const useBattleStore = createStore((set, get) => ({
         text: gainText,
         id: "bs_titan_second",
         logText: gainLogText,
+        triggerPokemon: target,
         augmentData: headAugmentData,
       };
       queueObject.insertAfterHead([secondItem, ...followUpItems]);
@@ -765,6 +767,7 @@ export const useBattleStore = createStore((set, get) => ({
           battle: headBattle,
           text: gainText,
           logText: gainLogText,
+          triggerPokemon: target,
           augmentData: headAugmentData,
           isAugment: false,
           isKnockoutAugment: false,
@@ -790,6 +793,7 @@ export const useBattleStore = createStore((set, get) => ({
           text: gainText,
           id: "bs_aug_gain",
           logText: gainLogText,
+          triggerPokemon: target,
           augmentData: headAugmentData,
         }),
         curBattle,
@@ -800,6 +804,7 @@ export const useBattleStore = createStore((set, get) => ({
     } else {
       queueObject.enqueue(headBattle, gainText, "bs_aug_gain", {
         logText: gainLogText,
+        triggerPokemon: target,
         augmentData: headAugmentData,
       });
       followUpItems.forEach(({ battle, text, id, ...option }) => queueObject.enqueue(battle, text, id, option));

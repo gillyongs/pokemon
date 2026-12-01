@@ -3273,6 +3273,22 @@ export const AUGMENT_LIST = [
     },
   },
   {
+    id: "nanoEnhancer",
+    name: "나노강화제",
+    desc: "해당 포켓몬의 체력을 250 회복하고\n8턴 동안 입히는 피해량이 50% 증가,\n받는 피해량이 50% 감소합니다.",
+    screenText: function (pokemon) {
+      return `[증강 나노강화제] ${pokemon?.names?.("는") || `${pokemon?.name || "포켓몬"}은`} 나노강화 효과를 받았다!`;
+    },
+    cost: "-",
+    weight: 100,
+    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle) && !(pokemon.tempStatus?.nanoEnhancerTurns > 0),
+    onApply: function (pokemon, battle) {
+      if (!pokemon || !battle || pokemon.faint || pokemon.hp <= 0) return;
+      pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 250);
+      pokemon.tempStatus.nanoEnhancerTurns = 8;
+    },
+  },
+  {
     id: "fullRestore",
     name: "회복약",
     desc: "해당 포켓몬의 HP를 모두 회복하고 모든 상태이상을 치료합니다.",

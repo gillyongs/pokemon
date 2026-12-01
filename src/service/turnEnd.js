@@ -171,6 +171,18 @@ export const turnEnd = (battle, enqueue) => {
     }
   });
 
+  [battle[fastUser], battle[slowUser]].forEach((p) => {
+    if (p.tempStatus?.nanoEnhancerTurns > 0) {
+      p.tempStatus.nanoEnhancerTurns -= 1;
+      if (p.tempStatus.nanoEnhancerTurns === 0) {
+        p.tempStatus.nanoEnhancerTurns = null;
+        if (!p.faint) {
+          enqueue(battle, `[증강] 나노강화제의 효과가 끝났다!`, "nano_enhancer_end", { triggerPokemon: p });
+        }
+      }
+    }
+  });
+
   let tempPlayer = battle.player.turn;
   let tempNpc = battle.npc.turn;
 
