@@ -2816,6 +2816,14 @@ export const AUGMENT_LIST = [
     },
   },
   {
+    id: "letsPlayProperly",
+    name: "제대로 놀아보자!",
+    desc: "매 턴 모든 아군 포켓몬의 HP를 20 회복시킵니다.\nHP가 최대일 경우 스피드가 25% 증가합니다.",
+    cost: 11,
+    weight: 100,
+    // turnEnd.js, getStat.js에 구현
+  },
+  {
     id: "harmfulBird",
     name: "저 새는 해로운 새다",
     desc: "특성 질풍날개의 HP 조건이 삭제됩니다.",

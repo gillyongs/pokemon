@@ -38,6 +38,10 @@ export const turnEnd = (battle, enqueue) => {
   battle[fastUser].leftOver(battle, enqueue);
   battle[slowUser].leftOver(battle, enqueue);
 
+  // [증강] 제대로 놀아보자! (매 턴 모든 아군 HP 20 회복)
+  applyLetsPlayProperly(battle, enqueue, fastUser);
+  applyLetsPlayProperly(battle, enqueue, slowUser);
+
   // [증강] 워모그의 갑옷 (매 턴 최대 HP의 3% 회복, 데미지를 입지 않은 경우 2배)
   applyWarmogsArmor(battle, enqueue, fastUser);
   applyWarmogsArmor(battle, enqueue, slowUser);
@@ -563,5 +567,26 @@ function applyToxicZone(battle, enqueue, user) {
     p.getDamage(battle, enqueue, damage, `[시너지 만독신군] ${p.names("는")} 맹독지대에 의해 데미지를 입었다!`);
   } else {
     applyAilment("맹독", battle, user, enqueue, `[시너지 만독신군] ${p.names("는")} 맹독에 걸렸다!`);
+  }
+}
+
+function applyLetsPlayProperly(battle, enqueue, user) {
+  const side = user === "npc" ? "npc" : "player";
+  const team = [battle?.[side], battle?.[`${side}Bench1`], battle?.[`${side}Bench2`]].filter(Boolean);
+  const holder = team.find((p) => !p.faint && p.hp > 0 && p.hasAugment?.("letsPlayProperly"));
+  if (!holder) return;
+
+  let healedAny = false;
+  team.forEach((ally) => {
+    if (!ally || ally.faint || ally.hp <= 0 || ally.hp >= ally.maxHp) return;
+    const beforeHp = ally.hp;
+    ally.recoverNoText(battle, 20, enqueue);
+    if (ally.hp > beforeHp) {
+      healedAny = true;
+    }
+  });
+
+  if (healedAny) {
+    enqueue(battle, `[증강 제대로 놀아보자!] ${holder.names("는")} 아군을 회복시켰다!`, "aug_lets_play_properly_heal", { triggerPokemon: holder });
   }
 }

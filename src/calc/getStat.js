@@ -413,6 +413,18 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     }
   }
 
+  // 제대로 놀아보자!: 생존한 아군이 보유 중이고 현재 포켓몬 HP가 최대일 경우 스피드 25% 증가
+  if (statKey === "speed" && !pokemon?.faint && pokemon?.hp > 0 && pokemon?.hp >= pokemon?.maxHp) {
+    const team = battle
+      ? (pokemon?.team === "npc" ? [battle.npc, battle.npcBench1, battle.npcBench2] : [battle.player, battle.playerBench1, battle.playerBench2]).filter(Boolean)
+      : [pokemon];
+    const hasAliveHolder = team.some((ally) => !ally.faint && ally.hp > 0 && ally.hasAugment?.("letsPlayProperly"));
+    if (hasAliveHolder) {
+      val = Math.round(val * 1.25);
+      logText += " * 1.25 (제대로 놀아보자!)";
+    }
+  }
+
   logText += ` = ${val}`;
   if (pokemon?.log?.getStat) {
     pokemon.log.getStat[statKey] = logText;
