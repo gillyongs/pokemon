@@ -267,6 +267,7 @@ export const ONCE_UPGRADE_SKILL_MAP = {
   chaosThunderSword: "카오스번개검",
   mancheonhwau: "만천화우",
   gworenda: "궈렌다",
+  justiceRainsFromAbove: "포화",
 };
 
 export const isOnceUpgradeAugment = (augId) => Boolean(augId && ONCE_UPGRADE_SKILL_MAP[augId]);
@@ -2067,6 +2068,7 @@ export const AUGMENT_LIST = [
   createOnceUpgradeAugment({ id: "chaosThunderSword", skillName: "카오스번개검", type: "전기", category: "catk", cost: 3 }),
   createOnceUpgradeAugment({ id: "mancheonhwau", skillName: "만천화우", type: "독", category: "atk", cost: 3 }),
   createOnceUpgradeAugment({ id: "gworenda", name: "궈렌다!!!!!", skillName: "궈렌다", type: "강철", category: "catk", cost: 3 }),
+  createOnceUpgradeAugment({ id: "justiceRainsFromAbove", name: "하늘에서 정의가 빗발친다!", skillName: "포화", type: "불꽃", category: "catk", cost: 3 }),
   {
     id: "smashDown",
     name: "내려찍기",

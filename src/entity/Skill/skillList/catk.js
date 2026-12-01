@@ -132,4 +132,5 @@ export const catkSkills = [
   new Skill("세계를가르는참격", "격투", 250, "-", 1, 0, "catk", "세계 그 자체를 베어 가르는 참격을 날려 상대를 공격한다.", [], { slice: true, once: true }),
   new Skill("카오스번개검", "전기", 250, "-", 1, 0, "catk", "혼돈의 전격을 휘두르는 검기로 상대를 베어 가른다.", [], { slice: true, once: true }),
   new Skill("궈렌다", "강철", 50, "-", 1, 0, "catk", "5회 연속으로 강철의 폭격을 쏟아 상대를 공격한다.", [], { serial: "five", once: true }),
+  new Skill("포화", "불꽃", 250, "-", 1, 0, "catk", "하늘에서 무수한 화염의 미사일을 퍼부어 상대를 공격한다.", [], { once: true }),
 ];

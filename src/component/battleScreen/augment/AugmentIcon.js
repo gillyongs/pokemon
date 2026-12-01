@@ -4,15 +4,7 @@ import { getMaxMoveConfig } from "../../../entity/Skill/DymaxMove";
 import { getZMoveConfig } from "../../../entity/Skill/ZMove";
 import { getItemImageSrc } from "../../../entity/Item";
 
-const SMASH_DOWN_STAGE_IDS = [
-  "smashDown",
-  "hardSmashDown",
-  "superHardSmashDown",
-  "reallySuperHardSmashDown",
-  "fuckingReallySuperHardSmashDown",
-  "megaFuckingReallySuperHardSmashDown",
-  "fullPowerSmashDown",
-];
+const SMASH_DOWN_STAGE_IDS = ["smashDown", "hardSmashDown", "superHardSmashDown", "reallySuperHardSmashDown", "fuckingReallySuperHardSmashDown", "megaFuckingReallySuperHardSmashDown", "fullPowerSmashDown"];
 
 // 포켓몬 배틀 UI 스타일에 맞춘 룬 & 심볼 SVG 아이콘 세트 (틸/청록 & 골드 & 슬레이트 네이비 테마)
 // 전용 증강별 포켓몬 도감번호 매핑
@@ -1221,6 +1213,8 @@ export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, s
         {/* 베이스 배경 원 */}
         {id !== "infinityEdge" && id !== "rabadonsDeathcap" && id !== "voidStaff" && id !== "ludensEcho" && id !== "collector" && id !== "practiceMakesCritical" && id !== "thornmail" && id !== "bladeOfTheRuinedKing" && id !== "sunfireAegis" && id !== "warmogsArmor" && id !== "giantAbsorption" && id !== "mejaisSoulstealer" && id !== "lastWarrior" && id !== "lastSamurai" && id !== "lastManStanding" && id !== "wujuStyle" && id !== "soulMinion" && id !== "sacrificeGod" && id !== "highRiskCurse" && id !== "swordAndShield" && id !== "threeBearsHouse" && id !== "threeBears" && id !== "oneBear" && id !== "twoBears" && id !== "threeBearsBuff" && id !== "axeOfDespair" && id !== "powerOfKing" && id !== "revolution" && id !== "threeThousandYears" && id !== "rush" && id !== "growUp" && id !== "spiritVisage" && id !== "geniusOfTransformation" && id !== "butItRefused" && id !== "arcaneShadeSword" && id !== "greatTuskSoul" && id !== "starforce" && id !== "cleanSlateScroll" && id !== "cube" && id !== "choiceAndFocus" && id !== "zeroSumGame" && id !== "furubeYurayura" && id !== "allInDefense" && id !== "limiterRemoval" && id !== "rudePureLove" && id !== "jinanSangae" && id !== "dragonSlayer" && id !== "dragonKiller" && id !== "dragonHunter" && id !== "dragonDie" && id !== "believeInMyself" && id !== "pokemonQuiz" && id !== "pokemonQuizExpert" && id !== "luckyRecovery" && id !== "rampagingPower" && id !== "armorBreak" && id !== "hyperBody" && id !== "haste" && id !== "sharpEyes" && id !== "mapleWarrior" && id !== "powerStrike" && id !== "dragonRoar" && id !== "berserk" && id !== "ironWall" && id !== "sanctuary" && id !== "symphonyFor100Metronomes" && id !== "nothingHappened" && id !== "airmanGaTaosenai" && id !== "flamingKatana" && id !== "aThousandBlazingSuns" && id !== "sunfireCape" && id !== "superheatedGladius" && id !== "sunBreathing" && id !== "praiseTheSun" && id !== "restAndStrike" && id !== "readyToDie" && id !== "brionac" && id !== "gungnir" && id !== "trishula" && id !== "scout" && id !== "nigerundayo" && id !== "dynamax" && id !== "childrenOfDarkness" && id !== "strongestAttackFirst" && id !== "annoyingDog" && !["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3", "somehowWorkOut"].includes(id) && id !== "temmieArmor" && id !== "easyToDodge" && id !== "easyToBlock" && id !== "easyToSeeThrough" && id !== "justEasy" && id !== "dragonSnivel" && id !== "heavenAndEarth" && id !== "unlimitedVoid" && id !== "hinokamiKagura" && id !== "thunderBagua" && id !== "worldCuttingSlash" && id !== "domainExpansion" && id !== "honoikazuchi" && id !== "chaosThunderSword" && id !== "mancheonhwau" && id !== "gworenda" && id !== "youArePoweredUp" && !SMASH_DOWN_STAGE_IDS.includes(id) && <circle cx="32" cy="32" r="30" fill="url(#bgGlow)" stroke="url(#prismRing)" strokeWidth="1.5" strokeOpacity="0.7" />}
         {id !== "infinityEdge" && id !== "rabadonsDeathcap" && id !== "voidStaff" && id !== "ludensEcho" && id !== "collector" && id !== "practiceMakesCritical" && id !== "thornmail" && id !== "bladeOfTheRuinedKing" && id !== "sunfireAegis" && id !== "warmogsArmor" && id !== "giantAbsorption" && id !== "mejaisSoulstealer" && id !== "lastWarrior" && id !== "lastSamurai" && id !== "lastManStanding" && id !== "wujuStyle" && id !== "soulMinion" && id !== "sacrificeGod" && id !== "highRiskCurse" && id !== "swordAndShield" && id !== "threeBearsHouse" && id !== "threeBears" && id !== "oneBear" && id !== "twoBears" && id !== "threeBearsBuff" && id !== "axeOfDespair" && id !== "powerOfKing" && id !== "revolution" && id !== "threeThousandYears" && id !== "rush" && id !== "growUp" && id !== "spiritVisage" && id !== "geniusOfTransformation" && id !== "butItRefused" && id !== "arcaneShadeSword" && id !== "greatTuskSoul" && id !== "starforce" && id !== "cleanSlateScroll" && id !== "cube" && id !== "choiceAndFocus" && id !== "zeroSumGame" && id !== "furubeYurayura" && id !== "allInDefense" && id !== "limiterRemoval" && id !== "rudePureLove" && id !== "jinanSangae" && id !== "dragonSlayer" && id !== "dragonKiller" && id !== "dragonHunter" && id !== "dragonDie" && id !== "believeInMyself" && id !== "pokemonQuiz" && id !== "pokemonQuizExpert" && id !== "luckyRecovery" && id !== "rampagingPower" && id !== "armorBreak" && id !== "hyperBody" && id !== "haste" && id !== "sharpEyes" && id !== "mapleWarrior" && id !== "powerStrike" && id !== "dragonRoar" && id !== "berserk" && id !== "ironWall" && id !== "sanctuary" && id !== "tigerSlash" && id !== "doubleUpChance" && id !== "symphonyFor100Metronomes" && id !== "nothingHappened" && id !== "airmanGaTaosenai" && id !== "flamingKatana" && id !== "aThousandBlazingSuns" && id !== "sunfireCape" && id !== "superheatedGladius" && id !== "sunBreathing" && id !== "praiseTheSun" && id !== "restAndStrike" && id !== "readyToDie" && id !== "brionac" && id !== "gungnir" && id !== "trishula" && id !== "scout" && id !== "nigerundayo" && id !== "dynamax" && id !== "childrenOfDarkness" && id !== "strongestAttackFirst" && id !== "annoyingDog" && !["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3", "somehowWorkOut"].includes(id) && id !== "temmieArmor" && id !== "easyToDodge" && id !== "easyToBlock" && id !== "easyToSeeThrough" && id !== "justEasy" && id !== "dragonSnivel" && id !== "heavenAndEarth" && id !== "unlimitedVoid" && id !== "hinokamiKagura" && id !== "thunderBagua" && id !== "worldCuttingSlash" && id !== "domainExpansion" && id !== "honoikazuchi" && id !== "chaosThunderSword" && id !== "mancheonhwau" && id !== "gworenda" && id !== "youArePoweredUp" && !SMASH_DOWN_STAGE_IDS.includes(id) && <circle cx="32" cy="32" r="30" fill="url(#bgGlow)" stroke="url(#prismRing)" strokeWidth="1.5" strokeOpacity="0.7" />}
+        {id !== "infinityEdge" && id !== "rabadonsDeathcap" && id !== "voidStaff" && id !== "ludensEcho" && id !== "collector" && id !== "practiceMakesCritical" && id !== "thornmail" && id !== "bladeOfTheRuinedKing" && id !== "sunfireAegis" && id !== "warmogsArmor" && id !== "giantAbsorption" && id !== "mejaisSoulstealer" && id !== "lastWarrior" && id !== "lastSamurai" && id !== "lastManStanding" && id !== "wujuStyle" && id !== "soulMinion" && id !== "sacrificeGod" && id !== "highRiskCurse" && id !== "swordAndShield" && id !== "threeBearsHouse" && id !== "threeBears" && id !== "oneBear" && id !== "twoBears" && id !== "threeBearsBuff" && id !== "axeOfDespair" && id !== "powerOfKing" && id !== "revolution" && id !== "threeThousandYears" && id !== "rush" && id !== "growUp" && id !== "spiritVisage" && id !== "geniusOfTransformation" && id !== "butItRefused" && id !== "arcaneShadeSword" && id !== "greatTuskSoul" && id !== "starforce" && id !== "cleanSlateScroll" && id !== "cube" && id !== "choiceAndFocus" && id !== "zeroSumGame" && id !== "furubeYurayura" && id !== "allInDefense" && id !== "limiterRemoval" && id !== "rudePureLove" && id !== "jinanSangae" && id !== "dragonSlayer" && id !== "dragonKiller" && id !== "dragonHunter" && id !== "dragonDie" && id !== "believeInMyself" && id !== "pokemonQuiz" && id !== "pokemonQuizExpert" && id !== "luckyRecovery" && id !== "rampagingPower" && id !== "armorBreak" && id !== "hyperBody" && id !== "haste" && id !== "sharpEyes" && id !== "mapleWarrior" && id !== "powerStrike" && id !== "dragonRoar" && id !== "berserk" && id !== "ironWall" && id !== "sanctuary" && id !== "symphonyFor100Metronomes" && id !== "nothingHappened" && id !== "airmanGaTaosenai" && id !== "flamingKatana" && id !== "aThousandBlazingSuns" && id !== "sunfireCape" && id !== "superheatedGladius" && id !== "sunBreathing" && id !== "praiseTheSun" && id !== "restAndStrike" && id !== "readyToDie" && id !== "brionac" && id !== "gungnir" && id !== "trishula" && id !== "scout" && id !== "nigerundayo" && id !== "dynamax" && id !== "childrenOfDarkness" && id !== "strongestAttackFirst" && id !== "annoyingDog" && !["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3", "somehowWorkOut"].includes(id) && id !== "temmieArmor" && id !== "easyToDodge" && id !== "easyToBlock" && id !== "easyToSeeThrough" && id !== "justEasy" && id !== "dragonSnivel" && id !== "heavenAndEarth" && id !== "unlimitedVoid" && id !== "hinokamiKagura" && id !== "thunderBagua" && id !== "worldCuttingSlash" && id !== "domainExpansion" && id !== "honoikazuchi" && id !== "chaosThunderSword" && id !== "mancheonhwau" && id !== "gworenda" && id !== "youArePoweredUp" && id !== "justiceRainsFromAbove" && !SMASH_DOWN_STAGE_IDS.includes(id) && <circle cx="32" cy="32" r="30" fill="url(#bgGlow)" stroke="url(#prismRing)" strokeWidth="1.5" strokeOpacity="0.7" />}
+        {id !== "infinityEdge" && id !== "rabadonsDeathcap" && id !== "voidStaff" && id !== "ludensEcho" && id !== "collector" && id !== "practiceMakesCritical" && id !== "thornmail" && id !== "bladeOfTheRuinedKing" && id !== "sunfireAegis" && id !== "warmogsArmor" && id !== "giantAbsorption" && id !== "mejaisSoulstealer" && id !== "lastWarrior" && id !== "lastSamurai" && id !== "lastManStanding" && id !== "wujuStyle" && id !== "soulMinion" && id !== "sacrificeGod" && id !== "highRiskCurse" && id !== "swordAndShield" && id !== "threeBearsHouse" && id !== "threeBears" && id !== "oneBear" && id !== "twoBears" && id !== "threeBearsBuff" && id !== "axeOfDespair" && id !== "powerOfKing" && id !== "revolution" && id !== "threeThousandYears" && id !== "rush" && id !== "growUp" && id !== "spiritVisage" && id !== "geniusOfTransformation" && id !== "butItRefused" && id !== "arcaneShadeSword" && id !== "greatTuskSoul" && id !== "starforce" && id !== "cleanSlateScroll" && id !== "cube" && id !== "choiceAndFocus" && id !== "zeroSumGame" && id !== "furubeYurayura" && id !== "allInDefense" && id !== "limiterRemoval" && id !== "rudePureLove" && id !== "jinanSangae" && id !== "dragonSlayer" && id !== "dragonKiller" && id !== "dragonHunter" && id !== "dragonDie" && id !== "believeInMyself" && id !== "pokemonQuiz" && id !== "pokemonQuizExpert" && id !== "luckyRecovery" && id !== "rampagingPower" && id !== "armorBreak" && id !== "hyperBody" && id !== "haste" && id !== "sharpEyes" && id !== "mapleWarrior" && id !== "powerStrike" && id !== "dragonRoar" && id !== "berserk" && id !== "ironWall" && id !== "sanctuary" && id !== "tigerSlash" && id !== "doubleUpChance" && id !== "symphonyFor100Metronomes" && id !== "nothingHappened" && id !== "airmanGaTaosenai" && id !== "flamingKatana" && id !== "aThousandBlazingSuns" && id !== "sunfireCape" && id !== "superheatedGladius" && id !== "sunBreathing" && id !== "praiseTheSun" && id !== "restAndStrike" && id !== "readyToDie" && id !== "brionac" && id !== "gungnir" && id !== "trishula" && id !== "scout" && id !== "nigerundayo" && id !== "dynamax" && id !== "childrenOfDarkness" && id !== "strongestAttackFirst" && id !== "annoyingDog" && !["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3", "somehowWorkOut"].includes(id) && id !== "temmieArmor" && id !== "easyToDodge" && id !== "easyToBlock" && id !== "easyToSeeThrough" && id !== "justEasy" && id !== "dragonSnivel" && id !== "heavenAndEarth" && id !== "unlimitedVoid" && id !== "hinokamiKagura" && id !== "thunderBagua" && id !== "worldCuttingSlash" && id !== "domainExpansion" && id !== "honoikazuchi" && id !== "chaosThunderSword" && id !== "mancheonhwau" && id !== "gworenda" && id !== "youArePoweredUp" && id !== "justiceRainsFromAbove" && !SMASH_DOWN_STAGE_IDS.includes(id) && <circle cx="32" cy="32" r="30" fill="url(#bgGlow)" stroke="url(#prismRing)" strokeWidth="1.5" strokeOpacity="0.7" />}
         {id === "highRiskCurse" && <circle cx="32" cy="32" r="30" fill="url(#banDarkBg)" stroke="url(#banRedGrad)" strokeWidth="1.6" strokeOpacity="0.9" />}
 
         {/* 최후의 전사 (원본 일러스트 이미지 + 원형 클리핑 & 라임-에메랄드 링 테두리) */}
@@ -5261,22 +5255,23 @@ export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, s
         )}
 
         {/* 먼가 작고 귀여운 녀석 (3종) & 시너지 어떻게든 되어라! */}
-        {["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3", "somehowWorkOut"].includes(id) && (() => {
-          const palette = {
-            smallCuteCreature: { bg: "#fff5f7", ring: "#f9a8d4", inner: "#fbcfe8" },
-            smallCuteCreature2: { bg: "#f0f9ff", ring: "#7dd3fc", inner: "#bae6fd" },
-            smallCuteCreature3: { bg: "#fefce8", ring: "#fde047", inner: "#fef08a" },
-            somehowWorkOut: { bg: "#ffffff", ring: "#38bdf8", inner: "#bae6fd" },
-          }[id];
-          return (
-            <g clipPath="url(#lwClip)">
-              <circle cx="32" cy="32" r="30" fill={palette.bg} />
-              <image href={`/pokemon/img/augment/${id}.png`} xlinkHref={`/pokemon/img/augment/${id}.png`} x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid meet" />
-              <circle cx="32" cy="32" r="29.5" fill="none" stroke={palette.ring} strokeWidth="1.8" />
-              <circle cx="32" cy="32" r="28.2" fill="none" stroke={palette.inner} strokeWidth="0.5" strokeOpacity="0.8" />
-            </g>
-          );
-        })()}
+        {["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3", "somehowWorkOut"].includes(id) &&
+          (() => {
+            const palette = {
+              smallCuteCreature: { bg: "#fff5f7", ring: "#f9a8d4", inner: "#fbcfe8" },
+              smallCuteCreature2: { bg: "#f0f9ff", ring: "#7dd3fc", inner: "#bae6fd" },
+              smallCuteCreature3: { bg: "#fefce8", ring: "#fde047", inner: "#fef08a" },
+              somehowWorkOut: { bg: "#ffffff", ring: "#38bdf8", inner: "#bae6fd" },
+            }[id];
+            return (
+              <g clipPath="url(#lwClip)">
+                <circle cx="32" cy="32" r="30" fill={palette.bg} />
+                <image href={`/pokemon/img/augment/${id}.png`} xlinkHref={`/pokemon/img/augment/${id}.png`} x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid meet" />
+                <circle cx="32" cy="32" r="29.5" fill="none" stroke={palette.ring} strokeWidth="1.8" />
+                <circle cx="32" cy="32" r="28.2" fill="none" stroke={palette.inner} strokeWidth="0.5" strokeOpacity="0.8" />
+              </g>
+            );
+          })()}
 
         {/* 테미 갑빠옷!!! */}
         {id === "temmieArmor" && (
@@ -5448,19 +5443,30 @@ export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, s
           </g>
         )}
 
+        {/* 하늘에서 정의가 빗발친다! */}
+        {id === "justiceRainsFromAbove" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#1b1426" />
+            <image href="/pokemon/img/augment/justiceRainsFromAbove.png" xlinkHref="/pokemon/img/augment/justiceRainsFromAbove.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#f87171" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fecaca" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
         {/* 내려찍기 7단계 체인 */}
-        {SMASH_DOWN_STAGE_IDS.includes(id) && (() => {
-          const stage = Math.max(0, Math.min(SMASH_DOWN_STAGE_IDS.length - 1, Number(pokemon?.smashDownStage || 0)));
-          const smashImgId = id === "smashDown" ? SMASH_DOWN_STAGE_IDS[stage] : id;
-          return (
-            <g clipPath="url(#lwClip)">
-              <circle cx="32" cy="32" r="30" fill="#172436" />
-              <image href={`/pokemon/img/augment/${smashImgId}.png`} xlinkHref={`/pokemon/img/augment/${smashImgId}.png`} x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-              <circle cx="32" cy="32" r="29.5" fill="none" stroke="#fb923c" strokeWidth="1.8" />
-              <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fed7aa" strokeWidth="0.5" strokeOpacity="0.65" />
-            </g>
-          );
-        })()}
+        {SMASH_DOWN_STAGE_IDS.includes(id) &&
+          (() => {
+            const stage = Math.max(0, Math.min(SMASH_DOWN_STAGE_IDS.length - 1, Number(pokemon?.smashDownStage || 0)));
+            const smashImgId = id === "smashDown" ? SMASH_DOWN_STAGE_IDS[stage] : id;
+            return (
+              <g clipPath="url(#lwClip)">
+                <circle cx="32" cy="32" r="30" fill="#172436" />
+                <image href={`/pokemon/img/augment/${smashImgId}.png`} xlinkHref={`/pokemon/img/augment/${smashImgId}.png`} x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
+                <circle cx="32" cy="32" r="29.5" fill="none" stroke="#fb923c" strokeWidth="1.8" />
+                <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fed7aa" strokeWidth="0.5" strokeOpacity="0.65" />
+              </g>
+            );
+          })()}
       </svg>
     </IconFrame>
   );

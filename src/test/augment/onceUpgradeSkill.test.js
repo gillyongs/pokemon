@@ -15,6 +15,7 @@ test("once-upgrade augments (tigerSlash, dragonSnivel) share common builder and 
   expect(isOnceUpgradeAugment("chaosThunderSword")).toBe(true);
   expect(isOnceUpgradeAugment("mancheonhwau")).toBe(true);
   expect(isOnceUpgradeAugment("gworenda")).toBe(true);
+  expect(isOnceUpgradeAugment("justiceRainsFromAbove")).toBe(true);
   expect(getOnceUpgradeSkillName("dragonSnivel")).toBe("용의 콧물");
   expect(getOnceUpgradeSkillName("heavenAndEarth")).toBe("천상천하유아독존");
   expect(getOnceUpgradeSkillName("unlimitedVoid")).toBe("무량공처");
@@ -26,6 +27,7 @@ test("once-upgrade augments (tigerSlash, dragonSnivel) share common builder and 
   expect(getOnceUpgradeSkillName("chaosThunderSword")).toBe("카오스번개검");
   expect(getOnceUpgradeSkillName("mancheonhwau")).toBe("만천화우");
   expect(getOnceUpgradeSkillName("gworenda")).toBe("궈렌다");
+  expect(getOnceUpgradeSkillName("justiceRainsFromAbove")).toBe("포화");
 
   const battle = createBattle(["갸라도스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"]);
   const p = battle.player;
@@ -134,4 +136,17 @@ test("once-upgrade augments (tigerSlash, dragonSnivel) share common builder and 
   skillUse(b2, (_bt, text) => logs.push(text));
   expect(defender.faint ? logs.length : logs.filter((t) => /^\([1-5]타\)/.test(t)).length).toBe(5);
   expect(attacker.skill[1].name).toBe(origSlot1);
+
+  const justice = AUGMENT_LIST.find((a) => a.id === "justiceRainsFromAbove");
+  expect(justice).toBeDefined();
+  expect(justice.name).toBe("하늘에서 정의가 빗발친다!");
+  expect(justice.isEligible(p)).toBe(false);
+  expect(justice.isEligible(specialPoke)).toBe(true);
+  expect(justice.weight({ type1: "불꽃", type2: null })).toBe(120);
+  specialPoke.applyAugment(justice, battle, { replaceSlot: 3 });
+  expect(specialPoke.skill[3].name).toBe("포화");
+  expect(specialPoke.skill[3].type).toBe("불꽃");
+  expect(specialPoke.skill[3].stype).toBe("catk");
+  expect(specialPoke.skill[3].power).toBe(250);
+  expect(specialPoke.skill[3].feature.once).toBe(true);
 });
