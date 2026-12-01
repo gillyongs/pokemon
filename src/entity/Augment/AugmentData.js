@@ -256,7 +256,7 @@ export const rollRevolutionResult = (probability, roll = Math.random()) => (roll
 // 1회용 강화 기술 증강 목록 (초절맹호살격난참, 용의 콧물 등)
 export const ONCE_UPGRADE_SKILL_MAP = {
   tigerSlash: "초절맹호살격난참",
-  dragonSnivel: "용의 콧물",
+  dragonSnivel: "용의콧물",
   heavenAndEarth: "천상천하유아독존",
   unlimitedVoid: "무량공처",
   hinokamiKagura: "히노카미카구라",
@@ -2091,7 +2091,7 @@ export const AUGMENT_LIST = [
     },
   },
   createOnceUpgradeAugment({ id: "tigerSlash", skillName: "초절맹호살격난참", type: "격투", category: "atk", cost: 3 }),
-  createOnceUpgradeAugment({ id: "dragonSnivel", skillName: "용의 콧물", type: "드래곤", category: "catk", cost: 3 }),
+  createOnceUpgradeAugment({ id: "dragonSnivel", skillName: "용의콧물", type: "드래곤", category: "catk", cost: 3 }),
   createOnceUpgradeAugment({ id: "heavenAndEarth", skillName: "천상천하유아독존", type: "비행", category: "catk", cost: 3 }),
   createOnceUpgradeAugment({ id: "unlimitedVoid", skillName: "무량공처", type: "에스퍼", category: "catk", cost: 3 }),
   createOnceUpgradeAugment({ id: "hinokamiKagura", skillName: "히노카미카구라", type: "불꽃", category: "atk", cost: 3 }),

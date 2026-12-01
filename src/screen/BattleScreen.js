@@ -25,6 +25,7 @@ import BottomSectionInfo from "../component/battleScreen/bottom/info/Bottom-Info
 import { useLocation, useNavigate } from "react-router-dom";
 import { makeNpcChoice } from "../npc/npc";
 import { useBattleStore } from "../store/battleStore";
+import { trackRunRound } from "../config/analytics";
 import { createBattleSave } from "../util/battleSave";
 
 const Battle = () => {
@@ -87,7 +88,29 @@ const Battle = () => {
       gameOption,
       queueObject,
     });
+    const curRound = Number(location.state?.round || defaultOption.round || 1);
+    trackRunRound({
+      round: curRound,
+      difficulty: location.state?.difficulty || gameOption.difficulty,
+      mayhemMode: location.state?.mayhemMode ?? gameOption.mayhemMode,
+      teamOption: location.state?.teamOption || gameOption.teamOption,
+      result: "playing",
+      isNewRun: curRound === 1,
+    });
   }, [location.state]);
+
+  useEffect(() => {
+    if (!gameResult) return;
+    const curRound = Number(location.state?.round || defaultOption.round || 1);
+    trackRunRound({
+      round: curRound,
+      difficulty: location.state?.difficulty || gameOption.difficulty,
+      mayhemMode: location.state?.mayhemMode ?? battle?.mayhemMode ?? gameOption.mayhemMode,
+      teamOption: location.state?.teamOption || gameOption.teamOption,
+      result: gameResult,
+      isNewRun: false,
+    });
+  }, [gameResult]);
 
   useEffect(() => {
     useBattleStore.getState().syncFromQueueHead(queueObject);
