@@ -5089,8 +5089,8 @@ export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, s
           </g>
         )}
 
-        {/* 특성의 역전 (Ability Inversion: 볼드 강조 스왑 화살표 & 메가 스파크 코어) */}
-        {id === "abilityInversion" && (
+        {/* 특성의 역전 / 기술 바꾸기 (Ability Inversion: 볼드 강조 스왑 화살표 & 메가 스파크 코어) */}
+        {(id === "abilityInversion" || id === "changeSkill") && (
           <g>
             {/* 백그라운드 원 & 듀얼 링 */}
             <circle cx="32" cy="32" r="29.5" fill="url(#inversionBgGrad)" stroke="url(#inversionRingGrad)" strokeWidth="1.8" />

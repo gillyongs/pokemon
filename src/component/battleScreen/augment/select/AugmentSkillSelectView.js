@@ -10,7 +10,7 @@ import { getOnceUpgradeSkillName } from "../../../../entity/Augment/AugmentData"
 import skillList from "../../../../entity/Skill/skillList";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, CloseButton, ButtonGroup, ActionButton } from "./selectStyles";
 
-const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selectedType, isPeekMode, setIsPeekMode, onSelect, onBack }) => {
+const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selectedType, selectedChangeSkillName, isPeekMode, setIsPeekMode, onSelect, onBack }) => {
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [previewSkill, setPreviewSkill] = useState(null);
   const maxMoveConfig = getMaxMoveConfig(skillSelectAug);
@@ -24,6 +24,9 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
     }
     if (skillSelectAug?.id === "terastal") {
       return `${selectedType} 타입 테라버스트를 획득할 수 있습니다.`;
+    }
+    if (skillSelectAug?.id === "changeSkill") {
+      return selectedChangeSkillName ? `${selectedChangeSkillName}과(와) 교체할 기술을 선택하세요.` : "교체할 기술을 선택하세요.";
     }
     return "";
   };
@@ -71,6 +74,9 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
     if (skillSelectAug?.id === "danceOfGarchomp") {
       return skillList.search("용의춤");
     }
+    if (skillSelectAug?.id === "changeSkill" && selectedChangeSkillName) {
+      return skillList.search(selectedChangeSkillName);
+    }
     return null;
   };
 
@@ -89,6 +95,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
       targetPokemon: activePokemon,
       selectedType: selectedType || "노말",
       replacedSkillName: prevSkill?.name || "기존 기술",
+      ...(skillSelectAug?.id === "changeSkill" ? { selectedSkillName: selectedChangeSkillName } : {}),
     });
     setSelectedSlot(null);
   };

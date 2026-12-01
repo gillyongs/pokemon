@@ -4,7 +4,7 @@ import { getAugmentedStat, getHighestStatInfo, STAT_LABELS } from "../../calc/ge
 import { getMultiplier } from "../../calc/rankStat";
 import sampleList from "../Pokemon/pokemonSampleList";
 import { generatePokemonInstance } from "../Pokemon/PokemonInstance";
-import skillList from "../Skill/skillList";
+import skillList, { allSkills } from "../Skill/skillList";
 import { Skill, isAttackSkill } from "../Skill/Skill";
 import { createMaxMoveAugments, applyDynamax, isDynamaxAble } from "../Skill/DymaxMove";
 import { createZMoveAugments } from "../Skill/ZMove";
@@ -394,6 +394,20 @@ const createSmashDownUpgradeAugment = ({ id, name, stage }) => ({
     applySmashDownPower(pokemon, nextStage);
   },
 });
+
+const EXCLUDED_CHANGE_SKILL_NAMES = new Set(["발버둥", "임시스킬", "내려찍기", "생츄어리"]);
+
+export const getChangeSkillCandidates = () =>
+  allSkills.filter(
+    (skill) =>
+      skill &&
+      skill.name &&
+      !skill.name.endsWith("+") &&
+      !EXCLUDED_CHANGE_SKILL_NAMES.has(skill.name) &&
+      !skill.feature?.once &&
+      !skill.feature?.isMaxMove &&
+      !skill.feature?.isZMove
+  );
 
 export const AUGMENT_LIST = [
   // 단순 구현 ==========================================================
@@ -2687,6 +2701,55 @@ export const AUGMENT_LIST = [
       pokemon.skill[slot] = knockOffSkill;
       if (pokemon.pp) {
         pokemon.pp[slot] = knockOffSkill.pp;
+      }
+    },
+  },
+  {
+    id: "changeSkill",
+    name: "기술 바꾸기",
+    desc: "원하는 기술을 하나 선택하여 교체합니다.",
+    screenText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const newSkillName = options?.selectedSkillName || this?.selectedSkillName || "새 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`[증강] ${names} ${prevSkillName}#{을} ${newSkillName}#{와} 교체했다!`);
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const newSkillName = options?.selectedSkillName || this?.selectedSkillName || "새 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`${names} ${prevSkillName}#{을} ${newSkillName}#{와} 교체했다!`);
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName;
+      const newSkillName = options?.selectedSkillName || this?.selectedSkillName;
+      if (prevSkillName && newSkillName) {
+        return josa(`${prevSkillName}#{을} ${newSkillName}#{와} 교체했습니다.`);
+      }
+      return this.desc;
+    },
+    cost: 3,
+    weight: 100,
+    isEligible: (pokemon) => [1, 2, 3, 4].some((slot) => Boolean(pokemon?.skill?.[slot])),
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon?.skill) return;
+      const slot = Number(options?.replaceSlot) || 1;
+      const prevSkill = pokemon.skill[slot];
+      const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
+      const selectedSkillName = options?.selectedSkillName;
+      if (!selectedSkillName) return;
+
+      this.replacedSlot = slot;
+      this.replacedSkillName = prevSkillName;
+      this.selectedSkillName = selectedSkillName;
+
+      const baseSkill = skillList.search(selectedSkillName);
+      pokemon.skill[slot] = {
+        ...baseSkill,
+        skillNumber: slot,
+      };
+      if (pokemon.pp) {
+        pokemon.pp[slot] = baseSkill.pp;
       }
     },
   },

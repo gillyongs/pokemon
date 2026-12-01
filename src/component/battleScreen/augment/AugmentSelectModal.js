@@ -24,6 +24,7 @@ import AugmentNinjaAppearedView from "./select/AugmentNinjaAppearedView";
 import AugmentSoulDiceView from "./select/AugmentSoulDiceView";
 import AugmentRouletteView from "./select/AugmentRouletteView";
 import AugmentSkillSelectView from "./select/AugmentSkillSelectView";
+import AugmentAllSkillModal from "./select/AugmentAllSkillModal";
 import AugmentSwitchSelectView from "./select/AugmentSwitchSelectView";
 import AugmentAllySelectView from "./select/AugmentAllySelectView";
 import AugmentTypeSelectView from "./select/AugmentTypeSelectView";
@@ -72,6 +73,8 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
   const [allySelectAug, setAllySelectAug] = useState(null);
   const [typeSelectAug, setTypeSelectAug] = useState(null);
   const [selectedType, setSelectedType] = useState(null);
+  const [allSkillSelectAug, setAllSkillSelectAug] = useState(null);
+  const [selectedChangeSkillName, setSelectedChangeSkillName] = useState(null);
   const [selectedAugment, setSelectedAugment] = useState(null);
   const [swordEnhanceAug, setSwordEnhanceAug] = useState(null);
   const [arcaneShadeSwordAug, setArcaneShadeSwordAug] = useState(null);
@@ -247,6 +250,8 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
     setSearchTerm((prev) => (isTestMode ? prev || getInitialSearchWord(true) : ""));
     setTypeSelectAug(null);
     setSelectedType(null);
+    setAllSkillSelectAug(null);
+    setSelectedChangeSkillName(null);
     setSkillSelectAug(null);
     setSwitchSelectAug(null);
     setAllySelectAug(null);
@@ -284,6 +289,10 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       return;
     }
 
+    if (targetAug.id === "changeSkill" && activePokemon?.skill) {
+      setAllSkillSelectAug(targetAug);
+      return;
+    }
     if ((targetAug.id === "danceOfGarchomp" || targetAug.id === "nameIsSalamence" || targetAug.id === "giveMeKnockOff" || targetAug.id === "choiceAndFocus" || targetAug.id === "sanctuary" || targetAug.id === "smashDown" || isOnceUpgradeAugment(targetAug.id) || isMaxMoveAugment(targetAug.id) || isZMoveAugment(targetAug.id)) && activePokemon?.skill) {
       setSkillSelectAug(targetAug);
       return;
@@ -552,25 +561,33 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 activePokemon={activePokemon}
                 battle={battle}
                 selectedType={selectedType}
+                selectedChangeSkillName={selectedChangeSkillName}
                 isPeekMode={isPeekMode}
                 setIsPeekMode={setIsPeekMode}
                 onSelect={(aug, opts) => {
                   onSelect(aug, opts);
                   setSkillSelectAug(null);
-    setSwitchSelectAug(null);
-    setAllySelectAug(null);
+                  setSwitchSelectAug(null);
+                  setAllySelectAug(null);
                   setSelectedType(null);
+                  setAllSkillSelectAug(null);
+                  setSelectedChangeSkillName(null);
                 }}
                 onBack={() => {
                   if (skillSelectAug?.id === "hiddenPower" || skillSelectAug?.id === "terastal") {
                     setTypeSelectAug(skillSelectAug);
                     setSkillSelectAug(null);
-    setSwitchSelectAug(null);
-    setAllySelectAug(null);
+                    setSwitchSelectAug(null);
+                    setAllySelectAug(null);
+                  } else if (skillSelectAug?.id === "changeSkill") {
+                    setAllSkillSelectAug(skillSelectAug);
+                    setSkillSelectAug(null);
+                    setSwitchSelectAug(null);
+                    setAllySelectAug(null);
                   } else {
                     setSkillSelectAug(null);
-    setSwitchSelectAug(null);
-    setAllySelectAug(null);
+                    setSwitchSelectAug(null);
+                    setAllySelectAug(null);
                   }
                 }}
               />
@@ -867,6 +884,21 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       {synergyPreviewInfo && <AugmentSynergyPreviewModal synergy={synergyPreviewInfo.synergy} activeAugmentId={synergyPreviewInfo.augmentId} activePokemon={activePokemon} battle={battle} team={resolvedTeam} onClose={() => setSynergyPreviewInfo(null)} />}
       {grantPreviewInfo && <AugmentGrantPreviewModal augmentId={grantPreviewInfo.augmentId} grantInfo={grantPreviewInfo.grant} pokemon={activePokemon} battle={battle} onClose={() => setGrantPreviewInfo(null)} />}
       {noUnfairMissPreviewOpen && <AugmentNoUnfairMissPreviewModal pokemon={activePokemon} battle={battle} onClose={() => setNoUnfairMissPreviewOpen(false)} />}
+      {allSkillSelectAug && (
+        <AugmentAllSkillModal
+          activePokemon={activePokemon}
+          initialSelectedSkillName={selectedChangeSkillName}
+          onConfirm={(skillName) => {
+            setSelectedChangeSkillName(skillName);
+            setSkillSelectAug(allSkillSelectAug);
+            setAllSkillSelectAug(null);
+          }}
+          onClose={() => {
+            setAllSkillSelectAug(null);
+            setSelectedChangeSkillName(null);
+          }}
+        />
+      )}
     </>
   );
 };
