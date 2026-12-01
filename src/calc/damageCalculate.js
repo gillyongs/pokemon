@@ -553,6 +553,11 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 1.2 (요정의깃털)";
   }
 
+  if (skill.type === "노말" && attackPokemon.item === "노말주얼") {
+    damage *= 1.3;
+    attackPokemon.log.damage1 += " * 1.3 (노말주얼)";
+  }
+
   if (attackPokemon.item === "마음의물방울" && (skill.type === "에스퍼" || skill.type === "드래곤") && !attackPokemon.hasAugment?.("soulDew") && (attackPokemon.name.includes("라티오스") || attackPokemon.name.includes("라티아스"))) {
     damage *= 1.2;
     attackPokemon.log.damage1 += " * 1.2 (마음의물방울)";

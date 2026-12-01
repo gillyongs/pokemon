@@ -30,6 +30,7 @@ export const skillUse = (bt, enqueue) => {
 
   let effectsApplied = false;
   let skillAttempted = false;
+  let normalGemUsed = false;
 
   try {
     if (beforeSkillCheck(bt, enqueue) === false) {
@@ -113,6 +114,11 @@ export const skillUse = (bt, enqueue) => {
       return;
     }
     //=================================================================================================================
+
+    if ((skillType === "atk" || skillType === "catk") && skill.type === "노말" && atk.item === "노말주얼") {
+      normalGemUsed = true;
+      enqueue(bt, `노말주얼은 ${skill.name}의 위력을 강하게 했다!`, "use_normal_gem");
+    }
 
     if (skillType === "atk" || skillType === "catk") {
       //공격기 (물리 or 특수)
@@ -242,6 +248,10 @@ export const skillUse = (bt, enqueue) => {
     // 기술 사용 성공: 연속 사용 횟수 증가 (도구 소지 여부와 관계없이 누적)
     atk.recordConsecutiveSkill?.(skill.name);
   } finally {
+    if (normalGemUsed && atk.item === "노말주얼") {
+      atk.consumeItem();
+    }
+
     // 기술이 실제로 발동 시전된 뒤(방어/무효/빗나감으로 조기 종료한 경우)에만 1회 실행
     // (정상 명중 시에는 applySkillEffects 내부에서 순서대로 이미 실행됨)
     if (atk.turn.skillLaunched && !effectsApplied && !atk.faint) {

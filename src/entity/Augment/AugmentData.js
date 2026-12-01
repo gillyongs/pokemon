@@ -592,7 +592,7 @@ export const AUGMENT_LIST = [
     id: "giantSoldierOfStone",
     name: "암석거인",
     desc: "모든 아군 바위, 땅타입 포켓몬의 방어와 특수방어가 200 증가합니다.",
-    cost: 5,
+    cost: 13,
     weight: (pokemon, battle) => getTypeDefenseAugmentWeight(pokemon, battle, ["바위", "땅"]),
     isEligible: (pokemon, battle, team) => {
       return !pokemon?.hasAugmentOnTeam?.("giantSoldierOfStone", team || battle);
@@ -610,7 +610,7 @@ export const AUGMENT_LIST = [
     id: "waterOmotics",
     name: "물의 조종자",
     desc: "모든 아군 물, 얼음타입 포켓몬의 방어와 특수방어가 200 증가합니다.",
-    cost: 5,
+    cost: 12,
     weight: (pokemon, battle) => getTypeDefenseAugmentWeight(pokemon, battle, ["물", "얼음"]),
     isEligible: (pokemon, battle, team) => {
       return !pokemon?.hasAugmentOnTeam?.("waterOmotics", team || battle);
@@ -628,7 +628,7 @@ export const AUGMENT_LIST = [
     id: "holyElfBlessing",
     name: "홀리엘프의 축복",
     desc: "해당 포켓몬의 방어와 특수방어가 200 증가합니다.",
-    cost: 3,
+    cost: 8,
     weight: 100,
     isEligible: (pokemon, battle, team) => {
       return !pokemon?.hasAugmentOnTeam?.("holyElfBlessing", team || battle);
@@ -2738,7 +2738,7 @@ export const AUGMENT_LIST = [
   {
     id: "hyperBody",
     name: "하이퍼 바디",
-    desc: "배틀이 사작할 때 파티 전원의 최대 HP가 60% 증가하는 버프를 겁니다.\n(현재 체력은 유지됩니다.)",
+    desc: "배틀이 시작할 때 파티 전원의 최대 HP가 60% 증가하는 버프를 겁니다.\n(현재 체력은 유지됩니다.)",
     cost: 3,
     weight: 100,
     isEligible: (pokemon, battle, team) => {

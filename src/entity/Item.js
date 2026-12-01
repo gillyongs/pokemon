@@ -27,6 +27,7 @@ export const itemText = {
   진화의휘석: "최종 진화형이 아닌 포켓몬에게 지니게 하면 방어와 특수방어가 1.5배 상승한다.",
   생명의구슬: "공격할 때마다 HP가 10%씩 깎이지만 기술의 위력이 1.3배 올라간다.",
   메트로놈: "지니게 하면 똑같은 기술을 연속으로 사용했을 때 위력이 20%씩 최대 2배 올라간다. 그만두면 위력이 되돌아간다.",
+  노말주얼: "노말타입 기술의 위력이 1.3배 올라간다. 한번 사용하면 사라진다.",
 
   검은안경: "악 타입 기술의 위력이 1.2배 올라간다.",
   신비의물방울: "물타입 기술의 위력이 1.2배 올라간다.",
@@ -194,6 +195,9 @@ export const getItemImageSrc = (itemName) => {
   }
   if (isZCrystalItem(itemName)) {
     return `/pokemon/img/item/z/${itemName}.webp`;
+  }
+  if (itemName.endsWith("주얼")) {
+    return `/pokemon/img/item/gem/${itemName}.webp`;
   }
   return `/pokemon/img/item/${itemName}.webp`;
 };
