@@ -11,7 +11,7 @@ describe("muhyeongjidok augment", () => {
     const aug = AUGMENT_LIST.find((a) => a.id === "muhyeongjidok");
     expect(aug).toBeDefined();
     expect(aug.name).toBe("무형지독");
-    expect(aug.cost).toBe(1);
+    expect(aug.cost).toBe(3);
     expect(aug.desc).toContain("85% 확률로 상대를 독");
     expect(aug.desc).toContain("15% 확률로 자신이 중독");
   });

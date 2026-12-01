@@ -91,6 +91,10 @@ export const turnEnd = (battle, enqueue) => {
   applyAThousandBlazingSuns(battle, enqueue, fastUser);
   applyAThousandBlazingSuns(battle, enqueue, slowUser);
 
+  // [시너지] 만독신군 - 맹독지대 (이미 맹독 상태면 중첩 데미지, 아니면 맹독 부여)
+  applyToxicZone(battle, enqueue, fastUser);
+  applyToxicZone(battle, enqueue, slowUser);
+
   // 날씨 데미지 (모래바람)
   // 모래바람이 종료되는 턴엔 데미지를 입지 않는다.
   battle.field.weather.handleWeatherDamageTurnEnd(battle, enqueue, fastUser);
@@ -544,5 +548,20 @@ function flameOrb(battle, enqueue, user) {
 
   if (p.item === "화염구슬") {
     applyAilment("화상", battle, p.team, enqueue, `[아이템 화염구슬] ${p.names("는")} 화염구슬로 화상을 입었다!`, p);
+  }
+}
+
+function applyToxicZone(battle, enqueue, user) {
+  const p = battle[user];
+  if (!p || p.faint || p.hp <= 0) return;
+
+  const zoneCount = Number(battle.field?.[user]?.toxicZone) || 0;
+  if (zoneCount <= 0) return;
+
+  if (p.ailment?.mpoison) {
+    const damage = Math.max(1, Math.floor((p.maxHp * zoneCount) / 16));
+    p.getDamage(battle, enqueue, damage, `[시너지 만독신군] ${p.names("는")} 맹독지대에 의해 데미지를 입었다!`);
+  } else {
+    applyAilment("맹독", battle, user, enqueue, `[시너지 만독신군] ${p.names("는")} 맹독에 걸렸다!`);
   }
 }

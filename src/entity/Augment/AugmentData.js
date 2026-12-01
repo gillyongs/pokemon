@@ -540,6 +540,15 @@ export const AUGMENT_LIST = [
     weight: "-",
   },
   {
+    id: "mandoksingun",
+    name: "만독신군",
+    desc: "중독된 적에게 독이나 맹독을 입힐 경우 상대 필드를 맹독지대로 만듭니다.\n맹독지대는 매 턴 상대를 맹독 상태로 만들고 이미 중독된 상대에겐 데미지를 입힙니다.\n누적될수록 데미지가 강해집니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // ailment.js, turnEnd.js, FieldStatusModal.js에 구현
+  },
+  {
     id: "aThousandBlazingSuns",
     name: "타오르는 천 개의 태양",
     desc: "매 턴 필드 위 모든 포켓몬에게 화상을 입힙니다. 화상 상태인 상대에게 입히는 데미지가 2배로 증가합니다.",
@@ -567,7 +576,7 @@ export const AUGMENT_LIST = [
     id: "muhyeongjidok",
     name: "무형지독",
     desc: "공격 시 85% 확률로 상대를 독 상태로 만듭니다. 대신 15% 확률로 자신이 중독됩니다.",
-    cost: 1,
+    cost: 3,
     weight: 100,
     // SkillEffect.js에 구현
   },
@@ -4044,6 +4053,7 @@ export const AUGMENT_SYNERGY_MAP = {
   justEasy: ["easyToDodge", "easyToBlock", "easyToSeeThrough"], // 그냥 쉬움
   somehowWorkOut: ["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3"], // 어떻게든 되어라!
   finalFusion: ["powerBond", "limiterRemoval", "futureFusion", "gworenda"], // 결전융합-파이널 퓨전
+  mandoksingun: ["mancheonhwau", "mandokbulchim", "muhyeongjidok"], // 만독신군: [만천화우, 만독불침, 무형지독]
 };
 
 const SYNERGY_INFO_MAP = {
@@ -4064,6 +4074,12 @@ const SYNERGY_INFO_MAP = {
     theme: "빙결용윤",
     title: "빙결용윤 에크하자르",
     desc: "상대를 중첩하여 얼릴 수 있습니다. 중첩 시 얼음 지속 턴이 길어집니다.",
+  },
+  mandoksingun: {
+    emoji: "☠️",
+    theme: "만독신군",
+    title: "만독신군",
+    desc: "중독된 적에게 독이나 맹독을 입힐 경우 상대 필드를 맹독지대로 만듭니다.\n맹독지대는 매 턴 상대를 맹독 상태로 만들고 이미 중독된 상대에겐 데미지를 입힙니다.\n누적될수록 데미지가 강해집니다.",
   },
   millenniumShield: {
     emoji: "🛡️",

@@ -130,6 +130,20 @@ export const applyAilment = (ailment, battle, get, enqueue, textOption, attacker
     return;
   }
 
+  // [시너지: 만독신군] 이미 독/맹독 상태인 적에게 독/맹독 부여 시 상대 필드를 맹독지대로 만들고 중첩
+  const isPoisonInput = ailment === "독" || ailment === "맹독" || ailment === "poison" || ailment === "mpoison";
+  const inflicter = attacker || (battle?.turn?.atk ? battle[battle.turn.atk] : null) || (get === "player" ? battle?.npc : battle?.player);
+  if (isPoisonInput && (pokemon.ailment?.poison || pokemon.ailment?.mpoison) && inflicter && inflicter !== pokemon && inflicter.hasAugment?.("mandoksingun") && battle?.field?.[get]) {
+    const nextCount = (Number(battle.field[get].toxicZone) || 0) + 1;
+    battle.field[get].toxicZone = nextCount;
+    const prefixMatch = typeof textOption === "string" ? textOption.match(/^(\[[^\]]+\]\s*)/) : null;
+    const prefix = prefixMatch ? prefixMatch[1] : "[시너지 만독신군] ";
+    const teamText = battle?.common?.[get]?.teamKr || (get === "npc" ? "상대" : "아군");
+    const msg = nextCount === 1 ? `${prefix}${teamText} 필드가 맹독지대가 되었다!` : `${prefix}${teamText} 필드의 맹독지대가 더욱 짙어졌다!`;
+    enqueue?.(battle, msg, "synergy_mandoksingun_toxic_zone");
+    return;
+  }
+
   // 상태이상 적용 가능 여부 체크
   if (!ailmentAbleCheck(battle, ailment, pokemon, attacker)) {
     return;
@@ -177,12 +191,12 @@ export const applyAilment = (ailment, battle, get, enqueue, textOption, attacker
   // 독: 부가효과(skillEffect.js), 독압정(field.js)
   if (ailment === "독" || ailment === "poison") {
     pokemon.ailment.poison = true;
-    text = `${pokemon.names("는")} 독에 걸렸다!`;
+    text = textOption || `${pokemon.names("는")} 독에 걸렸다!`;
   }
   // 맹독: 부가효과(skillEffect.js), 맹독압정(field.js)
   if (ailment === "맹독" || ailment === "mpoison") {
     pokemon.ailment.mpoison = 1; // 맹독 카운터 시작
-    text = `${pokemon.names("는")} 맹독에 걸렸다!`;
+    text = textOption || `${pokemon.names("는")} 맹독에 걸렸다!`;
   }
 
   // 얼음: 부가효과(skillEffect.js)

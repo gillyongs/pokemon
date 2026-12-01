@@ -135,6 +135,14 @@ const extractSideFieldEntries = (sideField) => {
       tone: "stickyWeb",
     });
   }
+  if (sideField.toxicZone > 0) {
+    hazards.push({
+      name: "맹독지대",
+      badge: `${sideField.toxicZone}단계`,
+      desc: `매 턴 종료 시 맹독 상태가 아닌 포켓몬을 맹독 상태로 만들고, 이미 맹독 상태인 포켓몬에게는 최대 HP의 ${sideField.toxicZone}/16만큼 피해를 입힙니다.`,
+      tone: "mpoison",
+    });
+  }
 
   return { buffs, hazards };
 };
