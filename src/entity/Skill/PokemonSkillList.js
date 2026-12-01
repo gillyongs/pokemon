@@ -1814,6 +1814,12 @@ const POKEMON_SKILLS = {
     core: [],
     others: ["칼춤", "몸통박치기", "누르기", "돌진", "이판사판태클", "째려보기", "물기", "냉동빔", "눈보라", "파괴광선", "지진", "구멍파기", "기충전", "잠자기", "대타출동", "방어", "겁나는얼굴", "얼어붙은바람", "역린", "버티기", "칼등치기", "잠꼬대", "용의숨결", "비바라기", "깨물어부수기", "객기", "도우미", "깨트리기", "제비반환", "고드름침", "드래곤클로", "용의춤", "용의파동", "기가임팩트", "눈사태", "얼음뭉치", "번개엄니", "얼음엄니", "사념의박치기", "용성군", "아이언헤드", "땅고르기", "드래곤테일", "고드름떨구기", "10만마력", "분함의발구르기", "바디프레스", "와이드브레이커", "스케일샷", "대검돌격", "설경", "드래곤옐", "아쿠아테일", "드래곤다이브", "프리즈드라이"],
   },
+  // 총지엔
+  "1001": {
+    core: ["씨뿌리기", "대타출동", "방어", "속임수", "기가드레인", "탁쳐서떨구기", "카타스트로피", "검은눈빛", "도발"],
+    allowBlockedSkills: ["테라버스트"],
+    others: ["간지르기", "객기", "겁나는얼굴", "기가임팩트", "누르기", "돌진", "버티기", "잠꼬대", "테라버스트", "파괴광선", "쾌청", "비바라기", "개척하기", "그래스필드", "리프스톰", "매지컬리프", "메가드레인", "뿌리박기", "성장", "솔라블레이드", "솔라빔", "씨기관총", "씨폭탄", "에너지볼", "저리가루", "파워휩", "풀묶기", "흡수", "바디프레스", "독가루", "머드샷", "진흙뿌리기", "리플렉터", "빛의장막", "사념의박치기", "잠자기", "꽃가루경단", "병상첨병", "원한", "바크아웃", "보복", "분풀이", "악의파동"],
+  },
   // 파오젠
   1002: {
     core: [],
@@ -1984,6 +1990,7 @@ export const getSkillListForPokemon = (pokemon) => {
   const isStructured = !Array.isArray(rawEntry) && typeof rawEntry === "object";
   const coreList = isStructured ? rawEntry.core || [] : [];
   const coreSet = new Set(coreList);
+  const allowedBlockedSkills = new Set(isStructured ? rawEntry.allowBlockedSkills || [] : []);
   let skillNames = isStructured ? [...(rawEntry.core || []), ...(rawEntry.others || [])] : rawEntry;
 
   // 포켓몬이 현재 가지고 있는 기술이 있다면(커스텀 등) 무조건 리스트에 포함
@@ -2007,7 +2014,7 @@ export const getSkillListForPokemon = (pokemon) => {
   // 장착 기술 상관없이: 주력기술(배열 순) + 그 외 공식 기술 + (공식 외 장착 기술)
   const skillNameSet = new Set(skillNames);
   const filteredCurrentSkills = currentSkills.filter((name) => !skillNameSet.has(`${name}+`));
-  const allNames = Array.from(new Set([...skillNames, ...filteredCurrentSkills])).filter((name) => !noLearnSkill.includes(name));
+  const allNames = Array.from(new Set([...skillNames, ...filteredCurrentSkills])).filter((name) => !noLearnSkill.includes(name) || allowedBlockedSkills.has(name));
 
   const mappedList = allNames.map((name) => {
     // 1. 구현된 기술인지 확인 (allSkills / skillList)
