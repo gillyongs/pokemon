@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
-import { AUGMENT_LIST, getAugmentSelDesc, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isSynergyComponentAugment, isNormalAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isOnceUpgradeAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon } from "../../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, getAugmentSelDesc, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isSynergyComponentAugment, isNormalAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isOnceUpgradeAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, REPLACEMENT_AUGMENT_IDS } from "../../../entity/Augment/AugmentData";
 import { isMaxMoveAugment } from "../../../entity/Skill/DymaxMove";
 import { isZMoveAugment } from "../../../entity/Skill/ZMove";
-import { rollTeamAugments } from "../../../calc/augmentRoll";
+import { rollTeamAugments, getAugmentWeight } from "../../../calc/augmentRoll";
 import { testmode, testValue, subscribeTestMode } from "../../../config/testMode";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
 import TradeInfoModal from "../TradeInfoModal";
@@ -400,6 +400,13 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
     onSelect(targetAug, { targetPokemon: activePokemon });
   };
 
+  const replacementPoolCount = Math.max(1, allEligible.filter((aug) => aug && REPLACEMENT_AUGMENT_IDS.includes(aug.id)).length);
+  const formatAugmentWeight = (aug) => {
+    if (!aug || aug.weight === "-" || aug.isRandom === false) return "-";
+    const w = getAugmentWeight(aug, activePokemon, battle, replacementPoolCount);
+    return Number.isInteger(w) ? String(w) : w.toFixed(1).replace(/\.0$/, "");
+  };
+
   return (
     <>
       <ModalOverlay $isPeek={isPeekMode} onClick={() => setIsPeekMode((prev) => !prev)}>
@@ -756,6 +763,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                                 <CardTitleRow>
                                   <CardTitle $nameLength={aug.name?.length || 0}>{aug.name}</CardTitle>
                                   {isCurse ? <CurseBadge>{isPermanentCurse(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentBuff(aug) ? "영구 버프" : "버프"}</BuffBadge> : null}
+                                  <WeightBadge>가중치 {formatAugmentWeight(aug)}</WeightBadge>
                                 </CardTitleRow>
                                 <CardDescription>{getAugmentSelDesc(aug, activePokemon, battle)}</CardDescription>
                               </CardContent>
@@ -803,6 +811,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                                     <CardTitleRow>
                                       <CardTitle $nameLength={aug.name?.length || 0}>{aug.name}</CardTitle>
                                       {isCurse ? <CurseBadge>{isPermanentCurse(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentBuff(aug) ? "영구 버프" : "버프"}</BuffBadge> : null}
+                                      <WeightBadge>가중치 {formatAugmentWeight(aug)}</WeightBadge>
                                       <IneligibleBadge>선택 불가</IneligibleBadge>
                                     </CardTitleRow>
                                     <CardDescription>{getAugmentSelDesc(aug, activePokemon, battle)}</CardDescription>
@@ -1760,6 +1769,18 @@ const CostBadge = styled.span`
     height: 16px;
     font-size: ${(props) => (props.$isLong ? "0.58rem" : "0.64rem")};
   }
+`;
+
+const WeightBadge = styled.span`
+  padding: 2px 6px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.14);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  white-space: nowrap;
+  flex-shrink: 0;
 `;
 
 const CardDescription = styled.p`

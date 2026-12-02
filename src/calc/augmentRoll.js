@@ -78,7 +78,7 @@ const isRollableAugmentType = (aug) => {
   return Boolean(aug.buf && aug.cost === "-" && aug.weight !== "-" && aug.isRandom !== false);
 };
 
-function getAugmentWeight(aug, pokemon = null, battle = null, replacementPoolCount = 1) {
+export function getAugmentWeight(aug, pokemon = null, battle = null, replacementPoolCount = 1) {
   if (!aug || aug.weight === "-" || !isRollableAugmentType(aug) || aug.isRandom === false) return 0;
 
   // 포켓몬 교체 증강 (기기기어르, 전설의 거인, 결혼, 돌림판, 비상 등):

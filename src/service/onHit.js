@@ -93,6 +93,7 @@ export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = fa
   if (defPokemon.abil?.name === "독치장") {
     if (useSkill.stype === "atk") {
       // 물리 공격에만 발생 (접촉 상관 x)
+      // 킬라플로르가 고속스핀을 맞음 -> 독압정이 깔리고 고속스핀 부가효과 발동
       const field = battle.field[atk];
       if (!field.poisonSpikes) {
         field.poisonSpikes = 1; // 독압정
