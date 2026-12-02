@@ -128,4 +128,22 @@ describe("team augment rules and slot behavior", () => {
     expect(p1.applyAugment(normals[3], battle)).toBe(true);
     expect(isAugmentSlotsFull(p1, battle)).toBe(true);
   });
+
+  test("scales base augment slots by battle difficulty (이지 3, 노말 4, 하드 5)", () => {
+    const easyBattle = createBattle(["갸라도스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"], { difficulty: "이지", mayhemMode: true });
+    const normalBattle = createBattle(["갸라도스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"], { difficulty: "노말", mayhemMode: true });
+    const hardBattle = createBattle(["갸라도스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"], { difficulty: "하드", mayhemMode: true });
+
+    expect(getMaxAugmentSlots(easyBattle.player, easyBattle)).toBe(3);
+    expect(getMaxAugmentSlots(normalBattle.player, normalBattle)).toBe(4);
+    expect(getMaxAugmentSlots(hardBattle.player, hardBattle)).toBe(5);
+
+    hardBattle.player.extraAugmentSlots = 2;
+    expect(getMaxAugmentSlots(hardBattle.player, hardBattle)).toBe(7);
+
+    const normals = AUGMENT_LIST.filter((a) => a.cost !== "-" && a.weight !== "-" && !a.buf && !a.curse && !a.synergy && typeof a.isEligible !== "function").slice(0, 5);
+    normals.slice(0, 4).forEach((n) => expect(normalBattle.player.applyAugment(n, normalBattle)).toBe(true));
+    expect(isAugmentSlotsFull(normalBattle.player, normalBattle)).toBe(true);
+    expect(normalBattle.player.applyAugment(normals[4], normalBattle)).toBe(false);
+  });
 });

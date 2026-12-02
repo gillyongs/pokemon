@@ -1,10 +1,12 @@
 import React from "react";
 import styled from "styled-components";
+import { DIFFICULTY_BASE_AUGMENT_SLOTS } from "../../entity/Augment/AugmentData";
 
 const RoundOptionsModal = ({ isOpen, onClose, difficulty = "노말", round = 1, teamOption = "선택", mayhemMode = false }) => {
   if (!isOpen) return null;
 
   const multiplier = (1.0 + (round - 1) * 0.1).toFixed(1);
+  const baseAugmentSlots = DIFFICULTY_BASE_AUGMENT_SLOTS[difficulty] ?? 3;
 
   return (
     <ModalOverlay
@@ -26,6 +28,7 @@ const RoundOptionsModal = ({ isOpen, onClose, difficulty = "노말", round = 1, 
           </p>
           <p>
             <strong>아수라장:</strong> <span style={{ color: mayhemMode ? "#64ffda" : "#aaa", fontWeight: "bold" }}>{mayhemMode ? "ON" : "OFF"}</span>
+            {mayhemMode && ` (기본 증강 ${baseAugmentSlots}칸)`}
           </p>
         </OptionContent>
         <ModalButtonContainer>

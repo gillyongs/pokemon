@@ -4984,8 +4984,15 @@ export const getAugmentTopRightBadge = (augment, { includeSynergyComponent = tru
   return null;
 };
 
+export const DIFFICULTY_BASE_AUGMENT_SLOTS = {
+  이지: 3,
+  노말: 4,
+  하드: 5,
+};
+
 export const getMaxAugmentSlots = (pokemon = null, battle = null) => {
-  const baseSlots = 3; // 추후 난이도별(이지 3, 노말 4, 하드 5) 기본 칸 확장 시 이 기준만 분기
+  const difficulty = battle?.difficulty || "이지";
+  const baseSlots = DIFFICULTY_BASE_AUGMENT_SLOTS[difficulty] ?? 3;
   const extraSlots = Math.max(0, Number(pokemon?.extraAugmentSlots || 0));
   return baseSlots + extraSlots;
 };
