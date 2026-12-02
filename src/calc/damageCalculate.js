@@ -224,10 +224,10 @@ export const damageCalculate = (battle, num, ai) => {
       atkStr += " * 0.5 (화상)";
     }
 
-    const defNoCleanAtk = battle.field[battle.turn.def].noClean;
-    if (defNoCleanAtk.reflect || defNoCleanAtk.auroraVeil) {
+    const defFieldAtk = battle.field[battle.turn.def];
+    if (defFieldAtk.reflect || defFieldAtk.auroraVeil) {
       // 리플렉터와 오로라베일은 중첩되지 않는다
-      const wallName = defNoCleanAtk.reflect ? "리플렉터" : "오로라베일";
+      const wallName = defFieldAtk.reflect ? "리플렉터" : "오로라베일";
       if (skill.feature?.wallBreaker || atkAbil === "틈새포착") {
         atkStr += ` * 1 (${wallName} 무효)`;
       } else {
@@ -271,11 +271,11 @@ export const damageCalculate = (battle, num, ai) => {
       }
     }
 
-    const defNoCleanCatk = battle.field[battle.turn.def].noClean;
-    if (defNoCleanCatk.lightScreen || defNoCleanCatk.auroraVeil) {
+    const defFieldCatk = battle.field[battle.turn.def];
+    if (defFieldCatk.lightScreen || defFieldCatk.auroraVeil) {
       // 사이코쇼크는 특수기이므로 빛의장막 영향을 받는다
       // 빛의장막과 오로라베일은 중첩되지 않는다
-      const wallName = defNoCleanCatk.lightScreen ? "빛의장막" : "오로라베일";
+      const wallName = defFieldCatk.lightScreen ? "빛의장막" : "오로라베일";
       if (skill.feature?.wallBreaker || atkAbil === "틈새포착") {
         atkStr += ` * 1 (${wallName} 무효)`;
       } else {

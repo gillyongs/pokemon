@@ -42,50 +42,49 @@ export const extractSideFieldEntries = (sideField, teamMembers = []) => {
   const buffs = [];
   const hazards = [];
   const sf = sideField || {};
-  const nc = sf.noClean || {};
 
-  if (nc.reflect != null) {
+  if (sf.reflect != null) {
     buffs.push({
       name: "리플렉터",
-      badge: `${nc.reflect}턴`,
-      desc: `물리 공격으로 받는 피해를 경감합니다. (남은 턴: ${nc.reflect}턴)`,
+      badge: `${sf.reflect}턴`,
+      desc: `물리 공격으로 받는 피해를 경감합니다. (남은 턴: ${sf.reflect}턴)`,
       tone: "reflect",
     });
   }
-  if (nc.lightScreen != null) {
+  if (sf.lightScreen != null) {
     buffs.push({
       name: "빛의장막",
-      badge: `${nc.lightScreen}턴`,
-      desc: `특수 공격으로 받는 피해를 경감합니다. (남은 턴: ${nc.lightScreen}턴)`,
+      badge: `${sf.lightScreen}턴`,
+      desc: `특수 공격으로 받는 피해를 경감합니다. (남은 턴: ${sf.lightScreen}턴)`,
       tone: "lightScreen",
     });
   }
-  if (nc.auroraVeil != null) {
+  if (sf.auroraVeil != null) {
     buffs.push({
       name: "오로라베일",
-      badge: `${nc.auroraVeil}턴`,
-      desc: `물리 및 특수 공격으로 받는 피해를 경감합니다. (남은 턴: ${nc.auroraVeil}턴)`,
+      badge: `${sf.auroraVeil}턴`,
+      desc: `물리 및 특수 공격으로 받는 피해를 경감합니다. (남은 턴: ${sf.auroraVeil}턴)`,
       tone: "auroraVeil",
     });
   }
-  if (nc.tailwind != null) {
+  if (sf.tailwind != null) {
     buffs.push({
       name: "순풍",
-      badge: `${nc.tailwind}턴`,
-      desc: `해당 진영 포켓몬의 스피드가 2배가 됩니다. (남은 턴: ${nc.tailwind}턴)`,
+      badge: `${sf.tailwind}턴`,
+      desc: `해당 진영 포켓몬의 스피드가 2배가 됩니다. (남은 턴: ${sf.tailwind}턴)`,
       tone: "tailwind",
     });
   }
-  if (nc.wish != null) {
-    const remainText = nc.wish.turnRemain === 0 ? "이번 턴 종료 시" : "다음 턴 종료 시";
+  if (sf.wish != null) {
+    const remainText = sf.wish.turnRemain === 0 ? "이번 턴 종료 시" : "다음 턴 종료 시";
     buffs.push({
       name: "희망사항",
-      badge: nc.wish.turnRemain === 0 ? "이번 턴" : "다음 턴",
-      desc: `${remainText} 필드에 있는 포켓몬의 체력을 ${Math.floor(nc.wish.amount || 0)}만큼 회복합니다. (시전자: ${nc.wish.name})`,
+      badge: sf.wish.turnRemain === 0 ? "이번 턴" : "다음 턴",
+      desc: `${remainText} 필드에 있는 포켓몬의 체력을 ${Math.floor(sf.wish.amount || 0)}만큼 회복합니다. (시전자: ${sf.wish.name})`,
       tone: "heal",
     });
   }
-  if (nc.healingWish) {
+  if (sf.healingWish) {
     buffs.push({
       name: "치유소원",
       badge: null,
@@ -93,7 +92,7 @@ export const extractSideFieldEntries = (sideField, teamMembers = []) => {
       tone: "heal",
     });
   }
-  if (nc.lunarDance) {
+  if (sf.lunarDance) {
     buffs.push({
       name: "초승달춤",
       badge: null,
@@ -156,11 +155,11 @@ export const extractSideFieldEntries = (sideField, teamMembers = []) => {
       tone: "mpoison",
     });
   }
-  if (nc.dragonStrikeTurns > 0) {
+  if (sf.dragonStrikeTurns > 0) {
     hazards.push({
       name: "용의일격",
-      badge: `${nc.dragonStrikeTurns}턴`,
-      desc: `매 턴 종료 시 필드에 있는 포켓몬에게 66의 고정 데미지를 입힙니다. (남은 턴: ${nc.dragonStrikeTurns}턴)`,
+      badge: `${sf.dragonStrikeTurns}턴`,
+      desc: `매 턴 종료 시 필드에 있는 포켓몬에게 66의 고정 데미지를 입힙니다. (남은 턴: ${sf.dragonStrikeTurns}턴)`,
       tone: "negative",
     });
   }

@@ -57,7 +57,7 @@ export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = 
     pokemon.log.speedCalc += " * 2 (곡예)";
   }
   // 순풍: 아군 필드에 순풍이 활성화되어 있는 경우 스피드 2배
-  if (battle?.field?.[pokemon.team]?.noClean?.tailwind) {
+  if (battle?.field?.[pokemon.team]?.tailwind) {
     speed *= 2;
     pokemon.log.speedCalc += " * 2 (순풍)";
   }

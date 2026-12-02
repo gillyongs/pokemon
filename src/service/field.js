@@ -18,7 +18,7 @@ export const applyFieldEffects = (bt, atks, enqueue) => {
   const maxHp = atk.maxHp;
 
   //초승달춤
-  if (bt.field[atks].noClean.lunarDance) {
+  if (bt.field[atks].lunarDance) {
     const isFullHP = atk.hp === maxHp;
     const noStatus = !isAilmentCheck(atk);
 
@@ -28,7 +28,7 @@ export const applyFieldEffects = (bt, atks, enqueue) => {
       // 기술이 사용되지 않고 필드에 남아있는다
     } else {
       enqueue(bt, atk.names("는") + " 신비한 달빛에 둘러싸였다!", "hazard_lunar_dance");
-      bt.field[atks].noClean.lunarDance = null;
+      bt.field[atks].lunarDance = null;
       atk.resetAilment(); // 상태이상 회복
       atk.pp[1] = atk.skill[1].pp;
       atk.pp[2] = atk.skill[2].pp;
@@ -39,7 +39,7 @@ export const applyFieldEffects = (bt, atks, enqueue) => {
     }
   }
 
-  if (bt.field[atks].noClean.healingWish) {
+  if (bt.field[atks].healingWish) {
     //치유소원 -> 교체로 나온 포켓몬의 체력과 상태이상을 회복한다
     //교체로 나온 포켓몬한테 치유할게 없으면 필드에 남는다
     //치유소원 발동하고 스텔스록이 터진다
@@ -48,7 +48,7 @@ export const applyFieldEffects = (bt, atks, enqueue) => {
       // 회복할게 없는 경우
     } else {
       enqueue(bt, "치유소원이 " + atk.name + "에게 전해졌다!", "hazard_healing_wish");
-      bt.field[atks].noClean.healingWish = null;
+      bt.field[atks].healingWish = null;
       atk.resetAilment(); // 상태이상 회복
       atk.recover(bt, maxHp, enqueue, atk.name + "의 체력과 상태이상이 회복됐다!");
     }

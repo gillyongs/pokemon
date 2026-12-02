@@ -1716,14 +1716,14 @@ const RAW_AUGMENT_LIST = [
     isEligible: (pokemon, battle) => {
       if (!isBattlePlayerActive(pokemon, battle)) return false;
       const teamSide = pokemon?.team || "player";
-      if (battle?.field?.[teamSide]?.noClean?.tailwind) return false;
+      if (battle?.field?.[teamSide]?.tailwind) return false;
       if (hasSkill(pokemon, "순풍")) return false;
       return true;
     },
     onApply: function (pokemon, battle) {
       const team = pokemon?.team || "player";
-      if (battle?.field?.[team]?.noClean) {
-        battle.field[team].noClean.tailwind = 4;
+      if (battle?.field?.[team]) {
+        battle.field[team].tailwind = 4;
       }
     },
   },

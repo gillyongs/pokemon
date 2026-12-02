@@ -760,8 +760,7 @@ function skillEffectSearch(name) {
       const defSide = battle.turn.def;
       const sideField = battle.field?.[defSide];
       if (!sideField) return;
-      if (!sideField.noClean) sideField.noClean = {};
-      sideField.noClean.dragonStrikeTurns = 11;
+      sideField.dragonStrikeTurns = 11;
       const sideLabel = defSide === "npc" ? "상대" : "아군";
       enqueue(battle, `${sideLabel} 필드에 용의 영혼을 발사했다!`, "eff_dragon_strike_apply");
     },
@@ -793,15 +792,7 @@ function skillEffectSearch(name) {
     스핀: (battle, enqueue, skillEffect) => {
       const atk = battle[battle.turn.atk];
       const field = battle.field[battle.turn.atk];
-      const hazards = ["sRock", "spikes", "poisonSpikes", "stickyWeb"];
-      let hazardRemoved = false;
-      hazards.forEach((key) => {
-        if (field[key]) {
-          //장판 제거
-          field[key] = null;
-          hazardRemoved = true;
-        }
-      });
+      const hazardRemoved = Boolean(field?.clearHazards?.());
       if (hazardRemoved) {
         enqueue(battle, atk.names("는") + " 자신의 필드를 정리했다!", "eff_spin_hazard");
       }
@@ -900,7 +891,7 @@ function skillEffectSearch(name) {
       const skillUser = battle[user];
       let num = 5;
       if (skillUser.item === "빛의점토") num = 8;
-      battle.field[user].noClean.reflect = num;
+      battle.field[user].reflect = num;
       enqueue(battle, battle.common[user].teamKr + " 편은 리플렉터로 물리공격에 강해졌다!", "eff_reflect_set");
     },
 
@@ -909,14 +900,14 @@ function skillEffectSearch(name) {
       const skillUser = battle[user];
       let num = 5;
       if (skillUser.item === "빛의점토") num = 8;
-      battle.field[user].noClean.lightScreen = num;
+      battle.field[user].lightScreen = num;
       enqueue(battle, battle.common[user].teamKr + " 편은 빛의장막으로 특수공격에 강해졌다!", "eff_lscreen_set");
     },
 
     오로라베일: (battle, enqueue, skillEffect) => {
       const user = battle.turn.atk;
       const skillUser = battle[user];
-      const field = battle.field[user].noClean;
+      const field = battle.field[user];
       let num = 5;
       if (skillUser.item === "빛의점토") num = 8;
       field.auroraVeil = num;
@@ -925,7 +916,7 @@ function skillEffectSearch(name) {
 
     순풍: (battle, enqueue, skillEffect) => {
       const user = battle.turn.atk;
-      const field = battle.field[user].noClean;
+      const field = battle.field[user];
       field.tailwind = 4;
       const teamText = battle.common[user].teamKr;
       enqueue(battle, teamText + " 편의 뒤에서 순풍이 불기 시작했다!", "eff_tailwind_set");
@@ -962,7 +953,7 @@ function skillEffectSearch(name) {
 
     벽부수기: (battle, enqueue, skillEffect) => {
       const def = battle.turn.def;
-      const field = battle.field[def].noClean;
+      const field = battle.field[def];
       if (field.reflect === null && field.lightScreen === null && field.auroraVeil === null) {
         return;
       }

@@ -59,9 +59,19 @@ describe("ryuuYoWagaTekiWoKurae (류요 와가테키오 쿠라에! / 용의일�
     atk.turn.useSkill = atk.skill[2];
     skillUse(battle, enqueue);
 
-    // Original skill restored after 1 use; effect is on opponent field (noClean)
+    // Original skill restored after 1 use; effect is on opponent field
     expect(atk.skill[2].name).toBe(origSkillName);
-    expect(battle.field.npc.noClean.dragonStrikeTurns).toBe(11);
+    expect(battle.field.npc.dragonStrikeTurns).toBe(11);
+
+    // Rapid Spin (clearHazards) does NOT remove dragonStrikeTurns, reflect, tailwind, etc., while removing sRock/spikes/poisonSpikes/stickyWeb
+    battle.field.npc.sRock = true;
+    battle.field.npc.stickyWeb = true;
+    battle.field.npc.reflect = 5;
+    expect(battle.field.npc.clearHazards()).toBe(true);
+    expect(battle.field.npc.sRock).toBeNull();
+    expect(battle.field.npc.stickyWeb).toBeNull();
+    expect(battle.field.npc.reflect).toBe(5);
+    expect(battle.field.npc.dragonStrikeTurns).toBe(11);
 
     // FieldStatusModal shows remaining turns on opponent side field
     const side = extractSideFieldEntries(battle.field.npc, [battle.npc, battle.npcBench1, battle.npcBench2]);
@@ -75,22 +85,22 @@ describe("ryuuYoWagaTekiWoKurae (류요 와가테키오 쿠라에! / 용의일�
     // Turn 1: hits def1 for 66
     turnEnd(battle, enqueue);
     expect(def1.hp).toBe(1000 - 66);
-    expect(battle.field.npc.noClean.dragonStrikeTurns).toBe(10);
+    expect(battle.field.npc.dragonStrikeTurns).toBe(10);
 
     // Opponent switches out -> field effect persists and hits incoming def2 for remaining 10 turns!
     switchPokemon(battle, "npc", "npcBench1");
     expect(battle.npc).toBe(def2);
-    expect(battle.field.npc.noClean.dragonStrikeTurns).toBe(10);
+    expect(battle.field.npc.dragonStrikeTurns).toBe(10);
 
     for (let t = 2; t <= 11; t++) {
       const hpBefore = def2.hp;
       turnEnd(battle, enqueue);
       expect(hpBefore - def2.hp).toBe(66);
-      expect(battle.field.npc.noClean.dragonStrikeTurns).toBe(t === 11 ? null : 11 - t);
+      expect(battle.field.npc.dragonStrikeTurns).toBe(t === 11 ? null : 11 - t);
     }
 
     expect(def2.hp).toBe(1000 - 10 * 66);
-    expect(logs.some((t) => t.includes("용의일격이 사라졌다!"))).toBe(true);
+    expect(logs.some((t) => t.includes("용의 영혼이 사라졌다!"))).toBe(true);
 
     // Turn 12: no more damage
     const hpAfter = def2.hp;

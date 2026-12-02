@@ -298,19 +298,19 @@ export const getSkillFailResult = (battle, atk, skill, options = {}) => {
   }
 
   // 13. 장막 / 순풍 / 희망사항 중복
-  if (skillObj.name === "리플렉터" && battle.field?.[atkSide]?.noClean?.reflect !== null) {
+  if (skillObj.name === "리플렉터" && battle.field?.[atkSide]?.reflect !== null) {
     return { text: "하지만 실패했다!", code: "eff_reflect_fail" };
   }
-  if (skillObj.name === "빛의장막" && battle.field?.[atkSide]?.noClean?.lightScreen !== null) {
+  if (skillObj.name === "빛의장막" && battle.field?.[atkSide]?.lightScreen !== null) {
     return { text: "하지만 실패했다!", code: "eff_lscreen_fail" };
   }
-  if (skillObj.name === "오로라베일" && (!battle.isSnow || battle.field?.[atkSide]?.noClean?.auroraVeil !== null)) {
+  if (skillObj.name === "오로라베일" && (!battle.isSnow || battle.field?.[atkSide]?.auroraVeil !== null)) {
     return { text: "하지만 실패했다!", code: "eff_aveil_fail" };
   }
-  if (skillObj.name === "순풍" && battle.field?.[atkSide]?.noClean?.tailwind !== null) {
+  if (skillObj.name === "순풍" && battle.field?.[atkSide]?.tailwind !== null) {
     return { text: "하지만 실패했다!", code: "eff_tailwind_fail" };
   }
-  if (skillObj.name === "희망사항" && battle.field?.[atkSide]?.noClean?.wish !== null) {
+  if (skillObj.name === "희망사항" && battle.field?.[atkSide]?.wish !== null) {
     return { text: "하지만 실패했다!", code: "field_wish_fail" };
   }
   if (skillObj.name === "전자부유" && Number(atkPokemon.tempStatus?.magnetRise || 0) > 0) {

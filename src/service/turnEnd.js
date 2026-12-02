@@ -448,16 +448,16 @@ function switchLock(battle, enqueue, getter) {
 }
 
 function dragonStrike(battle, enqueue, getter) {
-  const nc = battle.field?.[getter]?.noClean;
-  if (!nc || !(nc.dragonStrikeTurns > 0)) return;
+  const sideField = battle.field?.[getter];
+  if (!sideField || !(sideField.dragonStrikeTurns > 0)) return;
 
   const skillGetter = battle[getter];
   if (skillGetter && !skillGetter.faint && skillGetter.hp > 0) {
     skillGetter.getDamage(battle, enqueue, 66, `${skillGetter.names("는")} 용의일격의 데미지를 입었다!`);
   }
-  nc.dragonStrikeTurns -= 1;
-  if (nc.dragonStrikeTurns <= 0) {
-    nc.dragonStrikeTurns = null;
+  sideField.dragonStrikeTurns -= 1;
+  if (sideField.dragonStrikeTurns <= 0) {
+    sideField.dragonStrikeTurns = null;
     const sideLabel = getter === "npc" ? "상대" : "아군";
     enqueue(battle, `${sideLabel} 필드의 용의 영혼이 사라졌다!`, "end_dragon_strike_free");
   }
