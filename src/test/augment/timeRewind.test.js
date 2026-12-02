@@ -44,13 +44,17 @@ describe("timeRewind (시간역행 synergy)", () => {
     battle.turn.def = "player";
     battle.turn.atkSN = 1;
 
-    const logs = [];
-    attackDamage(battle, (_bt, text) => logs.push(text));
+    const frames = [];
+    attackDamage(battle, (bt, text) => frames.push({ text, hp: bt.player.hp }));
 
+    expect(frames.length).toBeGreaterThanOrEqual(2);
+    expect(frames[0].hp).toBe(0);
+    const rewindFrame = frames.find((f) => f.text.includes("[시너지 시간역행]"));
+    expect(rewindFrame).toBeDefined();
+    expect(rewindFrame.hp).toBe(def.maxHp);
     expect(def.faint).toBeNull();
     expect(def.hp).toBe(def.maxHp);
     expect(def.agument.timeRewindUsed).toBe(true);
-    expect(logs.some((t) => t.includes("[시너지 시간역행]"))).toBe(true);
 
     // Second lethal hit -> actually faints
     attackDamage(battle, () => {});

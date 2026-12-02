@@ -280,6 +280,11 @@ const createOnceUpgradeAugment = ({ id, name, skillName, type, category = "atk",
   return {
     id,
     name: name || skillName,
+    statusName: function (pokemon) {
+      const augOnPoke = pokemon?.augments?.find((a) => a && a.id === id);
+      const used = Boolean(this?.onceUpgradeUsed || this?.tigerSlashUsed || augOnPoke?.onceUpgradeUsed || augOnPoke?.tigerSlashUsed);
+      return `${this.name} (${used ? "사용됨" : "사용 가능"})`;
+    },
     desc: `해당 포켓몬의 기술 중 하나를 강력한 ${type}타입 ${categoryKor}와 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다.`,
     screenText: function (target, prevPokeName, options) {
       const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
@@ -424,6 +429,9 @@ const RAW_AUGMENT_LIST = [
   {
     id: "restAndStrike",
     name: "쉬었다 때리기",
+    statusName: function (pokemon) {
+      return pokemon?.tempStatus?.restAndStrikeReady ? `${this.name} (준비됨)` : this.name;
+    },
     desc: "이번 턴 상대를 공격하지 않았을 경우 다음 턴 공격의 데미지가 2배가 됩니다.",
     cost: 3,
     weight: 100,
@@ -798,6 +806,10 @@ const RAW_AUGMENT_LIST = [
   {
     id: "butItRefused",
     name: "하지만 버텨냈다.",
+    statusName: function (pokemon) {
+      const used = Boolean(pokemon?.agument?.butItRefusedUsed);
+      return `${this.name} (${used ? "사용됨" : "사용 가능"})`;
+    },
     desc: "기절할 공격을 받을 때 한번 HP 1로 버팁니다. 해당 턴 무슨 일이 있어도 기절하지 않습니다.",
     cost: 1,
     weight: 100,
@@ -807,6 +819,10 @@ const RAW_AUGMENT_LIST = [
   {
     id: "nothingHappened",
     name: "아무일도 없었다...!",
+    statusName: function (pokemon) {
+      const used = Boolean(pokemon?.agument?.nothingHappenedUsed);
+      return `${this.name} (${used ? "사용됨" : "사용 가능"})`;
+    },
     desc: "기절할 데미지를 받을 때 한번 HP 1로 버팁니다.",
     cost: 1,
     weight: 100,
@@ -2816,6 +2832,10 @@ const RAW_AUGMENT_LIST = [
   {
     id: "letsPlayProperly",
     name: "제대로 놀아보자!",
+    statusName: function (pokemon) {
+      const turns = pokemon?.agument?.ampItUpTurns;
+      return turns > 0 ? `${this.name} (${turns}턴)` : this.name;
+    },
     desc: "해당 포켓몬이 필드 위에 있을 경우 매 턴 모든 아군 포켓몬의 HP를 20만큼 회복합니다. 해당 포켓몬이 교체 대기중일 경우 모든 아군 포켓몬의 스피드를 25% 증가시킵니다.",
     statusModalText: function (pokemon) {
       if (pokemon?.agument?.ampItUpTurns > 0) {
@@ -2917,7 +2937,7 @@ const RAW_AUGMENT_LIST = [
     id: "oneShotIsEnough",
     name: "한 방이면 충분해",
     desc: "최대 HP인 적을 한 방에 쓰러뜨리면 공격, 특공, 스피드가 1랭크 상승합니다.",
-    cost: 2,
+    cost: 3,
     weight: 100,
     isEligible: (pokemon) => hasAttackSkill(pokemon),
     // damage.js에 구현
@@ -2925,13 +2945,13 @@ const RAW_AUGMENT_LIST = [
   {
     id: "swiftStrike",
     name: "질풍참",
-    desc: "3턴에 한번 공격 후 적에게 70의 추가 고정 데미지를 입힙니다. 적을 처치하면 재사용 대기시간이 초기화됩니다.",
-    statusModalText: function (pokemon) {
+    statusName: function (pokemon) {
       const state = pokemon?.agument?.swiftStrikeTurns;
-      if (state === "ready") return `${this.desc}\n(현재 상태: 사용 가능)`;
-      if (typeof state === "number" && state > 0) return `${this.desc}\n(재사용 대기시간: ${state}턴)`;
-      return this.desc;
+      if (state === "ready") return `${this.name} (사용 가능)`;
+      if (typeof state === "number" && state > 0) return `${this.name} (${state}턴 대기)`;
+      return this.name;
     },
+    desc: "3턴에 한번 공격 후 적에게 70의 추가 고정 데미지를 입힙니다. 적을 처치하면 재사용 대기시간이 초기화됩니다.",
     cost: 5,
     weight: 100,
     isEligible: (pokemon) => hasAttackSkill(pokemon),
@@ -2945,6 +2965,10 @@ const RAW_AUGMENT_LIST = [
   {
     id: "timeRewind",
     name: "시간역행",
+    statusName: function (pokemon) {
+      const used = Boolean(pokemon?.agument?.timeRewindUsed);
+      return `${this.name} (${used ? "사용됨" : "사용 가능"})`;
+    },
     desc: "상대 공격을 받고 기절했을 때 3턴 전 체력으로 한번 되돌아갑니다.\n왠진 모르겠지만 벌레타입 기술의 위력이 10% 증가합니다.",
     synergy: true,
     isRandom: false,
@@ -3784,6 +3808,11 @@ const RAW_AUGMENT_LIST = [
   {
     id: "terastalOrb",
     name: "테라스탈오브",
+    statusName: function (pokemon, battle) {
+      const side = pokemon?.team === "npc" ? "npc" : "player";
+      const used = Boolean(pokemon?.isTera || battle?.system?.teraUsed?.[side]);
+      return `${this.name} (${used ? "사용됨" : "사용 가능"})`;
+    },
     desc: "해당 포켓몬의 지닌 물건을 테라스탈오브와 교체합니다. 원하는 타입으로 테라스탈 할 수 있습니다.",
     screenText: function (target, prevPokeName, options) {
       return josa(`[증강] ${target.names("는")} 지닌 물건을 테라스탈오브와 교체했다!`);
@@ -3835,6 +3864,11 @@ const RAW_AUGMENT_LIST = [
   {
     id: "dynamaxBand",
     name: "다이버섯",
+    statusName: function (pokemon, battle) {
+      const side = pokemon?.team === "npc" ? "npc" : "player";
+      const used = Boolean(pokemon?.tempStatus?.dynamax > 0 || battle?.system?.dynamaxUsed?.[side]);
+      return `${this.name} (${used ? "사용됨" : "사용 가능"})`;
+    },
     desc: "해당 포켓몬의 지닌 물건을 다이버섯과 교체합니다.\n배틀 중 한번 다이맥스 할 수 있습니다.",
     screenText: function (target) {
       const names = target?.names ? target.names("는") : "포켓몬은";
@@ -4724,6 +4758,14 @@ export const getAugmentDisplayName = (augment, fallback = "") => {
     return augment.shortName;
   }
   return fullName || augment.shortName || fallback;
+};
+
+// 증강 현황 모달에서 표시할 이름 (statusName 우선, 디폴트는 this.name / getAugmentDisplayName)
+export const getAugmentStatusName = (augment, pokemon = null, battle = null, options = null) => {
+  if (!augment) return "";
+  if (typeof augment.statusName === "function") return augment.statusName(pokemon, battle, options);
+  if (augment.statusName) return augment.statusName;
+  return getAugmentDisplayName(augment);
 };
 
 // 텍스트창에 출력되는 증강 획득 텍스트

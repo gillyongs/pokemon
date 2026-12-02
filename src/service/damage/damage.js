@@ -149,7 +149,7 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
     defPokemon.hp = 0;
 
     endureResult = checkEndure(defPokemon, prevHp, atkPokemon);
-    if (endureResult) {
+    if (endureResult && !endureResult.isTimeRewind) {
       // 버티기 체크
       // 기합의띠, 옹골참, [증강] 하지만 버텨냈다, 아무일도 없었다, 슬프게하지 않으려고 버텼다!, 에어맨이 쓰러지지않아
       actualGiveDamage = Math.max(0, prevHp - 1) + shieldAbsorbed;
@@ -185,6 +185,13 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
   }
 
   if (endureResult) {
+    if (endureResult.isTimeRewind) {
+      if (defaultText) {
+        enqueue(battle, (commonText || "") + defPokemon.name + "에게 데미지를 주었다!", "dmg_default");
+        defaultText = false;
+      }
+      defPokemon.hp = endureResult.targetHp;
+    }
     const tagMatch = commonText ? endureResult.endureText.match(/^(\[[^\]]+\]\s*)(.*)$/) : null;
     const formattedEndureText = tagMatch ? `${tagMatch[1]}${commonText}${tagMatch[2]}` : (commonText || "") + endureResult.endureText;
     enqueue(battle, formattedEndureText, endureResult.endureKey);
@@ -215,6 +222,8 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
 
     if (defPokemon.hp > 0) {
       if (useSkill?.skillEffectList?.some((e) => e.name === "회복봉인") && defPokemon.tempStatus.healBlock === null) {
+        // 회복봉인 텍스트는 skillEffet에서 뜨는데
+        // 그 전에 공격받고 자뭉 먹는거 막는 용도
         defPokemon.tempStatus.healBlock = "ready";
       }
       const noBerrySkill = useSkill?.name === "탁쳐서떨구기";

@@ -95,10 +95,11 @@ export function checkEndure(defPokemon, prevHp, atkPokemon = null) {
       turns >= 3 && typeof recordedHp === "number" && recordedHp > 0
         ? Math.min(defPokemon.maxHp, Math.max(1, Math.floor(recordedHp)))
         : defPokemon.maxHp;
-    defPokemon.hp = targetHp;
     return {
       endureText: `[시너지 시간역행] ${defPokemon.names("는")} 시간역행으로 체력을 되돌렸다!`,
       endureKey: "dmg_time_rewind",
+      targetHp,
+      isTimeRewind: true,
     };
   } else {
     return checkPassiveEndure(defPokemon);
