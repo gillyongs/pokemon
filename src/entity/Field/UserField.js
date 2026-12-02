@@ -15,6 +15,7 @@ export class userField {
       lightScreen: null, // 빛의장막
       auroraVeil: null, // 오로라베일
       tailwind: null, // 순풍 (남은 턴 수)
+      dragonStrikeTurns: null, // 용의일격 (남은 턴 수)
     };
   }
 

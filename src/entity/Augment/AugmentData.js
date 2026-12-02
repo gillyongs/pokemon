@@ -268,6 +268,7 @@ export const ONCE_UPGRADE_SKILL_MAP = {
   mancheonhwau: "만천화우",
   gworenda: "궈렌다",
   justiceRainsFromAbove: "포화",
+  ryuuYoWagaTekiWoKurae: "용의일격",
 };
 
 export const isOnceUpgradeAugment = (augId) => Boolean(augId && ONCE_UPGRADE_SKILL_MAP[augId]);
@@ -275,7 +276,7 @@ export const getOnceUpgradeSkillName = (augId) => ONCE_UPGRADE_SKILL_MAP[augId] 
 
 // 1회용 강화 기술 증강 공통 생성기
 const createOnceUpgradeAugment = ({ id, name, skillName, type, category = "atk", cost = 3, isEligible: customIsEligible = null }) => {
-  const categoryKor = category === "all" ? "공격기" : category === "atk" ? "물리기" : "특수기";
+  const categoryKor = category === "all" ? "공격기" : category === "natk" ? "변화기" : category === "atk" ? "물리기" : "특수기";
   return {
     id,
     name: name || skillName,
@@ -2134,6 +2135,7 @@ const RAW_AUGMENT_LIST = [
     isEligible: () => true,
   }),
   createOnceUpgradeAugment({ id: "justiceRainsFromAbove", name: "하늘에서 정의가 빗발친다!", skillName: "포화", type: "불꽃", category: "catk", cost: 3 }),
+  createOnceUpgradeAugment({ id: "ryuuYoWagaTekiWoKurae", name: "류요 와가테키오 쿠라에!", skillName: "용의일격", type: "드래곤", category: "natk", cost: 7, isEligible: () => true }),
   {
     id: "smashDown",
     name: "내려찍기",
@@ -2930,7 +2932,7 @@ const RAW_AUGMENT_LIST = [
       if (typeof state === "number" && state > 0) return `${this.desc}\n(재사용 대기시간: ${state}턴)`;
       return this.desc;
     },
-    cost: 3,
+    cost: 5,
     weight: 100,
     isEligible: (pokemon) => hasAttackSkill(pokemon),
     onApply: function (pokemon) {
@@ -2939,6 +2941,25 @@ const RAW_AUGMENT_LIST = [
       pokemon.agument.swiftStrikeTurns = "ready";
     },
     // SkillEffect.js, damage.js, turnEnd.js에 구현
+  },
+  {
+    id: "timeRewind",
+    name: "시간역행",
+    desc: "상대 공격을 받고 기절했을 때 3턴 전 체력으로 한번 되돌아갑니다.\n왠진 모르겠지만 벌레타입 기술의 위력이 10% 증가합니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    onApply: function (pokemon) {
+      if (!pokemon) return;
+      if (!pokemon.agument) pokemon.agument = {};
+      if (pokemon.agument.timeRewindUsed === undefined) {
+        pokemon.agument.timeRewindUsed = false;
+      }
+      if (!Array.isArray(pokemon.agument.timeRewindHpHistory)) {
+        pokemon.agument.timeRewindHpHistory = [];
+      }
+    },
+    // endure.js, damageCalculate.js, turnEnd.js에 구현
   },
   {
     id: "armorBreak",
@@ -4114,6 +4135,7 @@ export const AUGMENT_SYNERGY_MAP = {
   somehowWorkOut: ["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3"], // 어떻게든 되어라!
   finalFusion: ["powerBond", "limiterRemoval", "futureFusion", "gworenda"], // 결전융합-파이널 퓨전
   mandoksingun: ["mancheonhwau", "mandokbulchim", "muhyeongjidok", "godok"], // 만독신군: [만천화우, 만독불침, 무형지독, 고독]
+  timeRewind: ["swiftStrike", "oneShotIsEnough", "ryuuYoWagaTekiWoKurae"], // 시간역행: [질풍참, 한 방이면 충분해, 류요 와가테키오 쿠라에!]
 };
 
 const SYNERGY_INFO_MAP = {
@@ -4241,6 +4263,12 @@ const SYNERGY_INFO_MAP = {
     theme: "결전융합",
     title: "결전융합-파이널 퓨전",
     desc: "해당 포켓몬이 상대의 공격으로 기절했을 때, 해당 포켓몬의 공격력 수치만큼 상대에게 데미지를 줍니다.",
+  },
+  timeRewind: {
+    emoji: "⏪",
+    theme: "오버워치",
+    title: "시간역행",
+    desc: "해당 포켓몬이 기절할 공격을 받을 때, 3턴 전 체력으로 한번 되돌아갑니다. 벌레타입 기술의 위력이 10% 증가합니다.",
   },
 };
 

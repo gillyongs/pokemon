@@ -9,7 +9,7 @@ describe("swiftStrike (질풍참)", () => {
     const aug = AUGMENT_LIST.find((a) => a.id === "swiftStrike");
     expect(aug).toBeDefined();
     expect(aug.name).toBe("질풍참");
-    expect(aug.cost).toBe(3);
+    expect(aug.cost).toBe(5);
 
     const battle = createBattle(["뮤츠", "갸라도스", "럭키"], ["팬텀", "파르셀", "나인테일"]);
     const p = battle.player;

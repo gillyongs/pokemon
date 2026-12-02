@@ -60,6 +60,10 @@ export const turnEnd = (battle, enqueue) => {
   switchLock(battle, enqueue, fastUser);
   switchLock(battle, enqueue, slowUser);
 
+  // 용의일격
+  dragonStrike(battle, enqueue, fastUser);
+  dragonStrike(battle, enqueue, slowUser);
+
   // 도발
   taunt(battle, enqueue, fastUser);
   taunt(battle, enqueue, slowUser);
@@ -275,6 +279,21 @@ export const turnEnd = (battle, enqueue) => {
     }
   });
 
+  // [시너지 시간역행] 턴 종료 시 턴 수 및 최근 3턴 체력 기록 갱신
+  [battle.player, battle.playerBench1, battle.playerBench2, battle.npc, battle.npcBench1, battle.npcBench2].forEach((p) => {
+    if (!p || p.faint || p.hp <= 0) return;
+    if (!p.agument) p.agument = {};
+    if (!Array.isArray(p.agument.timeRewindHpHistory)) {
+      p.agument.timeRewindHpHistory = [];
+    }
+    p.agument.timeRewindHpHistory.push(p.hp);
+    if (p.agument.timeRewindHpHistory.length > 3) {
+      p.agument.timeRewindHpHistory.shift();
+    }
+    p.agument.timeRewindTurns = Number(p.agument.timeRewindTurns || 0) + 1;
+    p.agument.timeRewindHp = p.agument.timeRewindTurns >= 3 && p.agument.timeRewindHpHistory.length >= 3 ? p.agument.timeRewindHpHistory[0] : p.maxHp;
+  });
+
   if (battle.player.faint) {
     battle.turn.textFreeze = true;
     enqueue(battle, "누구로 교체할까?", "end_must_switch", {
@@ -425,6 +444,22 @@ function switchLock(battle, enqueue, getter) {
     } else {
       skillGetter.getDamage(battle, enqueue, Math.floor(skillGetter.maxHp / 8), `${skillGetter.names("는")} ${skillName}의 데미지를 입고 있다!`);
     }
+  }
+}
+
+function dragonStrike(battle, enqueue, getter) {
+  const nc = battle.field?.[getter]?.noClean;
+  if (!nc || !(nc.dragonStrikeTurns > 0)) return;
+
+  const skillGetter = battle[getter];
+  if (skillGetter && !skillGetter.faint && skillGetter.hp > 0) {
+    skillGetter.getDamage(battle, enqueue, 66, `${skillGetter.names("는")} 용의일격의 데미지를 입었다!`);
+  }
+  nc.dragonStrikeTurns -= 1;
+  if (nc.dragonStrikeTurns <= 0) {
+    nc.dragonStrikeTurns = null;
+    const sideLabel = getter === "npc" ? "상대" : "아군";
+    enqueue(battle, `${sideLabel} 필드의 용의 영혼이 사라졌다!`, "end_dragon_strike_free");
   }
 }
 

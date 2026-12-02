@@ -194,6 +194,10 @@ class PokemonInstance {
       pickedAbility: null, // 특성 야바위 뽑은 특성 (증강 유지시 필요)
       butItRefusedUsed: false, // [증강] 하지만 버텨냈다: 배틀 중 1회 발동 여부
       nothingHappenedUsed: false, // [증강] 아무일도 없었다...!: 배틀 중 1회 발동 여부
+      timeRewindUsed: false, // [시너지] 시간역행: 배틀 중 1회 발동 여부
+      timeRewindHp: null, // [시너지] 시간역행: 3턴 전 체력
+      timeRewindTurns: 0, // [시너지] 시간역행: 경과 턴 수
+      timeRewindHpHistory: [], // [시너지] 시간역행: 최근 3턴 체력 기록
       ampItUpTurns: null, // [증강] 볼륨을 높여라!: 남은 턴 수
       swiftStrikeTurns: null, // [증강] 질풍참: 남은 턴 수 ("ready" 또는 1~3)
       airmanRemainCount: 20, // [시너지 버프] 에어맨이 쓰러지지 않아: 남은 버티기 횟수 (총 20회)

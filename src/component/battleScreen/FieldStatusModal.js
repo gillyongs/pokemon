@@ -156,11 +156,19 @@ export const extractSideFieldEntries = (sideField, teamMembers = []) => {
       tone: "mpoison",
     });
   }
+  if (nc.dragonStrikeTurns > 0) {
+    hazards.push({
+      name: "용의일격",
+      badge: `${nc.dragonStrikeTurns}턴`,
+      desc: `매 턴 종료 시 필드에 있는 포켓몬에게 66의 고정 데미지를 입힙니다. (남은 턴: ${nc.dragonStrikeTurns}턴)`,
+      tone: "negative",
+    });
+  }
 
   return { buffs, hazards };
 };
 
-const extractPokemonStatuses = (pokemon, isNpc = false) => {
+export const extractPokemonStatuses = (pokemon, isNpc = false) => {
   if (!pokemon) return { ranks: [], effects: [] };
   const isOpponent = Boolean(isNpc || pokemon.team === "npc");
   const ranks = [];

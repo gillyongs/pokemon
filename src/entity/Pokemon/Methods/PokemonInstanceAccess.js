@@ -174,6 +174,30 @@ export const PokemonInstanceAccess = {
     this.agument.nothingHappenedUsed = v;
   },
 
+  get timeRewindUsed() {
+    return this.agument?.timeRewindUsed ?? false;
+  },
+  set timeRewindUsed(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.timeRewindUsed = v;
+  },
+
+  get timeRewindHp() {
+    return this.agument?.timeRewindHp ?? null;
+  },
+  set timeRewindHp(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.timeRewindHp = v;
+  },
+
+  get timeRewindTurns() {
+    return this.agument?.timeRewindTurns ?? 0;
+  },
+  set timeRewindTurns(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.timeRewindTurns = v;
+  },
+
   get ampItUpTurns() {
     return this.agument?.ampItUpTurns ?? null;
   },

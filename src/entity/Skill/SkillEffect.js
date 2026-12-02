@@ -756,6 +756,15 @@ function skillEffectSearch(name) {
       defPokemon.tempStatus.seed = true;
       enqueue(battle, defPokemon.name + "에게 씨앗을 심었다!", "eff_seed_apply");
     },
+    용의일격: (battle, enqueue) => {
+      const defSide = battle.turn.def;
+      const sideField = battle.field?.[defSide];
+      if (!sideField) return;
+      if (!sideField.noClean) sideField.noClean = {};
+      sideField.noClean.dragonStrikeTurns = 11;
+      const sideLabel = defSide === "npc" ? "상대" : "아군";
+      enqueue(battle, `${sideLabel} 필드에 용의 영혼을 발사했다!`, "eff_dragon_strike_apply");
+    },
     배북: (battle, enqueue, skillEffect) => {
       const atk = battle.turn.atk;
       const atkPokemon = battle[atk];
@@ -983,13 +992,7 @@ function skillEffectSearch(name) {
           모래바람: "주변에 모래바람이 불기 시작했다!",
           설경: "주변에 눈이 내리기 시작했다!",
         };
-        battle.field.weather.setWeatherOnBattle(
-          battle,
-          enqueue,
-          atk,
-          skillEffect.weather,
-          weatherTextMap[skillEffect.weather] || ""
-        );
+        battle.field.weather.setWeatherOnBattle(battle, enqueue, atk, skillEffect.weather, weatherTextMap[skillEffect.weather] || "");
       }
 
       if (skillEffect.terrain) {
@@ -999,13 +1002,7 @@ function skillEffectSearch(name) {
           미스트필드: "발밑이 안개로 자욱해졌다!",
           사이코필드: "발밑에 사이코 에너지가 가득 찼다!",
         };
-        battle.field.terrain.setTerrainOnBattle(
-          battle,
-          enqueue,
-          atk,
-          skillEffect.terrain,
-          terrainTextMap[skillEffect.terrain] || ""
-        );
+        battle.field.terrain.setTerrainOnBattle(battle, enqueue, atk, skillEffect.terrain, terrainTextMap[skillEffect.terrain] || "");
       }
 
       if (skillEffect.stat && skillEffect.target === "atk") {
