@@ -191,6 +191,20 @@ export const turnEnd = (battle, enqueue) => {
     }
   });
 
+  [fastUser, slowUser].forEach((side) => {
+    [battle[side], battle[`${side}Bench1`], battle[`${side}Bench2`]].filter(Boolean).forEach((p) => {
+      if (p.agument?.ampItUpTurns > 0) {
+        p.agument.ampItUpTurns -= 1;
+        if (p.agument.ampItUpTurns === 0) {
+          p.agument.ampItUpTurns = null;
+          if (!p.faint && p.hp > 0) {
+            enqueue(battle, `[증강 볼륨을 높여라!] 볼륨을 높여라의 효과가 끝났다!`, "amp_it_up_end", { triggerPokemon: p });
+          }
+        }
+      }
+    });
+  });
+
   let tempPlayer = battle.player.turn;
   let tempNpc = battle.npc.turn;
 
@@ -573,20 +587,26 @@ function applyToxicZone(battle, enqueue, user) {
 function applyLetsPlayProperly(battle, enqueue, user) {
   const side = user === "npc" ? "npc" : "player";
   const team = [battle?.[side], battle?.[`${side}Bench1`], battle?.[`${side}Bench2`]].filter(Boolean);
-  const holder = team.find((p) => !p.faint && p.hp > 0 && p.hasAugment?.("letsPlayProperly"));
-  if (!holder) return;
+  const holders = team.filter((p) => !p.faint && p.hp > 0 && p.hasAugment?.("letsPlayProperly"));
+  if (holders.length === 0) return;
+
+  const ampedHolder = holders.find((p) => p.agument?.ampItUpTurns > 0);
+  const holder = ampedHolder || holders[0];
+  const isAmped = Boolean(ampedHolder);
+  const healAmount = isAmped ? 52 : 20;
 
   let healedAny = false;
   team.forEach((ally) => {
     if (!ally || ally.faint || ally.hp <= 0 || ally.hp >= ally.maxHp) return;
     const beforeHp = ally.hp;
-    ally.recoverNoText(battle, 20, enqueue);
+    ally.recoverNoText(battle, healAmount, enqueue);
     if (ally.hp > beforeHp) {
       healedAny = true;
     }
   });
 
   if (healedAny) {
-    enqueue(battle, `[증강 제대로 놀아보자!] ${holder.names("는")} 아군을 회복시켰다!`, "aug_lets_play_properly_heal", { triggerPokemon: holder });
+    const label = isAmped ? "볼륨을 높여라!" : "제대로 놀아보자!";
+    enqueue(battle, `[증강 ${label}] ${holder.names("는")} 아군을 회복시켰다!`, "aug_lets_play_properly_heal", { triggerPokemon: holder });
   }
 }

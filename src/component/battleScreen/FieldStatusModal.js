@@ -36,11 +36,14 @@ const getRankDesc = (key, label, val) => {
   return `${label} ${val > 0 ? `+${val}` : val}랭크: ${label} 능력치가 기본의 ${mult}배인 상태입니다.`;
 };
 
-const extractSideFieldEntries = (sideField) => {
-  if (!sideField) return { buffs: [], hazards: [] };
+const hasPokeAugment = (poke, augId) =>
+  Boolean(poke?.hasAugment?.(augId) || poke?.augments?.some((a) => (typeof a === "string" ? a : a?.id) === augId));
+
+export const extractSideFieldEntries = (sideField, teamMembers = []) => {
   const buffs = [];
   const hazards = [];
-  const nc = sideField.noClean || {};
+  const sf = sideField || {};
+  const nc = sf.noClean || {};
 
   if (nc.reflect != null) {
     buffs.push({
@@ -100,7 +103,20 @@ const extractSideFieldEntries = (sideField) => {
     });
   }
 
-  if (sideField.sRock) {
+  const ampHolders = (teamMembers || []).filter(
+    (p) => p && !p.faint && p.hp > 0 && hasPokeAugment(p, "letsPlayProperly") && p.agument?.ampItUpTurns > 0
+  );
+  if (ampHolders.length > 0) {
+    const ampRemain = Math.max(...ampHolders.map((p) => Number(p.agument.ampItUpTurns || 0)));
+    buffs.push({
+      name: "볼륨을 높여라!",
+      badge: `${ampRemain}턴`,
+      desc: `매 턴 종료 시 아군의 HP를 52 회복시키고, HP가 최대일 경우 스피드가 60% 증가합니다. (남은 턴: ${ampRemain}턴)`,
+      tone: "heal",
+    });
+  }
+
+  if (sf.sRock) {
     hazards.push({
       name: "스텔스록",
       badge: null,
@@ -108,17 +124,17 @@ const extractSideFieldEntries = (sideField) => {
       tone: "sRock",
     });
   }
-  if (sideField.spikes) {
-    const ratio = sideField.spikes === 1 ? "1/8" : sideField.spikes === 2 ? "1/6" : "1/4";
+  if (sf.spikes) {
+    const ratio = sf.spikes === 1 ? "1/8" : sf.spikes === 2 ? "1/6" : "1/4";
     hazards.push({
       name: "압정뿌리기",
-      badge: `${sideField.spikes}회`,
-      desc: `교체로 등장하는 지면 포켓몬에게 최대 HP의 ${ratio}만큼 피해를 입힙니다. (${sideField.spikes}회)`,
+      badge: `${sf.spikes}회`,
+      desc: `교체로 등장하는 지면 포켓몬에게 최대 HP의 ${ratio}만큼 피해를 입힙니다. (${sf.spikes}회)`,
       tone: "spikes",
     });
   }
-  if (sideField.poisonSpikes) {
-    const isToxic = sideField.poisonSpikes >= 2;
+  if (sf.poisonSpikes) {
+    const isToxic = sf.poisonSpikes >= 2;
     const pType = isToxic ? "맹독" : "독";
     hazards.push({
       name: isToxic ? "맹독압정" : "독압정",
@@ -127,7 +143,7 @@ const extractSideFieldEntries = (sideField) => {
       tone: isToxic ? "mpoison" : "poison",
     });
   }
-  if (sideField.stickyWeb) {
+  if (sf.stickyWeb) {
     hazards.push({
       name: "끈적끈적네트",
       badge: null,
@@ -135,11 +151,11 @@ const extractSideFieldEntries = (sideField) => {
       tone: "stickyWeb",
     });
   }
-  if (sideField.toxicZone > 0) {
+  if (sf.toxicZone > 0) {
     hazards.push({
       name: "맹독지대",
-      badge: `${sideField.toxicZone}단계`,
-      desc: `매 턴 종료 시 맹독 상태가 아닌 포켓몬을 맹독 상태로 만들고, 이미 맹독 상태인 포켓몬에게는 최대 HP의 ${sideField.toxicZone}/16만큼 피해를 입힙니다.`,
+      badge: `${sf.toxicZone}단계`,
+      desc: `매 턴 종료 시 맹독 상태가 아닌 포켓몬을 맹독 상태로 만들고, 이미 맹독 상태인 포켓몬에게는 최대 HP의 ${sf.toxicZone}/16만큼 피해를 입힙니다.`,
       tone: "mpoison",
     });
   }
@@ -404,8 +420,8 @@ export const hasAnyFieldOrStatusActive = (battle) => {
   const trickRoom = battle.field.room?.trickRoom ?? battle.field.room?._trickRoom ?? null;
   if (weatherType || terrainType || trickRoom != null) return true;
 
-  const pSide = extractSideFieldEntries(battle.field.player);
-  const nSide = extractSideFieldEntries(battle.field.npc);
+  const pSide = extractSideFieldEntries(battle.field.player, [battle.player, battle.playerBench1, battle.playerBench2]);
+  const nSide = extractSideFieldEntries(battle.field.npc, [battle.npc, battle.npcBench1, battle.npcBench2]);
   if (pSide.buffs.length > 0 || pSide.hazards.length > 0 || nSide.buffs.length > 0 || nSide.hazards.length > 0) {
     return true;
   }
@@ -437,8 +453,8 @@ const FieldStatusModal = ({ battle, onClose }) => {
 
   const trickRoomTurn = roomObj?.trickRoom ?? roomObj?._trickRoom ?? null;
 
-  const playerSide = extractSideFieldEntries(battle.field?.player);
-  const npcSide = extractSideFieldEntries(battle.field?.npc);
+  const playerSide = extractSideFieldEntries(battle.field?.player, [battle.player, battle.playerBench1, battle.playerBench2]);
+  const npcSide = extractSideFieldEntries(battle.field?.npc, [battle.npc, battle.npcBench1, battle.npcBench2]);
 
   const handleSelect = (id, title, desc) => {
     setSelectedInfo((prev) => (prev?.id === id ? null : { id, title, desc }));

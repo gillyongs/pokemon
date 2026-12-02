@@ -400,14 +400,16 @@ const EXCLUDED_CHANGE_SKILL_NAMES = new Set(["발버둥", "임시스킬", "내�
 const withGimmickEligibility = (augments) =>
   augments.map((aug) => ({
     ...aug,
-    isEligible: (pokemon, battle, team) =>
-      !isGimmickAugmentBlocked(pokemon, aug.id, battle, team) &&
-      (typeof aug.isEligible !== "function" || aug.isEligible(pokemon, battle, team)),
+    isEligible: (pokemon, battle, team) => !isGimmickAugmentBlocked(pokemon, aug.id, battle, team) && (typeof aug.isEligible !== "function" || aug.isEligible(pokemon, battle, team)),
   }));
 
 export const getChangeSkillCandidates = () => allSkills.filter((skill) => skill && skill.name && !skill.name.endsWith("+") && !EXCLUDED_CHANGE_SKILL_NAMES.has(skill.name) && !skill.feature?.once && !skill.feature?.isMaxMove && !skill.feature?.isZMove);
 
-export const AUGMENT_LIST = [
+const BATTLE_AUGMENT_ID_SET = new Set(["tailwind", "stealthRock", "stickyWeb", "intimidate", "soundBarrier", "furubeYurayura", "heroesNeverDie", "nanoEnhancer", "youArePoweredUp", "rush", "growUp", "dynamax", "terastal", "nigerundayo", "russianRoulette", "oddEven"]);
+
+const ITEM_AUGMENT_ID_SET = new Set(["fullRestore", "revivePiece", "maxRevive"]);
+
+const RAW_AUGMENT_LIST = [
   // 단순 구현 ==========================================================
   {
     id: "praiseTheSun",
@@ -453,7 +455,7 @@ export const AUGMENT_LIST = [
     shortName: "와! 샌즈!",
     isEligible: (pokemon, battle, team, options) => {
       if (!options?.isBattleStartAugment) return false;
-      if (!isBattlePlayerActive(pokemon, battle)) return false;
+      if (!pokemon?.isFirst && pokemon?.originalIndex !== 0) return false;
       return hasAttackSkill(pokemon);
     },
     // damageCalculate.js, battleStart.js에 구현
@@ -2219,7 +2221,7 @@ export const AUGMENT_LIST = [
     cost: "-",
     weight: 100,
     isEligible: (pokemon, battle) => {
-      if (!battle || battle.player !== pokemon) return false;
+      if (!battle) return false;
       return Boolean((battle.playerBench1 && !battle.playerBench1.faint) || (battle.playerBench2 && !battle.playerBench2.faint));
     },
     onApply: function (pokemon, battle, options) {
@@ -2778,7 +2780,6 @@ export const AUGMENT_LIST = [
     },
     cost: "-",
     weight: 100,
-    isEligible: (pokemon, battle) => Boolean(battle && (battle.player === pokemon || battle.npc === pokemon)),
     onApply: function (pokemon, battle) {
       const allies = pokemon?.team === "npc" ? [battle?.npc, battle?.npcBench1, battle?.npcBench2] : [battle?.player, battle?.playerBench1, battle?.playerBench2];
       const list = allies.filter(Boolean);
@@ -2813,10 +2814,23 @@ export const AUGMENT_LIST = [
   {
     id: "letsPlayProperly",
     name: "제대로 놀아보자!",
-    desc: "매 턴 모든 아군 포켓몬의 HP를 20 회복시킵니다.\nHP가 최대일 경우 스피드가 25% 증가합니다.",
+    desc: "매 턴 모든 아군 포켓몬의 HP를 20 회복시킵니다. HP가 최대일 경우 스피드가 25% 증가합니다.",
     cost: 11,
     weight: 100,
     // turnEnd.js, getStat.js에 구현
+  },
+  {
+    id: "ampItUp",
+    name: "볼륨을 높여라!",
+    desc: "제대로 놀아보자!의 효과가 3턴동안 강화됩니다. 매 턴 아군의 HP를 52 회복시키고 HP가 최대일 경우 스피드가 60% 증가합니다.",
+    cost: "-",
+    weight: 200,
+    isEligible: (pokemon) => Boolean(pokemon && !pokemon.faint && pokemon.hp > 0 && pokemon.hasAugment?.("letsPlayProperly") && !(pokemon.agument?.ampItUpTurns > 0)),
+    onApply: function (pokemon) {
+      if (!pokemon) return;
+      if (!pokemon.agument) pokemon.agument = {};
+      pokemon.agument.ampItUpTurns = 3;
+    },
   },
   {
     id: "harmfulBird",
@@ -4009,6 +4023,21 @@ export const AUGMENT_LIST = [
   },
 ];
 
+// 배틀 증강은 일괄적으로 필드 위 활성 플레이어 포켓몬에게만 등장
+export const AUGMENT_LIST = RAW_AUGMENT_LIST.map((aug) => {
+  if (!aug || !BATTLE_AUGMENT_ID_SET.has(aug.id)) {
+    return aug;
+  }
+  const origIsEligible = aug.isEligible;
+  return {
+    ...aug,
+    isEligible: (pokemon, battle, team, options) => {
+      if (!isBattlePlayerActive(pokemon, battle)) return false;
+      return typeof origIsEligible === "function" ? origIsEligible(pokemon, battle, team, options) : true;
+    },
+  };
+});
+
 // 3개 증강 공명(시너지) 버프 매핑 테이블
 // { [버프 증강 ID]: [조건 증강 ID 목록] }
 const SYNERGY_ACTIVATION_THRESHOLD = {
@@ -4734,25 +4763,6 @@ const SKILL_AUGMENT_ID_SET = new Set(["changeSkill", "hiddenPower", "sanctuary",
 
 const GAMBLE_AUGMENT_ID_SET = new Set(["russianRoulette", "oddEven", "highRiskHighReturn"]);
 
-const BATTLE_AUGMENT_ID_SET = new Set([
-  "tailwind",
-  "stealthRock",
-  "stickyWeb",
-  "intimidate",
-  "soundBarrier",
-  "furubeYurayura",
-  "heroesNeverDie",
-  "revivePiece",
-  "maxRevive",
-  "fullRestore",
-  "nanoEnhancer",
-  "youArePoweredUp",
-  "rush",
-  "growUp",
-  "dynamax",
-  "terastal",
-]);
-
 export const TOP_RIGHT_BADGE_STYLES = {
   blue: { color: "#60a5fa", bg: "rgba(37, 99, 235, 0.2)", border: "rgba(96, 165, 250, 0.55)" },
   purple: { color: "#c084fc", bg: "rgba(168, 85, 247, 0.2)", border: "rgba(192, 132, 252, 0.55)" },
@@ -4776,6 +4786,8 @@ export const isGambleAugment = (augmentOrId) => GAMBLE_AUGMENT_ID_SET.has(getAug
 
 export const isBattleAugment = (augmentOrId) => BATTLE_AUGMENT_ID_SET.has(getAugmentId(augmentOrId));
 
+export const isItemAugment = (augmentOrId) => ITEM_AUGMENT_ID_SET.has(getAugmentId(augmentOrId));
+
 export const getGimmickFamily = (augmentOrId) => {
   const id = getAugmentId(augmentOrId);
   if (!id) return null;
@@ -4795,33 +4807,15 @@ export const getPokemonGimmickFamilies = (pokemon) => {
     families.add("mega");
   }
 
-  if (
-    isZCrystalItem(pokemon.item) ||
-    isZCrystalItem(pokemon.originalItem) ||
-    [1, 2, 3, 4].some((n) => pokemon.skill?.[n]?.feature?.isZMove) ||
-    (Array.isArray(pokemon.augments) && pokemon.augments.some((a) => isZMoveAugment(a)))
-  ) {
+  if (isZCrystalItem(pokemon.item) || isZCrystalItem(pokemon.originalItem) || [1, 2, 3, 4].some((n) => pokemon.skill?.[n]?.feature?.isZMove) || (Array.isArray(pokemon.augments) && pokemon.augments.some((a) => isZMoveAugment(a)))) {
     families.add("zMove");
   }
 
-  if (
-    isDynamaxBandItem(pokemon.item) ||
-    isDynamaxBandItem(pokemon.originalItem) ||
-    pokemon.hasAugment?.("dynamaxBand") ||
-    pokemon.tempStatus?.dynamax > 0 ||
-    Boolean(pokemon.hasDynamaxed) ||
-    [1, 2, 3, 4].some((n) => pokemon.skill?.[n]?.feature?.isMaxMove) ||
-    (Array.isArray(pokemon.augments) && pokemon.augments.some((a) => isMaxMoveAugment(a)))
-  ) {
+  if (isDynamaxBandItem(pokemon.item) || isDynamaxBandItem(pokemon.originalItem) || pokemon.hasAugment?.("dynamaxBand") || pokemon.tempStatus?.dynamax > 0 || Boolean(pokemon.hasDynamaxed) || [1, 2, 3, 4].some((n) => pokemon.skill?.[n]?.feature?.isMaxMove) || (Array.isArray(pokemon.augments) && pokemon.augments.some((a) => isMaxMoveAugment(a)))) {
     families.add("dynamax");
   }
 
-  if (
-    isTeraOrbItem(pokemon.item) ||
-    isTeraOrbItem(pokemon.originalItem) ||
-    pokemon.hasAugment?.("terastalOrb") ||
-    Boolean(pokemon.isTera)
-  ) {
+  if (isTeraOrbItem(pokemon.item) || isTeraOrbItem(pokemon.originalItem) || pokemon.hasAugment?.("terastalOrb") || Boolean(pokemon.isTera)) {
     families.add("terastal");
   }
 
@@ -4879,6 +4873,7 @@ export const getAugmentTopRightBadge = (augment, { includeSynergyComponent = tru
   if (isMaxMoveAugment(id)) return { label: "다이기술", variant: "orange" };
   if (isZMoveAugment(id)) return { label: "Z기술", variant: "orange" };
   if (isSkillAugment(augment)) return { label: "기술", variant: "orange" };
+  if (isItemAugment(id)) return { label: "아이템", variant: "pink" };
   if (isGambleAugment(id)) return { label: "도박", variant: "lime" };
   if (isBattleAugment(id)) return { label: "배틀", variant: "green" };
   return null;

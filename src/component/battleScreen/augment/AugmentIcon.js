@@ -105,7 +105,8 @@ const DEDICATED_AUGMENT_IMAGE_OPTIONS = {
   "0983": { shiftUp: true, offsetY: -5, scale: 1.2 },
 };
 
-export const AugmentIcon = ({ id, size = 42, pokemon = null, pokemonId = null, shiftUp = false, offsetY = null, offsetX = null, scale = null, imageOptions = null, sign = null, noGlow = false }) => {
+export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = null, shiftUp = false, offsetY = null, offsetX = null, scale = null, imageOptions = null, sign = null, noGlow = false }) => {
+  const id = rawId === "ampItUp" ? "letsPlayProperly" : rawId;
   if (id === "nanoEnhancer") {
     return (
       <IconFrame $size={size} $noGlow={true}>

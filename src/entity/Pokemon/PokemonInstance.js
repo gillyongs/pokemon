@@ -194,6 +194,7 @@ class PokemonInstance {
       pickedAbility: null, // 특성 야바위 뽑은 특성 (증강 유지시 필요)
       butItRefusedUsed: false, // [증강] 하지만 버텨냈다: 배틀 중 1회 발동 여부
       nothingHappenedUsed: false, // [증강] 아무일도 없었다...!: 배틀 중 1회 발동 여부
+      ampItUpTurns: null, // [증강] 볼륨을 높여라!: 남은 턴 수
       airmanRemainCount: 20, // [시너지 버프] 에어맨이 쓰러지지 않아: 남은 버티기 횟수 (총 20회)
       justEasyCount: 0, // [시너지 버프] 그냥 쉬움: 전원 생존 승리 횟수
       smashDownStage: 0, // [증강] 내려찍기 강화 단계

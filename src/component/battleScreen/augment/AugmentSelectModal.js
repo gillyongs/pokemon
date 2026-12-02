@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
-import { AUGMENT_LIST, getAugmentSelDesc, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isNormalAugment, isReplacementAugment, isOnceUpgradeAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon } from "../../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, getAugmentSelDesc, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isSynergyComponentAugment, isNormalAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isOnceUpgradeAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon } from "../../../entity/Augment/AugmentData";
 import { isMaxMoveAugment } from "../../../entity/Skill/DymaxMove";
 import { isZMoveAugment } from "../../../entity/Skill/ZMove";
 import { rollTeamAugments } from "../../../calc/augmentRoll";
@@ -34,6 +34,14 @@ import AugmentScoutView from "./select/AugmentScoutView";
 import { AUGMENT_POKEMON_PREVIEW_MAP, getAugmentGrantInfo } from "./augmentPreviewConstants";
 export { AUGMENT_POKEMON_PREVIEW_MAP, getAugmentGrantInfo };
 
+const TEST_FILTER_CYCLE = [
+  { key: null, label: "필터: 없음", variant: null },
+  { key: "synergy", label: "필터: 시너지", variant: "blue" },
+  { key: "skill", label: "필터: 기술", variant: "orange" },
+  { key: "battle", label: "필터: 배틀", variant: "green" },
+  { key: "replacement", label: "필터: 교체", variant: "purple" },
+];
+
 const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, initialTarget = null, battle = null, onSelect, onClose, isTestMode: propTestMode = null, isTitanSelection = false, isBattleStartAugment = false }) => {
   const [isTestMode, setIsTestMode] = useState(() => {
     if (typeof propTestMode === "boolean") return propTestMode;
@@ -49,6 +57,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
   };
   const [showAllList, setShowAllList] = useState(() => Boolean(isTestMode && !isTitanSelection));
   const [searchTerm, setSearchTerm] = useState(() => getInitialSearchWord(isTestMode));
+  const [categoryFilter, setCategoryFilter] = useState(null);
 
   useEffect(() => {
     if (typeof propTestMode === "boolean") {
@@ -170,10 +179,10 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
     const eligible = [];
     const ineligible = [];
     const cleanSearch = searchTerm.replace(/\s+/g, "").toLowerCase();
-    if (!cleanSearch) {
+    if (!cleanSearch && !categoryFilter) {
       return { allEligible: eligible, allIneligible: ineligible };
     }
-    const showAll = cleanSearch === "ㅇ";
+    const showAll = !cleanSearch || cleanSearch === "ㅇ";
     AUGMENT_LIST.forEach((aug) => {
       if (!showAll) {
         const cleanName = (aug.name || "").replace(/\s+/g, "").toLowerCase();
@@ -181,6 +190,11 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
           return;
         }
       }
+      if (categoryFilter === "replacement" && !isReplacementAugment(aug)) return;
+      if (categoryFilter === "synergy" && !isSynergyAugment(aug) && !isSynergyComponentAugment(aug)) return;
+      if (categoryFilter === "skill" && !isSkillAugment(aug)) return;
+      if (categoryFilter === "battle" && !isBattleAugment(aug)) return;
+
       if (checkEligibility(aug, activePokemon)) {
         eligible.push(aug);
       } else {
@@ -190,7 +204,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
     eligible.sort(compareAugmentNames);
     ineligible.sort(compareAugmentNames);
     return { allEligible: eligible, allIneligible: ineligible };
-  }, [activePokemon, searchTerm, checkEligibility]);
+  }, [activePokemon, searchTerm, categoryFilter, checkEligibility]);
 
   // 레지기가스 선택시 고정 증강
   const titanFixedChoices = useMemo(() => {
@@ -855,19 +869,40 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
 
                 {showAllList && (
                   <SearchContainer onClick={(e) => e.stopPropagation()}>
-                    <SearchInput type="text" placeholder="증강 이름으로 검색..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-                    {searchTerm && (
-                      <SearchClearButton
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSearchTerm("");
-                        }}
-                        title="검색어 지우기"
-                      >
-                        ✕
-                      </SearchClearButton>
-                    )}
+                    <SearchInputWrap>
+                      <SearchInput type="text" placeholder="증강 이름으로 검색..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                      {searchTerm && (
+                        <SearchClearButton
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSearchTerm("");
+                          }}
+                          title="검색어 지우기"
+                        >
+                          ✕
+                        </SearchClearButton>
+                      )}
+                    </SearchInputWrap>
+                    {(() => {
+                      const currentIdx = TEST_FILTER_CYCLE.findIndex((item) => item.key === categoryFilter);
+                      const activeItem = TEST_FILTER_CYCLE[currentIdx === -1 ? 0 : currentIdx];
+                      const nextItem = TEST_FILTER_CYCLE[(currentIdx + 1) % TEST_FILTER_CYCLE.length];
+                      return (
+                        <FilterCycleButton
+                          type="button"
+                          $active={Boolean(activeItem.key)}
+                          $variant={activeItem.variant}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setCategoryFilter(nextItem.key);
+                          }}
+                          title="클릭하여 필터 전환 (없음 → 시너지 → 기술 → 배틀 → 교체)"
+                        >
+                          {activeItem.label}
+                        </FilterCycleButton>
+                      );
+                    })()}
                   </SearchContainer>
                 )}
               </>
@@ -1488,10 +1523,47 @@ const CardActionButton = styled.button`
 const SearchContainer = styled.div`
   display: flex;
   align-items: center;
-  position: relative;
+  gap: 8px;
   width: 100%;
   margin-top: 8px;
   box-sizing: border-box;
+`;
+
+const SearchInputWrap = styled.div`
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+`;
+
+const FilterCycleButton = styled.button`
+  flex: 0 0 35%;
+  width: 35%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+  color: ${(props) => (props.$active ? (TOP_RIGHT_BADGE_STYLES[props.$variant] || TOP_RIGHT_BADGE_STYLES.yellow).color : "#94a3b8")};
+  background: ${(props) => (props.$active ? (TOP_RIGHT_BADGE_STYLES[props.$variant] || TOP_RIGHT_BADGE_STYLES.yellow).bg : "rgba(15, 23, 42, 0.85)")};
+  border: 1.5px solid ${(props) => (props.$active ? (TOP_RIGHT_BADGE_STYLES[props.$variant] || TOP_RIGHT_BADGE_STYLES.yellow).border : "rgba(255, 255, 255, 0.15)")};
+
+  &:hover {
+    color: ${(props) => (props.$active ? (TOP_RIGHT_BADGE_STYLES[props.$variant] || TOP_RIGHT_BADGE_STYLES.yellow).color : "#e2e8f0")};
+    border-color: ${(props) => (props.$active ? (TOP_RIGHT_BADGE_STYLES[props.$variant] || TOP_RIGHT_BADGE_STYLES.yellow).border : "rgba(100, 255, 218, 0.45)")};
+  }
+
+  @media (max-width: 480px) {
+    font-size: 0.76rem;
+    padding: 0 6px;
+  }
 `;
 
 const SearchInput = styled.input`

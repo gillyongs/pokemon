@@ -174,6 +174,14 @@ export const PokemonInstanceAccess = {
     this.agument.nothingHappenedUsed = v;
   },
 
+  get ampItUpTurns() {
+    return this.agument?.ampItUpTurns ?? null;
+  },
+  set ampItUpTurns(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.ampItUpTurns = v;
+  },
+
   get airmanRemainCount() {
     return this.agument?.airmanRemainCount ?? 20;
   },
