@@ -764,6 +764,18 @@ function skillEffectSearch(name) {
       const sideLabel = defSide === "npc" ? "상대" : "아군";
       enqueue(battle, `${sideLabel} 필드에 용의 영혼을 발사했다!`, "eff_dragon_strike_apply");
     },
+    타임룰렛: (battle, enqueue) => {
+      const side = Math.random() < 0.5 ? "player" : "npc";
+      const faintPoke = side === "npc" ? battle.npc : battle.player;
+      enqueue(battle, "시간의 마술사가 타임룰렛을 돌린다!", "eff_time_roulette_spin", {
+        isTimeRoulette: true,
+        timeRouletteSide: side,
+      });
+      if (faintPoke) {
+        faintPoke.hp = 0;
+        faintPoke.handleFaint?.(battle, enqueue);
+      }
+    },
     배북: (battle, enqueue, skillEffect) => {
       const atk = battle.turn.atk;
       const atkPokemon = battle[atk];

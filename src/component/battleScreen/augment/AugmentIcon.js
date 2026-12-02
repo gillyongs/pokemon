@@ -5584,6 +5584,16 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           </g>
         )}
 
+        {/* 시간의 마술사 */}
+        {id === "timeWizard" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#14243b" />
+            <image href="/pokemon/img/augment/timeWizard.jpg" xlinkHref="/pokemon/img/augment/timeWizard.jpg" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
         {/* 내려찍기 7단계 체인 */}
         {SMASH_DOWN_STAGE_IDS.includes(id) &&
           (() => {

@@ -54,6 +54,7 @@ const getInitialDataState = () => ({
   augmentStatusInitialPoke: null,
   isAugmentCarryModalOpen: false,
   pendingNextTeam: null,
+  timeRouletteModalData: null,
   text: "",
   bottom: "skill",
   selectedNpcChoice: null,
@@ -133,6 +134,7 @@ export const useBattleStore = createStore((set, get) => ({
       pendingNextTeam: null,
       gameResult: null,
       selectedNpcChoice: null,
+      timeRouletteModalData: null,
     });
 
     const isMayhem = mayhemMode !== undefined ? mayhemMode : gameOption.mayhemMode;
@@ -398,6 +400,18 @@ export const useBattleStore = createStore((set, get) => ({
         set({ bottom: "switchBySkill" });
       }
 
+      if (queue[0].isTimeRoulette) {
+        const curB = get().battleLive;
+        set({
+          timeRouletteModalData: {
+            side: queue[0].timeRouletteSide || "player",
+            playerPoke: curB?.player || null,
+            npcPoke: curB?.npc || null,
+          },
+        });
+        return;
+      }
+
       if (queue[0].isAugment) {
         const curB = get().battleLive;
         const target = curB.player || [curB.player, curB.playerBench1, curB.playerBench2].find((p) => p && !p.faint) || curB.player;
@@ -454,8 +468,8 @@ export const useBattleStore = createStore((set, get) => ({
   },
 
   handleDequeue: (queueObject, isTestModeOpen) => {
-    const { augmentModalOpen, isTitanSelection, battle, bottom, battleLive } = get();
-    if (augmentModalOpen || isTitanSelection || isTestModeOpen || queueObject.queue[0]?.isAugment) return;
+    const { augmentModalOpen, isTitanSelection, timeRouletteModalData, battle, bottom, battleLive } = get();
+    if (augmentModalOpen || isTitanSelection || timeRouletteModalData || isTestModeOpen || queueObject.queue[0]?.isAugment || queueObject.queue[0]?.isTimeRoulette) return;
 
     if (queueObject.queue.length > 0) {
       if (battle.turn.textFreeze || queueObject.queue[0]?.waitInput) {
@@ -524,6 +538,11 @@ export const useBattleStore = createStore((set, get) => ({
       set({ gameResult: "win" });
     }
     if (b.player.faint && b.playerBench1.faint && b.playerBench2.faint) set({ gameResult: "lose" });
+  },
+
+  closeTimeRouletteModal: (queueObject) => {
+    set({ timeRouletteModalData: null });
+    queueObject.dequeue();
   },
 
   handleSelectAugment: (selectedAugment, options = null, queueObject) => {

@@ -10,6 +10,7 @@ import AugmentStatusModal from "../component/battleScreen/augment/AugmentStatusM
 import AugmentCarryoverModal from "../component/battleScreen/augment/AugmentCarryoverModal";
 import RoundOptionsModal from "../component/battleScreen/RoundOptionsModal";
 import GameResultModal from "../component/battleScreen/GameResultModal";
+import TimeRouletteModal from "../component/battleScreen/TimeRouletteModal";
 import TestingTools from "../component/battleScreen/TestingTools";
 import AfterBattleTradeModal from "../component/battleScreen/AfterBattleTradeModal";
 import { useQueue } from "../store/useQueue";
@@ -55,6 +56,7 @@ const Battle = () => {
   const augmentStatusInitialPoke = useBattleStore((s) => s.augmentStatusInitialPoke);
   const isAugmentCarryModalOpen = useBattleStore((s) => s.isAugmentCarryModalOpen);
   const pendingNextTeam = useBattleStore((s) => s.pendingNextTeam);
+  const timeRouletteModalData = useBattleStore((s) => s.timeRouletteModalData);
 
   // Store 액션
   const setText = useBattleStore((s) => s.setText);
@@ -306,6 +308,11 @@ const Battle = () => {
         {augmentModalOpen && <AugmentSelectModal team={isTitanSelection && augmentTargetPoke ? [augmentTargetPoke] : [battleLive?.player, battleLive?.playerBench1, battleLive?.playerBench2].filter(Boolean)} initialTarget={augmentTargetPoke || battleLive?.player} augments={augmentChoices} targetPokemon={augmentTargetPoke || battleLive?.player} battle={activeBattle} onSelect={handleSelectAugment} onClose={handleCloseAugment} isTestMode={testmode} isTitanSelection={isTitanSelection} isBattleStartAugment={isBattleStartAugment} />}
         {isAugmentStatusOpen && <AugmentStatusModal battle={battle} initialPokemon={augmentStatusInitialPoke} onClose={closeAugmentStatus} />}
         {isAugmentCarryModalOpen && <AugmentCarryoverModal battle={battle} round={location.state?.round || defaultOption.round} onConfirm={handleCarryoverConfirm} />}
+        <TimeRouletteModal
+          isOpen={Boolean(timeRouletteModalData)}
+          rouletteData={timeRouletteModalData}
+          onComplete={() => useBattleStore.getState().closeTimeRouletteModal(queueObject)}
+        />
         <TestingTools
           visible={(testmode || isTestMode) && !gameResult}
           isDebugOpen={isDebugModalOpen}

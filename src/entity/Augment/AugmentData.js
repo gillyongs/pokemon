@@ -2153,6 +2153,51 @@ const RAW_AUGMENT_LIST = [
       }
     },
   },
+  {
+    id: "timeWizard",
+    name: "시간의 마술사",
+    desc: "현재 기술 중 하나를 타임룰렛과 교체합니다. 타임룰렛 사용 시 필드의 두 포켓몬 중 하나가 기절합니다.",
+    screenText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`[증강] ${names} ${prevSkillName}#{을} 타임룰렛과 교체했다!`);
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`${names} ${prevSkillName}#{을} 타임룰렛과 교체했다!`);
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName;
+      if (prevSkillName) {
+        return josa(`${prevSkillName}#{을} 타임룰렛과 교체했습니다.`);
+      }
+      return this.desc;
+    },
+    cost: 5,
+    weight: 100,
+    isEligible: (pokemon) => !hasSkill(pokemon, "타임룰렛"),
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon?.skill) return;
+      const slot = Number(options?.replaceSlot) || 4;
+      const prevSkill = pokemon.skill[slot];
+      const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
+
+      this.replacedSlot = slot;
+      this.replacedSkillName = prevSkillName;
+
+      const baseTimeRoulette = skillList.search("타임룰렛");
+      const timeRouletteSkill = {
+        ...baseTimeRoulette,
+        skillNumber: slot,
+      };
+
+      pokemon.skill[slot] = timeRouletteSkill;
+      if (pokemon.pp) {
+        pokemon.pp[slot] = timeRouletteSkill.pp;
+      }
+    },
+  },
   createOnceUpgradeAugment({ id: "tigerSlash", skillName: "초절맹호살격난참", type: "격투", category: "atk", cost: 3 }),
   createOnceUpgradeAugment({ id: "dragonSnivel", skillName: "용의콧물", type: "드래곤", category: "catk", cost: 3 }),
   createOnceUpgradeAugment({ id: "heavenAndEarth", skillName: "천상천하유아독존", type: "비행", category: "catk", cost: 3 }),
@@ -2174,7 +2219,7 @@ const RAW_AUGMENT_LIST = [
     isEligible: () => true,
   }),
   createOnceUpgradeAugment({ id: "justiceRainsFromAbove", name: "하늘에서 정의가 빗발친다!", skillName: "포화", type: "불꽃", category: "catk", cost: 3 }),
-  createOnceUpgradeAugment({ id: "ryuuYoWagaTekiWoKurae", name: "류요 와가테키오 쿠라에!", skillName: "용의일격", type: "드래곤", category: "natk", cost: 7, isEligible: () => true }),
+  createOnceUpgradeAugment({ id: "ryuuYoWagaTekiWoKurae", name: "류요 와가테키오 쿠라에!", skillName: "용의일격", type: "드래곤", category: "buf", cost: 7, isEligible: () => true }),
   {
     id: "smashDown",
     name: "내려찍기",
@@ -4182,7 +4227,7 @@ export const AUGMENT_SYNERGY_MAP = {
   wujuStyle: ["lastManStanding", "lastSamurai", "lastWarrior"], // 우주류 검술: [라스트 맨 스탠딩, 라스트 사무라이, 최후의 전사]
   mejaisSoulstealer: ["rabadonsDeathcap", "voidStaff", "ludensEcho"], // 메자이의 영혼약탈자: [라바돈의 죽음모자, 공허의 지팡이, 루덴의 메아리]
   practiceMakesCritical: ["infinityEdge", "bladeOfTheRuinedKing", "collector"], // 연습이 치명타를 낳는다: [무한의 대검, 몰락한 왕의 검, 징수의 총]
-  gamblingAddict: ["lifeIsOneShot", "allOrNothing", "revolution", "swordEnhance", "zeroSumGame"], // 도박 중독
+  gamblingAddict: ["lifeIsOneShot", "allOrNothing", "revolution", "timeWizard"], // 도박 중독
   giantAbsorption: ["thornmail", "warmogsArmor", "sunfireAegis", "spiritVisage", "sunfireCape"], // 거인의 흡수: [가시갑옷, 워모그의 갑옷, 태양불꽃방패, 정령의 형상, 태양불꽃망토]
   lostTechnologyCritical: ["specialSwordAndShield", "lostTechnologyBlizzard", "lostTechnologyPsychic", "lostTechnologyHyperBeam"], // 과거의 영광 (급소)
   symphonyFor100Metronomes: ["metronome", "doubleMetronome", "tripleMetronome"], // 100개의 메트로놈을 위한 교향시
@@ -4890,7 +4935,7 @@ export const isNormalAugment = (augment) => {
   return !isCurseAugment(augment) && !isBuffAugment(augment) && !isSynergyAugment(augment);
 };
 
-const SKILL_AUGMENT_ID_SET = new Set(["changeSkill", "hiddenPower", "sanctuary", "smashDown", ...SMASH_DOWN_UPGRADE_CHAIN.map((cfg) => cfg.id), ...Object.keys(ONCE_UPGRADE_SKILL_MAP), "nameIsSalamence", "danceOfGarchomp", "giveMeKnockOff", "lostTechnologyBlizzard", "lostTechnologyHyperBeam", "manilaClam"]);
+const SKILL_AUGMENT_ID_SET = new Set(["changeSkill", "hiddenPower", "sanctuary", "timeWizard", "smashDown", ...SMASH_DOWN_UPGRADE_CHAIN.map((cfg) => cfg.id), ...Object.keys(ONCE_UPGRADE_SKILL_MAP), "nameIsSalamence", "danceOfGarchomp", "giveMeKnockOff", "lostTechnologyBlizzard", "lostTechnologyHyperBeam", "manilaClam"]);
 
 const GAMBLE_AUGMENT_ID_SET = new Set(["russianRoulette", "oddEven", "highRiskHighReturn"]);
 

@@ -67,4 +67,6 @@ export const bufSkills = [
   new Skill("지오컨트롤", "페어리", "-", "-", 10, 0, "buf", "1턴째에 에너지를 흡수하여 2턴째에 특수공격, 특수방어, 스피드를 2랭크 올린다.", [{ name: "랭크다수변화", probability: 100, target: "atk", stats: [{stat: "catk", value: 2}, {stat: "cdef", value: 2}, {stat: "speed", value: 2}] }], { charge: { text: " 파워를 모으고 있다!", head: "names" } }),
   new Skill("배북", "노말", "-", "-", 10, 0, "buf", "최대 HP의 절반을 깎아 공격을 최대치까지 올린다.", [{ name: "배북" }], {}),
   new Skill("전자부유", "전기", "-", "-", 10, 0, "buf", "5턴 동안 땅 타입 기술에 맞지 않게 된다.", [{ name: "전자부유" }]),
+  new Skill("용의일격", "드래곤", "-", "-", 1, 0, "buf", "상대 필드에 용의 영혼을 소환하여 11턴 동안 66의 고정 데미지를 입힌다.", [{ name: "용의일격" }], { once: true }),
+  new Skill("타임룰렛", "에스퍼", "-", "-", 5, 0, "buf", "필드의 두 포켓몬 중 하나를 기절시킨다.", [{ name: "타임룰렛" }], {}),
 ];

@@ -58,6 +58,9 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
     if (skillSelectAug?.id === "sanctuary") {
       return skillList.search("생츄어리");
     }
+    if (skillSelectAug?.id === "timeWizard") {
+      return skillList.search("타임룰렛");
+    }
     if (skillSelectAug?.id === "smashDown") {
       return skillList.search("내려찍기");
     }
