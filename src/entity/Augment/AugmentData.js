@@ -2814,15 +2814,21 @@ const RAW_AUGMENT_LIST = [
   {
     id: "letsPlayProperly",
     name: "제대로 놀아보자!",
-    desc: "매 턴 모든 아군 포켓몬의 HP를 20 회복시킵니다. HP가 최대일 경우 스피드가 25% 증가합니다.",
-    cost: 11,
+    desc: "해당 포켓몬이 필드 위에 있을 경우 매 턴 모든 아군 포켓몬의 HP를 20만큼 회복합니다. 해당 포켓몬이 교체 대기중일 경우 모든 아군 포켓몬의 스피드를 25% 증가시킵니다.",
+    statusModalText: function (pokemon) {
+      if (pokemon?.agument?.ampItUpTurns > 0) {
+        return "볼륨을 높여라로 강화되어 해당 포켓몬이 필드 위에 있을 경우 매 턴 모든 아군 포켓몬의 HP를 52만큼 회복합니다. 해당 포켓몬이 교체 대기중일 경우 모든 아군 포켓몬의 스피드를 60% 증가시킵니다.";
+      }
+      return this.desc;
+    },
+    cost: 7,
     weight: 100,
     // turnEnd.js, getStat.js에 구현
   },
   {
     id: "ampItUp",
     name: "볼륨을 높여라!",
-    desc: "제대로 놀아보자!의 효과가 3턴동안 강화됩니다. 매 턴 아군의 HP를 52 회복시키고 HP가 최대일 경우 스피드가 60% 증가합니다.",
+    desc: "제대로 놀아보자!의 효과를 3턴동안 강화합니다. HP 회복량이 52로, 스피드 증가량이 60%로 증가합니다.",
     cost: "-",
     weight: 200,
     isEligible: (pokemon) => Boolean(pokemon && !pokemon.faint && pokemon.hp > 0 && pokemon.hasAugment?.("letsPlayProperly") && !(pokemon.agument?.ampItUpTurns > 0)),

@@ -45,7 +45,7 @@ const getPokemonStatusText = (pokemon) => {
   return "정상";
 };
 
-const HexagonGraph = ({ pokemon }) => {
+const HexagonGraph = ({ pokemon, battle }) => {
   const MAX_STAT = 250;
   const width = 136;
   const height = 136;
@@ -64,7 +64,7 @@ const HexagonGraph = ({ pokemon }) => {
     const rank = Number(pokemon?.tempStatus?.rank?.[stat] ?? 0);
     const mult = getMultiplier(rank);
     let baseVal = 0;
-    baseVal = getAugmentedStat(pokemon, stat);
+    baseVal = getAugmentedStat(pokemon, stat, battle);
     const val = Math.floor(baseVal * mult);
     return { val, baseVal, rank };
   };
@@ -206,7 +206,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
     const getStatSummary = (stat) => {
       const rank = Number(pokemon?.tempStatus?.rank?.[stat] ?? 0);
       const mult = getMultiplier(rank);
-      const base = getAugmentedStat(pokemon, stat);
+      const base = getAugmentedStat(pokemon, stat, battle);
       const finalVal = Math.floor(base * mult);
       const rankStr = rank !== 0 ? `(${rank > 0 ? `+${rank}` : rank})` : "";
       return `${finalVal}${rankStr}`;
@@ -303,7 +303,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
           {isMayhem ? (
             <LeftCol>
               <GraphBox $isMayhem={true} onClick={handleStatClick} title="클릭하여 능력치 상세 보기">
-                <HexagonGraph pokemon={pokemon} />
+                <HexagonGraph pokemon={pokemon} battle={battle} />
               </GraphBox>
               <AugmentCheckBtn
                 type="button"
@@ -318,7 +318,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
             </LeftCol>
           ) : (
             <GraphBox onClick={handleStatClick} title="클릭하여 능력치 상세 보기">
-              <HexagonGraph pokemon={pokemon} />
+              <HexagonGraph pokemon={pokemon} battle={battle} />
             </GraphBox>
           )}
 

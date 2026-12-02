@@ -586,13 +586,11 @@ function applyToxicZone(battle, enqueue, user) {
 
 function applyLetsPlayProperly(battle, enqueue, user) {
   const side = user === "npc" ? "npc" : "player";
-  const team = [battle?.[side], battle?.[`${side}Bench1`], battle?.[`${side}Bench2`]].filter(Boolean);
-  const holders = team.filter((p) => !p.faint && p.hp > 0 && p.hasAugment?.("letsPlayProperly"));
-  if (holders.length === 0) return;
+  const holder = battle?.[side];
+  if (!holder || holder.faint || holder.hp <= 0 || !holder.hasAugment?.("letsPlayProperly")) return;
 
-  const ampedHolder = holders.find((p) => p.agument?.ampItUpTurns > 0);
-  const holder = ampedHolder || holders[0];
-  const isAmped = Boolean(ampedHolder);
+  const team = [battle?.[side], battle?.[`${side}Bench1`], battle?.[`${side}Bench2`]].filter(Boolean);
+  const isAmped = Boolean(holder.agument?.ampItUpTurns > 0);
   const healAmount = isAmped ? 52 : 20;
 
   let healedAny = false;

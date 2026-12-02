@@ -36,8 +36,7 @@ const getRankDesc = (key, label, val) => {
   return `${label} ${val > 0 ? `+${val}` : val}랭크: ${label} 능력치가 기본의 ${mult}배인 상태입니다.`;
 };
 
-const hasPokeAugment = (poke, augId) =>
-  Boolean(poke?.hasAugment?.(augId) || poke?.augments?.some((a) => (typeof a === "string" ? a : a?.id) === augId));
+const hasPokeAugment = (poke, augId) => Boolean(poke?.hasAugment?.(augId) || poke?.augments?.some((a) => (typeof a === "string" ? a : a?.id) === augId));
 
 export const extractSideFieldEntries = (sideField, teamMembers = []) => {
   const buffs = [];
@@ -103,15 +102,13 @@ export const extractSideFieldEntries = (sideField, teamMembers = []) => {
     });
   }
 
-  const ampHolders = (teamMembers || []).filter(
-    (p) => p && !p.faint && p.hp > 0 && hasPokeAugment(p, "letsPlayProperly") && p.agument?.ampItUpTurns > 0
-  );
+  const ampHolders = (teamMembers || []).filter((p) => p && !p.faint && p.hp > 0 && hasPokeAugment(p, "letsPlayProperly") && p.agument?.ampItUpTurns > 0);
   if (ampHolders.length > 0) {
     const ampRemain = Math.max(...ampHolders.map((p) => Number(p.agument.ampItUpTurns || 0)));
     buffs.push({
       name: "볼륨을 높여라!",
       badge: `${ampRemain}턴`,
-      desc: `매 턴 종료 시 아군의 HP를 52 회복시키고, HP가 최대일 경우 스피드가 60% 증가합니다. (남은 턴: ${ampRemain}턴)`,
+      desc: `제대로 놀아보자가 강화되어 매 턴 모든 아군의 HP를 52만큼 회복시키거나 스피드를 60% 증가시킵니다. (남은 턴: ${ampRemain}턴)`,
       tone: "heal",
     });
   }

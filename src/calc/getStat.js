@@ -413,14 +413,13 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     }
   }
 
-  // 제대로 놀아보자!: 생존한 아군이 보유 중이고 현재 포켓몬 HP가 최대일 경우 스피드 25% 증가 (볼륨을 높여라! 발동 중엔 60% 증가)
-  if (statKey === "speed" && !pokemon?.faint && pokemon?.hp > 0 && pokemon?.hp >= pokemon?.maxHp) {
-    const team = battle
-      ? (pokemon?.team === "npc" ? [battle.npc, battle.npcBench1, battle.npcBench2] : [battle.player, battle.playerBench1, battle.playerBench2]).filter(Boolean)
-      : [pokemon];
-    const aliveHolders = team.filter((ally) => !ally.faint && ally.hp > 0 && ally.hasAugment?.("letsPlayProperly"));
-    if (aliveHolders.length > 0) {
-      const isAmped = aliveHolders.some((ally) => ally.agument?.ampItUpTurns > 0);
+  // 제대로 놀아보자!: 보유한 생존 아군이 교체 대기중일 경우 모든 아군 포켓몬의 스피드 25% 증가 (볼륨을 높여라! 발동 중엔 60% 증가)
+  if (statKey === "speed" && battle && !pokemon?.faint && pokemon?.hp > 0) {
+    const isNpcSide = pokemon?.team === "npc" || [battle.npc, battle.npcBench1, battle.npcBench2].includes(pokemon);
+    const benchTeam = (isNpcSide ? [battle.npcBench1, battle.npcBench2] : [battle.playerBench1, battle.playerBench2]).filter(Boolean);
+    const benchHolders = benchTeam.filter((ally) => !ally.faint && ally.hp > 0 && ally.hasAugment?.("letsPlayProperly"));
+    if (benchHolders.length > 0) {
+      const isAmped = benchHolders.some((ally) => ally.agument?.ampItUpTurns > 0);
       const mult = isAmped ? 1.6 : 1.25;
       val = Math.round(val * mult);
       logText += isAmped ? " * 1.6 (볼륨을 높여라!)" : " * 1.25 (제대로 놀아보자!)";

@@ -109,20 +109,37 @@ describe("top-right badge classification for skill, max, and Z-move augments", (
     expect(getAugmentTopRightBadge(normalAug)).toBeNull();
   });
 
-  test("classifies gamble augments with 도박 badge", () => {
-    const gambleIds = ["russianRoulette", "oddEven", "highRiskHighReturn"];
-    gambleIds.forEach((id) => {
+  test("classifies gamble augments with 도박 or 도박+배틀 badges", () => {
+    const dualGambleBattleIds = ["russianRoulette", "oddEven"];
+    dualGambleBattleIds.forEach((id) => {
       const aug = findAugment(id);
       expect(isGambleAugment(aug)).toBe(true);
-      expect(isBattleAugment(aug)).toBe(false);
+      expect(isBattleAugment(aug)).toBe(true);
       expect(getAugmentTopRightBadge(aug)).toEqual({
         label: "도박",
         variant: "lime",
       });
     });
+
+    const badgeAug = findAugment("highRiskHighReturn");
+    expect(isGambleAugment(badgeAug)).toBe(true);
+    expect(isBattleAugment(badgeAug)).toBe(false);
+    expect(getAugmentTopRightBadge(badgeAug)).toEqual({
+      label: "도박",
+      variant: "lime",
+    });
   });
 
-  test("classifies battle augments with 배틀 badge", () => {
+  test("classifies item augments with 아이템 badge and battle augments with 배틀 badge", () => {
+    ["revivePiece", "maxRevive", "fullRestore"].forEach((id) => {
+      const aug = findAugment(id);
+      expect(isBattleAugment(aug)).toBe(false);
+      expect(getAugmentTopRightBadge(aug)).toEqual({
+        label: "아이템",
+        variant: "pink",
+      });
+    });
+
     const battleIds = [
       "tailwind",
       "stealthRock",
@@ -131,15 +148,13 @@ describe("top-right badge classification for skill, max, and Z-move augments", (
       "soundBarrier",
       "furubeYurayura",
       "heroesNeverDie",
-      "revivePiece",
-      "maxRevive",
-      "fullRestore",
       "nanoEnhancer",
       "youArePoweredUp",
       "rush",
       "growUp",
       "dynamax",
       "terastal",
+      "nigerundayo",
     ];
     battleIds.forEach((id) => {
       const aug = findAugment(id);
