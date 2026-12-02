@@ -142,6 +142,7 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
     battle,
   });
   const prevHp = defPokemon.hp;
+  const wasFullHp = prevHp >= defPokemon.maxHp;
   defPokemon.hp -= hpDamage;
   if (defPokemon.hp <= 0) {
     actualGiveDamage = prevHp + shieldAbsorbed;
@@ -305,6 +306,26 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
       }
 
       atkPokemon.rankUp(battle, enqueue, swip, 1, abiltText);
+    }
+
+    // 한 방이면 충분해 증강: 최대 HP인 적을 한 방에 쓰러뜨리면 공격, 특공, 스피드 1랭크 상승
+    if (atkPokemon.hasAugment?.("oneShotIsEnough") && wasFullHp && !atkPokemon.faint) {
+      atkPokemon.rankUpMulti(
+        battle,
+        enqueue,
+        [
+          { stat: "atk", value: 1 },
+          { stat: "catk", value: 1 },
+          { stat: "speed", value: 1 },
+        ],
+        "[증강 한 방이면 충분해]"
+      );
+    }
+
+    // 질풍참 증강: 적을 처치하면 재사용 대기시간 초기화
+    if (atkPokemon.hasAugment?.("swiftStrike") && !atkPokemon.faint) {
+      if (!atkPokemon.agument) atkPokemon.agument = {};
+      atkPokemon.agument.swiftStrikeTurns = "ready";
     }
 
     // 드래곤 슬레이어 증강: 드래곤 타입 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승

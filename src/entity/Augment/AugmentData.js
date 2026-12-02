@@ -2912,6 +2912,35 @@ const RAW_AUGMENT_LIST = [
     weight: 100,
   },
   {
+    id: "oneShotIsEnough",
+    name: "한 방이면 충분해",
+    desc: "최대 HP인 적을 한 방에 쓰러뜨리면 공격, 특공, 스피드가 1랭크 상승합니다.",
+    cost: 2,
+    weight: 100,
+    isEligible: (pokemon) => hasAttackSkill(pokemon),
+    // damage.js에 구현
+  },
+  {
+    id: "swiftStrike",
+    name: "질풍참",
+    desc: "3턴에 한번 공격 후 적에게 70의 추가 고정 데미지를 입힙니다. 적을 처치하면 재사용 대기시간이 초기화됩니다.",
+    statusModalText: function (pokemon) {
+      const state = pokemon?.agument?.swiftStrikeTurns;
+      if (state === "ready") return `${this.desc}\n(현재 상태: 사용 가능)`;
+      if (typeof state === "number" && state > 0) return `${this.desc}\n(재사용 대기시간: ${state}턴)`;
+      return this.desc;
+    },
+    cost: 3,
+    weight: 100,
+    isEligible: (pokemon) => hasAttackSkill(pokemon),
+    onApply: function (pokemon) {
+      if (!pokemon) return;
+      if (!pokemon.agument) pokemon.agument = {};
+      pokemon.agument.swiftStrikeTurns = "ready";
+    },
+    // SkillEffect.js, damage.js, turnEnd.js에 구현
+  },
+  {
     id: "armorBreak",
     name: "방어구 부수기",
     desc: "적을 공격하여 데미지를 줄때마다 적의 방어와 특수방어를 5% 깎습니다.\n최대 15번 중첩됩니다.",

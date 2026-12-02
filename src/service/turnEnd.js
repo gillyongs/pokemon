@@ -202,6 +202,12 @@ export const turnEnd = (battle, enqueue) => {
           }
         }
       }
+      if (typeof p.agument?.swiftStrikeTurns === "number" && p.agument.swiftStrikeTurns > 0) {
+        p.agument.swiftStrikeTurns -= 1;
+        if (p.agument.swiftStrikeTurns === 0) {
+          p.agument.swiftStrikeTurns = "ready";
+        }
+      }
     });
   });
 

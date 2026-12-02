@@ -68,6 +68,20 @@ function skillEffectSearch(name) {
         }
       }
 
+      // [증강: 질풍참] 3턴에 한번 공격 후 적에게 70의 추가 고정 데미지 (적 처치 시 재사용 대기시간 초기화)
+      const hasSwiftStrike = atkPokemon?.hasAugment?.("swiftStrike");
+      if (hasSwiftStrike && atkPokemon.agument?.swiftStrikeTurns === "ready" && def && !def.faint && (def.hp === undefined || def.hp > 0)) {
+        if (skill && (skill.stype === "atk" || skill.stype === "catk")) {
+          if (!atkPokemon.agument) atkPokemon.agument = {};
+          atkPokemon.agument.swiftStrikeTurns = 3;
+          const text = `[증강 질풍참] ${def.names("는")} 질풍참에 베였다!`;
+          def.getDamage(battle, enqueue, 70, text);
+          if ((def.faint || def.hp <= 0) && !atkPokemon.faint) {
+            atkPokemon.agument.swiftStrikeTurns = "ready";
+          }
+        }
+      }
+
       // [버프: 우주류 검술] 공격 후 적에게 30의 추가 고정 데미지
       const hasWujuStyle = atkPokemon?.hasAugment?.("wujuStyle");
       if (hasWujuStyle && def && !def.faint && (def.hp === undefined || def.hp > 0)) {
