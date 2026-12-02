@@ -122,7 +122,7 @@ export const useBattleStore = createStore((set, get) => ({
       return;
     }
 
-    const { team1, team2, difficulty = gameOption.difficulty, teamOption = gameOption.teamOption, round = defaultOption.round, mayhemMode = gameOption.mayhemMode, carriedAugments, carriedAnvilStats, carriedExtraAugmentSlots } = locationState || {};
+    const { team1, team2, difficulty = gameOption.difficulty, teamOption = gameOption.teamOption, round = defaultOption.round, mayhemMode = gameOption.mayhemMode, carriedAugments, carriedAnvilStats, carriedExtraAugmentSlots, carriedRejectedAugmentCounts } = locationState || {};
 
     queueObject.initQueue();
     set({
@@ -137,6 +137,9 @@ export const useBattleStore = createStore((set, get) => ({
 
     const isMayhem = mayhemMode !== undefined ? mayhemMode : gameOption.mayhemMode;
     const nextBattle = createBattle(team1, team2, { difficulty, round, mayhemMode: isMayhem, teamOption });
+    if (carriedRejectedAugmentCounts && typeof carriedRejectedAugmentCounts === "object") {
+      nextBattle.rejectedAugmentCounts = { ...carriedRejectedAugmentCounts };
+    }
     set({ battleLive: nextBattle, battle: nextBattle });
 
     // 모루 능력치(carriedAnvilStats) 및 추가 증강 슬롯(carriedExtraAugmentSlots) 선복원
@@ -1058,6 +1061,8 @@ export const useBattleStore = createStore((set, get) => ({
       }
     });
 
+    const carriedRejectedCounts = curBattle?.rejectedAugmentCounts || get().battle?.rejectedAugmentCounts;
+
     navigate("/battle", {
       state: {
         team1: nextTeam1,
@@ -1071,6 +1076,7 @@ export const useBattleStore = createStore((set, get) => ({
         carriedAugments: serializedCarried,
         carriedAnvilStats: serializedAnvilStats,
         carriedExtraAugmentSlots: serializedExtraSlots,
+        carriedRejectedAugmentCounts: carriedRejectedCounts ? { ...carriedRejectedCounts } : undefined,
       },
       replace: true,
     });

@@ -4,7 +4,7 @@ import { AugmentIcon } from "./AugmentIcon";
 import { AUGMENT_LIST, getAugmentSelDesc, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isSynergyComponentAugment, isNormalAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isOnceUpgradeAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, REPLACEMENT_AUGMENT_IDS } from "../../../entity/Augment/AugmentData";
 import { isMaxMoveAugment } from "../../../entity/Skill/DymaxMove";
 import { isZMoveAugment } from "../../../entity/Skill/ZMove";
-import { rollTeamAugments, getAugmentWeight } from "../../../calc/augmentRoll";
+import { rollTeamAugments, getAugmentWeight, getAugmentProbabilityMap } from "../../../calc/augmentRoll";
 import { testmode, testValue, subscribeTestMode } from "../../../config/testMode";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
 import TradeInfoModal from "../TradeInfoModal";
@@ -296,6 +296,29 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
     setSelectedAugment((prev) => (prev?.id === aug.id ? null : aug));
   };
 
+  const recordRejectedAugments = (pickedAug) => {
+    if (!battle || isTitanSelection || showAllList || !Array.isArray(currentChoices) || currentChoices.length === 0) {
+      return;
+    }
+    const pickedId = scoutAug?.id || pickedAug?.id;
+    if (!pickedId || !currentChoices.some((a) => a?.id === pickedId)) {
+      return;
+    }
+    if (!battle.rejectedAugmentCounts) {
+      battle.rejectedAugmentCounts = {};
+    }
+    currentChoices.forEach((choice) => {
+      if (choice?.id && choice.id !== pickedId) {
+        battle.rejectedAugmentCounts[choice.id] = (battle.rejectedAugmentCounts[choice.id] || 0) + 1;
+      }
+    });
+  };
+
+  const emitSelect = (aug, options) => {
+    recordRejectedAugments(aug);
+    onSelect(aug, options);
+  };
+
   const handleConfirm = (e, aug = null) => {
     e?.stopPropagation();
     const targetAug = aug || selectedAugment;
@@ -397,7 +420,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       return;
     }
 
-    onSelect(targetAug, { targetPokemon: activePokemon });
+    emitSelect(targetAug, { targetPokemon: activePokemon });
   };
 
   const replacementPoolCount = Math.max(1, allEligible.filter((aug) => aug && REPLACEMENT_AUGMENT_IDS.includes(aug.id)).length);
@@ -405,6 +428,26 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
     if (!aug || aug.weight === "-" || aug.isRandom === false) return "-";
     const w = getAugmentWeight(aug, activePokemon, battle, replacementPoolCount);
     return Number.isInteger(w) ? String(w) : w.toFixed(1).replace(/\.0$/, "");
+  };
+
+  const choiceProbabilityMap = useMemo(() => {
+    if (!isTestMode || !activePokemon) return {};
+    return getAugmentProbabilityMap(activePokemon, battle, resolvedTeam, { isBattleStartAugment });
+  }, [isTestMode, activePokemon, battle, resolvedTeam, isBattleStartAugment]);
+
+  const formatAugmentProbability = (aug) => {
+    if (!aug || isTitanSelection || aug.weight === "-" || aug.isRandom === false) return "-";
+    const pct = choiceProbabilityMap[aug.id];
+    if (!Number.isFinite(pct) || pct <= 0) return "-";
+    if (pct < 0.1) return `${pct.toFixed(2)}%`;
+    return `${pct.toFixed(1).replace(/\.0$/, "")}%`;
+  };
+
+  const getRejectedPenaltyLevel = (aug) => {
+    const count = battle?.rejectedAugmentCounts?.[aug?.id] || 0;
+    if (count >= 2) return 2;
+    if (count === 1) return 1;
+    return 0;
   };
 
   return (
@@ -418,7 +461,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 team={resolvedTeam}
                 battle={battle}
                 onSelect={(aug, options) => {
-                  onSelect(aug, options);
+                  emitSelect(aug, options);
                   setScoutAug(null);
                 }}
                 onCancel={() => {
@@ -431,7 +474,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 quizAug={quizAug}
                 activePokemon={activePokemon}
                 onSelect={(aug, opts) => {
-                  onSelect(aug, opts);
+                  emitSelect(aug, opts);
                   setQuizAug(null);
                 }}
                 onCancel={() => setQuizAug(null)}
@@ -443,7 +486,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 onSelect={(aug, options) => {
                   setRevolutionAug(null);
                   if (options?.revolutionProbability === 100) {
-                    onSelect(aug, { ...options, revolutionResult: "success" });
+                    emitSelect(aug, { ...options, revolutionResult: "success" });
                     return;
                   }
                   setRouletteAug({
@@ -460,7 +503,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 activePokemon={activePokemon}
                 battle={battle}
                 onSelect={(aug, payload) => {
-                  onSelect(aug, payload);
+                  emitSelect(aug, payload);
                   setRouletteAug(null);
                 }}
                 onCancel={() => setRouletteAug(null)}
@@ -470,7 +513,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 powerOfKingAug={powerOfKingAug}
                 activePokemon={activePokemon}
                 onSelect={(aug, opts) => {
-                  onSelect(aug, opts);
+                  emitSelect(aug, opts);
                   setPowerOfKingAug(null);
                 }}
                 onCancel={() => setPowerOfKingAug(null)}
@@ -480,7 +523,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 threeThousandYearsAug={threeThousandYearsAug}
                 activePokemon={activePokemon}
                 onSelect={(aug, opts) => {
-                  onSelect(aug, opts);
+                  emitSelect(aug, opts);
                   setThreeThousandYearsAug(null);
                 }}
                 onCancel={() => setThreeThousandYearsAug(null)}
@@ -490,7 +533,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 ninjaAppearedAug={ninjaAppearedAug}
                 activePokemon={activePokemon}
                 onSelect={(aug, opts) => {
-                  onSelect(aug, opts);
+                  emitSelect(aug, opts);
                   setNinjaAppearedAug(null);
                 }}
                 onCancel={() => setNinjaAppearedAug(null)}
@@ -500,7 +543,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 arcaneShadeSwordAug={arcaneShadeSwordAug}
                 activePokemon={activePokemon}
                 onSelect={(aug, opts) => {
-                  onSelect(aug, opts);
+                  emitSelect(aug, opts);
                   setArcaneShadeSwordAug(null);
                 }}
               />
@@ -509,7 +552,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 starforceAug={starforceAug}
                 activePokemon={activePokemon}
                 onSelect={(aug, opts) => {
-                  onSelect(aug, opts);
+                  emitSelect(aug, opts);
                   setStarforceAug(null);
                 }}
                 onCancel={() => setStarforceAug(null)}
@@ -519,7 +562,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 arcaneShadeSwordAug={cleanSlateAug}
                 activePokemon={activePokemon}
                 onSelect={(aug, opts) => {
-                  onSelect(aug, opts);
+                  emitSelect(aug, opts);
                   setCleanSlateAug(null);
                 }}
               />
@@ -528,7 +571,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 cubeAug={cubeAug}
                 activePokemon={activePokemon}
                 onSelect={(aug, opts) => {
-                  onSelect(aug, opts);
+                  emitSelect(aug, opts);
                   setCubeAug(null);
                 }}
                 onCancel={() => setCubeAug(null)}
@@ -538,7 +581,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 swordEnhanceAug={swordEnhanceAug}
                 activePokemon={activePokemon}
                 onSelect={(aug, opts) => {
-                  onSelect(aug, opts);
+                  emitSelect(aug, opts);
                   setSwordEnhanceAug(null);
                 }}
                 onCancel={() => setSwordEnhanceAug(null)}
@@ -548,7 +591,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 soulDiceAug={soulDiceAug}
                 activePokemon={activePokemon}
                 onSelect={(aug, opts) => {
-                  onSelect(aug, opts);
+                  emitSelect(aug, opts);
                   setSoulDiceAug(null);
                 }}
                 onCancel={() => setSoulDiceAug(null)}
@@ -559,7 +602,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 activePokemon={activePokemon}
                 battle={battle}
                 onSelect={(aug, opts) => {
-                  onSelect(aug, opts);
+                  emitSelect(aug, opts);
                   setSwitchSelectAug(null);
                 }}
                 onBack={() => {
@@ -572,7 +615,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 battle={battle}
                 team={resolvedTeam}
                 onSelect={(aug, opts) => {
-                  onSelect(aug, opts);
+                  emitSelect(aug, opts);
                   setAllySelectAug(null);
                 }}
                 onCancel={() => {
@@ -589,7 +632,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 isPeekMode={isPeekMode}
                 setIsPeekMode={setIsPeekMode}
                 onSelect={(aug, opts) => {
-                  onSelect(aug, opts);
+                  emitSelect(aug, opts);
                   setSkillSelectAug(null);
                   setSwitchSelectAug(null);
                   setAllySelectAug(null);
@@ -627,7 +670,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                   setTypeSelectAug(null);
                 }}
                 onSelect={(aug, opts) => {
-                  onSelect(aug, opts);
+                  emitSelect(aug, opts);
                   setTypeSelectAug(null);
                   setSelectedType(null);
                 }}
@@ -753,6 +796,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                           return (
                             <AugmentCard key={aug.id || index} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isCurse={isCurse} $isSynergy={isSynergy} onClick={(e) => handleCardClick(e, aug)}>
                               {topRightBadge && <TopRightSynergyBadge $variant={topRightBadge.variant}>{topRightBadge.label}</TopRightSynergyBadge>}
+                              <BottomRightWeightBadge $penaltyLevel={getRejectedPenaltyLevel(aug)}>{formatAugmentWeight(aug)}</BottomRightWeightBadge>
                               <IconCol>
                                 <IconWrapper>
                                   <AugmentIcon id={aug.id} size={38} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
@@ -763,7 +807,6 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                                 <CardTitleRow>
                                   <CardTitle $nameLength={aug.name?.length || 0}>{aug.name}</CardTitle>
                                   {isCurse ? <CurseBadge>{isPermanentCurse(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentBuff(aug) ? "영구 버프" : "버프"}</BuffBadge> : null}
-                                  <WeightBadge>가중치 {formatAugmentWeight(aug)}</WeightBadge>
                                 </CardTitleRow>
                                 <CardDescription>{getAugmentSelDesc(aug, activePokemon, battle)}</CardDescription>
                               </CardContent>
@@ -801,6 +844,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                               return (
                                 <AugmentCard key={`ineligible-${aug.id || index}`} $isPeek={isPeekMode} $disabled={true} $isBuff={isBuff} $isCurse={isCurse} $isSynergy={isSynergy} onClick={(e) => e.stopPropagation()} title="이 포켓몬은 해당 증강의 선택 조건을 만족하지 않거나 이미 보유 중입니다.">
                                   {topRightBadge && <TopRightSynergyBadge $variant={topRightBadge.variant}>{topRightBadge.label}</TopRightSynergyBadge>}
+                                  <BottomRightWeightBadge $penaltyLevel={getRejectedPenaltyLevel(aug)}>{formatAugmentWeight(aug)}</BottomRightWeightBadge>
                                   <IconCol>
                                     <IconWrapper>
                                       <AugmentIcon id={aug.id} size={38} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
@@ -811,7 +855,6 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                                     <CardTitleRow>
                                       <CardTitle $nameLength={aug.name?.length || 0}>{aug.name}</CardTitle>
                                       {isCurse ? <CurseBadge>{isPermanentCurse(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentBuff(aug) ? "영구 버프" : "버프"}</BuffBadge> : null}
-                                      <WeightBadge>가중치 {formatAugmentWeight(aug)}</WeightBadge>
                                       <IneligibleBadge>선택 불가</IneligibleBadge>
                                     </CardTitleRow>
                                     <CardDescription>{getAugmentSelDesc(aug, activePokemon, battle)}</CardDescription>
@@ -840,6 +883,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                       return (
                         <AugmentCard key={aug.id || index} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isCurse={isCurse} $isSynergy={isSynergy} onClick={(e) => handleCardClick(e, aug)}>
                           {topRightBadge && <TopRightSynergyBadge $variant={topRightBadge.variant}>{topRightBadge.label}</TopRightSynergyBadge>}
+                          {isTestMode && <BottomRightWeightBadge $penaltyLevel={getRejectedPenaltyLevel(aug)}>{formatAugmentProbability(aug)}</BottomRightWeightBadge>}
                           <IconCol>
                             <IconWrapper>
                               <AugmentIcon id={aug.id} size={38} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
@@ -1771,16 +1815,23 @@ const CostBadge = styled.span`
   }
 `;
 
-const WeightBadge = styled.span`
-  padding: 2px 6px;
-  font-size: 0.65rem;
-  font-weight: 600;
+const BottomRightWeightBadge = styled.span`
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5px 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: ${(props) => (props.$penaltyLevel >= 2 ? "#7c3aed" : props.$penaltyLevel === 1 ? "#dc2626" : "#111827")};
+  background: #ffffff;
+  border: 1px solid ${(props) => (props.$penaltyLevel >= 2 ? "rgba(124, 58, 237, 0.45)" : props.$penaltyLevel === 1 ? "rgba(220, 38, 38, 0.45)" : "rgba(15, 23, 42, 0.2)")};
   border-radius: 4px;
-  background: rgba(148, 163, 184, 0.14);
-  color: #94a3b8;
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  white-space: nowrap;
-  flex-shrink: 0;
+  letter-spacing: 0.3px;
+  z-index: 2;
+  pointer-events: none;
 `;
 
 const CardDescription = styled.p`

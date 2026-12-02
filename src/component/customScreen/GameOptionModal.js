@@ -4,20 +4,19 @@ import styled from "styled-components";
 const DEFAULT_DESCRIPTION = "게임의 난이도 및 옵션을 설정할 수 있습니다.";
 
 const OPTION_DESCRIPTIONS = {
-  이지: "기본적인 포켓몬 배틀입니다. (아수라장 기본 증강 3칸)",
-  노말: "매 라운드마다 적의 HP가 0.1배 증가합니다. (아수라장 기본 증강 4칸)",
-  하드: "매 라운드마다 적의 모든 능력치가 0.1배 증가합니다. (아수라장 기본 증강 5칸)",
-  랜덤: "매 라운드마다 팀 엔트리가 랜덤하게 바뀝니다.",
+  이지: `기본적인 포켓몬 배틀입니다.\n(아수라장 기본 증강 3칸)`,
+  노말: "매 라운드 적의 HP가 0.1배 증가합니다. (아수라장 기본 증강 4칸)",
+  하드: "매 라운드 적의 모든 능력치가 0.1배 증가합니다. (아수라장 기본 증강 5칸)",
+  랜덤: "매 라운드 팀 엔트리가 랜덤하게 바뀝니다.",
   고정: "팀 엔트리가 바뀌지 않습니다.",
   트레이드: "매 라운드마다 상대 팀 엔트리에서 한명을 교환할 수 있습니다.",
-  아수라장: `배틀 시작시 랜덤한 증강을 선택할 수 있습니다. 
-  상대 포켓몬을 쓰러뜨리면 증강을 하나 더 얻습니다. 
-  다음 라운드로 넘어갈때 하나의 증강을 가져갈 수 있습니다.
-  (난이도별 기본 증강: 이지 3칸 / 노말 4칸 / 하드 5칸)`,
+  아수라장: `매 라운드 증강을 획득할 수 있습니다.`,
+  OFF: `아수라장 모드가 비활성화됩니다.`,
 };
 
 const GameOptionModal = ({ difficulty, setDifficulty, teamOption, setTeamOption, mayhemMode, setMayhemMode, onClose }) => {
   const [description, setDescription] = useState(DEFAULT_DESCRIPTION);
+  const [isMayhemInfoOpen, setIsMayhemInfoOpen] = useState(false);
 
   const handleDifficultySelect = (level) => {
     setDifficulty(level);
@@ -31,7 +30,7 @@ const GameOptionModal = ({ difficulty, setDifficulty, teamOption, setTeamOption,
 
   const handleMayhemSelect = (value) => {
     setMayhemMode?.(value);
-    setDescription(value ? OPTION_DESCRIPTIONS.아수라장 : OPTION_DESCRIPTIONS.이지);
+    setDescription(value ? OPTION_DESCRIPTIONS.아수라장 : OPTION_DESCRIPTIONS.OFF);
   };
 
   return (
@@ -60,7 +59,20 @@ const GameOptionModal = ({ difficulty, setDifficulty, teamOption, setTeamOption,
           ))}
         </DifficultyContainer>
 
-        <ModalSubTitle>아수라장 모드</ModalSubTitle>
+        <SubTitleRow>
+          <ModalSubTitle>아수라장 모드</ModalSubTitle>
+          <HelpCircleButton
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsMayhemInfoOpen(true);
+            }}
+            aria-label="아수라장 모드 설명 보기"
+            title="아수라장 모드 설명"
+          >
+            ?
+          </HelpCircleButton>
+        </SubTitleRow>
         <DifficultyContainer>
           {[
             { label: "OFF", value: false },
@@ -74,6 +86,41 @@ const GameOptionModal = ({ difficulty, setDifficulty, teamOption, setTeamOption,
 
         <OptionDescription>{description}</OptionDescription>
       </ModalContent>
+
+      {isMayhemInfoOpen && (
+        <InfoModalOverlay
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsMayhemInfoOpen(false);
+          }}
+        >
+          <InfoModalContent onClick={(e) => e.stopPropagation()}>
+            <ModalHeader>
+              <ModalTitle>아수라장 모드 안내</ModalTitle>
+              <CloseIcon onClick={() => setIsMayhemInfoOpen(false)}>✕</CloseIcon>
+            </ModalHeader>
+            <InfoList>
+              <InfoItem>
+                <InfoGuideImage src={`${process.env.PUBLIC_URL}/img/ui/mayhem_augment.jpg`} alt="아수라장 모드 증강 선택 예시" />
+                <strong>증강</strong> : 배틀 시작 시 한 번, 적을 쓰러뜨리면 또 한 번 랜덤한 증강을 얻습니다.
+                <br />
+                증강의 최대 개수는 난이도별 <strong>이지 3개, 노말 4개, 하드 5개</strong>입니다.
+              </InfoItem>
+              <InfoItem>
+                <InfoGuideImage src={`${process.env.PUBLIC_URL}/img/ui/mayhem_synergy.jpg`} alt="아수라장 모드 시너지 상세정보 예시" />
+                <strong>시너지</strong> : 특정 증강을 일정 개수 이상 모으면 시너지 버프가 발동됩니다.
+              </InfoItem>
+              <InfoItem>
+                <InfoGuideImage src={`${process.env.PUBLIC_URL}/img/ui/mayhem_carryover.jpg`} alt="아수라장 모드 다음 라운드 증강 계승 예시" />
+                <strong>계승</strong> : <strong>해당 라운드 × 3</strong>의 포인트를 얻습니다. 해당 한도 내에서 원하는 증강을 지닌 채 다음 라운드로 넘어갈 수 있습니다.
+              </InfoItem>
+            </InfoList>
+            <InfoConfirmButton type="button" onClick={() => setIsMayhemInfoOpen(false)}>
+              확인
+            </InfoConfirmButton>
+          </InfoModalContent>
+        </InfoModalOverlay>
+      )}
     </ModalOverlay>
   );
 };
@@ -124,6 +171,89 @@ const ModalSubTitle = styled.div`
   color: #555;
 `;
 
+const SubTitleRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+`;
+
+const HelpCircleButton = styled.button`
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #bbb;
+  background: #f5f5f5;
+  color: #555;
+  font-size: 0.74rem;
+  font-weight: bold;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: #4caf50;
+    background: #4caf50;
+    color: #fff;
+  }
+`;
+
+const InfoModalOverlay = styled(ModalOverlay)`
+  z-index: 1050;
+`;
+
+const InfoModalContent = styled(ModalContent)`
+  width: 440px;
+  max-width: 92vw;
+  max-height: 68vh;
+`;
+
+const InfoList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+`;
+
+const InfoItem = styled.div`
+  background-color: #f9f9f9;
+  border: 1px solid #ececec;
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: #444;
+  font-size: 0.85rem;
+  line-height: 1.48;
+  word-break: keep-all;
+`;
+
+const InfoGuideImage = styled.img`
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+`;
+
+const InfoConfirmButton = styled.button`
+  width: 100%;
+  padding: 10px 0;
+  border: none;
+  border-radius: 6px;
+  background-color: #4caf50;
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: bold;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #43a047;
+  }
+`;
+
 const CloseIcon = styled.div`
   cursor: pointer;
   font-size: 1.2rem;
@@ -170,5 +300,6 @@ const OptionDescription = styled.div`
   min-height: 48px;
   display: flex;
   align-items: center;
+  white-space: pre-line;
   word-break: keep-all;
 `;

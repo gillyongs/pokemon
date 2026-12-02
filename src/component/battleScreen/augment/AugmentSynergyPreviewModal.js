@@ -3,43 +3,57 @@ import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
 import { getAugmentDesc } from "../../../entity/Augment/AugmentData";
 import { AUGMENT_LIST, MUTUALLY_EXCLUSIVE_MAP, getBlockedAugmentIdsForPokemon } from "../../../entity/Augment/AugmentData";
+import { getAugmentWeight } from "../../../calc/augmentRoll";
 
-const checkSynergyAugmentUnobtainable = (aug, pokemon, battle = null, team = null) => {
-  if (!pokemon || !aug) return false;
+const getSynergyAugmentUnobtainableReason = (aug, pokemon, battle = null, team = null) => {
+  if (!pokemon || !aug) return null;
 
   // 1. 이미 보유 중인 경우
-  if (pokemon.hasAugment?.(aug.id)) return false;
+  if (pokemon.hasAugment?.(aug.id)) return null;
 
   const fullAug = AUGMENT_LIST.find((a) => a.id === aug.id) || aug;
 
   // 2. 본인/팀원 보유 중복 및 타 팀원 시너지 차단 (교차 시너지 예외 포함)
   const blockedIds = getBlockedAugmentIdsForPokemon(pokemon, team || battle);
-  if (blockedIds.has(fullAug.id)) return true;
+  if (blockedIds.has(fullAug.id)) {
+    return "다른 팀원이 이미 보유 중이거나 같은 시너지 증강을 보유 중입니다.";
+  }
 
   // 3. 상호 배타적 증강을 이미 보유한 경우
   if (Array.isArray(pokemon.augments)) {
-    const hasExclusive = pokemon.augments.some((owned) => {
-      const ownedId = typeof owned === "string" ? owned : owned?.id;
-      return Boolean(MUTUALLY_EXCLUSIVE_MAP?.[fullAug.id]?.has?.(ownedId));
-    });
-    if (hasExclusive) return true;
-  }
-
-  // 3. 증강 고유의 자격 조건(isEligible) 미충족 시 (예: 특정 기술 미보유, 특정 포켓몬 전용, 특수/물리 조건 등)
-  if (typeof fullAug.isEligible === "function") {
-    try {
-      if (!fullAug.isEligible(pokemon, battle, team)) {
-        return true;
-      }
-    } catch (e) {
-      return true;
+    const exclusiveId = pokemon.augments
+      .map((owned) => (typeof owned === "string" ? owned : owned?.id))
+      .find((ownedId) => Boolean(MUTUALLY_EXCLUSIVE_MAP?.[fullAug.id]?.has?.(ownedId)));
+    if (exclusiveId) {
+      const exclusiveAug = AUGMENT_LIST.find((a) => a.id === exclusiveId);
+      return `${exclusiveAug?.name || exclusiveId} 증강과 함께 보유할 수 없습니다.`;
     }
   }
 
-  // 4. 가중치가 0이거나 랜덤 등장 불가인 경우
-  if (fullAug.isRandom === false) return true;
+  // 4. 증강 고유의 자격 조건(isEligible) 미충족 시
+  if (typeof fullAug.isEligible === "function") {
+    try {
+      if (!fullAug.isEligible(pokemon, battle, team)) {
+        return fullAug.unlockCondition || "현재 포켓몬은 이 증강의 등장 조건을 충족하지 못했습니다.";
+      }
+    } catch (e) {
+      return fullAug.unlockCondition || "현재 포켓몬은 이 증강의 등장 조건을 충족하지 못했습니다.";
+    }
+  }
 
-  return false;
+  // 5. 랜덤 등장 불가 또는 조건부 가중치 0인 경우
+  if (fullAug.isRandom === false) {
+    return fullAug.unlockCondition || "랜덤 증강 선택지에서는 등장하지 않습니다.";
+  }
+  if (getAugmentWeight(fullAug, pokemon, battle) <= 0) {
+    return fullAug.unlockCondition || "등장 가중치 조건을 충족해야 등장합니다.";
+  }
+
+  return null;
+};
+
+const checkSynergyAugmentUnobtainable = (aug, pokemon, battle = null, team = null) => {
+  return Boolean(getSynergyAugmentUnobtainableReason(aug, pokemon, battle, team));
 };
 
 const fadeIn = keyframes`
@@ -118,11 +132,12 @@ const AugmentSynergyPreviewModal = ({ synergy, activeAugmentId = null, activePok
           {sortedRequiredAugments.map((aug) => {
             const isOwned = Boolean(activePokemon?.hasAugment?.(aug.id));
             const isViewing = aug.id === activeAugmentId;
-            const isUnobtainable = !isOwned && !isViewing && checkSynergyAugmentUnobtainable(aug, activePokemon, battle, team);
+            const unobtainableReason = !isOwned && !isViewing ? getSynergyAugmentUnobtainableReason(aug, activePokemon, battle, team) : null;
+            const isUnobtainable = Boolean(unobtainableReason);
             const statusLabel = isOwned ? "보유 중" : isViewing ? "선택 중" : isUnobtainable ? "획득 불가" : "미보유";
 
             return (
-              <AugmentRowCard key={aug.id} $isOwned={isOwned} $isViewing={isViewing} $isUnobtainable={isUnobtainable} title={isUnobtainable ? "현재 포켓몬은 이 증강의 조건을 충족하지 못하여 획득할 수 없습니다." : undefined}>
+              <AugmentRowCard key={aug.id} $isOwned={isOwned} $isViewing={isViewing} $isUnobtainable={isUnobtainable} title={unobtainableReason || undefined}>
                 <IconCol>
                   <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
                   {aug.cost !== "-" && aug.cost !== undefined && <CostTag>{aug.cost} cost</CostTag>}
@@ -135,6 +150,7 @@ const AugmentSynergyPreviewModal = ({ synergy, activeAugmentId = null, activePok
                     </StatusBadge>
                   </AugNameRow>
                   <AugDesc>{getAugmentDesc(aug)}</AugDesc>
+                  {isUnobtainable && unobtainableReason && <UnobtainableHint>{unobtainableReason}</UnobtainableHint>}
                 </AugmentMeta>
               </AugmentRowCard>
             );
@@ -465,6 +481,15 @@ const AugDesc = styled.p`
   color: #94a3b8;
   line-height: 1.35;
   white-space: pre-wrap;
+  word-break: keep-all;
+`;
+
+const UnobtainableHint = styled.p`
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #fca5a5;
+  line-height: 1.35;
   word-break: keep-all;
 `;
 

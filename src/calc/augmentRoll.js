@@ -81,6 +81,13 @@ const isRollableAugmentType = (aug) => {
 export function getAugmentWeight(aug, pokemon = null, battle = null, replacementPoolCount = 1) {
   if (!aug || aug.weight === "-" || !isRollableAugmentType(aug) || aug.isRandom === false) return 0;
 
+  const applyRejectedPenalty = (baseWeight) => {
+    if (!Number.isFinite(baseWeight) || baseWeight <= 0) return 0;
+    const rejectedCount = battle?.rejectedAugmentCounts?.[aug.id] || 0;
+    if (rejectedCount <= 0) return baseWeight;
+    return baseWeight * Math.pow(0.5, rejectedCount);
+  };
+
   // 포켓몬 교체 증강 (기기기어르, 전설의 거인, 결혼, 돌림판, 비상 등):
   // 전체 가중치 500 / (n + 1)을 현재 풀에 있는 교체 증강 개수로 균등 분배하여,
   // 교체 증강 전체의 등장 가중치가 교체 증강 개수와 무관하게 500 / (n + 1)로 일정하게 유지되도록 함
@@ -88,14 +95,14 @@ export function getAugmentWeight(aug, pokemon = null, battle = null, replacement
     const totalReplacementWeight = getReplacementAugmentWeight(pokemon);
     if (totalReplacementWeight <= 0) return 0;
     const count = replacementPoolCount > 0 ? replacementPoolCount : 1;
-    return totalReplacementWeight / count;
+    return applyRejectedPenalty(totalReplacementWeight / count);
   }
 
   const rawWeight = typeof aug.weight === "function" ? aug.weight(pokemon, battle) : typeof aug.getWeight === "function" ? aug.getWeight(pokemon, battle) : aug.weight;
   if (rawWeight === "-" || rawWeight === false || rawWeight === null) return 0;
-  if (rawWeight === undefined) return 100;
+  if (rawWeight === undefined) return applyRejectedPenalty(100);
   const weight = Number(rawWeight);
-  return Number.isFinite(weight) && weight > 0 ? weight : 0;
+  return Number.isFinite(weight) && weight > 0 ? applyRejectedPenalty(weight) : 0;
 }
 
 function pickWeightedIndex(pool, pokemon = null, battle = null) {
@@ -118,7 +125,7 @@ function pickWeightedIndex(pool, pokemon = null, battle = null) {
   return pool.length - 1;
 }
 
-export function getForcedSynergyAugment(pokemon, availablePool = null, battle = null, team = null, preferAvoidIds = null) {
+function getForcedSynergyInfo(pokemon, availablePool = null, battle = null, team = null, preferAvoidIds = null) {
   if (!pokemon) return null;
 
   // 이미 활성화된 시너지 제외하고, 해당 포켓몬이 1개 이상 보유하고 아직 남은 구성 증강이 있는 시너지 수집
@@ -178,12 +185,6 @@ export function getForcedSynergyAugment(pokemon, availablePool = null, battle = 
     return null;
   }
 
-  // 맨 처음에 50% or 30% 확률로 넣을지 말지 판단
-  if (Math.random() >= chance) {
-    return null;
-  }
-
-  // 넣기로 했을 때, 해당 증강을 제외한 다른 시너지 증강 중 하나를 랜덤 택 1
   let candidates = [];
   if (Array.isArray(availablePool)) {
     candidates = availablePool.filter((a) => missingCandidates.includes(a.id));
@@ -211,7 +212,15 @@ export function getForcedSynergyAugment(pokemon, availablePool = null, battle = 
     }
   }
 
-  return candidates[Math.floor(Math.random() * candidates.length)];
+  return { candidates, chance };
+}
+
+export function getForcedSynergyAugment(pokemon, availablePool = null, battle = null, team = null, preferAvoidIds = null) {
+  const info = getForcedSynergyInfo(pokemon, availablePool, battle, team, preferAvoidIds);
+  if (!info || Math.random() >= info.chance) {
+    return null;
+  }
+  return info.candidates[Math.floor(Math.random() * info.candidates.length)];
 }
 
 /**
@@ -395,4 +404,88 @@ export function rollTeamAugments(team, battle = null, options = {}) {
   });
 
   return choicesMap;
+}
+
+export function getAugmentProbabilityMap(pokemon, battle = null, team = null, options = {}) {
+  const probMap = {};
+  if (!pokemon) return probMap;
+  const count = 3;
+  const resolvedTeam = Array.isArray(team) && team.length > 0 ? team : battle ? [battle.player, battle.playerBench1, battle.playerBench2].filter(Boolean) : [pokemon];
+  const isFull = isAugmentSlotsFull(pokemon, battle);
+  const pool = getAvailableAugmentsForPokemon(pokemon, isFull, battle, resolvedTeam, options);
+  const priorityTop = resolvePriorityTopAugment(pokemon, isFull);
+
+  let baseSlots = count;
+  if (priorityTop?.id) {
+    probMap[priorityTop.id] = 100;
+    baseSlots = Math.max(0, baseSlots - 1);
+  }
+  if (isFull && baseSlots > 0) {
+    probMap.anvilStat = 100;
+    baseSlots = Math.max(0, baseSlots - 1);
+  }
+
+  if (pool.length === 0 || baseSlots <= 0) return probMap;
+
+  const replacementPoolCount = pool.filter((aug) => aug && REPLACEMENT_AUGMENT_IDS.includes(aug.id)).length;
+  let totalWeight = 0;
+  const weights = pool.map((aug) => {
+    const w = getAugmentWeight(aug, pokemon, battle, replacementPoolCount);
+    totalWeight += w;
+    return w;
+  });
+  if (totalWeight <= 0) return probMap;
+
+  const forcedInfo = isFull ? null : getForcedSynergyInfo(pokemon, pool, battle, resolvedTeam, null);
+  const forcedIds = new Set((forcedInfo?.candidates || []).map((a) => a.id));
+  const forcedChance = forcedInfo ? forcedInfo.chance : 0;
+  const pForcedEach = forcedIds.size > 0 ? forcedChance / forcedIds.size : 0;
+
+  const hasGamble = hasGamblingAddict(resolvedTeam);
+  let gambleTotalWeight = 0;
+  if (hasGamble) {
+    pool.forEach((aug, idx) => {
+      if (GAMBLE_BONUS_AUGMENT_IDS.includes(aug.id)) {
+        gambleTotalWeight += weights[idx];
+      }
+    });
+  }
+  const hasGambleSlot = hasGamble && gambleTotalWeight > 0;
+
+  const probInNormalDraws = (w, draws) => {
+    if (draws <= 0 || w <= 0 || totalWeight <= 0) return 0;
+    const share = Math.min(1, w / totalWeight);
+    return 1 - Math.pow(1 - share, draws);
+  };
+
+  pool.forEach((aug, idx) => {
+    if (!aug?.id || probMap[aug.id] !== undefined) return;
+    const w = weights[idx];
+    const isGambleAug = hasGambleSlot && GAMBLE_BONUS_AUGMENT_IDS.includes(aug.id);
+
+    const calcForNormalSlots = (slotsAvailable) => {
+      if (slotsAvailable <= 0) return 0;
+      if (hasGambleSlot) {
+        const pGamble = isGambleAug ? w / gambleTotalWeight : 0;
+        const pRem = probInNormalDraws(w, Math.max(0, slotsAvailable - 1));
+        return pGamble + (1 - pGamble) * pRem;
+      }
+      return probInNormalDraws(w, slotsAvailable);
+    };
+
+    let prob = 0;
+    if (forcedInfo) {
+      if (forcedIds.has(aug.id)) {
+        prob = pForcedEach + (1 - forcedChance) * calcForNormalSlots(baseSlots);
+      } else {
+        prob = forcedChance * calcForNormalSlots(Math.max(0, baseSlots - 1)) + (1 - forcedChance) * calcForNormalSlots(baseSlots);
+      }
+    } else {
+      prob = calcForNormalSlots(baseSlots);
+    }
+
+    probMap[aug.id] = Math.min(100, Math.max(0, prob * 100));
+  });
+
+  return probMap;
 }

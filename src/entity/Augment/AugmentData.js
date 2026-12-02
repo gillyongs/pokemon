@@ -462,6 +462,7 @@ const RAW_AUGMENT_LIST = [
     cost: 3,
     weight: 100,
     shortName: "와! 샌즈!",
+    unlockCondition: "선발 포켓몬에게만 등장",
     isEligible: (pokemon, battle, team, options) => {
       if (!options?.isBattleStartAugment) return false;
       if (!pokemon?.isFirst && pokemon?.originalIndex !== 0) return false;
@@ -475,6 +476,7 @@ const RAW_AUGMENT_LIST = [
     desc: "화면에 짜증나는 개가 나타납니다.\n딱히 특별한 효과는 없습니다.",
     cost: 10,
     weight: 100,
+    unlockCondition: "시너지 내 다른 두 증강 보유 시 등장",
     isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("strongestAttackFirst") && pokemon?.hasAugment?.("butItRefused")),
     // BattleScreen.js에 구현
   },
@@ -484,6 +486,7 @@ const RAW_AUGMENT_LIST = [
     desc: "먼가 작고 귀여운 녀석입니다.\n별건 없고 귀엽습니다.",
     cost: 0,
     weight: 100,
+    ...(idx > 0 ? { unlockCondition: `시너지 내 다른 증강 ${idx}개 보유 시 등장` } : {}),
     isEligible: (pokemon) => (idx > 0 ? Boolean(pokemon?.hasAugment?.(arr[idx - 1])) : true),
     // BattleScreen.js, SmallCuteWalker.js에 구현
   })),
@@ -525,6 +528,7 @@ const RAW_AUGMENT_LIST = [
     desc: "효과가 대단한 기술의 위력이 3배 증가합니다.",
     cost: 3,
     weight: 100,
+    unlockCondition: "공격 기술 보유 시 등장",
     isEligible: (pokemon) => hasAttackSkill(pokemon),
     // damageCalculate.js에 구현
   },
@@ -534,6 +538,7 @@ const RAW_AUGMENT_LIST = [
     desc: "상대에게 중첩하여 화상을 걸 수 있습니다.\n화상은 중첩될수록 데미지가 강해지며\n추가로 적에게 치유 감소 효과를 부여합니다.",
     cost: 1,
     weight: 100,
+    unlockCondition: "상대에게 화상을 걸 수 있을 경우 등장",
     isEligible: (pokemon) => canInflictBurn(pokemon),
     // ailment.js, turnEnd.js, PokemonRecover.js에 구현
   },
@@ -601,6 +606,7 @@ const RAW_AUGMENT_LIST = [
     desc: "타입과 특성에 상관없이 상대를 중독시킬 수 있습니다.\n중독된 상대는 모든 능력치가 0.3배 감소합니다.",
     cost: 3,
     weight: (pokemon) => (pokemon?.type1 === "독" || pokemon?.type2 === "독" ? 100 : 50),
+    unlockCondition: "상대에게 독 또는 맹독을 걸 수 있을 경우 등장",
     isEligible: (pokemon) => canInflictPoison(pokemon),
     // ailment.js, getStat.js, speedCheck.js에 구현
   },
@@ -641,6 +647,7 @@ const RAW_AUGMENT_LIST = [
     name: "암석거인",
     desc: "모든 아군 바위, 땅타입 포켓몬의 방어와 특수방어가 200 증가합니다.",
     cost: 13,
+    unlockCondition: "아군에 바위 혹은 땅 타입 포켓몬이 있을 경우 등장",
     weight: (pokemon, battle) => getTypeDefenseAugmentWeight(pokemon, battle, ["바위", "땅"]),
     onApply: function (pokemon, battle) {
       if (battle) {
@@ -656,6 +663,7 @@ const RAW_AUGMENT_LIST = [
     name: "물의 조종자",
     desc: "모든 아군 물, 얼음타입 포켓몬의 방어와 특수방어가 200 증가합니다.",
     cost: 12,
+    unlockCondition: "아군에 물 혹은 얼음 타입 포켓몬이 있을 경우 등장",
     weight: (pokemon, battle) => getTypeDefenseAugmentWeight(pokemon, battle, ["물", "얼음"]),
     onApply: function (pokemon, battle) {
       if (battle) {
@@ -723,6 +731,7 @@ const RAW_AUGMENT_LIST = [
     desc: "똑같은 기술을 연속으로 사용하면 위력이 20%씩 최대 5번 증가합니다. 그만두면 위력이 되돌아갑니다.",
     cost: 1,
     weight: 100,
+    unlockCondition: "공격 기술 보유 시 등장",
     isEligible: (pokemon) => hasAttackSkill(pokemon),
     statusModalText: function (pokemon) {
       const count = Number(pokemon?.tempStatus?.sameSkillCount || 0);
@@ -753,6 +762,7 @@ const RAW_AUGMENT_LIST = [
     },
     cost: 1,
     weight: 100,
+    unlockCondition: "메트로놈 증강 보유 시 등장",
     isEligible: (pokemon) => pokemon?.hasAugment?.("metronome") && hasAttackSkill(pokemon),
     onApply: function (pokemon) {
       pokemon.item = "메트로놈";
@@ -764,6 +774,7 @@ const RAW_AUGMENT_LIST = [
     desc: "현재 포켓몬의 특성을 메트로놈으로 변경합니다.\n(똑같은 기술을 연속으로 사용했을 때 위력이 20%씩 최대 5번 증가합니다.)",
     cost: 1,
     weight: 100,
+    unlockCondition: "더블 메트로놈 증강 보유 시 등장",
     isEligible: (pokemon) => pokemon?.hasAugment?.("doubleMetronome") && hasAttackSkill(pokemon),
     onApply: function (pokemon) {
       pokemon.changeAbil?.("메트로놈");
@@ -813,7 +824,6 @@ const RAW_AUGMENT_LIST = [
     desc: "기절할 공격을 받을 때 한번 HP 1로 버팁니다. 해당 턴 무슨 일이 있어도 기절하지 않습니다.",
     cost: 1,
     weight: 100,
-    isEligible: (pokemon) => (pokemon?.item?.name || pokemon?.item) !== "기합의띠",
     // damage.js, PokemonGetDamage.js에 구현
   },
   {
@@ -942,6 +952,7 @@ const RAW_AUGMENT_LIST = [
     desc: "랜덤한 기술 하나의 위력이 2배가 됩니다.\n다른 기술 하나의 위력이 0.5배가 됩니다.",
     cost: 0,
     weight: 100,
+    unlockCondition: "공격 기술을 2개 이상 보유 시 등장",
     isEligible: (pokemon) => !pokemon?.hasAugment?.("zeroSumGame") && getAttackSkills(pokemon).length >= 2,
     screenText: function (target, prevPokeName, options) {
       const buff = options?.zeroSumBuffSkillName || this?.zeroSumBuffSkillName || target?.zeroSumBuffSkillName;
@@ -1016,6 +1027,7 @@ const RAW_AUGMENT_LIST = [
     desc: "모든 아군 강철 포켓몬의 공격과 특공이 2배, 방어와 특수방어가 절반이 됩니다.",
     cost: 5,
     weight: 100,
+    unlockCondition: "강철 타입 포켓몬에게만 등장",
     isEligible: (pokemon) => pokemon?.type1 === "강철" || pokemon?.type2 === "강철",
     // getStat.js에 구현
   },
@@ -1025,6 +1037,7 @@ const RAW_AUGMENT_LIST = [
     desc: "팀의 강철 또는 드래곤 타입 포켓몬의 숫자 당\n공격과 특공, 스피드가 0.5배씩 상승합니다.",
     cost: 5,
     weight: 100,
+    unlockCondition: "아군에 강철 또는 드래곤 타입 포켓몬이 있을 때 등장",
     isEligible: (pokemon, battle) => {
       const team = [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
       const list = team.length > 0 ? team : [pokemon].filter(Boolean);
@@ -1101,6 +1114,7 @@ const RAW_AUGMENT_LIST = [
     desc: "드래곤 타입을 상대로 모든 능력치가 2배 증가합니다.",
     cost: 1,
     weight: 100,
+    unlockCondition: "드래곤 타입이 아닌 포켓몬에게만 등장",
     isEligible: (pokemon) => {
       const t1 = pokemon?.type1;
       const t2 = pokemon?.type2;
@@ -1114,6 +1128,7 @@ const RAW_AUGMENT_LIST = [
     desc: "드래곤 타입인 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승합니다.",
     cost: 0,
     weight: 100,
+    unlockCondition: "드래곤 타입이 아닌 포켓몬에게만 등장",
     isEligible: (pokemon) => {
       const t1 = pokemon?.type1;
       const t2 = pokemon?.type2;
@@ -1127,6 +1142,7 @@ const RAW_AUGMENT_LIST = [
     desc: "드래곤 타입인 포켓몬에게 2배 데미지를 입힙니다.",
     cost: 0,
     weight: 100,
+    unlockCondition: "드래곤 타입이 아닌 포켓몬에게만 등장",
     isEligible: (pokemon) => {
       const t1 = pokemon?.type1;
       const t2 = pokemon?.type2;
@@ -1221,6 +1237,7 @@ const RAW_AUGMENT_LIST = [
     desc: "특수공격이 30% 증가합니다.",
     cost: 1,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
+    unlockCondition: "특수 포켓몬에게만 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon),
     // damageCalculate.js에 구현
   },
@@ -1230,6 +1247,7 @@ const RAW_AUGMENT_LIST = [
     desc: "상대방의 특수방어를 40% 약하게 만듭니다.",
     cost: 1,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
+    unlockCondition: "특수 포켓몬에게만 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon),
     // damageCalculate.js에 구현
   },
@@ -1239,6 +1257,7 @@ const RAW_AUGMENT_LIST = [
     desc: "공격 후 적에게 특수공격의 5%에 해당하는 추가 고정 데미지를 입힙니다.",
     cost: 1,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
+    unlockCondition: "특수 포켓몬에게만 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon),
     // SkillEffect.js에 구현
   },
@@ -1910,6 +1929,7 @@ const RAW_AUGMENT_LIST = [
     },
     cost: 2,
     weight: 100,
+    unlockCondition: "특수 포켓몬에게만 등장",
     isEligible: (pokemon, battle) => canPickStatSwapAugment(pokemon) && isSpecialPokemon(pokemon) && hasStatRatioDiff(pokemon, "catk", "cdef", 1.5, battle),
     // damageCalculate.js에 구현
   },
@@ -1922,6 +1942,7 @@ const RAW_AUGMENT_LIST = [
     },
     cost: 1,
     weight: 100,
+    unlockCondition: "켄타로스 또는 뮤츠가 눈보라 기술 보유 시 등장",
     isEligible: (pokemon) => (hasPokemonName(pokemon, "켄타로스") || hasPokemonName(pokemon, "뮤츠")) && hasSkill(pokemon, "눈보라"),
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
@@ -1955,6 +1976,7 @@ const RAW_AUGMENT_LIST = [
     },
     cost: 0,
     weight: 200,
+    unlockCondition: "뮤츠 전용 증강",
     isEligible: (pokemon) => hasPokemonName(pokemon, "뮤츠"),
   },
   {
@@ -1966,6 +1988,7 @@ const RAW_AUGMENT_LIST = [
     },
     cost: 0,
     weight: 100,
+    unlockCondition: "켄타로스 전용 증강",
     isEligible: (pokemon) => hasPokemonName(pokemon, "켄타로스") && hasSkill(pokemon, "파괴광선"),
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
@@ -2939,6 +2962,7 @@ const RAW_AUGMENT_LIST = [
     desc: "최대 HP인 적을 한 방에 쓰러뜨리면 공격, 특공, 스피드가 1랭크 상승합니다.",
     cost: 3,
     weight: 100,
+    unlockCondition: "공격 기술 보유 시 등장",
     isEligible: (pokemon) => hasAttackSkill(pokemon),
     // damage.js에 구현
   },
@@ -2954,6 +2978,7 @@ const RAW_AUGMENT_LIST = [
     desc: "3턴에 한번 공격 후 적에게 70의 추가 고정 데미지를 입힙니다. 적을 처치하면 재사용 대기시간이 초기화됩니다.",
     cost: 5,
     weight: 100,
+    unlockCondition: "공격 기술 보유 시 등장",
     isEligible: (pokemon) => hasAttackSkill(pokemon),
     onApply: function (pokemon) {
       if (!pokemon) return;
@@ -3023,9 +3048,10 @@ const RAW_AUGMENT_LIST = [
   {
     id: "dragonRoar",
     name: "드래곤 로어",
-    desc: "HP가 절반 이상일때 스피드가 2배 증가합니다.\n필요스킬 : 파워 스트라이크, 아이언 월 1레벨 이상",
+    desc: "HP가 절반 이상일때 스피드가 2배 증가합니다.",
     cost: 3,
     weight: 100,
+    unlockCondition: "필요스킬 : 파워 스트라이크, 아이언 월 1레벨 이상",
     isEligible: (pokemon, battle, team) => {
       if (pokemon.hasAugment?.("dragonRoar")) return false;
       const hasPowerStrike = pokemon.hasAugment?.("powerStrike");
@@ -5228,9 +5254,6 @@ function getTypeDefenseAugmentWeight(pokemon, battle, targetTypes) {
   const team = battle ? (side === "npc" ? [battle.npc, battle.npcBench1, battle.npcBench2] : [battle.player, battle.playerBench1, battle.playerBench2]).filter(Boolean) : [];
   const otherTypeCount = team.filter((p) => p !== pokemon && hasTargetType(p)).length;
   w += otherTypeCount * 50;
-  if (pokemon?.hasAugment?.("holyElfBlessing")) {
-    w += 50;
-  }
   return w;
 }
 

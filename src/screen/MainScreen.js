@@ -1,19 +1,21 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import styled, { createGlobalStyle, keyframes } from "styled-components";
-import { useRecoilValue } from "recoil";
+import { useRecoilState } from "recoil";
 import { defaultOption } from "../config/defaultOption";
 import { testmode, subscribeTestMode } from "../config/testMode";
 import { gameOptionState } from "../store/recoilState";
 import { getRandomTeam } from "../calc/randomTeam";
 import FeedbackModal from "../component/mainScreen/FeedbackModal";
+import GameOptionModal from "../component/customScreen/GameOptionModal";
 import { parseBattleSave } from "../util/battleSave";
 
 const MainScreen = () => {
   const navigate = useNavigate();
-  const gameOption = useRecoilValue(gameOptionState);
+  const [gameOption, setGameOption] = useRecoilState(gameOptionState);
   const [isTestMode, setIsTestMode] = useState(testmode);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [isOptionModalOpen, setIsOptionModalOpen] = useState(false);
   const saveFileInput = useRef(null);
   const [hostIp, setHostIp] = useState(() => {
     if (
@@ -121,19 +123,25 @@ const MainScreen = () => {
               <IconWrapper>
                 <PokeballIcon />
               </IconWrapper>
-              빠른 배틀 시작
+              빠른시작
             </MenuButton>
             <MenuButton onClick={() => navigate("/custom")}>
               <IconWrapper>
                 <PokeballIcon />
               </IconWrapper>
-              커스텀 배틀
+              팀엔트리
             </MenuButton>
             <MenuButton onClick={() => saveFileInput.current?.click()}>
               <IconWrapper>
                 <PokeballIcon />
               </IconWrapper>
               불러오기
+            </MenuButton>
+            <MenuButton onClick={() => setIsOptionModalOpen(true)}>
+              <IconWrapper>
+                <PokeballIcon />
+              </IconWrapper>
+              게임옵션
             </MenuButton>
             <input
               ref={saveFileInput}
@@ -162,6 +170,17 @@ const MainScreen = () => {
           </FeedbackImageButton>
         </FeedbackButtonContainer>
         {isFeedbackOpen && <FeedbackModal onClose={() => setIsFeedbackOpen(false)} />}
+        {isOptionModalOpen && (
+          <GameOptionModal
+            difficulty={gameOption.difficulty}
+            setDifficulty={(level) => setGameOption((prev) => ({ ...prev, difficulty: level }))}
+            teamOption={gameOption.teamOption}
+            setTeamOption={(opt) => setGameOption((prev) => ({ ...prev, teamOption: opt }))}
+            mayhemMode={gameOption.mayhemMode}
+            setMayhemMode={(val) => setGameOption((prev) => ({ ...prev, mayhemMode: val }))}
+            onClose={() => setIsOptionModalOpen(false)}
+          />
+        )}
       </BackgroundWrapper>
     </>
   );
@@ -372,14 +391,14 @@ const Subtitle = styled.h2`
 `;
 
 const MenuContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
   width: 100%;
-  max-width: 400px;
+  max-width: 680px;
 
   @media (max-width: 768px) {
-    gap: 1.08rem;
+    gap: 0.8rem;
   }
 `;
 
@@ -387,11 +406,11 @@ const IconWrapper = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-right: 15px;
+  margin-right: 12px;
   transition: transform 0.3s ease;
 
   @media (max-width: 768px) {
-    margin-right: 11px;
+    margin-right: 7px;
   }
 `;
 
@@ -442,14 +461,15 @@ const MenuButton = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.2rem 2rem;
-  font-size: 1.5rem;
+  padding: 1.2rem 1.5rem;
+  font-size: 1.35rem;
   font-family: inherit;
   color: #333;
   background: white;
   border: none;
   border-radius: 50px;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   box-shadow:
     0 4px 6px rgba(0, 0, 0, 0.2),
@@ -457,8 +477,8 @@ const MenuButton = styled.button`
   font-weight: bold;
 
   @media (max-width: 768px) {
-    padding: 0.86rem 1.44rem;
-    font-size: 1.08rem;
+    padding: 0.8rem 0.6rem;
+    font-size: 0.92rem;
   }
 
   &:hover:not(:disabled) {
