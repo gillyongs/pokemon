@@ -30,6 +30,8 @@ const AugmentAllySelectView = ({ allySelectAug, battle, team = [], onSelect, onC
     if (onCancel) onCancel();
   };
 
+  const isReviveMode = allySelectAug?.id === "monsterReborn";
+
   return (
     <>
       <HeaderArea>
@@ -39,14 +41,14 @@ const AugmentAllySelectView = ({ allySelectAug, battle, team = [], onSelect, onC
             ✕
           </CloseButton>
         </HeaderTopRow>
-        <SubTitleText>나노강화제를 부여할 아군 포켓몬을 선택하세요.</SubTitleText>
+        <SubTitleText>{isReviveMode ? "부활시킬 기절한 아군 포켓몬을 선택하세요." : "나노강화제를 부여할 아군 포켓몬을 선택하세요."}</SubTitleText>
       </HeaderArea>
 
       <AllyList>
         {allyEntries.map(({ key, poke, isActive }, idx) => {
           const isFainted = Boolean(poke.faint || poke.hp <= 0);
           const alreadyEnhanced = Boolean(poke.tempStatus?.nanoEnhancerTurns > 0 || poke.hasAugment?.("youArePoweredUp"));
-          const isDisabled = isFainted || alreadyEnhanced;
+          const isDisabled = isReviveMode ? !isFainted : isFainted || alreadyEnhanced;
           const isSelected = selectedIndex === idx;
           const maxHp = poke.maxHp || 1;
           const hpRatio = Math.max(0, Math.min(100, Math.round((poke.hp / maxHp) * 100)));
@@ -96,7 +98,13 @@ const AugmentAllySelectView = ({ allySelectAug, battle, team = [], onSelect, onC
                   </MetaText>
                 </BottomRow>
               </InfoCol>
-              {isFainted ? <StatusBadge $variant="fainted">기절</StatusBadge> : alreadyEnhanced ? <StatusBadge $variant="applied">적용됨</StatusBadge> : null}
+              {isReviveMode ? (
+                isFainted ? <StatusBadge $variant="fainted">기절</StatusBadge> : <StatusBadge $variant="applied">생존</StatusBadge>
+              ) : isFainted ? (
+                <StatusBadge $variant="fainted">기절</StatusBadge>
+              ) : alreadyEnhanced ? (
+                <StatusBadge $variant="applied">적용됨</StatusBadge>
+              ) : null}
             </AllyCard>
           );
         })}

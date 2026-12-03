@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
-import { AUGMENT_LIST, getAugmentSelDesc, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isSynergyComponentAugment, isNormalAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isOnceUpgradeAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, REPLACEMENT_AUGMENT_IDS } from "../../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, getAugmentSelDesc, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isSynergyComponentAugment, isNormalAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isItemAugment, isOnceUpgradeAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, REPLACEMENT_AUGMENT_IDS } from "../../../entity/Augment/AugmentData";
 import { isMaxMoveAugment } from "../../../entity/Skill/DymaxMove";
 import { isZMoveAugment } from "../../../entity/Skill/ZMove";
 import { rollTeamAugments, getAugmentWeight, getAugmentProbabilityMap } from "../../../calc/augmentRoll";
@@ -40,6 +40,7 @@ const TEST_FILTER_CYCLE = [
   { key: "skill", label: "필터: 기술", variant: "orange" },
   { key: "battle", label: "필터: 배틀", variant: "green" },
   { key: "replacement", label: "필터: 교체", variant: "purple" },
+  { key: "item", label: "필터: 아이템", variant: "pink" },
 ];
 
 const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, initialTarget = null, battle = null, onSelect, onClose, isTestMode: propTestMode = null, isTitanSelection = false, isBattleStartAugment = false }) => {
@@ -194,6 +195,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       if (categoryFilter === "synergy" && !isSynergyAugment(aug) && !isSynergyComponentAugment(aug)) return;
       if (categoryFilter === "skill" && !isSkillAugment(aug)) return;
       if (categoryFilter === "battle" && !isBattleAugment(aug)) return;
+      if (categoryFilter === "item" && !isItemAugment(aug)) return;
 
       if (checkEligibility(aug, activePokemon)) {
         eligible.push(aug);
@@ -410,7 +412,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       return;
     }
 
-    if (targetAug.id === "youArePoweredUp") {
+    if (targetAug.id === "youArePoweredUp" || targetAug.id === "monsterReborn") {
       setAllySelectAug(targetAug);
       return;
     }
@@ -950,7 +952,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                             e.stopPropagation();
                             setCategoryFilter(nextItem.key);
                           }}
-                          title="클릭하여 필터 전환 (없음 → 시너지 → 기술 → 배틀 → 교체)"
+                          title="클릭하여 필터 전환 (없음 → 시너지 → 기술 → 배틀 → 교체 → 아이템)"
                         >
                           {activeItem.label}
                         </FilterCycleButton>

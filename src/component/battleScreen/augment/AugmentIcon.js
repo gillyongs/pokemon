@@ -134,6 +134,22 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
     );
   }
 
+  if (id === "monsterReborn") {
+    return (
+      <IconFrame $size={size} $noGlow={noGlow}>
+        <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="monsterRebornClip">
+              <circle cx="32" cy="32" r="29" />
+            </clipPath>
+          </defs>
+          <image href="/pokemon/img/augment/monsterReborn.jpg" x="3" y="3" width="58" height="58" preserveAspectRatio="xMidYMid slice" clipPath="url(#monsterRebornClip)" />
+          <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="2.5" />
+        </svg>
+      </IconFrame>
+    );
+  }
+
   const pokeId = pokemonId || ((id === "libero" || id === "protean" || id === "intrepidSword" || id === "dauntlessShield" || id === "manilaClam") && (pokemon?.uniqueKey || pokemon?.dexNo) ? pokemon.uniqueKey || pokemon.dexNo : null) || (pokemon?.uniqueKey && (id === "danceOfGarchomp" || id === "nameIsSalamence" || id === "giveMeKnockOff" || id === "harmfulBird" || id === "devilOfGen7") ? pokemon.uniqueKey : null) || DEDICATED_AUGMENT_POKEMON[id] || (id === "giveMeKnockOff" ? "0625" : null);
 
   const augOptions = imageOptions || DEDICATED_AUGMENT_IMAGE_OPTIONS[id] || (pokeId ? DEDICATED_AUGMENT_IMAGE_OPTIONS[pokeId] : null) || {};

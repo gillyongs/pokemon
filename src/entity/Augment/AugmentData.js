@@ -412,9 +412,9 @@ const withGimmickEligibility = (augments) =>
 
 export const getChangeSkillCandidates = () => allSkills.filter((skill) => skill && skill.name && !skill.name.endsWith("+") && !EXCLUDED_CHANGE_SKILL_NAMES.has(skill.name) && !skill.feature?.once && !skill.feature?.isMaxMove && !skill.feature?.isZMove);
 
-const BATTLE_AUGMENT_ID_SET = new Set(["tailwind", "stealthRock", "stickyWeb", "intimidate", "soundBarrier", "furubeYurayura", "heroesNeverDie", "nanoEnhancer", "youArePoweredUp", "rush", "growUp", "dynamax", "terastal", "nigerundayo", "russianRoulette", "oddEven"]);
+const BATTLE_AUGMENT_ID_SET = new Set(["tailwind", "stealthRock", "stickyWeb", "intimidate", "soundBarrier", "furubeYurayura", "heroesNeverDie", "monsterReborn", "nanoEnhancer", "youArePoweredUp", "rush", "growUp", "dynamax", "terastal", "nigerundayo", "russianRoulette", "oddEven"]);
 
-const ITEM_AUGMENT_ID_SET = new Set(["fullRestore", "revivePiece", "maxRevive"]);
+const ITEM_AUGMENT_ID_SET = new Set(["bagFullRestore", "bagRevivePiece", "bagMaxRevive"]);
 
 const RAW_AUGMENT_LIST = [
   // 단순 구현 ==========================================================
@@ -3181,7 +3181,7 @@ const RAW_AUGMENT_LIST = [
       if (typeof state === "number" && state > 0) return `${this.name} (${state}턴 대기)`;
       return this.name;
     },
-    desc: "3턴에 한번 공격 후 적에게 70의 추가 고정 데미지를 입힙니다. 적을 처치하면 재사용 대기시간이 초기화됩니다.",
+    desc: "공격 후 적에게 70의 고정 데미지를 입힙니다. 한번 발동하면 3턴 뒤 다시 사용할 수 있습니다. 적을 처치하면 즉시 다시 사용할 수 있습니다.",
     cost: 5,
     weight: 100,
     unlockCondition: "공격 기술 보유 시 등장",
@@ -3809,6 +3809,29 @@ const RAW_AUGMENT_LIST = [
     isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle) && getFaintedPlayerCount(battle) > 0,
     onApply: function (pokemon, battle, options) {
       [battle?.player, battle?.playerBench1, battle?.playerBench2].filter((ally) => ally && (ally.faint || ally.hp <= 0)).forEach((ally) => ally.handleResurrection(battle, 1, options?.enqueue, options));
+    },
+  },
+  {
+    id: "monsterReborn",
+    name: "죽은 자의 소생",
+    desc: "기절한 아군 포켓몬을 하나 선택하여 부활시킵니다.",
+    screenText: function (target, prevPokeName, options) {
+      const revived = options?.targetPokemon || target;
+      return revived ? josa(`[증강 죽은 자의 소생] ${revived.names("를")} 부활시켰다!`) : "[증강 죽은 자의 소생] 기절한 아군 포켓몬을 부활시켰다!";
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const revived = options?.targetPokemon || target;
+      return revived ? josa(`${revived.names("이")} 부활했습니다.`) : "기절한 아군 포켓몬을 부활시켰습니다.";
+    },
+    cost: "-",
+    noCarryover: true,
+    weight: 100,
+    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle) && getFaintedPlayerCount(battle) > 0,
+    onApply: function (pokemon, battle, options) {
+      const ally = options?.targetPokemon || [battle?.player, battle?.playerBench1, battle?.playerBench2].find((p) => p && (p.faint || p.hp <= 0));
+      if (ally && (ally.faint || ally.hp <= 0)) {
+        ally.handleResurrection(battle, 1, options?.enqueue, options);
+      }
     },
   },
   {
