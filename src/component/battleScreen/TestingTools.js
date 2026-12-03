@@ -54,7 +54,7 @@ export default TestingTools;
 
 const BottomRightActionContainer = styled.div`
   position: fixed;
-  bottom: 10px;
+  bottom: 11vh;
   right: 12px;
   display: grid;
   grid-template-columns: repeat(2, 1fr);

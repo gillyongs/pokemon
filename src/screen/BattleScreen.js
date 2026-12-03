@@ -18,6 +18,8 @@ import PokemonInfo from "../component/battleScreen/top/PokemonInfo";
 import PokemonImage from "../component/battleScreen/top/PokemonImage";
 import ItemImage from "../component/battleScreen/top/ItemImage";
 import TriggerBanner from "../component/battleScreen/top/TriggerBanner";
+import BagModal from "../component/battleScreen/BagModal";
+import { getBagItemsWithCount } from "../entity/BagItem";
 import AnnoyingDogWalker from "../component/battleScreen/top/AnnoyingDogWalker";
 import SmallCuteWalker from "../component/battleScreen/bottom/SmallCuteWalker";
 import BottomSectionSkill from "../component/battleScreen/bottom/skill/Bottom-Skill";
@@ -47,6 +49,7 @@ const Battle = () => {
   const isTradeModalOpen = useBattleStore((s) => s.isTradeModalOpen);
   const isRoundOptionsOpen = useBattleStore((s) => s.isRoundOptionsOpen);
   const isDebugModalOpen = useBattleStore((s) => s.isDebugModalOpen);
+  const [isBagOpen, setIsBagOpen] = useState(false);
   const augmentModalOpen = useBattleStore((s) => s.augmentModalOpen);
   const isBattleStartAugment = useBattleStore((s) => s.isBattleStartAugment);
   const isTitanSelection = useBattleStore((s) => s.isTitanSelection);
@@ -225,6 +228,7 @@ const Battle = () => {
   const smallCuteIds = ["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3"].filter((id) =>
     [activeBattle?.player, activeBattle?.playerBench1, activeBattle?.playerBench2].some((p) => p?.hasAugment?.(id))
   );
+  const bagTotalCount = getBagItemsWithCount(activeBattle).reduce((sum, entry) => sum + entry.count, 0);
 
   return (
     <>
@@ -293,16 +297,36 @@ const Battle = () => {
           {(bottom === "switch" || bottom === "mustSwitch" || bottom === "switchBySkill") && <BottomSectionSwitch battle={battle} text={text} bottom={bottom} setBottom={setBottom} setBench={setBench} queueObject={queueObject} setText={setText} btObj={battleLive} />}
           {bottom === "info" && <BottomSectionInfo battle={battle} text={text} setText={setText} setBottom={setBottom} bench={bench} setBench={setBench} onOpenAugmentStatus={(poke) => openAugmentStatus(poke || null)} />}
           {bottom === "skill" && (
-            <AugmentStatusButton
-              onClick={(e) => {
-                e.stopPropagation();
-                openAugmentStatus(null);
-              }}
-            >
-              증강
-            </AugmentStatusButton>
+            <>
+              <AugmentStatusButton
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openAugmentStatus(null);
+                }}
+              >
+                증강
+              </AugmentStatusButton>
+              <BagButton
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsBagOpen(true);
+                }}
+              >
+                가방{bagTotalCount > 0 ? ` (${bagTotalCount})` : ""}
+              </BagButton>
+            </>
           )}
         </BOTTOM>
+        <BagModal
+          isOpen={isBagOpen}
+          battle={activeBattle}
+          canAct={queueObject.queueCheck()}
+          onClose={() => setIsBagOpen(false)}
+          onUseItem={(itemId, targetKey) => {
+            setIsBagOpen(false);
+            useBattleStore.getState().useBagItemInBattle(itemId, targetKey, queueObject);
+          }}
+        />
         <GameResultModal gameResult={!isTradeModalOpen ? gameResult : null} onMainMenu={() => navigate("/")} onNextRound={handleNextRound} onSave={handleSaveBattle} />
         <AfterBattleTradeModal isOpen={isTradeModalOpen} battle={activeBattle} onConfirmTrade={submitTrade} onSkipTrade={handleSkipTrade} />
         {augmentModalOpen && <AugmentSelectModal team={isTitanSelection && augmentTargetPoke ? [augmentTargetPoke] : [battleLive?.player, battleLive?.playerBench1, battleLive?.playerBench2].filter(Boolean)} initialTarget={augmentTargetPoke || battleLive?.player} augments={augmentChoices} targetPokemon={augmentTargetPoke || battleLive?.player} battle={activeBattle} onSelect={handleSelectAugment} onClose={handleCloseAugment} isTestMode={testmode} isTitanSelection={isTitanSelection} isBattleStartAugment={isBattleStartAugment} />}
@@ -466,6 +490,11 @@ const AugmentStatusButton = styled.div`
     border-color: rgba(100, 255, 218, 0.5);
     color: #64ffda;
   }
+`;
+
+const BagButton = styled(AugmentStatusButton)`
+  left: auto;
+  right: 1vw;
 `;
 
 export default Battle;

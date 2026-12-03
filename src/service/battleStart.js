@@ -6,6 +6,7 @@ import { getZCrystalByItem, isEligibleSkillForZCrystal, isRayquaza, buildZMoveFr
 import { isTeraAble, applyTerastal } from "../entity/Skill/Terastal";
 import { isDynamaxAble, applyDynamax } from "../entity/Skill/DymaxMove";
 import { isTeraOrbItem, isDynamaxBandItem } from "../entity/Item";
+import { getBagItemDef, consumeBagItem } from "../entity/BagItem";
 import { josa } from "josa";
 import { cloneWithMethods } from "../util/cloneWithMethods";
 
@@ -152,12 +153,25 @@ export const battleStart = (battle, actNumber, npcActNumber, queueObject, option
         // 유턴으로 교체시 교체화면을 띄우고 거기서 남은 함수 (turnEnd)를 실행한다
       }
     }
+  } else if (isBagItem(actNumber)) {
+    battle.turn.fastActUser = "player";
+    executeBagItemUse(battle, actNumber, enqueue);
+    if (isSwitch(npcActNumber)) {
+      switchNpc(battle, npcActNumber, enqueue);
+    } else if (isAttack(npcActNumber)) {
+      skillUseNpc(battle, actNumber, npcActNumber, enqueue);
+    }
   }
 
   turnEnd(battle, enqueue);
 };
 
 function getActionType(act) {
+  // 가방 아이템 사용
+  if (act && typeof act === "object" && act.type === "bagItem") {
+    return "bagItem";
+  }
+
   // 공격 (1~4, 5: 발버둥)
   if (typeof act === "number" && act >= 1 && act <= 5) {
     return "attack";
@@ -172,6 +186,20 @@ function getActionType(act) {
   // 그 외
   console.error("행동타입오류");
 }
+
+function isBagItem(act) {
+  return getActionType(act) === "bagItem";
+}
+
+const executeBagItemUse = (battle, act, enqueue) => {
+  const itemDef = getBagItemDef(act?.itemId);
+  const targetPoke = act?.targetKey ? battle?.[act.targetKey] : null;
+  if (!itemDef || !consumeBagItem(battle, act.itemId, 1)) return;
+  enqueue(battle, josa(`플레이어는 ${itemDef.name}#{을} 사용했다!`), `bag_use_${itemDef.id}`, {
+    triggerSide: "player",
+  });
+  itemDef.apply(battle, targetPoke, enqueue);
+};
 
 function isAttack(act) {
   let string = getActionType(act);

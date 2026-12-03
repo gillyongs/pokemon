@@ -123,7 +123,7 @@ export const useBattleStore = createStore((set, get) => ({
       return;
     }
 
-    const { team1, team2, difficulty = gameOption.difficulty, teamOption = gameOption.teamOption, round = defaultOption.round, mayhemMode = gameOption.mayhemMode, carriedAugments, carriedAnvilStats, carriedExtraAugmentSlots, carriedRejectedAugmentCounts } = locationState || {};
+    const { team1, team2, difficulty = gameOption.difficulty, teamOption = gameOption.teamOption, round = defaultOption.round, mayhemMode = gameOption.mayhemMode, carriedAugments, carriedAnvilStats, carriedExtraAugmentSlots, carriedRejectedAugmentCounts, carriedBag } = locationState || {};
 
     queueObject.initQueue();
     set({
@@ -141,6 +141,9 @@ export const useBattleStore = createStore((set, get) => ({
     const nextBattle = createBattle(team1, team2, { difficulty, round, mayhemMode: isMayhem, teamOption });
     if (carriedRejectedAugmentCounts && typeof carriedRejectedAugmentCounts === "object") {
       nextBattle.rejectedAugmentCounts = { ...carriedRejectedAugmentCounts };
+    }
+    if (carriedBag && typeof carriedBag === "object") {
+      nextBattle.bag = { ...carriedBag };
     }
     set({ battleLive: nextBattle, battle: nextBattle });
 
@@ -489,6 +492,18 @@ export const useBattleStore = createStore((set, get) => ({
   battleStartBySkillButton: (skillIndex, queueObject) => {
     const { battleLive, battle } = get();
     battleStart(battleLive, skillIndex, npcChoice(battle, skillIndex), queueObject);
+    set({ selectedNpcChoice: null });
+  },
+
+  useBagItemInBattle: (itemId, targetKey, queueObject) => {
+    const { battleLive, battle } = get();
+    if (!battleLive) return;
+    if (battleLive.system) {
+      ["megaTrigger", "zTrigger", "teraTrigger", "dynamaxTrigger"].forEach((k) => {
+        if (battleLive.system[k]) battleLive.system[k].player = false;
+      });
+    }
+    battleStart(battleLive, { type: "bagItem", itemId, targetKey }, npcChoice(battle, 1), queueObject);
     set({ selectedNpcChoice: null });
   },
 
@@ -1105,6 +1120,7 @@ export const useBattleStore = createStore((set, get) => ({
         carriedAnvilStats: serializedAnvilStats,
         carriedExtraAugmentSlots: serializedExtraSlots,
         carriedRejectedAugmentCounts: carriedRejectedCounts ? { ...carriedRejectedCounts } : undefined,
+        carriedBag: curBattle?.bag ? { ...curBattle.bag } : {},
       },
       replace: true,
     });

@@ -10,6 +10,7 @@ import { createMaxMoveAugments, applyDynamax, isDynamaxAble, isMaxMoveAugment } 
 import { createZMoveAugments, isZMoveAugment } from "../Skill/ZMove";
 import { isTeraAble, applyTerastal } from "../Skill/Terastal";
 import { isTeraOrbItem, isDynamaxBandItem, isZCrystalItem, hasMegaCapability } from "../Item";
+import { addBagItem } from "../BagItem";
 import { rollSoulDiceStats } from "../../component/battleScreen/augment/select/AugmentSoulDiceView";
 import { getScoutCandidatePool } from "./scoutCandidates";
 
@@ -3697,6 +3698,60 @@ const RAW_AUGMENT_LIST = [
         })();
       pokemon.changeAbil(picked);
       this.pickedAbility = picked;
+    },
+  },
+  {
+    id: "bagRevivePiece",
+    name: "기력의 조각",
+    desc: "기력의 조각을 1개 획득합니다.\n기절해 버린 포켓몬 1마리의 HP를 절반 회복시킵니다.",
+    screenText: function () {
+      return "[증강 기력의 조각] 기력의 조각을 1개 획득했다!";
+    },
+    logModalText: function () {
+      return "기력의 조각을 1개 획득했습니다.";
+    },
+    cost: "-",
+    noCarryover: true,
+    weight: 100,
+    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
+    onApply: function (pokemon, battle) {
+      addBagItem(battle, "revivePiece", 1);
+    },
+  },
+  {
+    id: "bagMaxRevive",
+    name: "기력의 덩어리",
+    desc: "기력의 덩어리를 1개 획득합니다.\n기절한 포켓몬 1마리를 회복시킵니다.",
+    screenText: function () {
+      return "[증강 기력의 덩어리] 기력의 덩어리를 1개 획득했다!";
+    },
+    logModalText: function () {
+      return "기력의 덩어리를 1개 획득했습니다.";
+    },
+    cost: "-",
+    noCarryover: true,
+    weight: 100,
+    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
+    onApply: function (pokemon, battle) {
+      addBagItem(battle, "maxRevive", 1);
+    },
+  },
+  {
+    id: "bagFullRestore",
+    name: "회복약",
+    desc: "회복약을 1개 획득합니다.\n포켓몬 1마리의 HP와 상태이상을 모두 치료합니다.",
+    screenText: function () {
+      return "[증강 회복약] 회복약을 1개 획득했다!";
+    },
+    logModalText: function () {
+      return "회복약을 1개 획득했습니다.";
+    },
+    cost: "-",
+    noCarryover: true,
+    weight: 100,
+    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
+    onApply: function (pokemon, battle) {
+      addBagItem(battle, "fullRestore", 1);
     },
   },
   {
