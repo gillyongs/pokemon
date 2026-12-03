@@ -1,7 +1,10 @@
 import { createBattle } from "../../entity/Battle";
-import { AUGMENT_LIST, isBattleAugment } from "../../entity/Augment/AugmentData";
-import { getBagItemCount, getBagItemDef } from "../../entity/BagItem";
+import { AUGMENT_LIST, isBattleAugment, isItemAugment } from "../../entity/Augment/AugmentData";
+import { addBagItem, getBagItemCount, getBagItemDef, getBagItemsWithCount, GEM_BAG_ITEM_IDS } from "../../entity/BagItem";
 import { battleStart } from "../../service/battleStart";
+import { damageCalculate } from "../../calc/damageCalculate";
+import skillList from "../../entity/Skill/skillList";
+import { turnEnd } from "../../service/turnEnd";
 import { useBattleStore } from "../../store/battleStore";
 
 test("bagRevivePiece augment adds revivePiece to battle.bag and is distinct from revivePiece augment", () => {
@@ -111,4 +114,67 @@ test("monsterReborn is a battle augment that revives one selected fainted ally",
   battle.playerBench1.applyAugment(monsterReborn, battle, { targetPokemon: battle.playerBench1 });
   expect(battle.playerBench1.faint).toBe(false);
   expect(battle.playerBench1.hp).toBe(battle.playerBench1.maxHp);
+});
+
+test("normalGem is an instant bag item that boosts Normal-type power by 50% for the turn without consuming a turn", () => {
+  const battle = createBattle(["갸라도스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"]);
+  addBagItem(battle, "normalGem", 1);
+  const normalGemDef = getBagItemDef("normalGem");
+  expect(normalGemDef.instant).toBe(true);
+
+  const normalSkill = { ...skillList.search("고속스핀") };
+  expect(normalGemDef.canUse(battle)).toBe(false);
+  battle.player.skill[1] = normalSkill;
+  battle.player.turn.useSkill = normalSkill;
+  expect(normalGemDef.canUse(battle)).toBe(true);
+  battle.turn.atk = "player";
+  battle.turn.def = "npc";
+  battle.turn.atkSN = 1;
+  const baseDamage = damageCalculate(battle, null, { randNum: 100 });
+
+  useBattleStore.setState({ battleLive: battle, battle });
+  const initialTurn = battle.turnCount;
+  useBattleStore.getState().useBagItemInBattle("normalGem", null, { enqueue: jest.fn() });
+
+  const updatedBattle = useBattleStore.getState().battleLive;
+  updatedBattle.player.turn.useSkill = normalSkill;
+  expect(updatedBattle.turnCount).toBe(initialTurn);
+  expect(getBagItemCount(updatedBattle, "normalGem")).toBe(0);
+  expect(updatedBattle.player.useItem.gem).toBe("노말");
+
+  // 한 턴에 주얼은 하나만 사용 가능
+  updatedBattle.player.skill[2] = { ...skillList.search("화염방사") };
+  expect(getBagItemDef("fireGem").canUse(updatedBattle)).toBe(false);
+
+  const boostedDamage = damageCalculate(updatedBattle, null, { randNum: 100 });
+  expect(boostedDamage).toBeGreaterThan(baseDamage);
+  expect(Math.abs(boostedDamage - baseDamage * 1.5)).toBeLessThanOrEqual(2);
+
+  turnEnd(updatedBattle, jest.fn());
+  expect(updatedBattle.player.useItem.gem).toBeNull();
+});
+
+test("all 18 gems exist and gemGacha grants 3 random gems", () => {
+  expect(GEM_BAG_ITEM_IDS).toHaveLength(18);
+  GEM_BAG_ITEM_IDS.forEach((gemId) => {
+    const def = getBagItemDef(gemId);
+    expect(def).toBeDefined();
+    expect(def.instant).toBe(true);
+  });
+
+  const battle = createBattle(["갸라도스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"]);
+  const gemGacha = AUGMENT_LIST.find((a) => a.id === "gemGacha");
+  expect(gemGacha).toBeDefined();
+  expect(isItemAugment(gemGacha)).toBe(true);
+  expect(gemGacha.noCarryover).toBe(true);
+
+  const augOptions = {};
+  battle.player.applyAugment(gemGacha, battle, augOptions);
+  const bagItems = getBagItemsWithCount(battle);
+  const totalGems = bagItems.reduce((sum, entry) => sum + entry.count, 0);
+  expect(totalGems).toBe(3);
+  expect(bagItems).toHaveLength(3);
+  const applied = augOptions.resolvedGrantedAug;
+  expect(applied.screenText()).toMatch(/^\[증강 주얼 가챠\] .+, .+, .+ 타입 주얼을 획득했다!$/);
+  expect(applied.logModalText()).toMatch(/^.+, .+, .+ 타입 주얼을 획득했다!$/);
 });

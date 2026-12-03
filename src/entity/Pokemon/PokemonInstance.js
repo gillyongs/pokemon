@@ -104,6 +104,10 @@ class PokemonInstance {
       butItRefused: null, // [증강] 하지만 버텨냈다: 이번 턴 기절 방지 활성화 여부
       hpBeforeAttack: null, // 공격 기술을 맞기 전 HP (내용물분출)
     };
+    this.useItem = {
+      // 가방 아이템 사용 상태 (turnEnd.js에서만 초기화)
+      gem: null, // 이번 턴 사용한 주얼 타입 ("불꽃", "노말" 등)
+    };
     this.tempStatus = {
       //교체시 초기화
       //switch.js(switchPokemon)에서 초기화된다
@@ -330,6 +334,17 @@ class PokemonInstance {
     const t = this.turn;
     Object.keys(t).forEach((key) => {
       t[key] = null;
+    });
+  }
+
+  // 턴 종료시 가방 사용 아이템 상태 초기화
+  resetUseItem() {
+    if (!this.useItem) {
+      this.useItem = { gem: null };
+      return;
+    }
+    Object.keys(this.useItem).forEach((key) => {
+      this.useItem[key] = null;
     });
   }
 

@@ -150,6 +150,19 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
     );
   }
 
+  if (id === "gemGacha") {
+    return (
+      <IconFrame $size={size} $noGlow={noGlow}>
+        <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="29" fill="#0f172a" stroke="#f472b6" strokeWidth="2.5" />
+          <image href="/pokemon/img/item/gem/불꽃주얼.webp" x="18" y="8" width="28" height="28" preserveAspectRatio="xMidYMid meet" />
+          <image href="/pokemon/img/item/gem/물주얼.webp" x="8" y="27" width="28" height="28" preserveAspectRatio="xMidYMid meet" />
+          <image href="/pokemon/img/item/gem/전기주얼.webp" x="28" y="27" width="28" height="28" preserveAspectRatio="xMidYMid meet" />
+        </svg>
+      </IconFrame>
+    );
+  }
+
   const pokeId = pokemonId || ((id === "libero" || id === "protean" || id === "intrepidSword" || id === "dauntlessShield" || id === "manilaClam") && (pokemon?.uniqueKey || pokemon?.dexNo) ? pokemon.uniqueKey || pokemon.dexNo : null) || (pokemon?.uniqueKey && (id === "danceOfGarchomp" || id === "nameIsSalamence" || id === "giveMeKnockOff" || id === "harmfulBird" || id === "devilOfGen7") ? pokemon.uniqueKey : null) || DEDICATED_AUGMENT_POKEMON[id] || (id === "giveMeKnockOff" ? "0625" : null);
 
   const augOptions = imageOptions || DEDICATED_AUGMENT_IMAGE_OPTIONS[id] || (pokeId ? DEDICATED_AUGMENT_IMAGE_OPTIONS[pokeId] : null) || {};

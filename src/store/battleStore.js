@@ -14,6 +14,8 @@ import { cloneWithMethods } from "../util/cloneWithMethods";
 import { applyAbilityEffects } from "../entity/Ability";
 import { getRandomTeam } from "../calc/randomTeam";
 import { restoreBattleSave } from "../util/battleSave";
+import { josa } from "josa";
+import { getBagItemDef, consumeBagItem } from "../entity/BagItem";
 
 const initialBattle = createBattle(["갸라도스", "어써러셔", "어써러셔"], ["코터스", "어써러셔", "어써러셔"]);
 
@@ -498,6 +500,23 @@ export const useBattleStore = createStore((set, get) => ({
   useBagItemInBattle: (itemId, targetKey, queueObject) => {
     const { battleLive, battle } = get();
     if (!battleLive) return;
+    const itemDef = getBagItemDef(itemId);
+    if (!itemDef) return;
+
+    if (itemDef.instant) {
+      if (itemDef.canUse && !itemDef.canUse(battleLive)) return;
+      const targetPoke = targetKey ? battleLive?.[targetKey] : battleLive.player;
+      if (!consumeBagItem(battleLive, itemId, 1)) return;
+      itemDef.apply?.(battleLive, targetPoke, null);
+      const updated = cloneWithMethods(battleLive);
+      set({
+        battleLive: updated,
+        battle: updated,
+        text: josa(`${battleLive.player?.names?.("는") || "플레이어는"} ${itemDef.name}#{을} 사용했다!`),
+      });
+      return;
+    }
+
     if (battleLive.system) {
       ["megaTrigger", "zTrigger", "teraTrigger", "dynamaxTrigger"].forEach((k) => {
         if (battleLive.system[k]) battleLive.system[k].player = false;

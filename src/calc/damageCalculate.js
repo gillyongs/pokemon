@@ -14,10 +14,7 @@ export const getHigherAtkStat = (atkVal, catkVal) => {
   return atkVal > catkVal ? "atk" : "catk";
 };
 
-export const isAdaptiveAtkSkill = (skill, attackPokemon) =>
-  Boolean(skill?.feature?.adaptiveAtk) ||
-  Boolean(attackPokemon?.hasAugment?.("lostTechnologyHyperBeam") && skill?.name === "파괴광선");
-
+export const isAdaptiveAtkSkill = (skill, attackPokemon) => Boolean(skill?.feature?.adaptiveAtk) || Boolean(attackPokemon?.hasAugment?.("lostTechnologyHyperBeam") && skill?.name === "파괴광선");
 
 export const getPokemonCombatStats = (pokemon, battle, noRank = false) => {
   const rankMult = (statKey) => (noRank ? 1 : getMultiplier(pokemon?.tempStatus?.rank?.[statKey] ?? 0));
@@ -938,6 +935,16 @@ export const damageCalculate = (battle, num, ai) => {
       attackPokemon.log.damage2 += " * 1.4 (샤프 아이즈)";
     }
   }
+
+  // 가방 아이템 =====================================================================
+
+  // 주얼 사용
+  if (attackPokemon?.useItem?.gem && attackPokemon.useItem.gem === skill.type) {
+    damage *= 1.5;
+    attackPokemon.log.damage2 += ` * 1.5 (${attackPokemon.useItem.gem}주얼)`;
+  }
+
+  // 증강 =====================================================================
 
   // [시너지] 버서크: 현재 HP가 절반 이하일 때 적에게 입히는 데미지가 2배로 증가
   if (attackPokemon?.hasAugment?.("berserk")) {

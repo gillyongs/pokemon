@@ -11,10 +11,12 @@ const PARTY_SLOTS = [
 
 const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem }) => {
   const [selectedItemId, setSelectedItemId] = useState(null);
+  const [selectedInstantId, setSelectedInstantId] = useState(null);
 
   useEffect(() => {
     if (!isOpen) {
       setSelectedItemId(null);
+      setSelectedInstantId(null);
     }
   }, [isOpen]);
 
@@ -85,35 +87,64 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem }) => {
             </PartyList>
           </TargetSection>
         ) : (
-          <ItemList>
+          <ItemList onClick={() => setSelectedInstantId(null)}>
             {sortedItems.length === 0 ? (
               <EmptyBox>가방이 비어 있습니다.</EmptyBox>
             ) : (
               sortedItems.map(({ id, def, count }) => {
                 const usable = Boolean(canAct && def.canUse?.(battle));
+                const isInstantSelected = Boolean(usable && def.instant && selectedInstantId === id);
                 return (
                   <ItemCard
                     key={id}
                     $usable={usable}
-                    onClick={() => {
+                    $isSelected={isInstantSelected}
+                    onClick={(e) => {
+                      e.stopPropagation();
                       if (!usable) return;
-                      if (def.needsTarget) {
+                      if (def.instant) {
+                        setSelectedInstantId((prev) => (prev === id ? null : id));
+                      } else if (def.needsTarget) {
                         setSelectedItemId(id);
                       } else {
                         onUseItem(id, null);
                       }
                     }}
                   >
+                    {def.instant && <InstantBadge>즉발</InstantBadge>}
                     <ItemIconWrap>
                       <ItemImg src={def.image} alt={def.name} />
                     </ItemIconWrap>
                     <ItemInfo>
-                      <ItemTitleRow>
+                      <ItemTitleRow $hasInstant={Boolean(def.instant)}>
                         <ItemName>{def.name}</ItemName>
                         <CountBadge>x{count}</CountBadge>
                       </ItemTitleRow>
                       <ItemDesc>{def.desc}</ItemDesc>
                     </ItemInfo>
+                    {isInstantSelected && (
+                      <CardActionOverlay
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedInstantId(null);
+                        }}
+                      >
+                        <CardActionButton
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedInstantId(null);
+                            if (def.needsTarget) {
+                              setSelectedItemId(id);
+                            } else {
+                              onUseItem(id, null);
+                            }
+                          }}
+                        >
+                          사용
+                        </CardActionButton>
+                      </CardActionOverlay>
+                    )}
                   </ItemCard>
                 );
               })
@@ -221,12 +252,14 @@ const EmptyBox = styled.div`
 `;
 
 const ItemCard = styled.div`
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  background: ${({ $usable }) => ($usable ? "rgba(30, 41, 59, 0.8)" : "rgba(15, 23, 42, 0.55)")};
-  border: 1.5px solid ${({ $usable }) => ($usable ? "rgba(34, 197, 94, 0.8)" : "rgba(100, 116, 139, 0.4)")};
+  background: ${({ $usable, $isSelected }) => ($isSelected ? "rgba(20, 45, 58, 0.95)" : $usable ? "rgba(30, 41, 59, 0.8)" : "rgba(15, 23, 42, 0.55)")};
+  border: 1.5px solid ${({ $usable, $isSelected }) => ($isSelected ? "#64ffda" : $usable ? "rgba(34, 197, 94, 0.8)" : "rgba(100, 116, 139, 0.4)")};
+  box-shadow: ${({ $isSelected }) => ($isSelected ? "0 0 12px rgba(100, 255, 218, 0.35)" : "none")};
   border-radius: 10px;
   opacity: ${({ $usable }) => ($usable ? 1 : 0.5)};
   filter: ${({ $usable }) => ($usable ? "none" : "grayscale(0.85)")};
@@ -234,11 +267,67 @@ const ItemCard = styled.div`
   flex-shrink: 0;
   transition:
     border-color 0.15s ease,
-    background 0.15s ease;
+    background 0.15s ease,
+    box-shadow 0.15s ease;
 
   &:hover {
-    background: ${({ $usable }) => ($usable ? "rgba(40, 55, 78, 0.95)" : "rgba(15, 23, 42, 0.55)")};
-    border-color: ${({ $usable }) => ($usable ? "rgba(74, 222, 128, 0.95)" : "rgba(100, 116, 139, 0.4)")};
+    background: ${({ $usable, $isSelected }) => ($isSelected ? "rgba(20, 45, 58, 0.95)" : $usable ? "rgba(40, 55, 78, 0.95)" : "rgba(15, 23, 42, 0.55)")};
+    border-color: ${({ $usable, $isSelected }) => ($isSelected ? "#64ffda" : $usable ? "rgba(74, 222, 128, 0.95)" : "rgba(100, 116, 139, 0.4)")};
+  }
+`;
+
+const InstantBadge = styled.span`
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 1.5px 7px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #64ffda;
+  background: rgba(20, 184, 166, 0.18);
+  border: 1px solid rgba(100, 255, 218, 0.5);
+  border-radius: 4px;
+  pointer-events: none;
+`;
+
+const CardActionOverlay = styled.div`
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  z-index: 5;
+`;
+
+const CardActionButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  width: 92px;
+  padding: 6px 0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  background: rgba(15, 23, 42, 0.95);
+  color: #64ffda;
+  border: 1.5px solid #64ffda;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: #64ffda;
+    color: #0f172a;
+    box-shadow: 0 4px 18px rgba(100, 255, 218, 0.6);
+    transform: scale(1.04);
+  }
+
+  &:active {
+    transform: scale(0.97);
   }
 `;
 
@@ -269,6 +358,7 @@ const ItemTitleRow = styled.div`
   display: flex;
   align-items: center;
   gap: 8px;
+  padding-right: ${({ $hasInstant }) => ($hasInstant ? "44px" : "0")};
 `;
 
 const ItemName = styled.div`

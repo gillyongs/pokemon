@@ -63,6 +63,7 @@ export const PokemonRecover = {
 
     this.resetAilment();
     this.resetTurn();
+    this.resetUseItem?.();
     this.resetTempStatus();
 
     if (enqueue && !option.silent) {

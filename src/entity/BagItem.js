@@ -1,4 +1,66 @@
 import { josa } from "josa";
+import { getItemImageSrc } from "./Item";
+import { ALL_POKEMON_TYPES } from "./TypeData";
+import { skillTypeCalculate } from "../calc/skillTypeCalculate";
+import { isAttackSkill } from "./Skill/Skill";
+
+export const GEM_ID_BY_TYPE = {
+  노말: "normalGem",
+  불꽃: "fireGem",
+  물: "waterGem",
+  풀: "grassGem",
+  전기: "electricGem",
+  얼음: "iceGem",
+  격투: "fightingGem",
+  독: "poisonGem",
+  땅: "groundGem",
+  비행: "flyingGem",
+  에스퍼: "psychicGem",
+  벌레: "bugGem",
+  바위: "rockGem",
+  고스트: "ghostGem",
+  드래곤: "dragonGem",
+  악: "darkGem",
+  강철: "steelGem",
+  페어리: "fairyGem",
+};
+
+export const GEM_BAG_ITEM_IDS = ALL_POKEMON_TYPES.map((type) => GEM_ID_BY_TYPE[type]).filter(Boolean);
+
+const createGemBagItem = (type) => {
+  const id = GEM_ID_BY_TYPE[type];
+  const name = `${type}주얼`;
+  return {
+    id,
+    name,
+    gemType: type,
+    desc: `해당 아이템을 사용한 턴 ${type} 타입 기술의 위력이 50% 증가한다.`,
+    image: getItemImageSrc(name),
+    instant: true,
+    needsTarget: false,
+    canUse: (battle) => {
+      const p = battle?.player;
+      if (!p || p.faint || p.hp <= 0) return false;
+      if (p.useItem?.gem) return false;
+      return [1, 2, 3, 4].some((slot) => {
+        const skill = p.skill?.[slot];
+        return skill && isAttackSkill(skill) && skillTypeCalculate(battle, skill, p) === type;
+      });
+    },
+    apply: (battle) => {
+      if (!battle?.player || battle.player.faint || battle.player.hp <= 0) return false;
+      if (!battle.player.useItem) battle.player.useItem = { gem: null };
+      battle.player.useItem.gem = type;
+      return true;
+    },
+  };
+};
+
+const GEM_BAG_ITEMS = ALL_POKEMON_TYPES.reduce((acc, type) => {
+  const item = createGemBagItem(type);
+  acc[item.id] = item;
+  return acc;
+}, {});
 
 export const BAG_ITEMS = {
   revivePiece: {
@@ -72,6 +134,7 @@ export const BAG_ITEMS = {
       return true;
     },
   },
+  ...GEM_BAG_ITEMS,
 };
 
 export const BAG_ITEM_LIST = Object.values(BAG_ITEMS);

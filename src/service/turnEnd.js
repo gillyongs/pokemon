@@ -272,11 +272,12 @@ export const turnEnd = (battle, enqueue) => {
     });
   }
 
-  // 일시적 추가 HP(보호막) 턴 종료 감소
+  // 일시적 추가 HP(보호막) 턴 종료 감소 및 가방 사용 아이템 상태 초기화
   [battle.player, battle.playerBench1, battle.playerBench2, battle.npc, battle.npcBench1, battle.npcBench2].forEach((p) => {
     if (p && !p.faint) {
       p.decayShields?.();
     }
+    p?.resetUseItem?.();
   });
 
   // [시너지 시간역행] 턴 종료 시 턴 수 및 최근 3턴 체력 기록 갱신

@@ -10,7 +10,7 @@ import { createMaxMoveAugments, applyDynamax, isDynamaxAble, isMaxMoveAugment } 
 import { createZMoveAugments, isZMoveAugment } from "../Skill/ZMove";
 import { isTeraAble, applyTerastal } from "../Skill/Terastal";
 import { isTeraOrbItem, isDynamaxBandItem, isZCrystalItem, hasMegaCapability } from "../Item";
-import { addBagItem } from "../BagItem";
+import { addBagItem, getBagItemDef, GEM_BAG_ITEM_IDS } from "../BagItem";
 import { rollSoulDiceStats } from "../../component/battleScreen/augment/select/AugmentSoulDiceView";
 import { getScoutCandidatePool } from "./scoutCandidates";
 
@@ -414,7 +414,7 @@ export const getChangeSkillCandidates = () => allSkills.filter((skill) => skill 
 
 const BATTLE_AUGMENT_ID_SET = new Set(["tailwind", "stealthRock", "stickyWeb", "intimidate", "soundBarrier", "furubeYurayura", "heroesNeverDie", "monsterReborn", "nanoEnhancer", "youArePoweredUp", "rush", "growUp", "dynamax", "terastal", "nigerundayo", "russianRoulette", "oddEven"]);
 
-const ITEM_AUGMENT_ID_SET = new Set(["bagFullRestore", "bagRevivePiece", "bagMaxRevive"]);
+const ITEM_AUGMENT_ID_SET = new Set(["bagFullRestore", "bagRevivePiece", "bagMaxRevive", "gemGacha"]);
 
 const RAW_AUGMENT_LIST = [
   // 단순 구현 ==========================================================
@@ -3752,6 +3752,43 @@ const RAW_AUGMENT_LIST = [
     isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
     onApply: function (pokemon, battle) {
       addBagItem(battle, "fullRestore", 1);
+    },
+  },
+  {
+    id: "gemGacha",
+    name: "주얼 가챠",
+    desc: "랜덤한 타입의 주얼을 3개 획득합니다.\n주얼을 사용한 턴 해당 타입의 기술의 위력이 50% 증가합니다.",
+    screenText: function () {
+      const typesText = Array.isArray(this.gainedGemTypes) && this.gainedGemTypes.length > 0 ? this.gainedGemTypes.join(", ") : "랜덤";
+      return `[증강 주얼 가챠] ${typesText} 타입 주얼을 획득했다!`;
+    },
+    logModalText: function () {
+      const typesText = Array.isArray(this.gainedGemTypes) && this.gainedGemTypes.length > 0 ? this.gainedGemTypes.join(", ") : "랜덤";
+      return `${typesText} 타입 주얼을 획득했다!`;
+    },
+    cost: "-",
+    noCarryover: true,
+    weight: 100,
+    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
+    onApply: function (pokemon, battle, options) {
+      const pool = [...GEM_BAG_ITEM_IDS];
+      for (let i = pool.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const pickedIds = pool.slice(0, 3);
+      const gainedTypes = [];
+      pickedIds.forEach((gemId) => {
+        const gemDef = getBagItemDef(gemId);
+        if (gemId && gemDef) {
+          addBagItem(battle, gemId, 1);
+          gainedTypes.push(gemDef.gemType || gemDef.name.replace(/주얼$/, ""));
+        }
+      });
+      this.gainedGemTypes = gainedTypes;
+      if (options && typeof options === "object") {
+        options.resolvedGrantedAug = this;
+      }
     },
   },
   {
