@@ -4588,8 +4588,8 @@ export const checkAndTriggerLiveOn = (pokemon, battle = null, enqueue = null) =>
 
   if (typeof enqueue === "function" && battle) {
     const names = pokemon?.names ? pokemon.names("는") : "포켓몬은";
-    const msg = `[히든] ${names} 영구 버프 "살아줘"를 얻었다!`;
-    enqueue(battle, msg, "bs_hidden_live_on", { logText: msg });
+    const msg = `[버프 살아줘] ${names} 영구 버프 "살아줘"를 얻었다!`;
+    enqueue(battle, msg, "bs_hidden_live_on", { logText: msg, triggerPokemon: pokemon });
   }
   return true;
 };
@@ -5056,20 +5056,49 @@ export const getAugmentStatusName = (augment, pokemon = null, battle = null, opt
   return getAugmentDisplayName(augment);
 };
 
+const getAugmentScreenTag = (augment) => {
+  if (!augment) return "[증강]";
+  const rawName = stripEmoji(augment.shortName || augment.name || "").trim();
+  let kind = "증강";
+  if (isSynergyAugment(augment)) kind = "시너지";
+  else if (isCurseAugment(augment)) kind = "디버프";
+  else if (isBuffAugment(augment)) kind = "버프";
+  return rawName ? `[${kind} ${rawName}]` : `[${kind}]`;
+};
+
+export const attachAugmentScreenTag = (augment, text) => {
+  if (Array.isArray(text)) {
+    return text.map((line) => attachAugmentScreenTag(augment, line));
+  }
+  if (typeof text !== "string" || !text.trim()) return text;
+  if (/^\[(?:증강|버프|시너지|디버프|저주|특성|아이템|도구)[:\s]+[^\]]+\]/.test(text)) {
+    return text;
+  }
+  const tag = getAugmentScreenTag(augment);
+  if (/^\[(?:증강|버프|시너지|디버프|저주)\]\s*/.test(text)) {
+    return text.replace(/^\[(?:증강|버프|시너지|디버프|저주)\]\s*/, `${tag} `);
+  }
+  return `${tag} ${text}`;
+};
+
 // 텍스트창에 출력되는 증강 획득 텍스트
 export const getAugmentScreenText = (augment, target = null, prevPokeName = "", options = null) => {
-  if (typeof augment.screenText === "function") return augment.screenText(target, prevPokeName, options);
-  if (augment.screenText) return augment.screenText;
+  if (typeof augment.screenText === "function") {
+    return attachAugmentScreenTag(augment, augment.screenText(target, prevPokeName, options));
+  }
+  if (augment.screenText) {
+    return attachAugmentScreenTag(augment, augment.screenText);
+  }
 
   // 공통 로직
   const names = target ? target.names("는") : "포켓몬은";
   const rawName = stripEmoji(augment.shortName || augment.name || "");
-  if (isSynergyAugment(augment)) return `3개의 증강이 공명하여 "${rawName}" 시너지가 활성화되었다!`;
-  if (isPermanentCurse(augment)) return `[증강] ${names} "${rawName}" 영구 디버프를 얻었다!`;
-  if (isCurseAugment(augment)) return `[증강] ${names} "${rawName}" 디버프를 얻었다!`;
-  if (isPermanentBuff(augment)) return `[증강] ${names} "${rawName}" 영구 버프를 얻었다!`;
-  if (isBuffAugment(augment)) return `[증강] ${names} "${rawName}" 버프를 얻었다!`;
-  return `[증강] ${names} "${rawName}" 효과를 얻었다!`;
+  if (isSynergyAugment(augment)) return attachAugmentScreenTag(augment, `3개의 증강이 공명하여 "${rawName}" 시너지가 활성화되었다!`);
+  if (isPermanentCurse(augment)) return attachAugmentScreenTag(augment, `${names} "${rawName}" 영구 디버프를 얻었다!`);
+  if (isCurseAugment(augment)) return attachAugmentScreenTag(augment, `${names} "${rawName}" 디버프를 얻었다!`);
+  if (isPermanentBuff(augment)) return attachAugmentScreenTag(augment, `${names} "${rawName}" 영구 버프를 얻었다!`);
+  if (isBuffAugment(augment)) return attachAugmentScreenTag(augment, `${names} "${rawName}" 버프를 얻었다!`);
+  return attachAugmentScreenTag(augment, `${names} "${rawName}" 효과를 얻었다!`);
 };
 
 // 로그 모달에서 출력되는 증강 텍스트

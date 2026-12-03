@@ -21,16 +21,20 @@ const SELF_NAMED_AUGMENT_IDS = [
   "leaveTheRestToYou",
 ];
 
+const cleanTriggerText = (text = "") =>
+  String(text)
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}\s!.?]/gu, "");
+
 function findAugmentByTriggerName(triggerName) {
   if (!triggerName) return null;
-  const cleanTarget = triggerName.replace(/[\s!.?]/g, "");
+  const cleanTarget = cleanTriggerText(triggerName);
   if (cleanTarget === "잠재능력") {
     return AUGMENT_LIST.find((a) => a.id === "cube") || { id: "cube", name: "잠재능력" };
   }
   return (
     AUGMENT_LIST.find((a) => {
-      const cleanName = (a.name || "").replace(/[\s!.?]/g, "");
-      const cleanShort = (a.shortName || "").replace(/[\s!.?]/g, "");
+      const cleanName = cleanTriggerText(a.name || "");
+      const cleanShort = cleanTriggerText(a.shortName || "");
       return a.id === triggerName || a.name === triggerName || cleanName === cleanTarget || (cleanShort && cleanShort === cleanTarget);
     }) || null
   );
@@ -103,7 +107,8 @@ export function resolveTriggerBanner(battle, rawText, id, option = {}) {
   }
 
   if (category === "augment") {
-    foundAug = findAugmentByTriggerName(triggerName);
+    const optAugId = option.augmentData?.augment?.id;
+    foundAug = (optAugId && AUGMENT_LIST.find((a) => a.id === optAugId)) || findAugmentByTriggerName(triggerName);
   }
 
   if (!side) {

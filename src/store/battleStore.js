@@ -4,7 +4,7 @@ import { defaultOption } from "../config/defaultOption";
 import { setSelectedNpcAct } from "../config/testMode";
 import { consoleLog } from "../util/consoleLog";
 import { rollAugments } from "../calc/augmentRoll";
-import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentSelDesc, isBuffAugment, isCurseAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isNormalAugment, syncTeamEchoOfHeroBuff, syncTeamMapleWarriorBuff, syncTeamMillenniumShieldBuff, stripEmoji, isReplacementAugment, checkAndTriggerLiveOn } from "../entity/Augment/AugmentData";
+import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentSelDesc, isBuffAugment, isCurseAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isNormalAugment, syncTeamEchoOfHeroBuff, syncTeamMapleWarriorBuff, syncTeamMillenniumShieldBuff, stripEmoji, isReplacementAugment, checkAndTriggerLiveOn } from "../entity/Augment/AugmentData";
 import { generatePokemonInstance } from "../entity/Pokemon/PokemonInstance";
 import { switchNpcAuto } from "../service/switch";
 import { speedCheck } from "../calc/speedCheck";
@@ -594,8 +594,10 @@ export const useBattleStore = createStore((set, get) => ({
     const rawAfterText = selectedAugment?.afterText ?? AUGMENT_LIST.find((a) => a.id === selectedAugment?.id)?.afterText;
     const resolvedAfterText = typeof rawAfterText === "function" ? rawAfterText(target, curBattle, augOptions) : rawAfterText;
     if (resolvedAfterText) {
-      collectEnqueue(curBattle, resolvedAfterText, `bs_aug_after_${selectedAugment.id}`, {
-        logText: resolvedAfterText,
+      const taggedAfterText = attachAugmentScreenTag(appliedAug, resolvedAfterText);
+      collectEnqueue(curBattle, taggedAfterText, `bs_aug_after_${selectedAugment.id}`, {
+        logText: taggedAfterText,
+        triggerPokemon: target,
       });
     }
 
@@ -603,9 +605,10 @@ export const useBattleStore = createStore((set, get) => ({
       const buffAug = AUGMENT_LIST.find((a) => a.id === buffId || a.name === buffId);
       const buffName = stripEmoji(buffAug?.shortName || buffAug?.name || buffId);
       if (!hadSynergyBefore[buffId] && target.hasAugment?.(buffId) && selectedAugment.id !== buffId) {
-        const synergyText = `3개의 증강이 공명하여 "${buffName}" 시너지가 활성화되었다!`;
+        const synergyText = `[시너지 ${buffName}] 3개의 증강이 공명하여 "${buffName}" 시너지가 활성화되었다!`;
         collectEnqueue(curBattle, synergyText, `bs_synergy_gain_${buffId}`, {
           logText: synergyText,
+          triggerPokemon: target,
           augmentData: {
             targetName: target.name,
             augment: {
@@ -617,13 +620,17 @@ export const useBattleStore = createStore((set, get) => ({
           },
         });
         if (buffAug?.synergyEffectText) {
-          collectEnqueue(curBattle, buffAug.synergyEffectText, `bs_synergy_eff_${buffId}`, {
-            logText: buffAug.synergyEffectText,
+          const effText = attachAugmentScreenTag(buffAug, buffAug.synergyEffectText);
+          collectEnqueue(curBattle, effText, `bs_synergy_eff_${buffId}`, {
+            logText: effText,
+            triggerPokemon: target,
           });
         }
       } else if (selectedAugment.id === buffId && buffAug?.synergyEffectText) {
-        collectEnqueue(curBattle, buffAug.synergyEffectText, `bs_synergy_sel_${buffId}`, {
-          logText: buffAug.synergyEffectText,
+        const effText = attachAugmentScreenTag(buffAug, buffAug.synergyEffectText);
+        collectEnqueue(curBattle, effText, `bs_synergy_sel_${buffId}`, {
+          logText: effText,
+          triggerPokemon: target,
         });
       }
     });
