@@ -163,6 +163,31 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
     );
   }
 
+  if (id === "rainbowAllOutAttack") {
+    return (
+      <IconFrame $size={size} $noGlow={noGlow}>
+        <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="rainbowAllOutClip">
+              <circle cx="32" cy="32" r="29" />
+            </clipPath>
+            <linearGradient id="rainbowRingGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#ef4444" />
+              <stop offset="25%" stopColor="#eab308" />
+              <stop offset="50%" stopColor="#22c55e" />
+              <stop offset="75%" stopColor="#38bdf8" />
+              <stop offset="100%" stopColor="#e879f9" />
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="29" fill="#13233e" />
+          <image href="/pokemon/img/augment/rainbowAllOutAttack.jpg?v=2" x="5" y="1" width="54" height="54" preserveAspectRatio="xMidYMid slice" clipPath="url(#rainbowAllOutClip)" />
+          <circle cx="52" cy="48" r="3.5" fill="#13233e" clipPath="url(#rainbowAllOutClip)" />
+          <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#rainbowRingGrad)" strokeWidth="2.5" />
+        </svg>
+      </IconFrame>
+    );
+  }
+
   const pokeId = pokemonId || ((id === "libero" || id === "protean" || id === "intrepidSword" || id === "dauntlessShield" || id === "manilaClam") && (pokemon?.uniqueKey || pokemon?.dexNo) ? pokemon.uniqueKey || pokemon.dexNo : null) || (pokemon?.uniqueKey && (id === "danceOfGarchomp" || id === "nameIsSalamence" || id === "giveMeKnockOff" || id === "harmfulBird" || id === "devilOfGen7") ? pokemon.uniqueKey : null) || DEDICATED_AUGMENT_POKEMON[id] || (id === "giveMeKnockOff" ? "0625" : null);
 
   const augOptions = imageOptions || DEDICATED_AUGMENT_IMAGE_OPTIONS[id] || (pokeId ? DEDICATED_AUGMENT_IMAGE_OPTIONS[pokeId] : null) || {};

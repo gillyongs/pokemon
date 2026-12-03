@@ -19,7 +19,6 @@ import PokemonImage from "../component/battleScreen/top/PokemonImage";
 import ItemImage from "../component/battleScreen/top/ItemImage";
 import TriggerBanner from "../component/battleScreen/top/TriggerBanner";
 import BagModal from "../component/battleScreen/BagModal";
-import { getBagItemsWithCount } from "../entity/BagItem";
 import AnnoyingDogWalker from "../component/battleScreen/top/AnnoyingDogWalker";
 import SmallCuteWalker from "../component/battleScreen/bottom/SmallCuteWalker";
 import BottomSectionSkill from "../component/battleScreen/bottom/skill/Bottom-Skill";
@@ -228,7 +227,6 @@ const Battle = () => {
   const smallCuteIds = ["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3"].filter((id) =>
     [activeBattle?.player, activeBattle?.playerBench1, activeBattle?.playerBench2].some((p) => p?.hasAugment?.(id))
   );
-  const bagTotalCount = getBagItemsWithCount(activeBattle).reduce((sum, entry) => sum + entry.count, 0);
 
   return (
     <>
@@ -312,7 +310,7 @@ const Battle = () => {
                   setIsBagOpen(true);
                 }}
               >
-                가방{bagTotalCount > 0 ? ` (${bagTotalCount})` : ""}
+                가방
               </BagButton>
             </>
           )}

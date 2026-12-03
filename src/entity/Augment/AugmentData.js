@@ -414,7 +414,7 @@ export const getChangeSkillCandidates = () => allSkills.filter((skill) => skill 
 
 const BATTLE_AUGMENT_ID_SET = new Set(["tailwind", "stealthRock", "stickyWeb", "intimidate", "soundBarrier", "furubeYurayura", "heroesNeverDie", "monsterReborn", "nanoEnhancer", "youArePoweredUp", "rush", "growUp", "dynamax", "terastal", "nigerundayo", "russianRoulette", "oddEven"]);
 
-const ITEM_AUGMENT_ID_SET = new Set(["bagFullRestore", "bagRevivePiece", "bagMaxRevive", "gemGacha"]);
+const ITEM_AUGMENT_ID_SET = new Set(["bagFullRestore", "bagRevivePiece", "bagMaxRevive", "gemGacha", "rainbowAllOutAttack"]);
 
 const RAW_AUGMENT_LIST = [
   // 단순 구현 ==========================================================
@@ -3789,6 +3789,26 @@ const RAW_AUGMENT_LIST = [
       if (options && typeof options === "object") {
         options.resolvedGrantedAug = this;
       }
+    },
+  },
+  {
+    id: "rainbowAllOutAttack",
+    name: "무지개색 총공격이다!",
+    desc: "모든 타입의 주얼을 1개씩 획득합니다.\n주얼을 사용한 턴 해당 타입의 기술의 위력이 50% 증가합니다.",
+    screenText: function () {
+      return "[증강 무지개색 총공격이다!] 모든 타입의 주얼을 획득했다!";
+    },
+    logModalText: function () {
+      return "모든 타입의 주얼을 1개씩 획득했다!";
+    },
+    cost: "-",
+    noCarryover: true,
+    weight: 30,
+    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
+    onApply: function (pokemon, battle) {
+      GEM_BAG_ITEM_IDS.forEach((gemId) => {
+        addBagItem(battle, gemId, 1);
+      });
     },
   },
   {

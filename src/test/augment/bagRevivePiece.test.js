@@ -178,3 +178,19 @@ test("all 18 gems exist and gemGacha grants 3 random gems", () => {
   expect(applied.screenText()).toMatch(/^\[증강 주얼 가챠\] .+, .+, .+ 타입 주얼을 획득했다!$/);
   expect(applied.logModalText()).toMatch(/^.+, .+, .+ 타입 주얼을 획득했다!$/);
 });
+
+test("rainbowAllOutAttack grants 1 gem of every type", () => {
+  const battle = createBattle(["갸라도스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"]);
+  const aug = AUGMENT_LIST.find((a) => a.id === "rainbowAllOutAttack");
+  expect(aug).toBeDefined();
+  expect(aug.name).toBe("무지개색 총공격이다!");
+  expect(isItemAugment(aug)).toBe(true);
+  expect(aug.noCarryover).toBe(true);
+
+  battle.player.applyAugment(aug, battle);
+  const bagItems = getBagItemsWithCount(battle);
+  expect(bagItems).toHaveLength(18);
+  GEM_BAG_ITEM_IDS.forEach((gemId) => {
+    expect(getBagItemCount(battle, gemId)).toBe(1);
+  });
+});
