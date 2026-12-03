@@ -2,7 +2,7 @@
 export let testmode = true;
 export let selectedNpcAct = null;
 export const testValue = {
-  searchAugmentWord: "시간",
+  searchAugmentWord: "파이",
 };
 
 const listeners = new Set();

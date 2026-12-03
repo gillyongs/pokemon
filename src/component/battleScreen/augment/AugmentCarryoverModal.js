@@ -225,17 +225,14 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
                       const isSelected = selectedKeys.has(item.uniqueKey);
                       return (
                         <AugmentCard key={item.uniqueKey} $selected={isSelected} onClick={() => toggleSelect(item)}>
-                          <CardHeader>
-                            <IconWrapper>
-                              <AugmentIcon id={item.augment.id} size={30} pokemon={item.pokemon} />
-                            </IconWrapper>
-                            <CardMeta>
-                              <AugName>{item.augment.shortName || item.augment.name}</AugName>
-                              {item.augment.cost !== "-" && item.augment.cost !== undefined && <CostTag $selected={isSelected}>{item.augment.cost ?? 1} cost</CostTag>}
-                            </CardMeta>
-                            <CheckIndicator $selected={isSelected}>{isSelected ? "✓" : ""}</CheckIndicator>
-                          </CardHeader>
-                          <AugDesc>{getAugmentStatusModalText(item.augment, item.pokemon, battle)}</AugDesc>
+                          <IconCol>
+                            <AugmentIcon id={item.augment.id} size={36} pokemon={item.pokemon} />
+                            {item.augment.cost !== "-" && item.augment.cost !== undefined && <CostTag $selected={isSelected}>{item.augment.cost ?? 1} cost</CostTag>}
+                          </IconCol>
+                          <CardContent>
+                            <AugName>{item.augment.shortName || item.augment.name}</AugName>
+                            <AugDesc>{getAugmentStatusModalText(item.augment, item.pokemon, battle)}</AugDesc>
+                          </CardContent>
                         </AugmentCard>
                       );
                     })}
@@ -517,41 +514,53 @@ const AugmentGrid = styled.div`
 `;
 
 const AugmentCard = styled.div`
-  background: ${(props) => (props.$selected ? "rgba(20, 36, 50, 0.8)" : "rgba(0, 0, 0, 0.45)")};
-  border: 1px solid ${(props) => (props.$selected ? "rgba(100, 255, 218, 0.6)" : "rgba(255, 255, 255, 0.1)")};
-  border-left: 3px solid ${(props) => (props.$selected ? "#64ffda" : "rgba(255, 255, 255, 0.2)")};
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: ${(props) =>
+    props.$selected
+      ? "linear-gradient(135deg, rgba(20, 66, 78, 0.96), rgba(12, 40, 56, 0.98))"
+      : "rgba(0, 0, 0, 0.45)"};
+  border: 1.5px solid ${(props) => (props.$selected ? "#64ffda" : "rgba(255, 255, 255, 0.1)")};
+  border-left: 4px solid ${(props) => (props.$selected ? "#64ffda" : "rgba(255, 255, 255, 0.2)")};
+  box-shadow: ${(props) =>
+    props.$selected ? "0 0 14px rgba(100, 255, 218, 0.26), inset 0 0 14px rgba(100, 255, 218, 0.12)" : "none"};
   border-radius: 8px;
-  padding: 8px 10px;
+  padding: 10px 12px;
   cursor: pointer;
   transition: all 0.15s ease;
 
   &:hover {
-    border-color: rgba(100, 255, 218, 0.6);
-    background: ${(props) => (props.$selected ? "rgba(24, 44, 60, 0.85)" : "rgba(255, 255, 255, 0.06)")};
+    border-color: ${(props) => (props.$selected ? "#64ffda" : "rgba(100, 255, 218, 0.6)")};
+    background: ${(props) =>
+      props.$selected
+        ? "linear-gradient(135deg, rgba(24, 76, 90, 0.98), rgba(15, 48, 66, 0.98))"
+        : "rgba(255, 255, 255, 0.06)"};
   }
 `;
 
-const CardHeader = styled.div`
+const IconCol = styled.div`
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-`;
-
-const IconWrapper = styled.div`
+  gap: 4px;
   flex-shrink: 0;
+  min-width: 46px;
 `;
 
-const CardMeta = styled.div`
+const CardContent = styled.div`
   flex: 1;
+  min-width: 0;
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  gap: 3px;
 `;
 
 const AugName = styled.span`
   font-size: 0.88rem;
   font-weight: bold;
   color: #fff;
+  word-break: keep-all;
 `;
 
 const CostTag = styled.span`
@@ -559,31 +568,19 @@ const CostTag = styled.span`
   font-weight: 600;
   padding: 1px 6px;
   border-radius: 4px;
-  background: rgba(100, 255, 218, 0.08);
+  background: ${(props) => (props.$selected ? "rgba(100, 255, 218, 0.22)" : "rgba(100, 255, 218, 0.08)")};
   color: #64ffda;
-  border: 1px solid rgba(100, 255, 218, 0.25);
-`;
-
-const CheckIndicator = styled.div`
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.75rem;
-  font-weight: bold;
-  background: ${(props) => (props.$selected ? "#64ffda" : "rgba(255, 255, 255, 0.08)")};
-  color: ${(props) => (props.$selected ? "#0f141c" : "transparent")};
-  border: 1px solid ${(props) => (props.$selected ? "#64ffda" : "rgba(255, 255, 255, 0.2)")};
+  border: 1px solid ${(props) => (props.$selected ? "rgba(100, 255, 218, 0.55)" : "rgba(100, 255, 218, 0.25)")};
+  white-space: nowrap;
+  text-align: center;
 `;
 
 const AugDesc = styled.div`
   font-size: 0.75rem;
   color: #cbd5e1;
-  margin-top: 4px;
   line-height: 1.35;
   word-break: keep-all;
+  white-space: pre-wrap;
 `;
 
 const EmptyText = styled.div`

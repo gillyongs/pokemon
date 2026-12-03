@@ -172,9 +172,10 @@ export const skillUse = (bt, enqueue) => {
       }
 
       //연속기
-      if (skill.feature?.serial) {
+      const isFirePunchDouble = Boolean(skill.feature?.punch && calculatedType === "불꽃" && !skill.feature?.serial && atk.hasAugment?.("firePunchThreeTimes"));
+      if (skill.feature?.serial || isFirePunchDouble) {
         let num = 9999999; // 연속기 공격 횟수
-        const serialType = skill.feature.serial;
+        const serialType = isFirePunchDouble ? "double" : skill.feature?.serial;
         if (serialType === "twoFive") {
           //2~5회 공격. 확률은 35 35 15 15
           num = randomTwoFive(bt, atk.item);
@@ -194,7 +195,7 @@ export const skillUse = (bt, enqueue) => {
           console.error("연속기 횟수 에러");
         }
 
-        const serialOnHitSkillEffect = ["풀죽음", "맹독"]; // 연속기의 매 타격마다 부여되는 부가효과
+        const serialOnHitSkillEffect = ["풀죽음", "맹독", "독", "화상", "마비", "잠듦", "얼음", "freezeBug", "혼란"]; // 연속기의 매 타격마다 부여되는 부가효과
         for (let i = 1; i <= num; i++) {
           atk.turn.critical = null;
           // 급소 여부 계산 (연속기는 매 타격마다 독립 판정)

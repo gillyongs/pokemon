@@ -317,6 +317,10 @@ class PokemonInstance {
   resetAilment() {
     // 초승달춤에서도 사용
     Object.keys(this.ailment).forEach((key) => {
+      if (key === "burn" && !this.faint && this.hasAugment?.("iWillBecomeFirePunch")) {
+        this.ailment.burn = this.ailment.burn || 1;
+        return;
+      }
       this.ailment[key] = null;
     });
   }

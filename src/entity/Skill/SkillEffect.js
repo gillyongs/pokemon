@@ -6,6 +6,7 @@ import { switchNpc, switchNpcAuto, switchPlayer, switchPlayerForce } from "../..
 import { getAugmentedStat } from "../../calc/getStat";
 import { getMultiplier } from "../../calc/rankStat";
 import { checkPassiveEndure } from "../../service/damage/endure";
+import { skillTypeCalculate } from "../../calc/skillTypeCalculate";
 
 function isTargetSubstituteBlocked(battle) {
   const defPokemon = battle?.[battle?.turn?.def];
@@ -136,6 +137,14 @@ function skillEffectSearch(name) {
           if (Math.random() < 0.3) {
             applyAilment("화상", battle, battle.turn.def, enqueue, `[증강 사라만도라] ${def.names("는")} 화상을 입었다!`);
           }
+        }
+      }
+
+      // [증강: "내가 파이어펀치가 될게"] 불꽃타입 기술이 적에게 화상을 입힘
+      if (atkPokemon.hasAugment("iWillBecomeFirePunch") && !def.faint) {
+        const resolvedType = skillTypeCalculate(battle, skill, atkPokemon);
+        if (resolvedType === "불꽃" && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
+          applyAilment("화상", battle, battle.turn.def, enqueue, `[증강 "내가 파이어펀치가 될게"] ${def.names("는")} 화상을 입었다!`);
         }
       }
 
@@ -378,7 +387,7 @@ function skillEffectSearch(name) {
         return;
       }
       const def = battle[battle.turn.def];
-      if (def.ailment.burn && !def.faint) {
+      if (def.ailment.burn && !def.faint && !def.hasAugment?.("iWillBecomeFirePunch")) {
         def.ailment.burn = null;
         enqueue(battle, def.name + "의 화상이 나았다!", "eff_cure_burn");
       }

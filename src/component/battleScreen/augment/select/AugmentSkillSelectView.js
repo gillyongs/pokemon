@@ -61,6 +61,9 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
     if (skillSelectAug?.id === "timeWizard") {
       return skillList.search("타임룰렛");
     }
+    if (skillSelectAug?.id === "becomeFirePunch" || skillSelectAug?.id === "iWillBecomeFirePunch" || skillSelectAug?.id === "firePunchThreeTimes") {
+      return skillList.search("파이어펀치");
+    }
     if (skillSelectAug?.id === "smashDown") {
       return skillList.search("내려찍기");
     }
@@ -197,8 +200,9 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
               const displayType = skillTypeCalculate(battle, sk, activePokemon);
               const isSelected = selectedSlot === slot;
               const isChoiceAndFocus = skillSelectAug?.id === "choiceAndFocus";
+              const isFirePunchAppend = skillSelectAug?.id === "becomeFirePunch" || skillSelectAug?.id === "iWillBecomeFirePunch" || skillSelectAug?.id === "firePunchThreeTimes";
               const isAttack = isAttackSkill(sk);
-              const isDisabled = specialMoveConfig ? !isEligibleSpecialBase(sk) : isChoiceAndFocus && !isAttack;
+              const isDisabled = specialMoveConfig ? !isEligibleSpecialBase(sk) : isFirePunchAppend ? sk.name === "파이어펀치" : isChoiceAndFocus && !isAttack;
 
               return (
                 <SkillCard

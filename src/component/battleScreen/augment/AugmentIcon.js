@@ -5594,6 +5594,56 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           </g>
         )}
 
+        {/* "파이어 펀치가 되어줘" */}
+        {id === "becomeFirePunch" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#14243b" />
+            <image href="/pokemon/img/augment/becomeFirePunch.jpg" xlinkHref="/pokemon/img/augment/becomeFirePunch.jpg" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* "내가 파이어펀치가 될게" */}
+        {id === "iWillBecomeFirePunch" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#0f213d" />
+            <image href="/pokemon/img/augment/iWillBecomeFirePunch.jpg?v=2" xlinkHref="/pokemon/img/augment/iWillBecomeFirePunch.jpg?v=2" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* "파이어 펀치!" "파이어 펀치!" */}
+        {id === "firePunchThreeTimes" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#14243b" />
+            <image href="/pokemon/img/augment/firePunchThreeTimes.jpg?v=2" xlinkHref="/pokemon/img/augment/firePunchThreeTimes.jpg?v=2" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* "파이어 펀치 그는 신이야!" */}
+        {id === "firePunchHeIsGod" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#14243b" />
+            <image href="/pokemon/img/augment/firePunchHeIsGod.jpg" xlinkHref="/pokemon/img/augment/firePunchHeIsGod.jpg" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* 살아줘 (히든 영구 버프) */}
+        {id === "liveOn" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#14243b" />
+            <image href="/pokemon/img/augment/liveOn.jpg" xlinkHref="/pokemon/img/augment/liveOn.jpg" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
         {/* 내려찍기 7단계 체인 */}
         {SMASH_DOWN_STAGE_IDS.includes(id) &&
           (() => {

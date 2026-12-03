@@ -188,13 +188,17 @@ export const priCalculate = (battle, pokemon, skill) => {
   }
 
   const pokeObj = typeof pokemon === "string" ? battle?.[pokemon] : pokemon;
+  const skillType = skillTypeCalculate(battle, skill, pokeObj);
+
+  if ((skill.feature?.punch && pokeObj?.hasAugment?.("firePunchHeIsGod") && skillType === "불꽃") || (skill.name === "불꽃펀치" && pokeObj?.hasAugment?.("liveOn"))) {
+    prior += 1;
+  }
 
   // 민첩한 몸놀림: 증강 보유 중이고 강화 대상으로 선택된 기술과 일치할 때 우선도 +1
   const nimbleSkillName = pokeObj?.nimbleSkillName || pokeObj?.augments?.find((a) => a.id === "nimbleMoves")?.nimbleSkillName;
   if (pokeObj?.hasAugment?.("nimbleMoves") && nimbleSkillName && nimbleSkillName === skill.name) {
     prior += 1;
   }
-  const skillType = skillTypeCalculate(battle, skill, pokeObj);
   const pokeMaxHp = pokeObj.maxHp;
   const isFullHp = Boolean(pokeObj && pokeMaxHp > 0 && pokeObj.hp >= pokeMaxHp);
   const hasHarmfulBird = Boolean(pokeObj?.hasAugment?.("harmfulBird"));

@@ -218,7 +218,7 @@ export const damageCalculate = (battle, num, ai) => {
       atkStr += " * 1.3 (쿼크차지)";
     }
 
-    if (attackPokemon.ailment.burn !== null && attackStat === "atk" && atkAbil !== "근성") {
+    if (attackPokemon.ailment.burn !== null && attackStat === "atk" && atkAbil !== "근성" && !attackPokemon.hasAugment?.("iWillBecomeFirePunch")) {
       // 화상 상태이면 공격력 절반
       atkStat *= 0.5;
       atkStr += " * 0.5 (화상)";
@@ -1244,6 +1244,17 @@ const powerCalculate = (battle, skill, num, ai) => {
   }
   if (skill.feature?.weight) {
     power = 110;
+  }
+
+  const resolvedType = skillTypeCalculate(battle, skill, atk);
+  if (atk?.hasAugment?.("becomeFirePunch") && skill.feature?.punch && resolvedType === "불꽃") {
+    power *= 2;
+  }
+  if (atk?.hasAugment?.("iWillBecomeFirePunch") && skill.feature?.punch) {
+    power *= 2;
+  }
+  if (atk?.hasAugment?.("liveOn") && skill.name === "불꽃펀치") {
+    power *= 10;
   }
 
   return Math.floor(power);

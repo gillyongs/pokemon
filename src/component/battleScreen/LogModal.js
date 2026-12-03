@@ -21,10 +21,10 @@ const ModalBackground = styled.div`
 const ModalContainer = styled.div`
   background: rgba(15, 20, 28, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  width: 90vw;
-  max-width: 450px;
+  width: 92vw;
+  max-width: 470px;
   max-height: 60vh;
-  padding: 25px;
+  padding: 20px 14px;
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
   box-sizing: border-box;
@@ -91,7 +91,8 @@ const Item = styled.div`
 `;
 
 const AugmentLogCard = styled.div`
-  padding: 12px 14px;
+  position: relative;
+  padding: 11px 10px;
   margin-bottom: 12px;
   background: ${(props) =>
     props.$isCurse
@@ -128,6 +129,7 @@ const AugmentHeader = styled.div`
   display: flex;
   align-items: center;
   gap: 8px;
+  padding-right: 54px;
 `;
 
 const AugmentBadge = styled.span`
@@ -163,11 +165,13 @@ const AugmentBadge = styled.span`
 `;
 
 const LogBuffBadge = styled.span`
+  position: absolute;
+  top: 10px;
+  right: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-left: 6px;
-  padding: 1px 6px;
+  padding: 1.5px 7px;
   font-size: 0.7rem;
   font-weight: 700;
   color: #38bdf8;
@@ -178,11 +182,13 @@ const LogBuffBadge = styled.span`
 `;
 
 const LogSynergyComponentBadge = styled.span`
+  position: absolute;
+  top: 10px;
+  right: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-left: 6px;
-  padding: 1px 6px;
+  padding: 1.5px 7px;
   font-size: 0.68rem;
   font-weight: 700;
   color: #60a5fa;
@@ -193,11 +199,13 @@ const LogSynergyComponentBadge = styled.span`
 `;
 
 const LogSynergyBadge = styled.span`
+  position: absolute;
+  top: 10px;
+  right: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-left: 6px;
-  padding: 1px 6px;
+  padding: 1.5px 7px;
   font-size: 0.7rem;
   font-weight: 700;
   color: #ffd700;
@@ -208,11 +216,13 @@ const LogSynergyBadge = styled.span`
 `;
 
 const LogCurseBadge = styled.span`
+  position: absolute;
+  top: 10px;
+  right: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-left: 6px;
-  padding: 1px 6px;
+  padding: 1.5px 7px;
   font-size: 0.7rem;
   font-weight: 700;
   color: #f87171;
@@ -349,6 +359,7 @@ export default function LogModal({ log, onClose }) {
                 const badgeText = isCurse ? "디버프 획득" : isSynergy ? "시너지 활성화" : isBuff ? "버프 획득" : "증강 획득";
                 return (
                   <AugmentLogCard key={index} $isBuff={isBuff} $isCurse={isCurse} $isSynergy={isSynergy}>
+                    {isCurse ? <LogCurseBadge>디버프</LogCurseBadge> : isSynergy ? <LogSynergyBadge>시너지</LogSynergyBadge> : isBuff ? <LogBuffBadge>버프</LogBuffBadge> : isSynergyComponent ? <LogSynergyComponentBadge>시너지</LogSynergyComponentBadge> : null}
                     <AugmentHeader>
                       <AugmentBadge $isBuff={isBuff} $isCurse={isCurse} $isSynergy={isSynergy}>{badgeText}</AugmentBadge>
                       <TargetPokemonText>{targetName}에게 적용</TargetPokemonText>
@@ -361,7 +372,6 @@ export default function LogModal({ log, onClose }) {
                       <AugmentInfo>
                         <AugmentTitleRow>
                           <AugmentName>{augName}</AugmentName>
-                          {isCurse ? <LogCurseBadge>디버프</LogCurseBadge> : isSynergy ? <LogSynergyBadge>시너지</LogSynergyBadge> : isBuff ? <LogBuffBadge>버프</LogBuffBadge> : isSynergyComponent ? <LogSynergyComponentBadge>시너지</LogSynergyComponentBadge> : null}
                         </AugmentTitleRow>
                         {augDesc && <AugmentDesc>{augDesc}</AugmentDesc>}
                       </AugmentInfo>

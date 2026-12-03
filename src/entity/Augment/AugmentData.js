@@ -2054,9 +2054,9 @@ const RAW_AUGMENT_LIST = [
   {
     id: "hiddenPower",
     name: "잠재파워",
-    desc: "현재 기술 중 하나를 원하는 타입의 잠재파워로 교체합니다.",
+    desc: "기술 중 하나를 원하는 타입의 잠재파워로 교체합니다.",
     selDesc: function () {
-      return "현재 기술 중 하나를 원하는 타입의 잠재파워로 교체합니다.";
+      return "기술 중 하나를 원하는 타입의 잠재파워로 교체합니다.";
     },
     screenText: function (target, prevPokeName, options) {
       const augOnPoke = target?.augments?.find((a) => a.id === "hiddenPower");
@@ -2111,7 +2111,7 @@ const RAW_AUGMENT_LIST = [
   {
     id: "sanctuary",
     name: "생츄어리",
-    desc: "현재 기술 중 하나를 생츄어리와 교체합니다. 생츄어리는 적의 체력을 1로 만들지만 다음턴 움직일 수 없습니다.",
+    desc: "기술 중 하나를 생츄어리와 교체합니다. 생츄어리는 적의 체력을 1로 만들지만 다음턴 움직일 수 없습니다.",
     screenText: function (target, prevPokeName, options) {
       const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
       const names = target?.names ? target.names("는") : "포켓몬은";
@@ -2156,7 +2156,7 @@ const RAW_AUGMENT_LIST = [
   {
     id: "timeWizard",
     name: "시간의 마술사",
-    desc: "현재 기술 중 하나를 타임룰렛과 교체합니다. 타임룰렛 사용 시 필드의 두 포켓몬 중 하나가 기절합니다.",
+    desc: "기술 중 하나를 타임룰렛과 교체합니다. 타임룰렛 사용 시 필드의 두 포켓몬 중 하나가 기절합니다.",
     screenText: function (target, prevPokeName, options) {
       const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
       const names = target?.names ? target.names("는") : "포켓몬은";
@@ -2197,6 +2197,166 @@ const RAW_AUGMENT_LIST = [
         pokemon.pp[slot] = timeRouletteSkill.pp;
       }
     },
+  },
+  {
+    id: "becomeFirePunch",
+    name: '"파이어 펀치가 되어줘"',
+    desc: "기술 중 하나를 파이어펀치와 교체합니다.\n불꽃타입 펀치 기술의 위력이 2배가 됩니다.",
+    screenText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`[증강] ${names} ${prevSkillName}#{을} 파이어펀치와 교체했다!`);
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      return josa(`${prevSkillName}#{을} 파이어펀치와 교체했습니다.\n불꽃타입 펀치 기술의 위력이 2배 증가합니다.`);
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName;
+      if (prevSkillName) {
+        return josa(`${prevSkillName}#{을} 파이어펀치와 교체했습니다.\n불꽃타입 펀치 기술의 위력이 2배 증가합니다.`);
+      }
+      return this.desc;
+    },
+    cost: 3,
+    weight: 100,
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon?.skill) return;
+      const slot = Number(options?.replaceSlot) || 4;
+      const prevSkill = pokemon.skill[slot];
+      const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
+
+      this.replacedSlot = slot;
+      this.replacedSkillName = prevSkillName;
+      this.replacedSkillData = prevSkill ? { ...prevSkill } : null;
+
+      const baseFirePunch = skillList.search("파이어펀치");
+      const firePunchSkill = {
+        ...baseFirePunch,
+        skillNumber: slot,
+      };
+
+      pokemon.skill[slot] = firePunchSkill;
+      if (pokemon.pp) {
+        pokemon.pp[slot] = firePunchSkill.pp;
+      }
+    },
+  },
+  {
+    id: "iWillBecomeFirePunch",
+    name: '"내가 파이어펀치가 될게"',
+    desc: "기술 중 하나를 파이어펀치와 교체합니다.\n화상 상태가 되며 절대 낫지 않습니다.\n근성을 보여 펀치 기술의 위력이 2배가 되고 불꽃타입 기술이 적에게 화상을 입힙니다.",
+    screenText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`[증강] ${names} ${prevSkillName}#{을} 파이어펀치와 교체했다!`);
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      return josa(`${prevSkillName}#{을} 파이어펀치와 교체했습니다.\n화상을 입는 대신 펀치 기술의 위력이 2배, 불꽃타입 기술이 적에게 화상을 입힙니다.`);
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName;
+      if (prevSkillName) {
+        return josa(`${prevSkillName}#{을} 파이어펀치와 교체했습니다.\n화상을 입는 대신 펀치 기술의 위력이 2배, 불꽃타입 기술이 적에게 화상을 입힙니다.`);
+      }
+      return this.desc;
+    },
+    cost: 3,
+    weight: 100,
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon) return;
+      if (!pokemon.ailment) pokemon.ailment = {};
+      pokemon.ailment.burn = pokemon.ailment.burn || 1;
+      if (!pokemon.skill) return;
+      const slot = Number(options?.replaceSlot) || 4;
+      const prevSkill = pokemon.skill[slot];
+      const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
+
+      this.replacedSlot = slot;
+      this.replacedSkillName = prevSkillName;
+      this.replacedSkillData = prevSkill ? { ...prevSkill } : null;
+
+      const baseFirePunch = skillList.search("파이어펀치");
+      const firePunchSkill = {
+        ...baseFirePunch,
+        skillNumber: slot,
+      };
+
+      pokemon.skill[slot] = firePunchSkill;
+      if (pokemon.pp) {
+        pokemon.pp[slot] = firePunchSkill.pp;
+      }
+    },
+  },
+  {
+    id: "firePunchThreeTimes",
+    name: '"파이어 펀치!" "파이어 펀치!"',
+    desc: "기술 중 하나를 파이어펀치와 교체합니다.\n불꽃타입 펀치 기술이 연속으로 2번 공격하게 바뀝니다.",
+    screenText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`[증강] ${names} ${prevSkillName}#{을} 파이어펀치와 교체했다!`);
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      return josa(`${prevSkillName}#{을} 파이어펀치와 교체했습니다.\n불꽃타입 펀치 기술이 적을 2번 연속 공격합니다.`);
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName;
+      if (prevSkillName) {
+        return josa(`${prevSkillName}#{을} 파이어펀치와 교체했습니다.\n불꽃타입 펀치 기술이 적을 2번 연속 공격합니다.`);
+      }
+      return this.desc;
+    },
+    cost: 3,
+    weight: 100,
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon?.skill) return;
+      const slot = Number(options?.replaceSlot) || 4;
+      const prevSkill = pokemon.skill[slot];
+      const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
+
+      this.replacedSlot = slot;
+      this.replacedSkillName = prevSkillName;
+      this.replacedSkillData = prevSkill ? { ...prevSkill } : null;
+
+      const baseFirePunch = skillList.search("파이어펀치");
+      const firePunchSkill = {
+        ...baseFirePunch,
+        skillNumber: slot,
+      };
+
+      pokemon.skill[slot] = firePunchSkill;
+      if (pokemon.pp) {
+        pokemon.pp[slot] = firePunchSkill.pp;
+      }
+    },
+  },
+  {
+    id: "firePunchHeIsGod",
+    name: '"파이어 펀치 그는 신이야!"',
+    desc: "불꽃타입 펀치 기술의 우선도가 1 증가합니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // speedCheck.js(priCalculate)에 구현
+  },
+  {
+    id: "liveOn",
+    name: "살아줘",
+    desc: "불꽃펀치의 위력이 10배가 되고 우선도가 1 증가합니다.",
+    buf: true,
+    permanent: true,
+    isRandom: false,
+    weight: "-",
+    isEligible: () => false,
+    onApply: function (pokemon) {
+      if (pokemon?.ailment?.burn) {
+        pokemon.ailment.burn = null;
+      }
+    },
+    // speedCheck.js(priCalculate), damageCalculate.js에 구현
   },
   createOnceUpgradeAugment({ id: "tigerSlash", skillName: "초절맹호살격난참", type: "격투", category: "atk", cost: 3 }),
   createOnceUpgradeAugment({ id: "dragonSnivel", skillName: "용의콧물", type: "드래곤", category: "catk", cost: 3 }),
@@ -2761,7 +2921,7 @@ const RAW_AUGMENT_LIST = [
   {
     id: "giveMeKnockOff",
     name: "뭐야 내 탁떨 돌려줘요",
-    desc: "현재 기술 중 하나를 탁쳐서떨구기와 교체합니다.",
+    desc: "기술 중 하나를 탁쳐서떨구기와 교체합니다.",
     screenText: function (target, prevPokeName, options) {
       const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
       const names = target?.names ? target.names("는") : "포켓몬은";
@@ -4241,6 +4401,7 @@ export const AUGMENT_SYNERGY_MAP = {
   finalFusion: ["powerBond", "limiterRemoval", "futureFusion", "gworenda"], // 결전융합-파이널 퓨전
   mandoksingun: ["mancheonhwau", "mandokbulchim", "muhyeongjidok", "godok"], // 만독신군: [만천화우, 만독불침, 무형지독, 고독]
   timeRewind: ["swiftStrike", "oneShotIsEnough", "ryuuYoWagaTekiWoKurae"], // 시간역행: [질풍참, 한 방이면 충분해, 류요 와가테키오 쿠라에!]
+  firePunchHeIsGod: ["becomeFirePunch", "iWillBecomeFirePunch", "firePunchThreeTimes"], // "파이어 펀치 그는 신이야!"
 };
 
 const SYNERGY_INFO_MAP = {
@@ -4375,6 +4536,62 @@ const SYNERGY_INFO_MAP = {
     title: "시간역행",
     desc: "해당 포켓몬이 기절할 공격을 받을 때, 3턴 전 체력으로 한번 되돌아갑니다. 벌레타입 기술의 위력이 10% 증가합니다.",
   },
+  firePunchHeIsGod: {
+    emoji: "🔥",
+    theme: "파이어 펀치",
+    title: "파이어 펀치 그는 신이야!",
+    desc: "불꽃타입 펀치 기술의 우선도가 1 증가합니다.",
+  },
+};
+
+export const checkAndTriggerLiveOn = (pokemon, battle = null, enqueue = null) => {
+  if (!pokemon || pokemon.hasAugment?.("liveOn")) return false;
+  if (!pokemon.hasAugment?.("firePunchHeIsGod")) return false;
+
+  const skills = [1, 2, 3, 4].map((slot) => pokemon.skill?.[slot]).filter(Boolean);
+  const firePunchCount = skills.filter((sk) => sk?.name === "파이어펀치").length;
+  const flamePunchCount = skills.filter((sk) => sk?.name === "불꽃펀치").length;
+  if (firePunchCount !== 3 || flamePunchCount !== 1) return false;
+
+  const firePunchAugIds = new Set(["becomeFirePunch", "iWillBecomeFirePunch", "firePunchThreeTimes"]);
+  if (Array.isArray(pokemon.augments) && pokemon.skill) {
+    pokemon.augments.forEach((aug) => {
+      const id = typeof aug === "string" ? aug : aug?.id;
+      if (!firePunchAugIds.has(id)) return;
+      const slot = Number(aug?.replacedSlot);
+      const prevName = aug?.replacedSkillName;
+      if (slot >= 1 && slot <= 4 && prevName && pokemon.skill[slot]?.name === "파이어펀치") {
+        const baseSkill = aug?.replacedSkillData ? { ...aug.replacedSkillData } : skillList.search(prevName);
+        if (baseSkill) {
+          pokemon.skill[slot] = { ...baseSkill, skillNumber: slot };
+          if (pokemon.pp) {
+            pokemon.pp[slot] = baseSkill.pp;
+          }
+        }
+      }
+    });
+  }
+
+  const removeIds = new Set(["becomeFirePunch", "iWillBecomeFirePunch", "firePunchThreeTimes", "firePunchHeIsGod"]);
+  if (Array.isArray(pokemon.augments)) {
+    pokemon.augments = pokemon.augments.filter((a) => !removeIds.has(typeof a === "string" ? a : a?.id));
+  }
+
+  if (pokemon.ailment?.burn) {
+    pokemon.ailment.burn = null;
+  }
+
+  const liveOnAug = AUGMENT_LIST.find((a) => a.id === "liveOn");
+  if (liveOnAug) {
+    pokemon.applyAugment?.(liveOnAug, battle, {});
+  }
+
+  if (typeof enqueue === "function" && battle) {
+    const names = pokemon?.names ? pokemon.names("는") : "포켓몬은";
+    const msg = `[히든] ${names} 영구 버프 "살아줘"를 얻었다!`;
+    enqueue(battle, msg, "bs_hidden_live_on", { logText: msg });
+  }
+  return true;
 };
 
 /**
@@ -4935,7 +5152,7 @@ export const isNormalAugment = (augment) => {
   return !isCurseAugment(augment) && !isBuffAugment(augment) && !isSynergyAugment(augment);
 };
 
-const SKILL_AUGMENT_ID_SET = new Set(["changeSkill", "hiddenPower", "sanctuary", "timeWizard", "smashDown", ...SMASH_DOWN_UPGRADE_CHAIN.map((cfg) => cfg.id), ...Object.keys(ONCE_UPGRADE_SKILL_MAP), "nameIsSalamence", "danceOfGarchomp", "giveMeKnockOff", "lostTechnologyBlizzard", "lostTechnologyHyperBeam", "manilaClam"]);
+const SKILL_AUGMENT_ID_SET = new Set(["changeSkill", "hiddenPower", "sanctuary", "timeWizard", "becomeFirePunch", "iWillBecomeFirePunch", "firePunchThreeTimes", "smashDown", ...SMASH_DOWN_UPGRADE_CHAIN.map((cfg) => cfg.id), ...Object.keys(ONCE_UPGRADE_SKILL_MAP), "nameIsSalamence", "danceOfGarchomp", "giveMeKnockOff", "lostTechnologyBlizzard", "lostTechnologyHyperBeam", "manilaClam"]);
 
 const GAMBLE_AUGMENT_ID_SET = new Set(["russianRoulette", "oddEven", "highRiskHighReturn"]);
 
