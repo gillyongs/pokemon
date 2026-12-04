@@ -2967,6 +2967,24 @@ const RAW_AUGMENT_LIST = [
     },
   },
   {
+    id: "woooRiceRiceRice",
+    name: "우우우 쌀쌀쌀!",
+    desc: "왜인지는 모르겠지만 라운드 승리시 얻는 소지금이 100% 증가합니다.",
+    cost: 0,
+    weight: 300,
+    isEligible: (pokemon) => hasPokemonName(pokemon, "버섯모") || hasPokemonName(pokemon, "사나운버섯") || hasPokemonName(pokemon, "뽀록나"),
+    onApply: function (pokemon) {
+      if (!pokemon || pokemon.megaed) return;
+      if (pokemon.uniqueKey === "0286" || pokemon.dexNo === "0286") {
+        pokemon.img_id = "0286-a";
+      } else if (pokemon.uniqueKey === "0591" || pokemon.dexNo === "0591") {
+        pokemon.img_id = "0591-a";
+      } else if (pokemon.uniqueKey === "0986" || pokemon.dexNo === "0986") {
+        pokemon.img_id = "0986-a";
+      }
+    },
+  },
+  {
     id: "changeSkill",
     name: "기술 바꾸기",
     desc: "원하는 기술을 하나 선택하여 교체합니다.",

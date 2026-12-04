@@ -545,13 +545,16 @@ const CustomScreen = () => {
         }
       }
     },
-    !hasAnyModalOpen,
+    !hasAnyModalOpen
   );
 
   return (
     <Container>
       <Header>
-        <BackButtonIcon style={{ outline: showFocus && focusState.zone === "back" ? "2px solid #f59e0b" : "none", borderRadius: "6px" }} onClick={() => navigate("/")}>&#8592;</BackButtonIcon>팀 구성
+        <BackButtonIcon style={{ outline: showFocus && focusState.zone === "back" ? "2px solid #f59e0b" : "none", borderRadius: "6px" }} onClick={() => navigate("/")}>
+          &#8592;
+        </BackButtonIcon>
+        팀 구성
         {testmode && <TestButton onClick={handleTestSetup}>빠른구성</TestButton>}
       </Header>
       <TabContainer>
@@ -607,7 +610,7 @@ const CustomScreen = () => {
                         />
                       )}
                     </ImageWrapper>
-                    <PokemonName>{pokemonData.sampleName || pokemonData.id}</PokemonName>
+                    <PokemonName>{pokemonData.name}</PokemonName>
                   </PokemonCard>
                 ) : (
                   <EmptySlot onClick={() => handleRandomPick(index)}>
@@ -637,8 +640,12 @@ const CustomScreen = () => {
             </IconActionButton>
             <input ref={fileInputRef} type="file" accept="text/plain,.txt" style={{ display: "none" }} onChange={handleFileChange} />
           </LeftActionGroup>
-          <StartButton style={{ outline: showFocus && focusState.zone === "actions" && focusState.idx === 2 ? "3px solid #fde047" : "none", outlineOffset: "2px" }} onClick={startBattle}>배틀 시작!</StartButton>
-          <OptionButton style={{ outline: showFocus && focusState.zone === "actions" && focusState.idx === 3 ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }} onClick={() => setIsOptionModalOpen(true)}>게임 옵션</OptionButton>
+          <StartButton style={{ outline: showFocus && focusState.zone === "actions" && focusState.idx === 2 ? "3px solid #fde047" : "none", outlineOffset: "2px" }} onClick={startBattle}>
+            배틀 시작!
+          </StartButton>
+          <OptionButton style={{ outline: showFocus && focusState.zone === "actions" && focusState.idx === 3 ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }} onClick={() => setIsOptionModalOpen(true)}>
+            게임 옵션
+          </OptionButton>
         </ActionArea>
       </TeamArea>
 
@@ -691,13 +698,7 @@ const CustomScreen = () => {
             const isCardFocused = showFocus && isItemFocused && focusState.subBtn !== "detail";
             const isDetailFocused = showFocus && isItemFocused && focusState.subBtn === "detail";
             return (
-              <ListItem
-                key={sName}
-                $isSelected={isSelected}
-                style={{ outline: isCardFocused ? "3px solid #f59e0b" : "none", outlineOffset: "2px" }}
-                ref={isItemFocused ? (el) => el?.scrollIntoView?.({ block: "nearest", inline: "nearest" }) : undefined}
-                onClick={() => handleSelect(sName)}
-              >
+              <ListItem key={sName} $isSelected={isSelected} style={{ outline: isCardFocused ? "3px solid #f59e0b" : "none", outlineOffset: "2px" }} ref={isItemFocused ? (el) => el?.scrollIntoView?.({ block: "nearest", inline: "nearest" }) : undefined} onClick={() => handleSelect(sName)}>
                 <ImageWrapper style={{ flexShrink: 0 }}>
                   <img
                     src={`/pokemon/img/pokemon/${pokemon.img_id || pokemon.megaData?.uniqueKey || pokemon.uniqueKey}.webp`}

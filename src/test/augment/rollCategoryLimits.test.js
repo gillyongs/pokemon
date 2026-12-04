@@ -6,6 +6,10 @@ import {
   isReplacementAugment,
   isSkillAugment,
   isBattleAugment,
+  isGambleAugment,
+  isItemAugment,
+  isShopAugment,
+  isGimmickAugment,
 } from "../../entity/Augment/AugmentData";
 import { rollAugments, rollTeamAugments } from "../../calc/augmentRoll";
 
@@ -15,6 +19,10 @@ const assertChoiceConstraints = (choices) => {
   let replacementCount = 0;
   let skillCount = 0;
   let battleCount = 0;
+  let gambleCount = 0;
+  let itemCount = 0;
+  let shopCount = 0;
+  let gimmickCount = 0;
 
   choices.forEach((aug) => {
     if (isSynergyComponentAugment(aug)) {
@@ -28,12 +36,20 @@ const assertChoiceConstraints = (choices) => {
     if (isReplacementAugment(aug)) replacementCount += 1;
     if (isSkillAugment(aug)) skillCount += 1;
     if (isBattleAugment(aug)) battleCount += 1;
+    if (isGambleAugment(aug)) gambleCount += 1;
+    if (isItemAugment(aug)) itemCount += 1;
+    if (isShopAugment(aug)) shopCount += 1;
+    if (isGimmickAugment(aug)) gimmickCount += 1;
   });
 
   expect(synergyCount).toBeLessThanOrEqual(2);
   expect(replacementCount).toBeLessThanOrEqual(1);
   expect(skillCount).toBeLessThanOrEqual(1);
   expect(battleCount).toBeLessThanOrEqual(1);
+  expect(gambleCount).toBeLessThanOrEqual(1);
+  expect(itemCount).toBeLessThanOrEqual(1);
+  expect(shopCount).toBeLessThanOrEqual(1);
+  expect(gimmickCount).toBeLessThanOrEqual(1);
 };
 
 describe("augment roll synergy and category limits", () => {

@@ -32,9 +32,11 @@ export const applyWinAugments = (...battles) => {
     if (!b || seen.has(b) || b._winAugmentProcessed) continue;
     seen.add(b);
     b._winAugmentProcessed = true;
-    const rewardMoney = ROUND_CLEAR_MONEY_BY_DIFFICULTY[b.difficulty] ?? 100;
-    b.addMoney?.(rewardMoney);
+    const baseRewardMoney = ROUND_CLEAR_MONEY_BY_DIFFICULTY[b.difficulty] ?? 100;
     const team = [b.player, b.playerBench1, b.playerBench2].filter(Boolean);
+    const riceBonusCount = team.reduce((sum, p) => sum + (Array.isArray(p?.augments) ? p.augments.filter((a) => a?.id === "woooRiceRiceRice").length : p?.hasAugment?.("woooRiceRiceRice") ? 1 : 0), 0);
+    const rewardMoney = baseRewardMoney * (1 + riceBonusCount);
+    b.addMoney?.(rewardMoney);
     const allAlive = team.length > 0 && team.every((p) => !p.faint && p.hp > 0);
     if (!allAlive) continue;
     team.forEach((p) => {
@@ -353,9 +355,7 @@ export const useBattleStore = createStore((set, get) => ({
     }
 
     if (isMayhem) {
-      const presetTargets = carriedAugments
-        ? [nextBattle.npc, nextBattle.npcBench1, nextBattle.npcBench2]
-        : [nextBattle.player, nextBattle.playerBench1, nextBattle.playerBench2, nextBattle.npc, nextBattle.npcBench1, nextBattle.npcBench2];
+      const presetTargets = carriedAugments ? [nextBattle.npc, nextBattle.npcBench1, nextBattle.npcBench2] : [nextBattle.player, nextBattle.playerBench1, nextBattle.playerBench2, nextBattle.npc, nextBattle.npcBench1, nextBattle.npcBench2];
       presetTargets.forEach((p) => {
         const presetIds = p?.o?.presetAugments;
         if (!p || !Array.isArray(presetIds) || presetIds.length === 0) return;

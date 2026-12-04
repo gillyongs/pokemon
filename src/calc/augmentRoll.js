@@ -10,6 +10,9 @@ import {
   isReplacementAugment,
   isSkillAugment,
   isBattleAugment,
+  isGambleAugment,
+  isItemAugment,
+  isShopAugment,
   isGimmickAugment,
   getSynergyThreshold,
   REPLACEMENT_AUGMENT_IDS,
@@ -27,6 +30,9 @@ function createRollConstraintTracker() {
   let replacementCount = 0;
   let skillCount = 0;
   let battleCount = 0;
+  let gambleCount = 0;
+  let itemCount = 0;
+  let shopCount = 0;
   let gimmickCount = 0;
 
   const canPick = (aug) => {
@@ -43,6 +49,9 @@ function createRollConstraintTracker() {
     if (isReplacementAugment(aug) && replacementCount >= 1) return false;
     if (isSkillAugment(aug) && skillCount >= 1) return false;
     if (isBattleAugment(aug) && battleCount >= 1) return false;
+    if (isGambleAugment(aug) && gambleCount >= 1) return false;
+    if (isItemAugment(aug) && itemCount >= 1) return false;
+    if (isShopAugment(aug) && shopCount >= 1) return false;
     if (isGimmickAugment(aug) && gimmickCount >= 1) return false;
 
     return true;
@@ -64,6 +73,9 @@ function createRollConstraintTracker() {
     if (isReplacementAugment(aug)) replacementCount += 1;
     if (isSkillAugment(aug)) skillCount += 1;
     if (isBattleAugment(aug)) battleCount += 1;
+    if (isGambleAugment(aug)) gambleCount += 1;
+    if (isItemAugment(aug)) itemCount += 1;
+    if (isShopAugment(aug)) shopCount += 1;
     if (isGimmickAugment(aug)) gimmickCount += 1;
   };
 

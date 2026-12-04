@@ -532,7 +532,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
           } else if (!isTitanSelection && resolvedTeam.length > 0) {
             setSelectedAugment(null);
             setAugmentActionFocus("confirm");
-            handleSelectPokemon(resolvedTeam[0], "pokemon");
+            handleSelectPokemon(activePokemon || resolvedTeam[0], "pokemon");
           } else if (!isTitanSelection) {
             setKeyboardFocusZone("status");
           }
@@ -551,7 +551,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
         } else if (!isTitanSelection && resolvedTeam.length > 0) {
           setSelectedAugment(null);
           setAugmentActionFocus("confirm");
-          handleSelectPokemon(resolvedTeam[0], "pokemon");
+          handleSelectPokemon(activePokemon || resolvedTeam[0], "pokemon");
         } else if (!isTitanSelection) {
           setSelectedAugment(null);
           setKeyboardFocusZone("status");

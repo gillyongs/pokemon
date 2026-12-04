@@ -152,6 +152,22 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
     );
   }
 
+  if (id === "woooRiceRiceRice") {
+    return (
+      <IconFrame $size={size} $noGlow={noGlow}>
+        <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="woooRiceClip">
+              <rect x="3" y="3" width="58" height="58" rx="12" />
+            </clipPath>
+          </defs>
+          <image href="/pokemon/img/augment/woooRiceRiceRice.jpg" x="3" y="3" width="58" height="58" preserveAspectRatio="xMidYMid slice" clipPath="url(#woooRiceClip)" />
+          <rect x="3" y="3" width="58" height="58" rx="12" fill="none" stroke="#facc15" strokeWidth="2.5" />
+        </svg>
+      </IconFrame>
+    );
+  }
+
   if (id === "gemGacha") {
     return (
       <IconFrame $size={size} $noGlow={noGlow}>
