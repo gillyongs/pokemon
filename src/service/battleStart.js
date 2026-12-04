@@ -195,7 +195,10 @@ const executeBagItemUse = (battle, act, enqueue) => {
   const itemDef = getBagItemDef(act?.itemId);
   const targetPoke = act?.targetKey ? battle?.[act.targetKey] : null;
   if (!itemDef || !consumeBagItem(battle, act.itemId, 1)) return;
-  enqueue(battle, josa(`${battle.player?.names?.("는") || "플레이어는"} ${itemDef.name}#{을} 사용했다!`), `bag_use_${itemDef.id}`, {
+  const useText = itemDef.needsTarget && targetPoke
+    ? josa(`${targetPoke.name || "포켓몬"}에게 ${itemDef.name}#{을} 사용했다!`)
+    : josa(`${battle.player?.names?.("는") || "플레이어는"} ${itemDef.name}#{을} 사용했다!`);
+  enqueue(battle, useText, `bag_use_${itemDef.id}`, {
     triggerSide: "player",
   });
   itemDef.apply(battle, targetPoke, enqueue);

@@ -521,11 +521,14 @@ export const useBattleStore = createStore((set, get) => ({
       if (!consumeBagItem(battleLive, itemId, 1)) return;
       itemDef.apply?.(battleLive, targetPoke, null);
       const updated = cloneWithMethods(battleLive);
+      const useText = itemDef.needsTarget && targetPoke
+        ? josa(`${targetPoke.name || "포켓몬"}에게 ${itemDef.name}#{을} 사용했다!`)
+        : josa(`${battleLive.player?.names?.("는") || "플레이어는"} ${itemDef.name}#{을} 사용했다!`);
       set({
         battleLive: updated,
         battle: updated,
         isShopModalOpen: Boolean(itemDef.opensShop),
-        text: josa(`${battleLive.player?.names?.("는") || "플레이어는"} ${itemDef.name}#{을} 사용했다!`),
+        text: useText,
       });
       return;
     }
