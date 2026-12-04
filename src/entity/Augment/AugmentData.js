@@ -5745,17 +5745,23 @@ const EXCLUDED_STAT_TYPE_SKILLS = ["지구던지기", "속임수", "바디프레
 // 물리 포켓몬 여부, 공격이 더 높고 물리 공격기가 있는 경우
 function isPhysicalPokemon(pokemon) {
   const stat = pokemon.stat;
-  if (stat.atk < stat.catk) return false;
+  const atkEv = Number(pokemon?.o?.evs?.atk ?? 0);
+  const catkEv = Number(pokemon?.o?.evs?.catk ?? 0);
+  if (catkEv >= 150 && atkEv < 150) return false;
+  if (atkEv < 150 && stat.atk < stat.catk) return false;
   return getPokemonSkills(pokemon).some((sk) => {
     const stype = sk?.name === "테라버스트" && stat.atk > stat.catk ? "atk" : sk?.stype;
     return stype === "atk" && !EXCLUDED_STAT_TYPE_SKILLS.includes(sk?.name);
   });
 }
 
-// 특수 포켓몬 여부, 특공이 더 높고 특수 공격기가 있는 경우
+// 특수 포켓몬 여부, 특공이 더 높거나 특공 노력치 150 이상 투자 + 특수 공격기가 있는 경우
 function isSpecialPokemon(pokemon) {
   const stat = pokemon.stat;
-  if (stat.catk < stat.atk) return false;
+  const atkEv = Number(pokemon?.o?.evs?.atk ?? 0);
+  const catkEv = Number(pokemon?.o?.evs?.catk ?? 0);
+  if (atkEv >= 150 && catkEv < 150) return false;
+  if (catkEv < 150 && stat.catk < stat.atk) return false;
   return getPokemonSkills(pokemon).some((sk) => {
     return sk?.stype === "catk" && !EXCLUDED_STAT_TYPE_SKILLS.includes(sk?.name);
   });

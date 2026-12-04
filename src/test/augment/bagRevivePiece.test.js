@@ -488,3 +488,9 @@ test("rollShopItems picks initial gem from battle.player attack types and reroll
   expect(teamTypes.has(rerolled80.gemType)).toBe(true);
   spy.mockRestore();
 });
+
+test("메가한카리아스Z is eligible for special augments (e.g. ludensEcho) before Mega Evolution via catk EV >= 150", () => {
+  const battle = createBattle(["메가한카리아스Z", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"]);
+  const ludens = AUGMENT_LIST.find((a) => a.id === "ludensEcho");
+  expect(ludens.isEligible(battle.player, battle)).toBe(true);
+});
