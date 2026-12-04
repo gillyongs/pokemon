@@ -416,7 +416,7 @@ const BATTLE_AUGMENT_ID_SET = new Set(["tailwind", "stealthRock", "stickyWeb", "
 
 const ITEM_AUGMENT_ID_SET = new Set(["bagFullRestore", "bagRevivePiece", "bagMaxRevive", "gemGacha", "rainbowAllOutAttack", "bagGoldenOrb", "bagMerchantTicket"]);
 
-const SHOP_AUGMENT_ID_SET = new Set(["wanderingMerchant", "gemShop"]);
+const SHOP_AUGMENT_ID_SET = new Set(["wanderingMerchant", "gemShop", "potionShop"]);
 
 const RAW_AUGMENT_LIST = [
   // 단순 구현 ==========================================================
@@ -3839,16 +3839,11 @@ const RAW_AUGMENT_LIST = [
       const money = battle?.getMoney?.() ?? 0;
       return `떠돌이 상인에게서 아이템을 구매할 수 있습니다.\n(현재 소지금: ${money.toLocaleString()}원)`;
     },
-    screenText: function (target, prevPokeName, options) {
-      const bought = Number(options?.boughtCount || 0);
-      const sold = Number(options?.soldCount || 0);
-      if (bought > 0 || sold > 0) {
-        return `[증강 떠돌이 상인] 떠돌이 상인과 거래했다!`;
-      }
-      return "[증강 떠돌이 상인] 떠돌이 상인이 모습을 감췄다!";
+    screenText: function () {
+      return "[증강 떠돌이 상인] 떠돌이 상인과 거래를 마쳤다!";
     },
-    logModalText: function (target, prevPokeName, options) {
-      return "떠돌이 상인과 거래하였습니다.";
+    logModalText: function () {
+      return "떠돌이 상인과 거래했다.";
     },
     cost: "-",
     noCarryover: true,
@@ -3872,23 +3867,43 @@ const RAW_AUGMENT_LIST = [
     desc: "보석 상인에게서 주얼을 구매할 수 있습니다.",
     selDesc: function (pokemon, battle) {
       const money = battle?.getMoney?.() ?? 0;
-      return `보석 상인에게서 주얼을 구매할 수 있습니다.\n(현재 소지금: ${money.toLocaleString()}원)`;
+      return `보석 상인에게서 주얼을 구매할 수 있습니다.\n주얼을 사용한 턴 해당 타입의 기술의 위력이 50% 증가합니다.\n(현재 소지금: ${money.toLocaleString()}원)`;
     },
-    screenText: function (target, prevPokeName, options) {
-      const bought = Number(options?.boughtCount || 0);
-      const sold = Number(options?.soldCount || 0);
-      if (bought > 0 || sold > 0) {
-        return `[증강 주얼 상점] 보석 상인과 거래를 마쳤다! (구매 ${bought}회 / 판매 ${sold}회)`;
-      }
-      return "[증강 주얼 상점] 보석 상인이 모습을 감췄다!";
+    screenText: function () {
+      return "[증강 주얼 상점] 보석 상인과 거래를 마쳤다!";
     },
-    logModalText: function (target, prevPokeName, options) {
-      const bought = Number(options?.boughtCount || 0);
-      const sold = Number(options?.soldCount || 0);
-      if (bought > 0 || sold > 0) {
-        return `보석 상인과 거래를 마쳤습니다. (구매 ${bought}회 / 판매 ${sold}회)`;
+    logModalText: function () {
+      return "보석 상인과 거래했다.";
+    },
+    cost: "-",
+    noCarryover: true,
+    weight: (pokemon, battle) => {
+      const effectiveMoney = (battle?.getMoney?.() ?? 0) + getBagItemCount(battle, "goldenOrb") * 5000;
+      return Math.floor(effectiveMoney / 10);
+    },
+    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
+    onApply: function (pokemon, battle, options) {
+      if (options?.resolvedBag && typeof options.resolvedBag === "object") {
+        battle.bag = { ...options.resolvedBag };
       }
-      return "보석 상인과 거래를 마쳤습니다.";
+      if (options?.resolvedMoney !== undefined && Number.isFinite(Number(options.resolvedMoney))) {
+        battle.money = Math.max(0, Math.floor(Number(options.resolvedMoney)));
+      }
+    },
+  },
+  {
+    id: "potionShop",
+    name: "물약 상점",
+    desc: "회복약을 구매할 수 있습니다.",
+    selDesc: function (pokemon, battle) {
+      const money = battle?.getMoney?.() ?? 0;
+      return `회복약을 구매할 수 있습니다.\n(현재 소지금: ${money.toLocaleString()}원)`;
+    },
+    screenText: function () {
+      return "[증강 물약 상점] 물약 상인과 거래를 마쳤다!";
+    },
+    logModalText: function () {
+      return "물약 상인과 거래했다.";
     },
     cost: "-",
     noCarryover: true,

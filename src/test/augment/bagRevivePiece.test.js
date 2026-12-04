@@ -242,6 +242,11 @@ test("bag item prices, rollShopItems, bagGoldenOrb, round +100 money, and wander
   expect(isShopAugment(gemShopAug)).toBe(true);
   expect(isItemAugment(gemShopAug)).toBe(false);
 
+  const potionShopAug = AUGMENT_LIST.find((a) => a.id === "potionShop");
+  expect(potionShopAug).toBeDefined();
+  expect(isShopAugment(potionShopAug)).toBe(true);
+  expect(isItemAugment(potionShopAug)).toBe(false);
+
   battle.player.applyAugment(goldenOrbAug, battle);
   expect(getBagItemCount(battle, "goldenOrb")).toBe(1);
   expect(merchantAug.weight(battle.player, battle)).toBe(510);

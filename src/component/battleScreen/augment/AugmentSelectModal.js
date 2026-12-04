@@ -422,7 +422,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       return;
     }
 
-    if (targetAug.id === "wanderingMerchant" || targetAug.id === "gemShop") {
+    if (targetAug.id === "wanderingMerchant" || targetAug.id === "gemShop" || targetAug.id === "potionShop") {
       setShopAug(targetAug);
       return;
     }
@@ -991,7 +991,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       {shopAug && (
         <ShopModal
           battle={battle}
-          shopType={shopAug.id === "gemShop" ? "gem" : "merchant"}
+          shopType={shopAug.id === "gemShop" ? "gem" : shopAug.id === "potionShop" ? "potion" : "merchant"}
           onComplete={(opts) => {
             emitSelect(shopAug, opts);
             setShopAug(null);

@@ -2,16 +2,36 @@ import React, { useState, useMemo } from "react";
 import styled from "styled-components";
 import { GEM_BAG_ITEM_IDS, getBagItemDef, getSellPrice, rollShopItems, rollShopSlotItem } from "../../entity/BagItem";
 
-const ShopModal = ({ battle, shopType = "merchant", onComplete, onCancel }) => {
+const POTION_SHOP_ITEM_IDS = [
+  "potion",
+  "superPotion",
+  "hyperPotion",
+  "maxPotion",
+  "fullRestore",
+  "antidote",
+  "paralyzeHeal",
+  "burnHeal",
+  "awakening",
+  "iceHeal",
+  "fullHeal",
+];
+
+const ShopModal = ({ battle, shopType = "merchant", onComplete }) => {
   const isGemShop = shopType === "gem";
+  const isPotionShop = shopType === "potion";
+  const isFixedCatalog = isGemShop || isPotionShop;
   const [activeTab, setActiveTab] = useState("buy");
-  const [shopItems, setShopItems] = useState(() =>
-    isGemShop
-      ? GEM_BAG_ITEM_IDS.map((id) => getBagItemDef(id))
-          .filter(Boolean)
-          .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ko"))
-      : rollShopItems(5, battle),
-  );
+  const [shopItems, setShopItems] = useState(() => {
+    if (isGemShop) {
+      return GEM_BAG_ITEM_IDS.map((id) => getBagItemDef(id))
+        .filter(Boolean)
+        .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ko"));
+    }
+    if (isPotionShop) {
+      return POTION_SHOP_ITEM_IDS.map((id) => getBagItemDef(id)).filter(Boolean);
+    }
+    return rollShopItems(5, battle);
+  });
   const [localMoney, setLocalMoney] = useState(() => battle?.getMoney?.() ?? 0);
   const [localBag, setLocalBag] = useState(() => ({ ...(battle?.bag || {}) }));
   const [boughtCount, setBoughtCount] = useState(0);
@@ -33,7 +53,7 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete, onCancel }) => {
 
   const getBuyPrice = (itemDef) => {
     const base = Number(itemDef?.price || 0);
-    return isGemShop ? Math.floor(base * 0.7) : base;
+    return isFixedCatalog ? Math.floor(base * 0.9) : base;
   };
 
   const handleBuy = (itemDef, slotIndex) => {
@@ -45,7 +65,7 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete, onCancel }) => {
       [itemDef.id]: Math.floor(Number(prev[itemDef.id] || 0)) + 1,
     }));
     setBoughtCount((prev) => prev + 1);
-    if (!isGemShop) {
+    if (!isFixedCatalog) {
       setShopItems((prev) => {
         const next = [...prev];
         const excludeIds = [itemDef.id];
@@ -93,32 +113,27 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete, onCancel }) => {
     }
   };
 
-  const handleCloseX = () => {
-    if (hasTransacted || !onCancel) {
-      handleFinish();
-    } else {
-      onCancel();
-    }
-  };
-
   return (
     <ModalBackground onClick={(e) => e.stopPropagation()}>
       <ModalContainer onClick={(e) => e.stopPropagation()}>
         <Header>
           <TitleRow>
             <MerchantImg
-              src={isGemShop ? "/pokemon/img/augment/gemShop.jpg?v=2" : "/pokemon/img/augment/wanderingMerchant.jpg"}
-              alt={isGemShop ? "보석 상인" : "떠돌이 상인"}
+              src={
+                isGemShop
+                  ? "/pokemon/img/augment/gemShop.jpg?v=2"
+                  : isPotionShop
+                    ? "/pokemon/img/augment/potionShop.jpg"
+                    : "/pokemon/img/augment/wanderingMerchant.jpg"
+              }
+              alt={isGemShop ? "보석 상인" : isPotionShop ? "물약 상점" : "떠돌이 상인"}
             />
-            <Title>{isGemShop ? "보석 상인" : "떠돌이 상인"}</Title>
+            <Title>{isGemShop ? "보석 상인" : isPotionShop ? "물약 상점" : "떠돌이 상인"}</Title>
           </TitleRow>
           <MoneyWrap>
             <MoneyLabel>소지금</MoneyLabel>
             <MoneyBadge>{localMoney.toLocaleString()}원</MoneyBadge>
           </MoneyWrap>
-          <HeaderCloseButton type="button" onClick={handleCloseX} aria-label="닫기">
-            ✕
-          </HeaderCloseButton>
         </Header>
 
         <TabRow>
@@ -293,7 +308,6 @@ const Header = styled.div`
   justify-content: space-between;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   padding-bottom: 10px;
-  padding-right: 34px;
   flex-shrink: 0;
 `;
 
@@ -337,30 +351,6 @@ const MoneyBadge = styled.div`
   border: 1px solid rgba(250, 204, 21, 0.45);
   border-radius: 999px;
   padding: 3px 10px;
-`;
-
-const HeaderCloseButton = styled.button`
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(30, 41, 59, 0.85);
-  color: #cbd5e1;
-  font-size: 14px;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-
-  &:hover {
-    color: #ffffff;
-    border-color: rgba(56, 189, 248, 0.65);
-    background: rgba(51, 65, 85, 0.95);
-  }
 `;
 
 const TabRow = styled.div`

@@ -165,8 +165,13 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
     );
   }
 
-  if (id === "wanderingMerchant" || id === "gemShop") {
-    const merchantImg = id === "gemShop" ? "/pokemon/img/augment/gemShop.jpg?v=2" : "/pokemon/img/augment/wanderingMerchant.jpg";
+  if (id === "wanderingMerchant" || id === "gemShop" || id === "potionShop") {
+    const merchantImg =
+      id === "gemShop"
+        ? "/pokemon/img/augment/gemShop.jpg?v=2"
+        : id === "potionShop"
+          ? "/pokemon/img/augment/potionShop.jpg"
+          : "/pokemon/img/augment/wanderingMerchant.jpg";
     const clipId = `${id}Clip`;
     return (
       <IconFrame $size={size} $noGlow={noGlow}>
