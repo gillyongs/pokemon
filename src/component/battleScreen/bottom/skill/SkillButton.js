@@ -9,7 +9,7 @@ import { isEligibleSkillForZCrystal, buildZMoveFromSkill } from "../../../../ent
 import { buildMaxMoveFromSkill, buildMaxGuardFromSkill, getMaxMoveConfigByType } from "../../../../entity/Skill/DymaxMove";
 import { TYPE_COLORS } from "../../../../entity/TypeData";
 
-const SkillButton = ({ battle, skillNumber, queueObject, setText, battleStartBySkillButton, zMoveActive = false, zCrystal = null, teraActive = false, teraType = null, dynamaxActive = false, megaSkinType = null }) => {
+const SkillButton = ({ battle, skillNumber, queueObject, setText, battleStartBySkillButton, zMoveActive = false, zCrystal = null, teraActive = false, teraType = null, dynamaxActive = false, megaSkinType = null, isFocused = false }) => {
   let pp = battle.player.pp[skillNumber];
   let skill = battle.player.skill[skillNumber];
   const displayType = skillTypeCalculate(battle, skill, battle.player);
@@ -105,11 +105,18 @@ const SkillButton = ({ battle, skillNumber, queueObject, setText, battleStartByS
       $isUnusable={isUnusable}
       $zTypeColor={zTypeColor}
       $isDynamaxTarget={isDynamaxTarget}
+      $isFocused={isFocused}
       onPointerDown={handlePressStart}
       onPointerUp={clearPress}
       onPointerLeave={clearPress}
       onPointerCancel={clearPress}
-      onContextMenu={(e) => e.preventDefault()}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        if (queueObject.queueCheck() && shownSkill?.text) {
+          e.stopPropagation();
+          setText?.(shownSkill.text);
+        }
+      }}
       onClick={(e) => {
         e.stopPropagation(); // ✅ 상위 onClick(handleDequeue)으로 이벤트 전파 방지
         if (longPressed.current) {
@@ -162,8 +169,8 @@ const SKILL = styled.div`
   height: 13vh;
   border-radius: 5px;
   background-color: ${({ $isUnusable, $zTypeColor }) => ($zTypeColor ? $zTypeColor : $isUnusable ? "rgba(127, 29, 29, 0.78)" : "rgba(0, 0, 0, 0.7)")};
-  box-shadow: ${({ $zTypeColor, $isDynamaxTarget }) => ($isDynamaxTarget ? "0 0 10px rgba(244, 63, 94, 0.55)" : $zTypeColor ? `0 0 12px ${$zTypeColor}` : "none")};
-  border: ${({ $zTypeColor, $isDynamaxTarget }) => ($isDynamaxTarget ? "2px solid #f43f5e" : $zTypeColor ? "1px solid rgba(255, 255, 255, 0.65)" : "none")};
+  border: ${({ $isFocused, $zTypeColor, $isDynamaxTarget }) => ($isFocused ? "2px solid #fde047" : $isDynamaxTarget ? "2px solid #f43f5e" : $zTypeColor ? "1px solid rgba(255, 255, 255, 0.65)" : "none")};
+  box-shadow: ${({ $isFocused, $zTypeColor, $isDynamaxTarget }) => ($isFocused ? "0 0 12px rgba(253, 224, 71, 0.6)" : $isDynamaxTarget ? "0 0 10px rgba(244, 63, 94, 0.55)" : $zTypeColor ? `0 0 12px ${$zTypeColor}` : "none")};
   box-sizing: border-box;
   transition:
     background-color 0.18s ease,

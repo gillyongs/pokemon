@@ -9,6 +9,7 @@ import { itemText, getItemDesc } from "../../entity/Item";
 import { isOnlyPrioritySkillText } from "../customScreen/sampleInfo/SkillSearchModal";
 import { isNormalAugment, getMaxAugmentSlots } from "../../entity/Augment/AugmentData";
 import AugmentStatusModal from "./augment/AugmentStatusModal";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../util/useKeyboardLayer";
 
 const statusTexts = {
   독: "매 턴 HP의 1/8의 데미지를 입는다.",
@@ -128,21 +129,16 @@ const HexagonGraph = ({ pokemon, battle }) => {
 };
 
 const TradeInfoModal = ({ pokemon, pokemonList = [], battle, onClose }) => {
+  const showFocus = useKeyboardFocus();
   const [currentPoke, setCurrentPoke] = useState(pokemon);
   const [infoText, setInfoText] = useState("기술, 특성, 지닌물건, 능력치를 클릭하면 설명이 나옵니다.");
   const [isAugmentStatusOpen, setIsAugmentStatusOpen] = useState(false);
-
-  React.useEffect(() => {
-    if (pokemon) {
-      setCurrentPoke(pokemon);
-      setInfoText("기술, 특성, 지닌물건, 능력치를 클릭하면 설명이 나옵니다.");
-    }
-  }, [pokemon]);
+  const [focusedBtn, setFocusedBtn] = useState(null);
 
   const list = pokemonList && pokemonList.length > 0 ? pokemonList : [pokemon];
 
   const handlePrevPokemon = (e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     const currentIndex = list.findIndex(
       (p) => p === currentPoke || (p?.sampleName || p?.id || p?.name) === (currentPoke?.sampleName || currentPoke?.id || currentPoke?.name)
     );
@@ -152,7 +148,7 @@ const TradeInfoModal = ({ pokemon, pokemonList = [], battle, onClose }) => {
   };
 
   const handleNextPokemon = (e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     const currentIndex = list.findIndex(
       (p) => p === currentPoke || (p?.sampleName || p?.id || p?.name) === (currentPoke?.sampleName || currentPoke?.id || currentPoke?.name)
     );
@@ -160,6 +156,54 @@ const TradeInfoModal = ({ pokemon, pokemonList = [], battle, onClose }) => {
     setCurrentPoke(list[nextIndex]);
     setInfoText("기술, 특성, 지닌물건, 능력치를 클릭하면 설명이 나옵니다.");
   };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.SUB_PREVIEW_MODAL,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose?.();
+        return;
+      }
+      if (e.key === "ArrowLeft" && list.length > 1) {
+        e.preventDefault();
+        handlePrevPokemon();
+        return;
+      }
+      if (e.key === "ArrowRight" && list.length > 1) {
+        e.preventDefault();
+        handleNextPokemon();
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusedBtn("augment");
+        return;
+      }
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusedBtn("close");
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusedBtn === "augment") {
+          setIsAugmentStatusOpen(true);
+        } else {
+          onClose?.();
+        }
+      }
+    },
+    Boolean(!isAugmentStatusOpen),
+  );
+
+  React.useEffect(() => {
+    if (pokemon) {
+      setCurrentPoke(pokemon);
+      setInfoText("기술, 특성, 지닌물건, 능력치를 클릭하면 설명이 나옵니다.");
+      setFocusedBtn(null);
+    }
+  }, [pokemon]);
 
   if (!currentPoke) return null;
 
@@ -306,6 +350,7 @@ const TradeInfoModal = ({ pokemon, pokemonList = [], battle, onClose }) => {
             </GraphBox>
             <AugmentCheckBtn
               type="button"
+              $isFocused={showFocus && focusedBtn === "augment"}
               onClick={(e) => {
                 e.stopPropagation();
                 setIsAugmentStatusOpen(true);
@@ -337,7 +382,7 @@ const TradeInfoModal = ({ pokemon, pokemonList = [], battle, onClose }) => {
         <InfoBox>{infoText}</InfoBox>
 
         <ModalButtonContainer>
-          <ModalButton $primary $isWin={true} onClick={onClose}>
+          <ModalButton $primary $isWin={true} $isFocused={showFocus && focusedBtn === "close"} onClick={onClose}>
             닫기
           </ModalButton>
         </ModalButtonContainer>
@@ -371,6 +416,9 @@ const ModalOverlay = styled.div`
   backdrop-filter: blur(4px);
   padding: 14px;
   box-sizing: border-box;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+  box-shadow: ${({ $isFocused }) => ($isFocused ? "0 0 12px rgba(253, 224, 71, 0.5)" : "0 2px 6px rgba(0, 0, 0, 0.35)")};
 `;
 
 const ModalBox = styled.div`
@@ -389,6 +437,9 @@ const ModalBox = styled.div`
   flex-direction: column;
   gap: 10px;
   box-sizing: border-box;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+  box-shadow: ${({ $isFocused }) => ($isFocused ? "0 0 12px rgba(253, 224, 71, 0.5)" : "0 2px 6px rgba(0, 0, 0, 0.35)")};
 
   &::-webkit-scrollbar {
     width: 6px;
@@ -419,6 +470,8 @@ const CloseButton = styled.button`
   color: #94a3b8;
   font-size: 1.2rem;
   cursor: pointer;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   padding: 0 4px;
   line-height: 1;
   transition: color 0.15s ease;
@@ -447,6 +500,9 @@ const SpriteBox = styled.div`
   padding: 4px 6px 5px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-sizing: border-box;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+  box-shadow: ${({ $isFocused }) => ($isFocused ? "0 0 12px rgba(253, 224, 71, 0.5)" : "0 2px 6px rgba(0, 0, 0, 0.35)")};
   overflow: hidden;
 `;
 
@@ -534,6 +590,8 @@ const StatusBadge = styled.span`
   font-size: 0.7rem;
   font-weight: bold;
   cursor: pointer;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   white-space: nowrap;
   user-select: none;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
@@ -573,6 +631,8 @@ const ClickableBadge = styled.div`
   border-radius: 6px;
   font-weight: bold;
   cursor: pointer;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   border: 1px solid rgba(100, 255, 218, 0.35);
   transition: all 0.2s;
   user-select: none;
@@ -618,7 +678,12 @@ const GraphBox = styled.div`
   justify-content: center;
   align-items: center;
   box-sizing: border-box;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+  box-shadow: ${({ $isFocused }) => ($isFocused ? "0 0 12px rgba(253, 224, 71, 0.5)" : "0 2px 6px rgba(0, 0, 0, 0.35)")};
   cursor: pointer;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   user-select: none;
   transition: all 0.2s;
 
@@ -641,11 +706,16 @@ const AugmentCheckBtn = styled.button`
   font-family: inherit;
   font-weight: bold;
   cursor: pointer;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   white-space: nowrap;
   display: flex;
   justify-content: center;
   align-items: center;
   box-sizing: border-box;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+  box-shadow: ${({ $isFocused }) => ($isFocused ? "0 0 12px rgba(253, 224, 71, 0.5)" : "0 2px 6px rgba(0, 0, 0, 0.35)")};
   transition: all 0.2s ease;
 
   &:hover {
@@ -670,6 +740,9 @@ const SkillsBox = styled.div`
   justify-content: space-between;
   gap: 5px;
   box-sizing: border-box;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+  box-shadow: ${({ $isFocused }) => ($isFocused ? "0 0 12px rgba(253, 224, 71, 0.5)" : "0 2px 6px rgba(0, 0, 0, 0.35)")};
 `;
 
 const SkillRowButton = styled.div`
@@ -680,10 +753,15 @@ const SkillRowButton = styled.div`
   border-radius: 6px;
   padding: 4px 8px;
   cursor: pointer;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   transition: all 0.2s;
   overflow: hidden;
   box-sizing: border-box;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+  box-shadow: ${({ $isFocused }) => ($isFocused ? "0 0 12px rgba(253, 224, 71, 0.5)" : "0 2px 6px rgba(0, 0, 0, 0.35)")};
   min-width: 0;
   user-select: none;
 
@@ -748,6 +826,8 @@ const ModalButton = styled.button`
   border: 1px solid rgba(100, 255, 218, 0.5);
   border-radius: 8px;
   cursor: pointer;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   background: rgba(100, 255, 218, 0.1);
   color: #64ffda;
   font-weight: bold;
@@ -778,6 +858,8 @@ const NavArrowBtn = styled.button`
   justify-content: center;
   align-items: center;
   cursor: pointer;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   z-index: 20;
   transition: transform 0.1s ease, background 0.1s ease, color 0.1s ease, box-shadow 0.1s ease;
   user-select: none;

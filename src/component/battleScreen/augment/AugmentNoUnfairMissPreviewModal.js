@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useMemo } from "react";
 import styled from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
 const getSkillCategory = (skill) => {
   if (skill.category) return skill.category;
@@ -10,15 +11,18 @@ const getSkillCategory = (skill) => {
 };
 
 const AugmentNoUnfairMissPreviewModal = ({ pokemon, battle, onClose }) => {
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        onClose();
+  const showFocus = useKeyboardFocus();
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.SUB_PREVIEW_MODAL,
+    (e) => {
+      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onClose?.();
       }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+    },
+    true,
+  );
 
   // 현재 포켓몬이 장착 중인 기술 중 대상 기술 (명중률 80~99)
   const equippedTargetSkills = useMemo(() => {
@@ -109,7 +113,7 @@ const AugmentNoUnfairMissPreviewModal = ({ pokemon, battle, onClose }) => {
 
         {/* 하단 닫기 버튼 */}
         <ModalFooter>
-          <CloseActionButton type="button" onClick={onClose}>
+          <CloseActionButton type="button" style={{ outline: showFocus ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={onClose}>
             닫기
           </CloseActionButton>
         </ModalFooter>

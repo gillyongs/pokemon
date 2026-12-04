@@ -4,6 +4,7 @@ import { HeaderArea, HeaderTopRow, Title, SubTitleText } from "./selectStyles";
 import { getArcaneSwordFullName, getArcaneSwordData } from "../../../../entity/Augment/AugmentData";
 import AugmentGrantPreviewModal from "../AugmentGrantPreviewModal";
 import { getAugmentGrantInfo } from "../augmentPreviewConstants";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
 export const ARCANE_SCROLLS = [
   {
@@ -79,6 +80,8 @@ const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSel
   const [isEnhancing, setIsEnhancing] = useState(false);
   const [animKey, setAnimKey] = useState(0);
   const [showGrantInfo, setShowGrantInfo] = useState(false);
+  const showFocus = useKeyboardFocus();
+  const [focusState, setFocusState] = useState({ zone: "action", idx: 0 }); // zone: "scrolls" (0..3) | "action"
 
   const grantInfo = getAugmentGrantInfo("arcaneShadeSword");
 
@@ -149,6 +152,55 @@ const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSel
     });
   };
 
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
+    (e) => {
+      if (isEnhancing) return;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (focusState.zone === "scrolls") {
+          setFocusState((prev) => ({ ...prev, idx: Math.max(0, prev.idx - 1) }));
+        }
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (focusState.zone === "scrolls") {
+          setFocusState((prev) => ({ ...prev, idx: Math.min(ARCANE_SCROLLS.length - 1, prev.idx + 1) }));
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (focusState.zone === "action" && remainingAttempts > 0) {
+          const curIdx = ARCANE_SCROLLS.findIndex((s) => s.id === selectedScrollId);
+          setFocusState({ zone: "scrolls", idx: Math.max(0, curIdx) });
+        } else if (focusState.zone === "scrolls" && focusState.idx >= 2) {
+          setFocusState((prev) => ({ ...prev, idx: prev.idx - 2 }));
+        }
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (focusState.zone === "scrolls") {
+          if (focusState.idx + 2 < ARCANE_SCROLLS.length) {
+            setFocusState((prev) => ({ ...prev, idx: prev.idx + 2 }));
+          } else {
+            setFocusState({ zone: "action", idx: 0 });
+          }
+        }
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusState.zone === "scrolls" && remainingAttempts > 0) {
+          const picked = ARCANE_SCROLLS[focusState.idx];
+          if (picked) {
+            setSelectedScrollId(picked.id);
+            setFocusState({ zone: "action", idx: 0 });
+          }
+        } else if (remainingAttempts > 0) {
+          handleEnhance();
+        } else {
+          handleFinish();
+        }
+      }
+    },
+    Boolean(!showGrantInfo),
+  );
+
   return (
     <Container>
       <HeaderArea style={{ marginBottom: "8px" }}>
@@ -218,12 +270,14 @@ const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSel
         <ScrollSelectSection>
           <SectionTitle>주문서 선택</SectionTitle>
           <ScrollGrid>
-            {ARCANE_SCROLLS.map((scroll) => {
+            {ARCANE_SCROLLS.map((scroll, idx) => {
               const isSelected = selectedScrollId === scroll.id;
+              const isFocused = showFocus && focusState.zone === "scrolls" && focusState.idx === idx;
               const isDisabled = remainingAttempts <= 0 || isEnhancing;
               return (
                 <ScrollCard
                   key={scroll.id}
+                  style={{ outline: isFocused ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
                   $isSelected={isSelected}
                   $color={scroll.color}
                   $borderColor={scroll.borderColor}
@@ -250,11 +304,11 @@ const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSel
       {/* 맨 밑 버튼 1개: 진행 중에는 '강화하기', 끝나면 '완료' */}
       <FooterArea>
         {remainingAttempts > 0 ? (
-          <EnhanceButton type="button" disabled={isEnhancing} onClick={handleEnhance}>
+          <EnhanceButton type="button" style={{ outline: showFocus && focusState.zone === "action" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={isEnhancing} onClick={handleEnhance}>
             {isEnhancing ? "주문서 마력 주입 중..." : `강화하기`}
           </EnhanceButton>
         ) : (
-          <FinishButton type="button" onClick={handleFinish}>
+          <FinishButton type="button" style={{ outline: showFocus ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={handleFinish}>
             완료
           </FinishButton>
         )}

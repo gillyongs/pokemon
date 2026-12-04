@@ -3,6 +3,7 @@ import styled from "styled-components";
 import { abilObject, noRandomAbil } from "../../../../entity/Ability";
 import { getRevolutionSuccessProbability, rollRevolutionResult } from "../../../../entity/Augment/AugmentData";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, ButtonGroup, ActionButton } from "./selectStyles";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
 const SLOT_ROW_HEIGHT = 54;
 
@@ -74,6 +75,7 @@ const buildInitialOddEvenReels = () => {
 };
 
 const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onCancel }) => {
+  const showFocus = useKeyboardFocus();
   const [rouletteSpinning, setRouletteSpinning] = useState(false);
   const [rouletteRotation, setRouletteRotation] = useState(0);
   const [rouletteResult, setRouletteResult] = useState(null);
@@ -85,6 +87,7 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
   const [oddEvenStatOffsetY, setOddEvenStatOffsetY] = useState(0);
   const [oddEvenDeltaOffsetY, setOddEvenDeltaOffsetY] = useState(0);
   const [oddEvenStatSettled, setOddEvenStatSettled] = useState(false);
+  const [focusBtn, setFocusBtn] = useState("spin"); // "back" | "spin"
 
   const rouletteTimerRef = useRef(null);
   const oddEvenStatTimerRef = useRef(null);
@@ -343,6 +346,36 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
     clearSlotTimers();
     if (onCancel) onCancel();
   };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
+    (e) => {
+      if (e.key === "Escape") {
+        if (!rouletteSpinning && !rouletteResult) {
+          e.preventDefault();
+          handleCancel();
+        }
+        return;
+      }
+      if (!rouletteResult) {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          setFocusBtn("back");
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          setFocusBtn("spin");
+        } else if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          if (focusBtn === "back" && !rouletteSpinning) handleCancel();
+          else if (!rouletteSpinning) spinHandlerRef.current?.();
+        }
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        handleApplyRoulette();
+      }
+    },
+    true,
+  );
 
   const getRouletteOutcomeText = () => {
     if (!rouletteAug || !rouletteResult) return "";
@@ -657,15 +690,15 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
       <ButtonGroup>
         {!rouletteResult ? (
           <>
-            <ActionButton type="button" $variant="back" disabled={rouletteSpinning} onClick={handleCancel}>
+            <ActionButton type="button" $variant="back" $isFocused={showFocus && focusBtn === "back"} disabled={rouletteSpinning} onClick={handleCancel}>
               되돌아가기
             </ActionButton>
-            <ActionButton type="button" $variant="confirm" disabled={rouletteSpinning} onClick={handleSpinRoulette}>
+            <ActionButton type="button" $variant="confirm" $isFocused={showFocus && focusBtn === "spin"} disabled={rouletteSpinning} onClick={handleSpinRoulette}>
               {rouletteSpinning ? "돌아가는 중..." : "룰렛 돌리기"}
             </ActionButton>
           </>
         ) : (
-          <ActionButton type="button" $variant="confirm" onClick={handleApplyRoulette}>
+          <ActionButton type="button" $variant="confirm" $isFocused={showFocus} onClick={handleApplyRoulette}>
             확인
           </ActionButton>
         )}

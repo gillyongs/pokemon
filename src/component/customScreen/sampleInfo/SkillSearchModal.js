@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import styled from "styled-components";
 import { getSkillListForPokemon } from "../../../entity/Skill/PokemonSkillList";
 import skillList from "../../../entity/Skill/skillList";
 import { ALL_POKEMON_TYPES as ALL_TYPES, TYPE_COLORS } from "../../../entity/TypeData";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
 
 
@@ -16,6 +17,7 @@ export const isOnlyPrioritySkillText = (text) => {
 const stripSkillPlus = (name) => (typeof name === "string" ? name.replace(/\+$/, "") : "");
 
 const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onClose }) => {
+  const showFocus = useKeyboardFocus();
   const [selectedSkills, setSelectedSkills] = useState(() => {
     if (Array.isArray(equippedSkills)) {
       return [equippedSkills[0] || null, equippedSkills[1] || null, equippedSkills[2] || null, equippedSkills[3] || null];
@@ -29,6 +31,9 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
   const [onlyCore, setOnlyCore] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [noticeMessage, setNoticeMessage] = useState("");
+  const [focusState, setFocusState] = useState({ zone: "list", idx: 0 }); // zone: "close" | "slots" (0..3) | "searchBar" (0..3) | "filterCat" (0..3) | "filterType" (0..18) | "list" | "confirm"
+  const searchInputRef = useRef(null);
+  const gridRef = useRef(null);
 
   const allSkills = useMemo(() => {
     return getSkillListForPokemon(pokemon);
@@ -129,10 +134,129 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
     setSelectedType("전체");
   };
 
+  const getGridCols = () => {
+    if (!gridRef.current || typeof window === "undefined") return 1;
+    const template = window.getComputedStyle(gridRef.current).gridTemplateColumns || "";
+    const count = template.split(" ").filter(Boolean).length;
+    return Math.max(1, count || 1);
+  };
+
+  const typeOptions = ["전체", ...ALL_TYPES];
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.BAG_MODAL,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (isFilterOpen) {
+          setIsFilterOpen(false);
+          setFocusState({ zone: "searchBar", idx: 2 });
+        } else {
+          onClose?.();
+        }
+        return;
+      }
+
+      const totalSkills = filteredSkills.length;
+      const cols = getGridCols();
+
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "slots" || prev.zone === "searchBar" || prev.zone === "filterCat" || prev.zone === "filterType" || prev.zone === "list") {
+            return { ...prev, idx: Math.max(0, prev.idx - 1) };
+          }
+          return prev;
+        });
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          const maxByZone = {
+            slots: 3,
+            searchBar: 3,
+            filterCat: CATEGORIES.length - 1,
+            filterType: typeOptions.length - 1,
+            list: Math.max(0, totalSkills - 1),
+          };
+          const maxIdx = maxByZone[prev.zone];
+          if (maxIdx !== undefined) {
+            return { ...prev, idx: Math.min(maxIdx, prev.idx + 1) };
+          }
+          return prev;
+        });
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "slots") return { zone: "close", idx: 0 };
+          if (prev.zone === "searchBar") return { zone: "slots", idx: Math.min(3, prev.idx) };
+          if (prev.zone === "filterCat") return { zone: "searchBar", idx: 2 };
+          if (prev.zone === "filterType") return { zone: "filterCat", idx: 0 };
+          if (prev.zone === "list") {
+            if (prev.idx - cols >= 0) return { zone: "list", idx: prev.idx - cols };
+            return isFilterOpen ? { zone: "filterType", idx: 0 } : { zone: "searchBar", idx: 0 };
+          }
+          if (prev.zone === "confirm") {
+            if (totalSkills > 0) return { zone: "list", idx: totalSkills - 1 };
+            return isFilterOpen ? { zone: "filterType", idx: 0 } : { zone: "searchBar", idx: 0 };
+          }
+          return prev;
+        });
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "close") return { zone: "slots", idx: 0 };
+          if (prev.zone === "slots") return { zone: "searchBar", idx: 0 };
+          if (prev.zone === "searchBar") {
+            if (isFilterOpen) return { zone: "filterCat", idx: 0 };
+            return totalSkills > 0 ? { zone: "list", idx: 0 } : { zone: "confirm", idx: 0 };
+          }
+          if (prev.zone === "filterCat") return { zone: "filterType", idx: 0 };
+          if (prev.zone === "filterType") return totalSkills > 0 ? { zone: "list", idx: 0 } : { zone: "confirm", idx: 0 };
+          if (prev.zone === "list") {
+            if (prev.idx + cols < totalSkills) return { zone: "list", idx: prev.idx + cols };
+            return { zone: "confirm", idx: 0 };
+          }
+          return prev;
+        });
+      } else if ((e.key === "Backspace" || e.key === "Delete") && focusState.zone === "slots") {
+        if (selectedSkills[focusState.idx]) {
+          e.preventDefault();
+          handleRemoveSlot(focusState.idx);
+        }
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusState.zone === "close") {
+          onClose?.();
+        } else if (focusState.zone === "slots") {
+          if (selectedSkills[focusState.idx]) {
+            handleRemoveSlot(focusState.idx);
+          }
+        } else if (focusState.zone === "searchBar") {
+          if (focusState.idx === 0) searchInputRef.current?.focus();
+          else if (focusState.idx === 1) setOnlyCore((prev) => !prev);
+          else if (focusState.idx === 2) setIsFilterOpen((prev) => !prev);
+          else if (focusState.idx === 3) handleResetAll();
+        } else if (focusState.zone === "filterCat") {
+          const cat = CATEGORIES[focusState.idx];
+          if (cat) setSelectedCategory(cat);
+        } else if (focusState.zone === "filterType") {
+          const tp = typeOptions[focusState.idx];
+          if (tp) setSelectedType(tp);
+        } else if (focusState.zone === "list") {
+          const item = filteredSkills[focusState.idx];
+          if (item) handleToggleSkill(item);
+        } else if (focusState.zone === "confirm") {
+          handleSave();
+        }
+      }
+    },
+    true,
+  );
+
   return (
     <ModalOverlay onClick={onClose}>
       <ModalBox onClick={(e) => e.stopPropagation()}>
-        <CloseButton onClick={onClose} aria-label="닫기">
+        <CloseButton style={{ outline: showFocus && focusState.zone === "close" ? "2px solid #f59e0b" : "none" }} onClick={onClose} aria-label="닫기">
           ✕
         </CloseButton>
 
@@ -154,6 +278,7 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
                   <SlotCard
                     key={idx}
                     $hasSkill={Boolean(skillName)}
+                    style={{ outline: showFocus && focusState.zone === "slots" && focusState.idx === idx ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }}
                     onClick={() => {
                       if (skillName) handleRemoveSlot(idx);
                     }}
@@ -190,20 +315,37 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
 
           <SearchFilterRow>
             <SearchInputWrapper>
-              <SearchInput type="text" placeholder="기술 검색" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+              <SearchInput
+                ref={searchInputRef}
+                type="text"
+                placeholder="기술 검색"
+                value={searchTerm}
+                style={{ outline: showFocus && focusState.zone === "searchBar" && focusState.idx === 0 ? "2px solid #f59e0b" : "none" }}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setFocusState((prev) => (prev.zone === "list" ? { zone: "list", idx: 0 } : prev));
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    e.target.blur();
+                    if (filteredSkills.length > 0) setFocusState({ zone: "list", idx: 0 });
+                  }
+                }}
+              />
               {searchTerm && (
                 <ClearSearchBtn type="button" onClick={() => setSearchTerm("")} title="검색어 지우기" aria-label="검색어 지우기">
                   ✕
                 </ClearSearchBtn>
               )}
             </SearchInputWrapper>
-            <CoreToggleBtn type="button" $isActive={onlyCore} onClick={() => setOnlyCore((prev) => !prev)} title="채용률 10% 이상 주력 기술만 필터링합니다" aria-label={onlyCore ? "★ 주력 기술 ON" : "☆ 주력 기술"}>
+            <CoreToggleBtn type="button" style={{ outline: showFocus && focusState.zone === "searchBar" && focusState.idx === 1 ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }} $isActive={onlyCore} onClick={() => setOnlyCore((prev) => !prev)} title="채용률 10% 이상 주력 기술만 필터링합니다" aria-label={onlyCore ? "★ 주력 기술 ON" : "☆ 주력 기술"}>
               {onlyCore ? "★" : "☆"}
             </CoreToggleBtn>
-            <FilterToggleBtn type="button" $hasFilter={hasCategoryOrTypeFilter} onClick={() => setIsFilterOpen((prev) => !prev)}>
+            <FilterToggleBtn type="button" style={{ outline: showFocus && focusState.zone === "searchBar" && focusState.idx === 2 ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }} $hasFilter={hasCategoryOrTypeFilter} onClick={() => setIsFilterOpen((prev) => !prev)}>
               필터 {isFilterOpen ? "▲" : "▼"}
             </FilterToggleBtn>
-            <ResetFilterBtn type="button" onClick={handleResetAll} title="검색 및 필터 초기화" aria-label="검색 및 필터 초기화">
+            <ResetFilterBtn type="button" style={{ outline: showFocus && focusState.zone === "searchBar" && focusState.idx === 3 ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }} onClick={handleResetAll} title="검색 및 필터 초기화" aria-label="검색 및 필터 초기화">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                 <path d="M3 3v5h5" />
@@ -218,8 +360,8 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
                   <FilterSectionTitle>분류</FilterSectionTitle>
                 </FilterLabelRow>
                 <ButtonGroup>
-                  {CATEGORIES.map((cat) => (
-                    <CategoryChip key={cat} type="button" $isSelected={selectedCategory === cat} $category={cat} onClick={() => setSelectedCategory(cat)}>
+                  {CATEGORIES.map((cat, cIdx) => (
+                    <CategoryChip key={cat} type="button" style={{ outline: showFocus && focusState.zone === "filterCat" && focusState.idx === cIdx ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }} $isSelected={selectedCategory === cat} $category={cat} onClick={() => setSelectedCategory(cat)}>
                       {cat === "전체" ? "전체" : `${cat}기`}
                     </CategoryChip>
                   ))}
@@ -236,11 +378,11 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
                   )}
                 </FilterLabelRow>
                 <TypeChipGrid>
-                  <TypeChip type="button" $type="전체" $isSelected={selectedType === "전체"} $activeType={selectedType} onClick={() => setSelectedType("전체")}>
+                  <TypeChip type="button" style={{ outline: showFocus && focusState.zone === "filterType" && focusState.idx === 0 ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }} $type="전체" $isSelected={selectedType === "전체"} $activeType={selectedType} onClick={() => setSelectedType("전체")}>
                     전체
                   </TypeChip>
-                  {ALL_TYPES.map((type) => (
-                    <TypeChip key={type} type="button" $type={type} $isSelected={selectedType === type} $activeType={selectedType} onClick={() => setSelectedType(type)}>
+                  {ALL_TYPES.map((type, tIdx) => (
+                    <TypeChip key={type} type="button" style={{ outline: showFocus && focusState.zone === "filterType" && focusState.idx === tIdx + 1 ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }} $type={type} $isSelected={selectedType === type} $activeType={selectedType} onClick={() => setSelectedType(type)}>
                       {type}
                     </TypeChip>
                   ))}
@@ -254,11 +396,12 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
           {filteredSkills.length === 0 ? (
             <EmptyState>조건에 맞는 기술이 없습니다.</EmptyState>
           ) : (
-            <Grid>
-              {filteredSkills.map((item) => {
+            <Grid ref={gridRef}>
+              {filteredSkills.map((item, sIdx) => {
                 const displayName = stripSkillPlus(item.name);
                 const isSelected = selectedSkills.some((name) => stripSkillPlus(name) === displayName);
                 const isClickable = item.isImplemented;
+                const isFocused = focusState.zone === "list" && focusState.idx === sIdx;
 
                 const descText = item.originText || item.text;
                 const isOnlyPriority = isOnlyPrioritySkillText(descText);
@@ -273,7 +416,15 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
                 }
 
                 return (
-                  <SkillCard key={item.name} $isImplemented={item.isImplemented} $isSelected={isSelected} onClick={() => handleToggleSkill(item)} title={tooltip}>
+                  <SkillCard
+                    key={item.name}
+                    ref={isFocused ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined}
+                    style={{ outline: showFocus && isFocused ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }}
+                    $isImplemented={item.isImplemented}
+                    $isSelected={isSelected}
+                    onClick={() => handleToggleSkill(item)}
+                    title={tooltip}
+                  >
                     <TypeIconWrapper>
                       <img src={`/pokemon/img/type/${item.type}.svg`} alt={item.type} style={{ width: "26px", height: "26px", borderRadius: "4px" }} />
                     </TypeIconWrapper>
@@ -324,7 +475,7 @@ const SkillSearchModal = ({ pokemon, equippedSkills = {}, onSave, onSelect, onCl
         </ListArea>
 
         <ModalFooter>
-          <ConfirmButton type="button" disabled={selectedCount < 4} onClick={handleSave}>
+          <ConfirmButton type="button" style={{ outline: showFocus && focusState.zone === "confirm" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={selectedCount < 4} onClick={handleSave}>
             기술 선택 완료
           </ConfirmButton>
         </ModalFooter>

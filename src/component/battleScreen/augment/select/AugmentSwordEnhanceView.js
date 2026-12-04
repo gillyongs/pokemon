@@ -2,12 +2,15 @@ import React, { useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { getSwordEnhanceTier, getSwordEnhanceProb } from "../../../../entity/Augment/swordEnhance";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, ButtonGroup, ActionButton } from "./selectStyles";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
 const AugmentSwordEnhanceView = ({ swordEnhanceAug, activePokemon, onSelect, onCancel }) => {
+  const showFocus = useKeyboardFocus();
   const [swordLevel, setSwordLevel] = useState(0);
   const [swordFailed, setSwordFailed] = useState(false);
   const [swordAnimKey, setSwordAnimKey] = useState(0);
   const [swordLastResult, setSwordLastResult] = useState(null);
+  const [focusBtn, setFocusBtn] = useState("enhance"); // "stop" | "enhance"
 
   const currentSwordTier = getSwordEnhanceTier(swordLevel);
   const currentSwordProb = getSwordEnhanceProb(swordLevel);
@@ -41,6 +44,27 @@ const AugmentSwordEnhanceView = ({ swordEnhanceAug, activePokemon, onSelect, onC
       swordName: finalTier.name,
     });
   };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleStopEnhance();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusBtn("stop");
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (!swordFailed) setFocusBtn("enhance");
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusBtn === "stop" || swordFailed) handleStopEnhance();
+        else handleTryEnhance();
+      }
+    },
+    true,
+  );
 
   const renderSwordSvg = (level, failed) => {
     const tier = getSwordEnhanceTier(level);
@@ -189,10 +213,10 @@ const AugmentSwordEnhanceView = ({ swordEnhanceAug, activePokemon, onSelect, onC
       </SwordEnhanceContainer>
 
       <ButtonGroup>
-        <ActionButton type="button" $variant="back" onClick={handleStopEnhance}>
+        <ActionButton type="button" $variant="back" $isFocused={showFocus && (focusBtn === "stop" || swordFailed)} onClick={handleStopEnhance}>
           그만하기 (+{currentSwordBonusAtk} 적용)
         </ActionButton>
-        <ActionButton type="button" $variant="confirm" disabled={swordFailed} onClick={handleTryEnhance}>
+        <ActionButton type="button" $variant="confirm" $isFocused={showFocus && focusBtn === "enhance" && !swordFailed} disabled={swordFailed} onClick={handleTryEnhance}>
           강화하기 ({currentSwordProb}%)
         </ActionButton>
       </ButtonGroup>

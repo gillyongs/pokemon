@@ -3,12 +3,14 @@ import styled from "styled-components";
 import { getChangeSkillCandidates } from "../../../../entity/Augment/AugmentData";
 import { ALL_POKEMON_TYPES as ALL_TYPES, TYPE_COLORS } from "../../../../entity/TypeData";
 import { ButtonGroup as FooterButtonGroup, ActionButton } from "./selectStyles";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
 const CATEGORIES = ["전체", "물리", "특수", "변화"];
 const STYPE_LABEL = { atk: "물리", catk: "특수", natk: "변화", buf: "변화" };
 const getNumericPower = (power) => (typeof power === "number" && Number.isFinite(power) ? power : 0);
 
 const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, onConfirm, onClose }) => {
+  const showFocus = useKeyboardFocus();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("전체");
   const [selectedType, setSelectedType] = useState("전체");
@@ -16,6 +18,7 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
   const [sortByPower, setSortByPower] = useState(false);
   const [onlyPriority, setOnlyPriority] = useState(false);
   const [selectedSkillName, setSelectedSkillName] = useState(initialSelectedSkillName);
+  const [focusState, setFocusState] = useState({ zone: "list", idx: 0 }); // zone: "list" | "back" | "confirm"
 
   const candidates = useMemo(() => getChangeSkillCandidates(), []);
   const equippedNames = useMemo(() => {
@@ -56,6 +59,64 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
     setSortByPower(false);
     setOnlyPriority(false);
   };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 5,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose?.();
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "confirm") return { zone: "back", idx: 0 };
+          if (prev.zone === "list" && prev.idx > 0) return { zone: "list", idx: prev.idx - 1 };
+          return prev;
+        });
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "back") return { zone: "confirm", idx: 0 };
+          if (prev.zone === "list" && prev.idx + 1 < filteredSkills.length) return { zone: "list", idx: prev.idx + 1 };
+          return prev;
+        });
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "back" || prev.zone === "confirm") {
+            return { zone: "list", idx: Math.max(0, filteredSkills.length - 1) };
+          }
+          if (prev.zone === "list" && prev.idx > 0) return { zone: "list", idx: Math.max(0, prev.idx - 2) };
+          return prev;
+        });
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "list") {
+            if (prev.idx + 2 < filteredSkills.length) return { zone: "list", idx: prev.idx + 2 };
+            return { zone: selectedSkillName ? "confirm" : "back", idx: 0 };
+          }
+          return prev;
+        });
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusState.zone === "back") {
+          onClose?.();
+        } else if (focusState.zone === "confirm") {
+          if (selectedSkillName) onConfirm(selectedSkillName);
+        } else if (focusState.zone === "list") {
+          const sk = filteredSkills[focusState.idx];
+          if (sk) {
+            setSelectedSkillName(sk.name);
+            setFocusState({ zone: "confirm", idx: 0 });
+          }
+        }
+      }
+    },
+    true,
+  );
 
   return (
     <ModalOverlay onClick={onClose}>
@@ -129,13 +190,14 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
             <EmptyState>조건에 맞는 기술이 없습니다.</EmptyState>
           ) : (
             <Grid>
-              {filteredSkills.map((skill) => {
+              {filteredSkills.map((skill, idx) => {
                 const category = STYPE_LABEL[skill.stype] || "변화";
                 const isSelected = selectedSkillName === skill.name;
+                const isFocused = showFocus && focusState.zone === "list" && focusState.idx === idx;
                 const descText = skill.text || skill.originText || "";
 
                 return (
-                  <SkillCard key={skill.name} $isSelected={isSelected} onClick={() => setSelectedSkillName(skill.name)} title={descText || skill.name}>
+                  <SkillCard key={skill.name} $isSelected={isSelected} $isFocused={isFocused} onClick={() => setSelectedSkillName(skill.name)} title={descText || skill.name}>
                     <TypeIconWrapper>
                       <img src={`/pokemon/img/type/${skill.type}.svg`} alt={skill.type} style={{ width: "26px", height: "26px", borderRadius: "4px" }} />
                     </TypeIconWrapper>
@@ -161,10 +223,10 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
 
         <FooterBar>
           <FooterButtonGroup style={{ paddingTop: 0 }}>
-            <ActionButton type="button" $variant="back" onClick={onClose}>
+            <ActionButton type="button" $variant="back" $isFocused={showFocus && focusState.zone === "back"} onClick={onClose}>
               되돌아가기
             </ActionButton>
-            <ActionButton type="button" $variant="confirm" disabled={!selectedSkillName} onClick={() => selectedSkillName && onConfirm(selectedSkillName)}>
+            <ActionButton type="button" $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedSkillName} onClick={() => selectedSkillName && onConfirm(selectedSkillName)}>
               선택
             </ActionButton>
           </FooterButtonGroup>
@@ -416,6 +478,8 @@ const SkillCard = styled.div`
   transition:
     border-color 0.15s ease,
     background 0.15s ease;
+  outline: ${(p) => (p.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   &:hover {
     border-color: ${(p) => (p.$disabled ? "rgba(148, 163, 184, 0.2)" : "#93c5fd")};
   }

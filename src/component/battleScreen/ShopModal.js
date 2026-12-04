@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
 import styled from "styled-components";
 import { GEM_BAG_ITEM_IDS, getBagItemDef, getSellPrice, rollShopItems, rollShopSlotItem } from "../../entity/BagItem";
+import { KEYBOARD_PRIORITY, useKeyboardLayer } from "../../util/useKeyboardLayer";
 
 const POTION_SHOP_ITEM_IDS = [
   "potion",
@@ -112,6 +113,105 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete }) => {
       });
     }
   };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.SHOP_MODAL,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (selectedId) {
+          setSelectedId(null);
+        } else {
+          handleFinish();
+        }
+        return;
+      }
+
+      if (e.key === "Tab" || e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        setActiveTab((prev) => (prev === "buy" ? "sell" : "buy"));
+        setSelectedId(null);
+        return;
+      }
+
+      if (activeTab === "buy") {
+        const affordableList = shopItems
+          .map((def, slotIndex) => ({ def, slotIndex }))
+          .filter(({ def }) => localMoney >= getBuyPrice(def));
+
+        if (e.key >= "1" && e.key <= "9") {
+          const idx = Number(e.key) - 1;
+          const targetDef = shopItems[idx];
+          if (!targetDef || localMoney < getBuyPrice(targetDef)) return;
+          e.preventDefault();
+          if (selectedId === targetDef.id) {
+            handleBuy(targetDef, idx);
+            setSelectedId(null);
+          } else {
+            setSelectedId(targetDef.id);
+          }
+          return;
+        }
+
+        if ((e.key === "ArrowDown" || e.key === "ArrowUp") && affordableList.length > 0) {
+          e.preventDefault();
+          const curIdx = affordableList.findIndex(({ def }) => def.id === selectedId);
+          const nextIdx =
+            curIdx === -1
+              ? 0
+              : e.key === "ArrowDown"
+                ? (curIdx + 1) % affordableList.length
+                : (curIdx - 1 + affordableList.length) % affordableList.length;
+          setSelectedId(affordableList[nextIdx].def.id);
+          return;
+        }
+
+        if ((e.key === "Enter" || e.key === " ") && selectedId) {
+          const found = affordableList.find(({ def }) => def.id === selectedId);
+          if (!found) return;
+          e.preventDefault();
+          handleBuy(found.def, found.slotIndex);
+          setSelectedId(null);
+        }
+        return;
+      }
+
+      if (e.key >= "1" && e.key <= "9") {
+        const entry = sellEntries[Number(e.key) - 1];
+        if (!entry) return;
+        e.preventDefault();
+        if (selectedId === entry.id) {
+          handleSell(entry);
+          setSelectedId(null);
+        } else {
+          setSelectedId(entry.id);
+        }
+        return;
+      }
+
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && sellEntries.length > 0) {
+        e.preventDefault();
+        const curIdx = sellEntries.findIndex((entry) => entry.id === selectedId);
+        const nextIdx =
+          curIdx === -1
+            ? 0
+            : e.key === "ArrowDown"
+              ? (curIdx + 1) % sellEntries.length
+              : (curIdx - 1 + sellEntries.length) % sellEntries.length;
+        setSelectedId(sellEntries[nextIdx].id);
+        return;
+      }
+
+      if ((e.key === "Enter" || e.key === " ") && selectedId) {
+        const entry = sellEntries.find((item) => item.id === selectedId);
+        if (!entry) return;
+        e.preventDefault();
+        handleSell(entry);
+        setSelectedId(null);
+      }
+    },
+    true,
+  );
 
   return (
     <ModalBackground onClick={(e) => e.stopPropagation()}>

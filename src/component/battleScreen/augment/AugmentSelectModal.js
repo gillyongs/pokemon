@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
 import { AUGMENT_LIST, getAugmentSelDesc, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isSynergyComponentAugment, isNormalAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isItemAugment, isShopAugment, isOnceUpgradeAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, REPLACEMENT_AUGMENT_IDS } from "../../../entity/Augment/AugmentData";
@@ -31,6 +31,7 @@ import AugmentAllySelectView from "./select/AugmentAllySelectView";
 import AugmentTypeSelectView from "./select/AugmentTypeSelectView";
 import AugmentQuizView from "./select/AugmentQuizView";
 import AugmentScoutView from "./select/AugmentScoutView";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
 import { AUGMENT_POKEMON_PREVIEW_MAP, getAugmentGrantInfo } from "./augmentPreviewConstants";
 export { AUGMENT_POKEMON_PREVIEW_MAP, getAugmentGrantInfo };
@@ -88,7 +89,12 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
   const [selectedType, setSelectedType] = useState(null);
   const [allSkillSelectAug, setAllSkillSelectAug] = useState(null);
   const [selectedChangeSkillName, setSelectedChangeSkillName] = useState(null);
+  const resolvedTeam = team && team.length > 0 ? team : [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
+  const showFocus = useKeyboardFocus();
   const [selectedAugment, setSelectedAugment] = useState(null);
+  const [augmentActionFocus, setAugmentActionFocus] = useState("confirm"); // "confirm" | "info"
+  const [keyboardFocusZone, setKeyboardFocusZone] = useState(() => (!isTitanSelection && resolvedTeam.length > 0 ? "pokemon" : null));
+  const searchInputRef = useRef(null);
   const [swordEnhanceAug, setSwordEnhanceAug] = useState(null);
   const [arcaneShadeSwordAug, setArcaneShadeSwordAug] = useState(null);
   const [starforceAug, setStarforceAug] = useState(null);
@@ -103,8 +109,6 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
   const [quizAug, setQuizAug] = useState(null);
   const [scoutAug, setScoutAug] = useState(null);
 
-  const resolvedTeam = team && team.length > 0 ? team : [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
-
   const getPokeKey = (p, idx) => p?.originalIndex ?? p?.sampleName ?? p?.id ?? idx;
 
   const getPreviewSample = (augId) => {
@@ -114,7 +118,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
   };
 
   const handleOpenPreview = (e, augId) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     if (isPeekMode) {
       setIsPeekMode(false);
     }
@@ -262,8 +266,9 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
     }
   };
 
-  const handleSelectPokemon = (poke) => {
+  const handleSelectPokemon = (poke, nextZone = null) => {
     if (isPeekMode) setIsPeekMode(false);
+    setKeyboardFocusZone(nextZone);
     if (poke === activePokemon || poke?.id === activePokemon?.id) return;
     setActivePokemon(poke);
     setPreviewInfo(null);
@@ -300,6 +305,8 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       setIsPeekMode(false);
       return;
     }
+    setKeyboardFocusZone("augment");
+    setAugmentActionFocus("confirm");
     setSelectedAugment((prev) => (prev?.id === aug.id ? null : aug));
   };
 
@@ -461,6 +468,240 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
     if (count === 1) return 1;
     return 0;
   };
+
+  const hasAugmentPreview = (aug) => {
+    if (!aug) return false;
+    const previewSample = getPreviewSample(aug.id);
+    const synergyData = getAugmentSynergyInfo(aug.id);
+    const grantData = getAugmentGrantInfo(aug.id);
+    const isNoUnfairMiss = aug.id === "noUnfairMiss";
+    return Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
+  };
+
+  const hasActiveSubOverlay = Boolean(isStatusOpen || shopAug || detailPokemon || previewInfo || synergyPreviewInfo || grantPreviewInfo || noUnfairMissPreviewOpen || allSkillSelectAug || scoutAug || quizAug || revolutionAug || rouletteAug || allySelectAug || switchSelectAug || soulDiceAug || swordEnhanceAug || cubeAug || cleanSlateAug || starforceAug || arcaneShadeSwordAug || powerOfKingAug || ninjaAppearedAug || threeThousandYearsAug || typeSelectAug || skillSelectAug);
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (isPeekMode) {
+          setIsPeekMode(false);
+        } else if (selectedAugment || keyboardFocusZone) {
+          setSelectedAugment(null);
+          setKeyboardFocusZone(null);
+        } else if (isTestMode && onClose) {
+          onClose();
+        }
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      if (key === "v") {
+        e.preventDefault();
+        setIsPeekMode((prev) => !prev);
+        return;
+      }
+      if (key === "a" && !isTitanSelection) {
+        e.preventDefault();
+        setIsStatusOpen(true);
+        return;
+      }
+      if ((key === "q" || key === "e") && resolvedTeam.length > 1 && !isTitanSelection) {
+        e.preventDefault();
+        const curIdx = resolvedTeam.findIndex((p) => p === activePokemon || p?.id === activePokemon?.id);
+        const delta = key === "q" ? -1 : 1;
+        const nextIdx = (Math.max(0, curIdx) + delta + resolvedTeam.length) % resolvedTeam.length;
+        handleSelectPokemon(resolvedTeam[nextIdx], "pokemon");
+        return;
+      }
+
+      const displayedChoices = showAllList ? allEligible : currentChoices;
+
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (isPeekMode) setIsPeekMode(false);
+        if (keyboardFocusZone === "status" || keyboardFocusZone === "allList") {
+          return;
+        }
+        if (keyboardFocusZone === "searchInput" || keyboardFocusZone === "filterCycle") {
+          if (displayedChoices && displayedChoices.length > 0) {
+            setKeyboardFocusZone("augment");
+            setSelectedAugment(displayedChoices[displayedChoices.length - 1]);
+            setAugmentActionFocus("confirm");
+          } else if (!isTitanSelection && resolvedTeam.length > 0) {
+            setSelectedAugment(null);
+            setAugmentActionFocus("confirm");
+            handleSelectPokemon(resolvedTeam[0], "pokemon");
+          } else if (!isTitanSelection) {
+            setKeyboardFocusZone("status");
+          }
+          return;
+        }
+        if (keyboardFocusZone === "pokemon") {
+          if (!isTitanSelection) {
+            setKeyboardFocusZone("status");
+          }
+          return;
+        }
+        const curIdx = displayedChoices ? displayedChoices.findIndex((aug) => aug.id === selectedAugment?.id) : -1;
+        if (keyboardFocusZone === "augment" && selectedAugment && curIdx > 0) {
+          setSelectedAugment(displayedChoices[curIdx - 1]);
+          setAugmentActionFocus("confirm");
+        } else if (!isTitanSelection && resolvedTeam.length > 0) {
+          setSelectedAugment(null);
+          setAugmentActionFocus("confirm");
+          handleSelectPokemon(resolvedTeam[0], "pokemon");
+        } else if (!isTitanSelection) {
+          setSelectedAugment(null);
+          setKeyboardFocusZone("status");
+        }
+        return;
+      }
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (isPeekMode) setIsPeekMode(false);
+        if (keyboardFocusZone === "searchInput" || keyboardFocusZone === "filterCycle") {
+          return;
+        }
+        if ((keyboardFocusZone === "status" || keyboardFocusZone === "allList") && !isTitanSelection && resolvedTeam.length > 0) {
+          setKeyboardFocusZone("pokemon");
+          return;
+        }
+        if (!displayedChoices || displayedChoices.length === 0) {
+          if (showAllList) {
+            setSelectedAugment(null);
+            setKeyboardFocusZone("searchInput");
+          }
+          return;
+        }
+        if (keyboardFocusZone !== "augment" || !selectedAugment) {
+          setKeyboardFocusZone("augment");
+          setSelectedAugment(displayedChoices[0]);
+          setAugmentActionFocus("confirm");
+        } else {
+          const curIdx = displayedChoices.findIndex((aug) => aug.id === selectedAugment?.id);
+          if (curIdx !== -1 && curIdx + 1 < displayedChoices.length) {
+            setSelectedAugment(displayedChoices[curIdx + 1]);
+            setAugmentActionFocus("confirm");
+          } else if (curIdx === -1) {
+            setSelectedAugment(displayedChoices[0]);
+            setAugmentActionFocus("confirm");
+          } else if (showAllList) {
+            setSelectedAugment(null);
+            setKeyboardFocusZone("searchInput");
+          }
+        }
+        return;
+      }
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        if (keyboardFocusZone === "status" && isTestMode && !isTitanSelection && e.key === "ArrowLeft") {
+          e.preventDefault();
+          setKeyboardFocusZone("allList");
+        } else if (keyboardFocusZone === "allList" && !isTitanSelection && e.key === "ArrowRight") {
+          e.preventDefault();
+          setKeyboardFocusZone("status");
+        } else if (keyboardFocusZone === "searchInput" && showAllList && e.key === "ArrowRight") {
+          e.preventDefault();
+          setKeyboardFocusZone("filterCycle");
+        } else if (keyboardFocusZone === "filterCycle" && showAllList && e.key === "ArrowLeft") {
+          e.preventDefault();
+          setKeyboardFocusZone("searchInput");
+        } else if (keyboardFocusZone === "pokemon" && resolvedTeam.length > 1 && !isTitanSelection) {
+          e.preventDefault();
+          const curIdx = resolvedTeam.findIndex((p) => p === activePokemon || p?.id === activePokemon?.id);
+          const delta = e.key === "ArrowLeft" ? -1 : 1;
+          const nextIdx = (Math.max(0, curIdx) + delta + resolvedTeam.length) % resolvedTeam.length;
+          handleSelectPokemon(resolvedTeam[nextIdx], "pokemon");
+        } else if (keyboardFocusZone === "augment" && selectedAugment) {
+          e.preventDefault();
+          if (e.key === "ArrowLeft") {
+            setAugmentActionFocus("confirm");
+          } else if (hasAugmentPreview(selectedAugment)) {
+            setAugmentActionFocus("info");
+          }
+        }
+        return;
+      }
+
+      if (keyboardFocusZone === "allList" && (e.key === "Enter" || e.key === " ") && isTestMode && !isTitanSelection) {
+        e.preventDefault();
+        if (isPeekMode) setIsPeekMode(false);
+        setShowAllList((prev) => !prev);
+        setSelectedAugment(null);
+        return;
+      }
+
+      if (keyboardFocusZone === "searchInput" && (e.key === "Enter" || e.key === " ") && showAllList) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+
+      if (keyboardFocusZone === "filterCycle" && (e.key === "Enter" || e.key === " ") && showAllList) {
+        e.preventDefault();
+        const currentIdx = TEST_FILTER_CYCLE.findIndex((item) => item.key === categoryFilter);
+        const nextItem = TEST_FILTER_CYCLE[(currentIdx === -1 ? 1 : currentIdx + 1) % TEST_FILTER_CYCLE.length];
+        setCategoryFilter(nextItem.key);
+        return;
+      }
+
+      if (keyboardFocusZone === "status" && (e.key === "Enter" || e.key === " ") && !isTitanSelection) {
+        e.preventDefault();
+        if (isPeekMode) setIsPeekMode(false);
+        setIsStatusOpen(true);
+        return;
+      }
+
+      if (keyboardFocusZone === "pokemon" && (e.key === "Enter" || e.key === " " || key === "i") && !isTitanSelection && activePokemon) {
+        e.preventDefault();
+        if (isPeekMode) setIsPeekMode(false);
+        setDetailPokemon(activePokemon);
+        return;
+      }
+
+      if (!displayedChoices || displayedChoices.length === 0) return;
+
+      if (!showAllList && (e.key === "1" || e.key === "2" || e.key === "3")) {
+        const target = displayedChoices[Number(e.key) - 1];
+        if (!target) return;
+        e.preventDefault();
+        if (isPeekMode) {
+          setIsPeekMode(false);
+          return;
+        }
+        setKeyboardFocusZone("augment");
+        if (selectedAugment?.id === target.id) {
+          handleConfirm(null, target);
+        } else {
+          setAugmentActionFocus("confirm");
+          setSelectedAugment(target);
+        }
+        return;
+      }
+
+      if ((e.key === "Enter" || e.key === " ") && selectedAugment) {
+        e.preventDefault();
+        if (augmentActionFocus === "info" && hasAugmentPreview(selectedAugment)) {
+          handleOpenPreview(null, selectedAugment.id);
+        } else {
+          handleConfirm(null, selectedAugment);
+        }
+        return;
+      }
+
+      if (key === "i" && selectedAugment) {
+        const hasPreview = Boolean(getPreviewSample(selectedAugment.id) || getAugmentSynergyInfo(selectedAugment.id) || getAugmentGrantInfo(selectedAugment.id) || selectedAugment.id === "noUnfairMiss");
+        if (hasPreview) {
+          e.preventDefault();
+          handleOpenPreview(e, selectedAugment.id);
+        }
+      }
+    },
+    !hasActiveSubOverlay
+  );
 
   return (
     <>
@@ -629,11 +870,11 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 onSelect={(aug, opts) => {
                   emitSelect(aug, opts);
                   setAllySelectAug(null);
-    setShopAug(null);
+                  setShopAug(null);
                 }}
                 onCancel={() => {
                   setAllySelectAug(null);
-    setShopAug(null);
+                  setShopAug(null);
                 }}
               />
             ) : skillSelectAug ? (
@@ -650,7 +891,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                   setSkillSelectAug(null);
                   setSwitchSelectAug(null);
                   setAllySelectAug(null);
-    setShopAug(null);
+                  setShopAug(null);
                   setSelectedType(null);
                   setAllSkillSelectAug(null);
                   setSelectedChangeSkillName(null);
@@ -661,18 +902,18 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                     setSkillSelectAug(null);
                     setSwitchSelectAug(null);
                     setAllySelectAug(null);
-    setShopAug(null);
+                    setShopAug(null);
                   } else if (skillSelectAug?.id === "changeSkill") {
                     setAllSkillSelectAug(skillSelectAug);
                     setSkillSelectAug(null);
                     setSwitchSelectAug(null);
                     setAllySelectAug(null);
-    setShopAug(null);
+                    setShopAug(null);
                   } else {
                     setSkillSelectAug(null);
                     setSwitchSelectAug(null);
                     setAllySelectAug(null);
-    setShopAug(null);
+                    setShopAug(null);
                   }
                 }}
               />
@@ -707,6 +948,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                         <AllListButton
                           type="button"
                           $active={showAllList}
+                          style={{ outline: showFocus && keyboardFocusZone === "allList" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
                           onClick={(e) => {
                             e.stopPropagation();
                             setShowAllList((prev) => !prev);
@@ -722,6 +964,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                       {!isTitanSelection && (
                         <StatusButton
                           type="button"
+                          $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "status")}
                           onClick={(e) => {
                             e.stopPropagation();
                             setIsStatusOpen(true);
@@ -755,6 +998,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                         <EntryCard
                           key={getPokeKey(poke, idx)}
                           $isSelected={isSelected}
+                          $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "pokemon" && isSelected)}
                           $disabled={false}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -835,11 +1079,11 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                                     setSelectedAugment(null);
                                   }}
                                 >
-                                  <CardActionButton type="button" $variant="confirm" onClick={(e) => handleConfirm(e, aug)}>
+                                  <CardActionButton type="button" $variant="confirm" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "confirm")} onClick={(e) => handleConfirm(e, aug)}>
                                     선택
                                   </CardActionButton>
                                   {hasPreview && (
-                                    <CardActionButton type="button" $variant="info" onClick={(e) => handleOpenPreview(e, aug.id)} title={isNoUnfairMiss ? "명중률 80~99% 기술 목록 보기" : previewSample ? (aug.id === "eternamax" || aug.id === "blackNight" ? "무한다이맥스 / 무한다이노 상세정보 보기" : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`) : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"}>
+                                    <CardActionButton type="button" $variant="info" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "info")} onClick={(e) => handleOpenPreview(e, aug.id)} title={isNoUnfairMiss ? "명중률 80~99% 기술 목록 보기" : previewSample ? (aug.id === "eternamax" || aug.id === "blackNight" ? "무한다이맥스 / 무한다이노 상세정보 보기" : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`) : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"}>
                                       상세정보
                                     </CardActionButton>
                                   )}
@@ -922,11 +1166,11 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                                 setSelectedAugment(null);
                               }}
                             >
-                              <CardActionButton type="button" $variant="confirm" onClick={(e) => handleConfirm(e, aug)}>
+                              <CardActionButton type="button" $variant="confirm" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "confirm")} onClick={(e) => handleConfirm(e, aug)}>
                                 선택
                               </CardActionButton>
                               {hasPreview && (
-                                <CardActionButton type="button" $variant="info" onClick={(e) => handleOpenPreview(e, aug.id)} title={isNoUnfairMiss ? "명중률 80~99% 기술 목록 보기" : previewSample ? (aug.id === "eternamax" || aug.id === "blackNight" ? "무한다이맥스 / 무한다이노 상세정보 보기" : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`) : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"}>
+                                <CardActionButton type="button" $variant="info" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "info")} onClick={(e) => handleOpenPreview(e, aug.id)} title={isNoUnfairMiss ? "명중률 80~99% 기술 목록 보기" : previewSample ? (aug.id === "eternamax" || aug.id === "blackNight" ? "무한다이맥스 / 무한다이노 상세정보 보기" : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`) : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"}>
                                   상세정보
                                 </CardActionButton>
                               )}
@@ -941,7 +1185,20 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 {showAllList && (
                   <SearchContainer onClick={(e) => e.stopPropagation()}>
                     <SearchInputWrap>
-                      <SearchInput type="text" placeholder="증강 이름으로 검색..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                      <SearchInput
+                        ref={searchInputRef}
+                        type="text"
+                        placeholder="증강 이름으로 검색..."
+                        value={searchTerm}
+                        style={{ outline: showFocus && keyboardFocusZone === "searchInput" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            e.target.blur();
+                          }
+                        }}
+                      />
                       {searchTerm && (
                         <SearchClearButton
                           type="button"
@@ -964,6 +1221,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                           type="button"
                           $active={Boolean(activeItem.key)}
                           $variant={activeItem.variant}
+                          style={{ outline: showFocus && keyboardFocusZone === "filterCycle" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
                           onClick={(e) => {
                             e.stopPropagation();
                             setCategoryFilter(nextItem.key);
@@ -1225,6 +1483,9 @@ const StatusButton = styled.button`
   transition: all 0.2s ease;
   user-select: none;
   white-space: nowrap;
+  outline: ${(props) => (props.$isKeyboardFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+  box-shadow: ${(props) => (props.$isKeyboardFocused ? "0 0 12px rgba(253, 224, 71, 0.55)" : "none")};
 
   &:hover {
     background: rgba(100, 255, 218, 0.2);
@@ -1288,7 +1549,9 @@ const EntryCard = styled.div`
   cursor: ${(props) => (props.$disabled ? "not-allowed" : "pointer")};
   opacity: ${(props) => (props.$disabled ? 0.45 : 1)};
   transition: all 0.2s ease;
-  box-shadow: ${(props) => (props.$isSelected ? "0 0 10px rgba(100, 255, 218, 0.35)" : "none")};
+  box-shadow: ${(props) => (props.$isKeyboardFocused ? "0 0 14px rgba(253, 224, 71, 0.55)" : props.$isSelected ? "0 0 10px rgba(100, 255, 218, 0.35)" : "none")};
+  outline: ${(props) => (props.$isKeyboardFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   user-select: none;
   min-width: 0;
 
@@ -1334,6 +1597,9 @@ const EntryDetailButton = styled.button`
   pointer-events: auto;
   user-select: none;
   white-space: nowrap;
+  outline: ${(props) => (props.$isKeyboardFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+  box-shadow: ${(props) => (props.$isKeyboardFocused ? "0 0 12px rgba(253, 224, 71, 0.55)" : "none")};
   box-shadow:
     0 2px 10px rgba(0, 0, 0, 0.6),
     0 0 8px rgba(100, 255, 218, 0.25);
@@ -1437,6 +1703,9 @@ const AllListButton = styled.button`
   transition: all 0.2s ease;
   user-select: none;
   white-space: nowrap;
+  outline: ${(props) => (props.$isKeyboardFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+  box-shadow: ${(props) => (props.$isKeyboardFocused ? "0 0 12px rgba(253, 224, 71, 0.55)" : "none")};
 
   &:hover {
     background: rgba(100, 255, 218, 0.25);
@@ -1576,12 +1845,17 @@ const CardActionButton = styled.button`
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
+  outline: ${(props) => (props.$isKeyboardFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+  box-shadow: ${(props) => (props.$isKeyboardFocused ? "0 0 12px rgba(253, 224, 71, 0.55)" : "none")};
   box-sizing: border-box;
   transition: all 0.2s ease;
   background: rgba(15, 23, 42, 0.95);
   color: #64ffda;
   border: 1.5px solid #64ffda;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  outline: ${(props) => (props.$isKeyboardFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+  box-shadow: ${(props) => (props.$isKeyboardFocused ? "0 0 14px rgba(253, 224, 71, 0.65), 0 4px 14px rgba(0, 0, 0, 0.6)" : "0 4px 14px rgba(0, 0, 0, 0.6)")};
 
   &:hover {
     background: #64ffda;

@@ -1,46 +1,113 @@
-import React from "react";
+import React, { useState } from "react";
 import styled from "styled-components";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../util/useKeyboardLayer";
 
-export const EntrySaveModal = ({ onExport, onClose }) => (
-  <ModalOverlay onClick={onClose}>
-    <ModalContent onClick={(e) => e.stopPropagation()}>
-      <ModalHeader>
-        <ModalTitle>샘플 저장</ModalTitle>
-        <CloseIcon onClick={onClose}>✕</CloseIcon>
-      </ModalHeader>
-      <EntryActionList>
-        <EntryActionButton onClick={() => onExport("player")}>내 엔트리만 저장</EntryActionButton>
-        <EntryActionButton onClick={() => onExport("npc")}>상대 엔트리만 저장</EntryActionButton>
-        <EntryActionButton onClick={() => onExport("all")}>전체 엔트리 저장</EntryActionButton>
-      </EntryActionList>
-    </ModalContent>
-  </ModalOverlay>
-);
+export const EntrySaveModal = ({ onExport, onClose }) => {
+  const showFocus = useKeyboardFocus();
+  const [focusIdx, setFocusIdx] = useState(0);
+  const actions = ["player", "npc", "all"];
 
-export const EntryLoadModal = ({ onImportSelect, onClose }) => (
-  <ModalOverlay onClick={onClose}>
-    <ModalContent onClick={(e) => e.stopPropagation()}>
-      <ModalHeader>
-        <ModalTitle>샘플 불러오기</ModalTitle>
-        <CloseIcon onClick={onClose}>✕</CloseIcon>
-      </ModalHeader>
-      <EntryActionList>
-        <EntryActionButton onClick={() => onImportSelect("player")}>내 엔트리 불러오기</EntryActionButton>
-        <EntryActionButton onClick={() => onImportSelect("npc")}>상대 엔트리 불러오기</EntryActionButton>
-        <EntryActionButton onClick={() => onImportSelect("all")}>전체 엔트리 불러오기</EntryActionButton>
-      </EntryActionList>
-    </ModalContent>
-  </ModalOverlay>
-);
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.OVERLAY_MODAL,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose?.();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusIdx((prev) => Math.max(0, prev - 1));
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusIdx((prev) => Math.min(2, prev + 1));
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onExport?.(actions[focusIdx]);
+      }
+    },
+    true,
+  );
 
-export const CustomAlertModal = ({ message, onClose }) => (
-  <ModalOverlay onClick={onClose}>
-    <ModalContent onClick={(e) => e.stopPropagation()} style={{ width: "280px", textAlign: "center" }}>
-      <div style={{ fontSize: "1rem", fontWeight: "bold", color: "#333", margin: "12px 0 20px 0" }}>{message}</div>
-      <ConfirmButton onClick={onClose}>확인</ConfirmButton>
-    </ModalContent>
-  </ModalOverlay>
-);
+  return (
+    <ModalOverlay onClick={onClose}>
+      <ModalContent onClick={(e) => e.stopPropagation()}>
+        <ModalHeader>
+          <ModalTitle>샘플 저장</ModalTitle>
+          <CloseIcon onClick={onClose}>✕</CloseIcon>
+        </ModalHeader>
+        <EntryActionList>
+          <EntryActionButton style={{ outline: showFocus && focusIdx === 0 ? "2px solid #f59e0b" : "none" }} onClick={() => onExport("player")}>내 엔트리만 저장</EntryActionButton>
+          <EntryActionButton style={{ outline: showFocus && focusIdx === 1 ? "2px solid #f59e0b" : "none" }} onClick={() => onExport("npc")}>상대 엔트리만 저장</EntryActionButton>
+          <EntryActionButton style={{ outline: showFocus && focusIdx === 2 ? "2px solid #f59e0b" : "none" }} onClick={() => onExport("all")}>전체 엔트리 저장</EntryActionButton>
+        </EntryActionList>
+      </ModalContent>
+    </ModalOverlay>
+  );
+};
+
+export const EntryLoadModal = ({ onImportSelect, onClose }) => {
+  const showFocus = useKeyboardFocus();
+  const [focusIdx, setFocusIdx] = useState(0);
+  const actions = ["player", "npc", "all"];
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.OVERLAY_MODAL,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose?.();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusIdx((prev) => Math.max(0, prev - 1));
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusIdx((prev) => Math.min(2, prev + 1));
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onImportSelect?.(actions[focusIdx]);
+      }
+    },
+    true,
+  );
+
+  return (
+    <ModalOverlay onClick={onClose}>
+      <ModalContent onClick={(e) => e.stopPropagation()}>
+        <ModalHeader>
+          <ModalTitle>샘플 불러오기</ModalTitle>
+          <CloseIcon onClick={onClose}>✕</CloseIcon>
+        </ModalHeader>
+        <EntryActionList>
+          <EntryActionButton style={{ outline: showFocus && focusIdx === 0 ? "2px solid #f59e0b" : "none" }} onClick={() => onImportSelect("player")}>내 엔트리 불러오기</EntryActionButton>
+          <EntryActionButton style={{ outline: showFocus && focusIdx === 1 ? "2px solid #f59e0b" : "none" }} onClick={() => onImportSelect("npc")}>상대 엔트리 불러오기</EntryActionButton>
+          <EntryActionButton style={{ outline: showFocus && focusIdx === 2 ? "2px solid #f59e0b" : "none" }} onClick={() => onImportSelect("all")}>전체 엔트리 불러오기</EntryActionButton>
+        </EntryActionList>
+      </ModalContent>
+    </ModalOverlay>
+  );
+};
+
+export const CustomAlertModal = ({ message, onClose }) => {
+  const showFocus = useKeyboardFocus();
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.SUB_PREVIEW_MODAL,
+    (e) => {
+      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onClose?.();
+      }
+    },
+    true,
+  );
+
+  return (
+    <ModalOverlay onClick={onClose}>
+      <ModalContent onClick={(e) => e.stopPropagation()} style={{ width: "280px", textAlign: "center" }}>
+        <div style={{ fontSize: "1rem", fontWeight: "bold", color: "#333", margin: "12px 0 20px 0" }}>{message}</div>
+        <ConfirmButton style={{ outline: showFocus ? "2px solid #fde047" : "none" }} onClick={onClose}>확인</ConfirmButton>
+      </ModalContent>
+    </ModalOverlay>
+  );
+};
 
 const ModalOverlay = styled.div`
   position: fixed;

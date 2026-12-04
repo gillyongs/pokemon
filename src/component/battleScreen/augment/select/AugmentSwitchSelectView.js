@@ -1,9 +1,12 @@
 import React, { useState } from "react";
 import styled from "styled-components";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, CloseButton, ButtonGroup, ActionButton } from "./selectStyles";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
 const AugmentSwitchSelectView = ({ switchSelectAug, activePokemon, battle, onSelect, onBack }) => {
+  const showFocus = useKeyboardFocus();
   const [selectedBenchKey, setSelectedBenchKey] = useState(null);
+  const [focusState, setFocusState] = useState({ zone: "list", idx: 0 }); // zone: "list" | "back" | "confirm"
 
   const benchEntries = ["playerBench1", "playerBench2"].map((key) => ({ key, poke: battle?.[key] })).filter((item) => Boolean(item.poke));
 
@@ -23,6 +26,56 @@ const AugmentSwitchSelectView = ({ switchSelectAug, activePokemon, battle, onSel
     if (onBack) onBack();
   };
 
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleBack();
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "back" || prev.zone === "confirm") {
+            return { zone: "list", idx: Math.max(0, benchEntries.length - 1) };
+          }
+          if (prev.idx > 0) return { zone: "list", idx: prev.idx - 1 };
+          return prev;
+        });
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "list") {
+            if (prev.idx + 1 < benchEntries.length) return { zone: "list", idx: prev.idx + 1 };
+            return { zone: selectedBenchKey ? "confirm" : "back", idx: 0 };
+          }
+          return prev;
+        });
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusState((prev) => (prev.zone === "confirm" ? { zone: "back", idx: 0 } : prev));
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setFocusState((prev) => (prev.zone === "back" ? { zone: "confirm", idx: 0 } : prev));
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusState.zone === "back") {
+          handleBack();
+        } else if (focusState.zone === "confirm") {
+          handleConfirm();
+        } else if (focusState.zone === "list") {
+          const entry = benchEntries[focusState.idx];
+          if (entry && !(entry.poke.faint || entry.poke.hp <= 0)) {
+            setSelectedBenchKey(entry.key);
+            setFocusState({ zone: "confirm", idx: 0 });
+          }
+        }
+      }
+    },
+    true,
+  );
+
   return (
     <>
       <HeaderArea>
@@ -35,9 +88,10 @@ const AugmentSwitchSelectView = ({ switchSelectAug, activePokemon, battle, onSel
       </HeaderArea>
 
       <BenchList>
-        {benchEntries.map(({ key, poke }) => {
+        {benchEntries.map(({ key, poke }, idx) => {
           const isFainted = Boolean(poke.faint || poke.hp <= 0);
           const isSelected = selectedBenchKey === key;
+          const isFocused = showFocus && focusState.zone === "list" && focusState.idx === idx;
           const maxHp = poke.maxHp || 1;
           const hpRatio = Math.max(0, Math.min(100, Math.round((poke.hp / maxHp) * 100)));
           const hpColor = hpRatio > 50 ? "#22c55e" : hpRatio > 20 ? "#eab308" : "#ef4444";
@@ -46,6 +100,7 @@ const AugmentSwitchSelectView = ({ switchSelectAug, activePokemon, battle, onSel
             <BenchCard
               key={key}
               $isSelected={isSelected}
+              $isFocused={isFocused}
               $disabled={isFainted}
               onClick={(e) => {
                 e.stopPropagation();
@@ -90,10 +145,10 @@ const AugmentSwitchSelectView = ({ switchSelectAug, activePokemon, battle, onSel
       </BenchList>
 
       <ButtonGroup>
-        <ActionButton $variant="back" onClick={handleBack}>
+        <ActionButton $variant="back" $isFocused={showFocus && focusState.zone === "back"} onClick={handleBack}>
           뒤로가기
         </ActionButton>
-        <ActionButton $variant="confirm" disabled={!selectedBenchKey} onClick={handleConfirm}>
+        <ActionButton $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedBenchKey} onClick={handleConfirm}>
           교체하기
         </ActionButton>
       </ButtonGroup>
@@ -123,6 +178,8 @@ const BenchCard = styled.div`
   background: ${(props) => (props.$isSelected ? "rgba(56, 189, 248, 0.16)" : "rgba(15, 23, 42, 0.72)")};
   border: 1.5px solid ${(props) => (props.$isSelected ? "#38bdf8" : "rgba(148, 163, 184, 0.25)")};
   box-shadow: ${(props) => (props.$isSelected ? "0 0 14px rgba(56, 189, 248, 0.28)" : "none")};
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   cursor: ${(props) => (props.$disabled ? "not-allowed" : "pointer")};
   opacity: ${(props) => (props.$disabled ? 0.5 : 1)};
   transition: all 0.18s ease;

@@ -9,10 +9,13 @@ import { getZMoveConfig, isEligibleBaseSkillForZMove, buildZMoveFromSkill } from
 import { getOnceUpgradeSkillName } from "../../../../entity/Augment/AugmentData";
 import skillList from "../../../../entity/Skill/skillList";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, CloseButton, ButtonGroup, ActionButton } from "./selectStyles";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
 const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selectedType, selectedChangeSkillName, isPeekMode, setIsPeekMode, onSelect, onBack }) => {
+  const showFocus = useKeyboardFocus();
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [previewSkill, setPreviewSkill] = useState(null);
+  const [focusState, setFocusState] = useState({ zone: "slots", idx: 0 }); // zone: "slots" (idx 0..3) | "back" | "confirm" | "skip"
   const maxMoveConfig = getMaxMoveConfig(skillSelectAug);
   const zMoveConfig = getZMoveConfig(skillSelectAug);
   const specialMoveConfig = maxMoveConfig || zMoveConfig;
@@ -122,6 +125,97 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
     if (onBack) onBack();
   };
 
+  const availableSlots = [1, 2, 3, 4].filter((slot) => Boolean(activePokemon?.skill?.[slot]));
+  const hasSkipBtn = skillSelectAug?.id === "terastal";
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (isPeekMode && setIsPeekMode) {
+          setIsPeekMode(false);
+        } else {
+          handleBack();
+        }
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "skip") return { zone: "confirm", idx: 0 };
+          if (prev.zone === "confirm") return { zone: "back", idx: 0 };
+          if (prev.zone === "slots" && prev.idx > 0) return { zone: "slots", idx: prev.idx - 1 };
+          return prev;
+        });
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "back") return { zone: "confirm", idx: 0 };
+          if (prev.zone === "confirm" && hasSkipBtn) return { zone: "skip", idx: 0 };
+          if (prev.zone === "slots" && prev.idx + 1 < availableSlots.length) return { zone: "slots", idx: prev.idx + 1 };
+          return prev;
+        });
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "back" || prev.zone === "confirm" || prev.zone === "skip") {
+            return { zone: "slots", idx: Math.max(0, availableSlots.length - 1) };
+          }
+          if (prev.zone === "slots") {
+            if (prev.idx - 2 >= 0) {
+              return { zone: "slots", idx: prev.idx - 2 };
+            }
+            if (incomingSkill) {
+              return { zone: "incoming", idx: 0 };
+            }
+          }
+          return prev;
+        });
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "incoming") {
+            return { zone: "slots", idx: 0 };
+          }
+          if (prev.zone === "slots") {
+            if (prev.idx + 2 < availableSlots.length) return { zone: "slots", idx: prev.idx + 2 };
+            return { zone: selectedSlot ? "confirm" : "back", idx: 0 };
+          }
+          return prev;
+        });
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusState.zone === "incoming" && incomingSkill) {
+          setPreviewSkill({
+            name: incomingSkill.name,
+            text: incomingSkill.text || incomingSkill.originText || "",
+          });
+        } else if (focusState.zone === "back") {
+          handleBack();
+        } else if (focusState.zone === "confirm") {
+          handleConfirm();
+        } else if (focusState.zone === "skip" && hasSkipBtn) {
+          handleSkipSkill();
+        } else if (focusState.zone === "slots") {
+          const slot = availableSlots[focusState.idx];
+          const sk = slot ? activePokemon?.skill?.[slot] : null;
+          if (sk) {
+            setPreviewSkill({ name: sk.name, text: sk.text || sk.originText || "" });
+            const isChoiceAndFocus = skillSelectAug?.id === "choiceAndFocus";
+            const isFirePunchAppend = skillSelectAug?.id === "becomeFirePunch" || skillSelectAug?.id === "iWillBecomeFirePunch" || skillSelectAug?.id === "firePunchThreeTimes";
+            const isAttack = isAttackSkill(sk);
+            const isDisabled = specialMoveConfig ? !isEligibleSpecialBase(sk) : isFirePunchAppend ? sk.name === "파이어펀치" : isChoiceAndFocus && !isAttack;
+            if (!isDisabled) {
+              setSelectedSlot(slot);
+            }
+          }
+        }
+      }
+    },
+    true,
+  );
+
   return (
     <>
       <HeaderArea>
@@ -146,6 +240,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
             <IncomingCardWrapper>
               <IncomingSkillCard
                 $isSelected={Boolean(specialMoveConfig && selectedSlot)}
+                $isFocused={showFocus && focusState.zone === "incoming"}
                 $isDimmed={Boolean(specialMoveConfig && !selectedSlot)}
                 title={incomingSkill.originText || incomingSkill.text || ""}
                 onClick={(e) => {
@@ -197,8 +292,10 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
             {[1, 2, 3, 4].map((slot) => {
               const sk = activePokemon?.skill?.[slot];
               if (!sk) return null;
+              const slotPos = availableSlots.indexOf(slot);
               const displayType = skillTypeCalculate(battle, sk, activePokemon);
               const isSelected = selectedSlot === slot;
+              const isFocused = showFocus && focusState.zone === "slots" && focusState.idx === slotPos;
               const isChoiceAndFocus = skillSelectAug?.id === "choiceAndFocus";
               const isFirePunchAppend = skillSelectAug?.id === "becomeFirePunch" || skillSelectAug?.id === "iWillBecomeFirePunch" || skillSelectAug?.id === "firePunchThreeTimes";
               const isAttack = isAttackSkill(sk);
@@ -208,6 +305,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
                 <SkillCard
                   key={slot}
                   $isSelected={isSelected}
+                  $isFocused={isFocused}
                   $isPeek={isPeekMode}
                   $disabled={isDisabled}
                   onClick={(e) => {
@@ -252,14 +350,14 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
       </BottomContentStack>
 
       <FooterButtonGroup>
-        <ActionButton type="button" $variant="back" onClick={handleBack}>
+        <ActionButton type="button" $variant="back" $isFocused={showFocus && focusState.zone === "back"} onClick={handleBack}>
           되돌아가기
         </ActionButton>
-        <ActionButton type="button" $variant="confirm" disabled={!selectedSlot} onClick={handleConfirm}>
+        <ActionButton type="button" $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedSlot} onClick={handleConfirm}>
           {skillSelectAug?.id === "choiceAndFocus" ? "선택" : "교체"}
         </ActionButton>
         {skillSelectAug?.id === "terastal" && (
-          <SkipTeraButton type="button" onClick={handleSkipSkill}>
+          <SkipTeraButton type="button" $isFocused={showFocus && focusState.zone === "skip"} onClick={handleSkipSkill}>
             선택하지 않는다
           </SkipTeraButton>
         )}
@@ -350,6 +448,8 @@ const IncomingSkillCard = styled.div`
   user-select: none;
   transition: all 0.2s ease;
   overflow: hidden;
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   box-shadow: ${(props) => (props.$isSelected ? "0 0 14px rgba(100, 255, 218, 0.45), inset 0 0 8px rgba(100, 255, 218, 0.15)" : "0 2px 8px rgba(0, 0, 0, 0.4)")};
 `;
 
@@ -386,6 +486,8 @@ const SkillCard = styled.div`
   user-select: none;
   transition: all 0.2s ease;
   overflow: hidden;
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   box-shadow: ${(props) => (props.$isSelected ? "0 0 14px rgba(100, 255, 218, 0.45), inset 0 0 8px rgba(100, 255, 218, 0.15)" : "0 2px 8px rgba(0, 0, 0, 0.4)")};
 
   &:hover {

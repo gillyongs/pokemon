@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import { josa } from "josa";
 import { getBagItemsWithCount } from "../../entity/BagItem";
+import { KEYBOARD_PRIORITY, useKeyboardLayer } from "../../util/useKeyboardLayer";
 
 const PARTY_SLOTS = [
   { key: "player", label: "출전", isActive: true },
@@ -20,8 +21,6 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem }) => {
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
-
   const items = getBagItemsWithCount(battle);
   const sortedItems = [...items].sort((a, b) => {
     const aUsable = Boolean(canAct && a.def.canUse?.(battle));
@@ -30,6 +29,88 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem }) => {
     return (a.def.name || "").localeCompare(b.def.name || "", "ko");
   });
   const selectedEntry = items.find((entry) => entry.id === selectedItemId) || null;
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.BAG_MODAL,
+    (e) => {
+      if (selectedEntry) {
+        if (e.key === "Escape" || e.key === "Backspace") {
+          e.preventDefault();
+          setSelectedItemId(null);
+          return;
+        }
+        if (e.key === "1" || e.key === "2" || e.key === "3") {
+          const presentSlots = PARTY_SLOTS.filter(({ key }) => Boolean(battle?.[key]));
+          const targetSlot = presentSlots[Number(e.key) - 1];
+          if (!targetSlot) return;
+          const poke = battle?.[targetSlot.key];
+          if (selectedEntry.def.isTargetEligible?.(poke, battle)) {
+            e.preventDefault();
+            onUseItem(selectedEntry.id, targetSlot.key);
+          }
+        }
+        return;
+      }
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (selectedInstantId) {
+          setSelectedInstantId(null);
+        } else {
+          onClose?.();
+        }
+        return;
+      }
+
+      const usableItems = sortedItems.filter(({ def }) => Boolean(canAct && def.canUse?.(battle)));
+      if (usableItems.length === 0) return;
+
+      if (e.key >= "1" && e.key <= "9") {
+        const entry = sortedItems[Number(e.key) - 1];
+        if (!entry || !canAct || !entry.def.canUse?.(battle)) return;
+        e.preventDefault();
+        if (selectedInstantId === entry.id) {
+          setSelectedInstantId(null);
+          if (entry.def.needsTarget) {
+            setSelectedItemId(entry.id);
+          } else {
+            onUseItem(entry.id, null);
+          }
+        } else {
+          setSelectedInstantId(entry.id);
+        }
+        return;
+      }
+
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const curIdx = usableItems.findIndex((entry) => entry.id === selectedInstantId);
+        const nextIdx =
+          curIdx === -1
+            ? 0
+            : e.key === "ArrowDown"
+              ? (curIdx + 1) % usableItems.length
+              : (curIdx - 1 + usableItems.length) % usableItems.length;
+        setSelectedInstantId(usableItems[nextIdx].id);
+        return;
+      }
+
+      if ((e.key === "Enter" || e.key === " ") && selectedInstantId) {
+        const entry = usableItems.find((item) => item.id === selectedInstantId);
+        if (!entry) return;
+        e.preventDefault();
+        setSelectedInstantId(null);
+        if (entry.def.needsTarget) {
+          setSelectedItemId(entry.id);
+        } else {
+          onUseItem(entry.id, null);
+        }
+      }
+    },
+    Boolean(isOpen),
+  );
+
+  if (!isOpen) return null;
 
   return (
     <ModalBackground

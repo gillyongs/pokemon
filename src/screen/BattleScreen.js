@@ -30,8 +30,10 @@ import { makeNpcChoice } from "../npc/npc";
 import { useBattleStore } from "../store/battleStore";
 import { trackRunRound } from "../config/analytics";
 import { createBattleSave } from "../util/battleSave";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../util/useKeyboardLayer";
 
 const Battle = () => {
+  const showFocus = useKeyboardFocus();
   const location = useLocation();
   const navigate = useNavigate();
   const gameOption = useRecoilValue(gameOptionState);
@@ -51,6 +53,7 @@ const Battle = () => {
   const isDebugModalOpen = useBattleStore((s) => s.isDebugModalOpen);
   const isShopModalOpen = useBattleStore((s) => s.isShopModalOpen);
   const [isBagOpen, setIsBagOpen] = useState(false);
+  const [skillFocus, setSkillFocus] = useState("textbox");
   const augmentModalOpen = useBattleStore((s) => s.augmentModalOpen);
   const isBattleStartAugment = useBattleStore((s) => s.isBattleStartAugment);
   const isTitanSelection = useBattleStore((s) => s.isTitanSelection);
@@ -174,6 +177,10 @@ const Battle = () => {
     useBattleStore.getState().handleDequeue(queueObject, isDebugModalOpen);
   };
 
+  useEffect(() => {
+    setSkillFocus("textbox");
+  }, [bottom]);
+
   const battleStartBySkillButton = (skillIndex) => {
     useBattleStore.getState().battleStartBySkillButton(skillIndex, queueObject);
   };
@@ -181,6 +188,25 @@ const Battle = () => {
   const textSkip = () => {
     useBattleStore.getState().textSkip(queueObject);
   };
+
+  const hasHigherBattleModalOpen = Boolean(isBagOpen || isShopModalOpen || augmentModalOpen || isAugmentStatusOpen || isAugmentCarryModalOpen || isTradeModalOpen || isRoundOptionsOpen || isDebugModalOpen || gameResult || timeRouletteModalData);
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.BATTLE_BASE,
+    (e) => {
+      if (hasHigherBattleModalOpen) {
+        return;
+      }
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        handleDequeue();
+      } else if ((e.key === "s" || e.key === "S") && !queueObject.queueCheck()) {
+        e.preventDefault();
+        textSkip();
+      }
+    },
+    Boolean(bottom !== "skill" && !hasHigherBattleModalOpen),
+  );
 
   const handleSaveBattle = () => {
     try {
@@ -293,12 +319,30 @@ const Battle = () => {
         </TOP>
         <BOTTOM>
           {smallCuteIds.length > 0 && <SmallCuteWalker ids={smallCuteIds} />}
-          {bottom === "skill" && <BottomSectionSkill battle={battle} text={text} setText={setText} setBottom={setBottom} queueObject={queueObject} battleStartBySkillButton={battleStartBySkillButton} textSkip={textSkip} btObj={battleLive} />}
-          {(bottom === "switch" || bottom === "mustSwitch" || bottom === "switchBySkill") && <BottomSectionSwitch battle={battle} text={text} bottom={bottom} setBottom={setBottom} setBench={setBench} queueObject={queueObject} setText={setText} btObj={battleLive} />}
+          {bottom === "skill" && (
+            <BottomSectionSkill
+              battle={battle}
+              text={text}
+              setText={setText}
+              setBottom={setBottom}
+              queueObject={queueObject}
+              battleStartBySkillButton={battleStartBySkillButton}
+              textSkip={textSkip}
+              btObj={battleLive}
+              onOpenBag={() => setIsBagOpen(true)}
+              onOpenAugmentStatus={() => openAugmentStatus(null)}
+              skillFocus={skillFocus}
+              setSkillFocus={setSkillFocus}
+              onDequeueText={handleDequeue}
+              isOverlayModalOpen={hasHigherBattleModalOpen}
+            />
+          )}
+          {(bottom === "switch" || bottom === "mustSwitch" || bottom === "switchBySkill") && <BottomSectionSwitch battle={battle} text={text} bottom={bottom} setBottom={setBottom} setBench={setBench} queueObject={queueObject} setText={setText} btObj={battleLive} isOverlayModalOpen={hasHigherBattleModalOpen} />}
           {bottom === "info" && <BottomSectionInfo battle={battle} text={text} setText={setText} setBottom={setBottom} bench={bench} setBench={setBench} onOpenAugmentStatus={(poke) => openAugmentStatus(poke || null)} />}
           {bottom === "skill" && (
             <>
               <AugmentStatusButton
+                $isFocused={showFocus && skillFocus === "augment"}
                 onClick={(e) => {
                   e.stopPropagation();
                   openAugmentStatus(null);
@@ -307,6 +351,7 @@ const Battle = () => {
                 증강
               </AugmentStatusButton>
               <BagButton
+                $isFocused={showFocus && skillFocus === "bag"}
                 onClick={(e) => {
                   e.stopPropagation();
                   setIsBagOpen(true);
@@ -485,6 +530,8 @@ const AugmentStatusButton = styled.div`
   font-size: 13px;
   font-weight: bold;
   color: #cbd5e1;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   cursor: pointer;
   z-index: 10;
   user-select: none;

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import styled, { keyframes, css } from "styled-components";
 import { getArcaneSwordFullName, getArcaneSwordData } from "../../../../entity/Augment/AugmentData";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 export { getArcaneSwordFullName };
 
 export const getStarforceProb = (currentStar) => {
@@ -19,6 +20,7 @@ export const isSafeStarforceLevel = (star) => [0, 5, 10, 15, 20].includes(star);
 export const getStarforceCost = (currentStar) => (2 * currentStar + 1) * 10000;
 
 const AugmentStarforceView = ({ starforceAug, activePokemon, onSelect, onCancel }) => {
+  const showFocus = useKeyboardFocus();
   const { starCount: initialStar, successes: scrollCount, hasSoul } = getArcaneSwordData(activePokemon);
 
   const [currentStar, setCurrentStar] = useState(initialStar);
@@ -27,6 +29,7 @@ const AugmentStarforceView = ({ starforceAug, activePokemon, onSelect, onCancel 
   const [lastResult, setLastResult] = useState(null);
   const [isEnhancing, setIsEnhancing] = useState(false);
   const [animKey, setAnimKey] = useState(0);
+  const [focusBtn, setFocusBtn] = useState("enhance"); // "enhance" | "close"
 
   const prob = getStarforceProb(currentStar);
   const cost = getStarforceCost(currentStar);
@@ -93,6 +96,28 @@ const AugmentStarforceView = ({ starforceAug, activePokemon, onSelect, onCancel 
       });
     }
   };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
+    (e) => {
+      if (isEnhancing) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleClose();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusBtn("enhance");
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setFocusBtn("close");
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusBtn === "enhance" && canAfford) handleEnhance();
+        else if (focusBtn === "close" || !canAfford) handleClose();
+      }
+    },
+    true,
+  );
 
   return (
     <WindowFrame>
@@ -186,11 +211,11 @@ const AugmentStarforceView = ({ starforceAug, activePokemon, onSelect, onCancel 
 
       {/* Bottom Button Row */}
       <ButtonRow>
-        <EnhanceButton type="button" disabled={!canAfford || isEnhancing} onClick={handleEnhance}>
+        <EnhanceButton type="button" style={{ outline: showFocus && focusBtn === "enhance" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={!canAfford || isEnhancing} onClick={handleEnhance}>
           {isEnhancing ? "강화 중..." : "강화"}
         </EnhanceButton>
 
-        <CloseButton type="button" disabled={isEnhancing} onClick={handleClose}>
+        <CloseButton type="button" style={{ outline: showFocus && focusBtn === "close" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={isEnhancing} onClick={handleClose}>
           {attemptCount > 0 ? "완료" : "취소"}
         </CloseButton>
       </ButtonRow>

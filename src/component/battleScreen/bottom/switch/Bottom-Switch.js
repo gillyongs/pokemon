@@ -14,11 +14,21 @@ import { turnEnd } from "../../../../service/turnEnd";
 
 import { npcChoice } from "../../../../npc/npc";
 import { isShadowTagged } from "../../../../calc/shadowTag";
-const BottomSectionSwitch = ({ battle, text, bottom, setBottom, setBench, queueObject, setText, btObj }) => {
-  const [selected, setSelected] = useState(null);
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
+const BottomSectionSwitch = ({ battle, text, bottom, setBottom, setBench, queueObject, setText, btObj, isOverlayModalOpen = false }) => {
+  const showFocus = useKeyboardFocus();
+  const slotKeys = ["player", "playerBench1", "playerBench2"].filter((k) => battle?.[k]);
+  const [selected, setSelected] = useState(() => (bottom === "switch" ? null : slotKeys.find((k) => k !== "player" && !battle?.[k]?.faint) || slotKeys[0] || null));
+  const [topFocus, setTopFocus] = useState(() => (bottom === "switch" ? "back" : null));
+  const [subBtnFocus, setSubBtnFocus] = useState(() => {
+    const first = slotKeys.find((k) => k !== "player" && !battle?.[k]?.faint) || slotKeys[0] || null;
+    return first && first !== "player" && !battle?.[first]?.faint ? "switch" : "info";
+  });
   const [logOpen, setLogOpen] = useState(false);
   const [fieldOpen, setFieldOpen] = useState(false);
   const handleSelected = (bench) => {
+    setTopFocus(null);
+    setSubBtnFocus(bench !== "player" && !battle?.[bench]?.faint ? "switch" : "info");
     setSelected((prev) => (prev === bench ? null : bench));
   };
 
@@ -77,15 +87,130 @@ const BottomSectionSwitch = ({ battle, text, bottom, setBottom, setBench, queueO
     };
   }
 
+  const topItems = bottom === "switch" ? ["log", "field", "back"] : ["log", "field"];
+
+  const selectPokemonSlot = (slotKey) => {
+    setTopFocus(null);
+    setSelected(slotKey);
+    setSubBtnFocus(slotKey !== "player" && !battle?.[slotKey]?.faint ? "switch" : "info");
+  };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.BOTTOM_SWITCH,
+    (e) => {
+      if (e.key === "1" || e.key === "2" || e.key === "3") {
+        const targetKey = slotKeys[Number(e.key) - 1];
+        if (!targetKey) return;
+        e.preventDefault();
+        if (!topFocus && selected === targetKey && targetKey !== "player" && !battle[targetKey]?.faint) {
+          handleSwitch(targetKey);
+        } else {
+          selectPokemonSlot(targetKey);
+        }
+        return;
+      }
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (topFocus) {
+          if (slotKeys.length > 0) selectPokemonSlot(slotKeys[0]);
+          return;
+        }
+        if (slotKeys.length === 0) return;
+        const curIdx = slotKeys.indexOf(selected);
+        const nextIdx = curIdx === -1 ? 0 : Math.min(slotKeys.length - 1, curIdx + 1);
+        selectPokemonSlot(slotKeys[nextIdx]);
+        return;
+      }
+
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (topFocus) return;
+        const curIdx = slotKeys.indexOf(selected);
+        if (curIdx <= 0) {
+          setTopFocus(bottom === "switch" ? "back" : "log");
+        } else {
+          selectPokemonSlot(slotKeys[curIdx - 1]);
+        }
+        return;
+      }
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        const delta = e.key === "ArrowLeft" ? -1 : 1;
+        if (topFocus) {
+          const curIdx = topItems.indexOf(topFocus);
+          const nextIdx = (Math.max(0, curIdx) + delta + topItems.length) % topItems.length;
+          setTopFocus(topItems[nextIdx]);
+          return;
+        }
+        if (selected && selected !== "player" && !battle[selected]?.faint) {
+          setSubBtnFocus((prev) => (prev === "switch" ? "info" : "switch"));
+        }
+        return;
+      }
+
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (topFocus === "log") {
+          setLogOpen(true);
+        } else if (topFocus === "field") {
+          setFieldOpen(true);
+        } else if (topFocus === "back" && bottom === "switch") {
+          if (!battle.player.auto && !battle.player.charge && !battle.player.recharge) {
+            setText(battle.player.names("는") + " 무엇을 할까?");
+          }
+          setBottom("skill");
+        } else if (selected) {
+          if (subBtnFocus === "switch" && selected !== "player" && !battle[selected]?.faint) {
+            handleSwitch(selected);
+          } else {
+            setBench(selected);
+            setBottom("info");
+          }
+        }
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      if (key === "i") {
+        e.preventDefault();
+        const targetKey = selected || slotKeys[0] || "player";
+        setBench(targetKey);
+        setBottom("info");
+        return;
+      }
+      if (key === "f") {
+        e.preventDefault();
+        setFieldOpen(true);
+        return;
+      }
+      if (key === "l") {
+        e.preventDefault();
+        setLogOpen(true);
+        return;
+      }
+      if ((e.key === "Escape" || e.key === "Backspace") && bottom === "switch") {
+        e.preventDefault();
+        if (!battle.player.auto && !battle.player.charge && !battle.player.recharge) {
+          setText(battle.player.names("는") + " 무엇을 할까?");
+        }
+        setBottom("skill");
+      }
+    },
+    Boolean(!logOpen && !fieldOpen && !isOverlayModalOpen),
+  );
+
   return (
     <>
       <TextBox text={text} />
-      <BenchPokemon battle={battle} index={"player"} selected={selected} handleSelected={handleSelected} setBench={setBench} setBottom={setBottom} handleSwitch={handleSwitch} />
-      <BenchPokemon battle={battle} index={"playerBench1"} selected={selected} handleSelected={handleSelected} setBench={setBench} setBottom={setBottom} handleSwitch={handleSwitch} />
-      <BenchPokemon battle={battle} index={"playerBench2"} selected={selected} handleSelected={handleSelected} setBench={setBench} setBottom={setBottom} handleSwitch={handleSwitch} />
+      <BenchPokemon battle={battle} index={"player"} selected={selected} handleSelected={handleSelected} setBench={setBench} setBottom={setBottom} handleSwitch={handleSwitch} focusSubBtn={showFocus && !topFocus && selected === "player" ? subBtnFocus : null} />
+      <BenchPokemon battle={battle} index={"playerBench1"} selected={selected} handleSelected={handleSelected} setBench={setBench} setBottom={setBottom} handleSwitch={handleSwitch} focusSubBtn={showFocus && !topFocus && selected === "playerBench1" ? subBtnFocus : null} />
+      <BenchPokemon battle={battle} index={"playerBench2"} selected={selected} handleSelected={handleSelected} setBench={setBench} setBottom={setBottom} handleSwitch={handleSwitch} focusSubBtn={showFocus && !topFocus && selected === "playerBench2" ? subBtnFocus : null} />
       {bottom === "switch" && (
         <SwitchButton
           // 교체 -> 기술 화면으로 되돌아가는 뒤로가기 버튼
+          isFocused={showFocus && topFocus === "back"}
           onClick={() => {
             if (!battle.player.auto && !battle.player.charge && !battle.player.recharge) {
               setText(battle.player.names("는") + " 무엇을 할까?");
@@ -98,6 +223,7 @@ const BottomSectionSwitch = ({ battle, text, bottom, setBottom, setBench, queueO
 
       <FieldButton
         innerText={"필드"}
+        isFocused={showFocus && topFocus === "field"}
         hasActive={hasAnyFieldOrStatusActive(battle)}
         onClick={(e) => {
           e.stopPropagation();
@@ -108,6 +234,7 @@ const BottomSectionSwitch = ({ battle, text, bottom, setBottom, setBench, queueO
       {/* 교체 화면에서는 스킵할 텍스트가 없으므로(큐에 "누구로 교체 할까?"가 남아있어도) 항상 로그 버튼을 보여준다 */}
       <LogButton
         isLog={true}
+        isFocused={showFocus && topFocus === "log"}
         onClick={() => {
           setLogOpen(true);
         }}

@@ -4,6 +4,7 @@ import { AugmentIcon } from "./AugmentIcon";
 import { getAugmentDesc } from "../../../entity/Augment/AugmentData";
 import { AUGMENT_LIST, MUTUALLY_EXCLUSIVE_MAP, getBlockedAugmentIdsForPokemon } from "../../../entity/Augment/AugmentData";
 import { getAugmentWeight } from "../../../calc/augmentRoll";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
 const getSynergyAugmentUnobtainableReason = (aug, pokemon, battle = null, team = null) => {
   if (!pokemon || !aug) return null;
@@ -77,10 +78,57 @@ const slideUp = keyframes`
 `;
 
 const AugmentSynergyPreviewModal = ({ synergy, activeAugmentId = null, activePokemon = null, battle = null, team = null, onClose }) => {
+  const showFocus = useKeyboardFocus();
   const [activeTabIdx, setActiveTabIdx] = React.useState(0);
+  const [focusArea, setFocusArea] = React.useState("close"); // "tab" | "close"
+  const tabCount = Array.isArray(synergy?.synergies) && synergy.synergies.length > 0 ? synergy.synergies.length : 1;
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.SUB_PREVIEW_MODAL,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose?.();
+        return;
+      }
+      if (tabCount > 1 && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        e.preventDefault();
+        if (e.key === "ArrowRight") {
+          if (focusArea === "close") {
+            setFocusArea("tab");
+            setActiveTabIdx(0);
+          } else if (activeTabIdx + 1 < tabCount) {
+            setActiveTabIdx(activeTabIdx + 1);
+          } else {
+            setFocusArea("close");
+          }
+        } else {
+          if (focusArea === "close") {
+            setFocusArea("tab");
+            setActiveTabIdx(tabCount - 1);
+          } else if (activeTabIdx > 0) {
+            setActiveTabIdx(activeTabIdx - 1);
+          } else {
+            setFocusArea("close");
+          }
+        }
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusArea === "tab" && tabCount > 1) {
+          setFocusArea("close");
+        } else {
+          onClose?.();
+        }
+      }
+    },
+    Boolean(synergy),
+  );
 
   React.useEffect(() => {
     setActiveTabIdx(0);
+    setFocusArea("close");
   }, [activeAugmentId, synergy]);
 
   if (!synergy) return null;
@@ -185,7 +233,7 @@ const AugmentSynergyPreviewModal = ({ synergy, activeAugmentId = null, activePok
             {synergyList.length > 1 ? (
               <SynergyTabRow>
                 {synergyList.map((item, idx) => (
-                  <SynergyTabButton key={item.buffId || idx} type="button" $active={idx === activeTabIdx} $isLong={String(item.title || "").length >= 7} onClick={() => setActiveTabIdx(idx)}>
+                  <SynergyTabButton key={item.buffId || idx} type="button" style={{ outline: showFocus && focusArea === "tab" && idx === activeTabIdx ? "2px solid #fde047" : "none", outlineOffset: "2px" }} $active={idx === activeTabIdx} $isLong={String(item.title || "").length >= 7} onClick={() => setActiveTabIdx(idx)}>
                     {item.title}
                   </SynergyTabButton>
                 ))}
@@ -193,7 +241,7 @@ const AugmentSynergyPreviewModal = ({ synergy, activeAugmentId = null, activePok
             ) : (
               <div />
             )}
-            <ConfirmCloseButton type="button" onClick={onClose}>
+            <ConfirmCloseButton type="button" style={{ outline: showFocus && focusArea === "close" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={onClose}>
               닫기
             </ConfirmCloseButton>
           </FooterRow>

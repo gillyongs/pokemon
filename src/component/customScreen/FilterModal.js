@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import styled from "styled-components";
+import { KEYBOARD_PRIORITY, useKeyboardLayer } from "../../util/useKeyboardLayer";
 
 const POKEMON_ROLES = ["물리어태커", "물리딜탱", "특수어태커", "특수딜탱", "기점잡이", "막이", "물리막이", "특수막이"];
 const POKEMON_TYPES = ["노말", "불꽃", "물", "풀", "전기", "얼음", "격투", "독", "땅", "비행", "에스퍼", "벌레", "바위", "고스트", "드래곤", "악", "강철", "페어리"];
@@ -38,6 +39,31 @@ const FilterModal = ({ activeTypes = [], activeRoles = [], isMegaFilter = false,
       setTempSelectedTypes([...tempSelectedTypes, type]);
     }
   };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.OVERLAY_MODAL,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose?.();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        onApply?.({
+          types: tempSelectedTypes,
+          roles: tempSelectedRoles,
+          isMega: tempIsMegaFilter,
+          isLegendary: tempIsLegendaryFilter,
+          isIntimidate: tempIsIntimidateFilter,
+          isWeather: tempIsWeatherFilter,
+          isWall: tempIsWallFilter,
+          isStealthRock: tempIsStealthRockFilter,
+          logic: tempLogic,
+        });
+        onClose?.();
+      }
+    },
+    true,
+  );
 
   return (
     <ModalOverlay onClick={onClose}>

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import styled, { keyframes, css } from "styled-components";
 import { getArcaneSwordData } from "../../../../entity/Augment/AugmentData";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
 // 큐브 잠재능력 풀 (15개 옵션)
 export const CUBE_POTENTIAL_POOLS = [
@@ -261,6 +262,30 @@ const AugmentCubeView = ({ cubeAug, activePokemon, onSelect, onCancel }) => {
   };
 
   const sortedDisplayLines = sortCubeLinesByColor(lines);
+  const showFocus = useKeyboardFocus();
+  const [focusBtn, setFocusBtn] = useState("right"); // "left" | "right"
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
+    (e) => {
+      if (isRolling) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleLeftAction();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusBtn("left");
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setFocusBtn("right");
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusBtn === "left" || cubesLeft <= 0) handleLeftAction();
+        else handleRoll();
+      }
+    },
+    true,
+  );
 
   return (
     <WindowFrame>
@@ -313,11 +338,11 @@ const AugmentCubeView = ({ cubeAug, activePokemon, onSelect, onCancel }) => {
 
       {/* Bottom Button Row: 취소를 좌측에, 한번 더 돌리기를 우측에 배치 */}
       <ButtonRow>
-        <LeftButton type="button" disabled={isRolling} onClick={handleLeftAction} $isConfirm={hasRolled}>
+        <LeftButton type="button" style={{ outline: showFocus && focusBtn === "left" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={isRolling} onClick={handleLeftAction} $isConfirm={hasRolled}>
           {hasRolled ? "완료" : "취소"}
         </LeftButton>
 
-        <RightButton type="button" disabled={cubesLeft <= 0 || isRolling} onClick={handleRoll}>
+        <RightButton type="button" style={{ outline: showFocus && focusBtn === "right" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={cubesLeft <= 0 || isRolling} onClick={handleRoll}>
           {cubesLeft <= 0 ? "큐브 소진 (0/10)" : isRolling ? "설정 중..." : hasRolled ? `한 번 더 돌리기 (${cubesLeft}/10)` : `큐브 사용 (${cubesLeft}/10)`}
         </RightButton>
       </ButtonRow>

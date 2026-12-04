@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import styled from "styled-components";
 import { ALL_POKEMON_TYPES, TYPE_COLORS } from "../../../../entity/TypeData";
 import { isNoEffect } from "../../../../calc/typeEffectCalculate";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, CloseButton, ButtonGroup, ActionButton } from "./selectStyles";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
 const AugmentTypeSelectView = ({
   typeSelectAug,
@@ -13,6 +14,8 @@ const AugmentTypeSelectView = ({
   onSelect,
   onCancel,
 }) => {
+  const showFocus = useKeyboardFocus();
+  const [focusState, setFocusState] = useState({ zone: "grid", idx: 0 }); // zone: "grid" | "back" | "confirm"
   const isHiddenPower = typeSelectAug?.id === "hiddenPower";
   const isTerastal = typeSelectAug?.id === "terastal";
   const isTeraOrb = typeSelectAug?.id === "terastalOrb";
@@ -48,6 +51,71 @@ const AugmentTypeSelectView = ({
     if (onCancel) onCancel();
   };
 
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleCancel();
+        return;
+      }
+      const cols = 3;
+      const total = ALL_POKEMON_TYPES.length;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "confirm") return { zone: "back", idx: 0 };
+          if (prev.zone === "grid" && prev.idx > 0) return { zone: "grid", idx: prev.idx - 1 };
+          return prev;
+        });
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "back") return { zone: "confirm", idx: 0 };
+          if (prev.zone === "grid" && prev.idx + 1 < total) return { zone: "grid", idx: prev.idx + 1 };
+          return prev;
+        });
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "back" || prev.zone === "confirm") {
+            return { zone: "grid", idx: total - 1 };
+          }
+          if (prev.zone === "grid" && prev.idx - cols >= 0) {
+            return { zone: "grid", idx: prev.idx - cols };
+          }
+          return prev;
+        });
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "grid") {
+            if (prev.idx + cols < total) return { zone: "grid", idx: prev.idx + cols };
+            return { zone: selectedType ? "confirm" : "back", idx: 0 };
+          }
+          return prev;
+        });
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusState.zone === "back") {
+          handleCancel();
+        } else if (focusState.zone === "confirm") {
+          handleConfirm();
+        } else if (focusState.zone === "grid") {
+          const tName = ALL_POKEMON_TYPES[focusState.idx];
+          const t1 = activePokemon?.type1;
+          const t2 = activePokemon?.type2;
+          const isDisabled = isAllTypeSelect ? false : Boolean(t1 && isNoEffect(tName, t1, t2));
+          if (tName && !isDisabled) {
+            setSelectedType(tName);
+            setFocusState({ zone: "confirm", idx: 0 });
+          }
+        }
+      }
+    },
+    true,
+  );
+
   return (
     <>
       <HeaderArea>
@@ -62,16 +130,18 @@ const AugmentTypeSelectView = ({
 
       <TypeGridContainer>
         <TypeGrid>
-          {ALL_POKEMON_TYPES.map((tName) => {
+          {ALL_POKEMON_TYPES.map((tName, idx) => {
             const t1 = activePokemon?.type1;
             const t2 = activePokemon?.type2;
             const isDisabled = isAllTypeSelect ? false : Boolean(t1 && isNoEffect(tName, t1, t2));
             const isSelected = selectedType === tName;
+            const isFocused = showFocus && focusState.zone === "grid" && focusState.idx === idx;
             const typeCol = TYPE_COLORS[tName] || "#64ffda";
             return (
               <TypeCard
                 key={tName}
                 $isSelected={isSelected}
+                $isFocused={isFocused}
                 $isDisabled={isDisabled}
                 $typeColor={typeCol}
                 onClick={(e) => {
@@ -105,10 +175,10 @@ const AugmentTypeSelectView = ({
       </TypeGridContainer>
 
       <ButtonGroup>
-        <ActionButton type="button" $variant="back" onClick={handleCancel}>
+        <ActionButton type="button" $variant="back" $isFocused={showFocus && focusState.zone === "back"} onClick={handleCancel}>
           취소
         </ActionButton>
-        <ActionButton type="button" $variant="confirm" disabled={!selectedType} onClick={handleConfirm}>
+        <ActionButton type="button" $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedType} onClick={handleConfirm}>
           {isHiddenPower || isTerastal ? "다음" : "선택"}
         </ActionButton>
       </ButtonGroup>
@@ -169,6 +239,8 @@ const TypeCard = styled.div`
   opacity: ${(props) => (props.$isDisabled ? 0.38 : 1)};
   cursor: ${(props) => (props.$isDisabled ? "not-allowed" : "pointer")};
   box-shadow: ${(props) => (props.$isSelected ? "0 0 12px rgba(100, 255, 218, 0.45), inset 0 0 6px rgba(100, 255, 218, 0.15)" : "none")};
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
 
   &:hover {
     ${(props) =>

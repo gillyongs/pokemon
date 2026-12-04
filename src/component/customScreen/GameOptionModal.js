@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import styled from "styled-components";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../util/useKeyboardLayer";
 
 const DEFAULT_DESCRIPTION = "게임의 난이도 및 옵션을 설정할 수 있습니다.";
 
@@ -15,8 +16,13 @@ const OPTION_DESCRIPTIONS = {
 };
 
 const GameOptionModal = ({ difficulty, setDifficulty, teamOption, setTeamOption, mayhemMode, setMayhemMode, onClose }) => {
+  const showFocus = useKeyboardFocus();
   const [description, setDescription] = useState(DEFAULT_DESCRIPTION);
   const [isMayhemInfoOpen, setIsMayhemInfoOpen] = useState(false);
+  const [focusPos, setFocusPos] = useState({ row: 1, col: 0 }); // row 0: close, 1: difficulty, 2: teamOption, 3: mayhem
+
+  const difficulties = ["이지", "노말", "하드"];
+  const teamOptions = ["랜덤", "고정", "트레이드"];
 
   const handleDifficultySelect = (level) => {
     setDifficulty(level);
@@ -33,18 +39,75 @@ const GameOptionModal = ({ difficulty, setDifficulty, teamOption, setTeamOption,
     setDescription(value ? OPTION_DESCRIPTIONS.아수라장 : OPTION_DESCRIPTIONS.OFF);
   };
 
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.OVERLAY_MODAL,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (isMayhemInfoOpen) {
+          setIsMayhemInfoOpen(false);
+        } else {
+          onClose?.();
+        }
+        return;
+      }
+
+      if (isMayhemInfoOpen) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setIsMayhemInfoOpen(false);
+        }
+        return;
+      }
+
+      const maxColByRow = { 0: 0, 1: 2, 2: 2, 3: 2 };
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusPos((prev) => {
+          const nextRow = Math.max(0, prev.row - 1);
+          return { row: nextRow, col: Math.min(prev.col, maxColByRow[nextRow]) };
+        });
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusPos((prev) => {
+          const nextRow = Math.min(3, prev.row + 1);
+          return { row: nextRow, col: Math.min(prev.col, maxColByRow[nextRow]) };
+        });
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusPos((prev) => ({ ...prev, col: Math.max(0, prev.col - 1) }));
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setFocusPos((prev) => ({ ...prev, col: Math.min(maxColByRow[prev.row], prev.col + 1) }));
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusPos.row === 0) {
+          onClose?.();
+        } else if (focusPos.row === 1) {
+          handleDifficultySelect(difficulties[focusPos.col]);
+        } else if (focusPos.row === 2) {
+          handleTeamOptionSelect(teamOptions[focusPos.col]);
+        } else if (focusPos.row === 3) {
+          if (focusPos.col === 2) setIsMayhemInfoOpen(true);
+          else handleMayhemSelect(focusPos.col === 1);
+        }
+      }
+    },
+    true,
+  );
+
   return (
     <ModalOverlay onClick={onClose}>
       <ModalContent onClick={(e) => e.stopPropagation()}>
         <ModalHeader>
           <ModalTitle>게임 옵션</ModalTitle>
-          <CloseIcon onClick={onClose}>✕</CloseIcon>
+          <CloseIcon $isFocused={showFocus && focusPos.row === 0} onClick={onClose}>✕</CloseIcon>
         </ModalHeader>
 
         <ModalSubTitle>난이도</ModalSubTitle>
         <DifficultyContainer>
-          {["이지", "노말", "하드"].map((level) => (
-            <DifficultyButton key={level} $active={difficulty === level} onClick={() => handleDifficultySelect(level)}>
+          {difficulties.map((level, idx) => (
+            <DifficultyButton key={level} $active={difficulty === level} $isFocused={showFocus && focusPos.row === 1 && focusPos.col === idx} onClick={() => handleDifficultySelect(level)}>
               {level}
             </DifficultyButton>
           ))}
@@ -52,8 +115,8 @@ const GameOptionModal = ({ difficulty, setDifficulty, teamOption, setTeamOption,
 
         <ModalSubTitle>팀 옵션</ModalSubTitle>
         <DifficultyContainer>
-          {["랜덤", "고정", "트레이드"].map((opt) => (
-            <DifficultyButton key={opt} $active={teamOption === opt} onClick={() => handleTeamOptionSelect(opt)}>
+          {teamOptions.map((opt, idx) => (
+            <DifficultyButton key={opt} $active={teamOption === opt} $isFocused={showFocus && focusPos.row === 2 && focusPos.col === idx} onClick={() => handleTeamOptionSelect(opt)}>
               {opt}
             </DifficultyButton>
           ))}
@@ -63,6 +126,7 @@ const GameOptionModal = ({ difficulty, setDifficulty, teamOption, setTeamOption,
           <ModalSubTitle>아수라장 모드</ModalSubTitle>
           <HelpCircleButton
             type="button"
+            $isFocused={showFocus && focusPos.row === 3 && focusPos.col === 2}
             onClick={(e) => {
               e.stopPropagation();
               setIsMayhemInfoOpen(true);
@@ -77,8 +141,8 @@ const GameOptionModal = ({ difficulty, setDifficulty, teamOption, setTeamOption,
           {[
             { label: "OFF", value: false },
             { label: "ON", value: true },
-          ].map((item) => (
-            <DifficultyButton key={item.label} $active={Boolean(mayhemMode) === item.value} onClick={() => handleMayhemSelect(item.value)}>
+          ].map((item, idx) => (
+            <DifficultyButton key={item.label} $active={Boolean(mayhemMode) === item.value} $isFocused={showFocus && focusPos.row === 3 && focusPos.col === idx} onClick={() => handleMayhemSelect(item.value)}>
               {item.label}
             </DifficultyButton>
           ))}
@@ -193,6 +257,8 @@ const HelpCircleButton = styled.button`
   justify-content: center;
   cursor: pointer;
   transition: all 0.15s ease;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #f59e0b" : "none")};
+  outline-offset: 2px;
 
   &:hover {
     border-color: #4caf50;
@@ -261,6 +327,8 @@ const CloseIcon = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #f59e0b" : "none")};
+  border-radius: 4px;
 
   &:hover {
     color: #666;
@@ -284,6 +352,7 @@ const DifficultyButton = styled.div`
   border-radius: 6px;
   cursor: pointer;
   font-weight: ${(props) => (props.$active ? "bold" : "normal")};
+  box-shadow: ${(props) => (props.$isFocused ? "0 0 0 2px #f59e0b" : "none")};
 
   &:hover {
     background-color: ${(props) => (props.$active ? "#4caf50" : "#f5f5f5")};

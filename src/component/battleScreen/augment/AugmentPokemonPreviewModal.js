@@ -7,6 +7,7 @@ import { skillTypeCalculate } from "../../../calc/skillTypeCalculate";
 import { AugmentIcon } from "./AugmentIcon";
 import { getAugmentDesc } from "../../../entity/Augment/AugmentData";
 import { AUGMENT_LIST, hasPokemonName, isSynergyComponentAugment } from "../../../entity/Augment/AugmentData";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
 const PREVIEW_IMG_ID_MAP = {
   mewtwoStrikesBack: "0150-a",
@@ -94,7 +95,9 @@ const PreviewHexagonGraph = ({ hp, stat }) => {
 };
 
 const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
+  const showFocus = useKeyboardFocus();
   const [showAugmentModal, setShowAugmentModal] = useState(false);
+  const [focusKey, setFocusKey] = useState("close");
   const hasMegaForm = Boolean(pokemon?.megaData);
   const [showMegaForm, setShowMegaForm] = useState(hasMegaForm);
 
@@ -207,7 +210,114 @@ const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
     setShowMegaForm(Boolean(pokemon?.megaData));
     setShowEternamaxForm(Boolean(isEternatusPokemon));
     setInfoText(getDefaultInfoText(pokemon));
+    setFocusKey("close");
   }, [pokemon, augmentId, isEternatusPokemon]);
+
+  const hasFormToggle = hasMegaForm || Boolean(eternamaxData);
+  const previewSkills = pokemon ? [1, 2, 3, 4].map((num) => pokemon.skill?.[num]).filter((s) => s && s.name) : [];
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.SUB_PREVIEW_MODAL + 1,
+    (e) => {
+      if (!pokemon) return;
+      if (showAugmentModal) {
+        if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setShowAugmentModal(false);
+        }
+        return;
+      }
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose?.();
+        return;
+      }
+
+      const skillKeys = previewSkills.map((_, i) => `skill${i}`);
+      const leftCol = ["stat", ...(replacementAugmentInfo ? ["augment"] : [])];
+
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (focusKey === "form1") setFocusKey("form0");
+        else if (focusKey.startsWith("skill")) {
+          const idx = Number(focusKey.replace("skill", ""));
+          setFocusKey(idx >= 2 && replacementAugmentInfo ? "augment" : "stat");
+        }
+        return;
+      }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (focusKey === "form0") setFocusKey("form1");
+        else if (focusKey === "stat" && skillKeys[0]) setFocusKey(skillKeys[0]);
+        else if (focusKey === "augment" && skillKeys.length > 0) setFocusKey(skillKeys[Math.min(2, skillKeys.length - 1)]);
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (focusKey === "close") {
+          setFocusKey(replacementAugmentInfo ? "augment" : skillKeys.length > 0 ? skillKeys[skillKeys.length - 1] : "stat");
+        } else if (focusKey === "augment") {
+          setFocusKey("stat");
+        } else if (focusKey === "stat") {
+          setFocusKey("item");
+        } else if (focusKey.startsWith("skill")) {
+          const idx = Number(focusKey.replace("skill", ""));
+          if (idx > 0) setFocusKey(skillKeys[idx - 1]);
+          else setFocusKey("item");
+        } else if (focusKey === "item") {
+          setFocusKey("abil");
+        } else if (focusKey === "abil" && hasFormToggle) {
+          setFocusKey("form0");
+        }
+        return;
+      }
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (focusKey === "form0" || focusKey === "form1") {
+          setFocusKey("abil");
+        } else if (focusKey === "abil") {
+          setFocusKey("item");
+        } else if (focusKey === "item") {
+          setFocusKey(leftCol[0]);
+        } else if (focusKey === "stat") {
+          setFocusKey(replacementAugmentInfo ? "augment" : "close");
+        } else if (focusKey === "augment") {
+          setFocusKey("close");
+        } else if (focusKey.startsWith("skill")) {
+          const idx = Number(focusKey.replace("skill", ""));
+          if (idx + 1 < skillKeys.length) setFocusKey(skillKeys[idx + 1]);
+          else setFocusKey("close");
+        }
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusKey === "form0") {
+          if (hasMegaForm) setShowMegaForm(true);
+          else if (eternamaxData) setShowEternamaxForm(true);
+        } else if (focusKey === "form1") {
+          if (hasMegaForm) setShowMegaForm(false);
+          else if (eternamaxData) setShowEternamaxForm(false);
+        } else if (focusKey === "abil") {
+          handleAbilClick();
+        } else if (focusKey === "item") {
+          handleItemClick();
+        } else if (focusKey === "stat") {
+          handleStatClick();
+        } else if (focusKey === "augment" && replacementAugmentInfo) {
+          setShowAugmentModal(true);
+        } else if (focusKey.startsWith("skill")) {
+          const idx = Number(focusKey.replace("skill", ""));
+          const sk = previewSkills[idx];
+          if (sk) handleSkillClick(null, sk);
+        } else if (focusKey === "close") {
+          onClose?.();
+        }
+      }
+    },
+    Boolean(pokemon),
+  );
 
   if (!pokemon) return null;
 
@@ -230,7 +340,7 @@ const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
   const skills = [1, 2, 3, 4].map((num) => pokemon.skill?.[num]).filter((s) => s && s.name);
 
   const handleAbilClick = (e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     if (displayAbil === "없음" || !displayAbil) {
       setInfoText("특성이 없습니다.");
       return;
@@ -240,7 +350,7 @@ const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
   };
 
   const handleItemClick = (e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     if (!displayItem) {
       setInfoText("지닌 아이템이 없습니다.");
       return;
@@ -250,14 +360,14 @@ const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
   };
 
   const handleSkillClick = (e, skill) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     const isOnlyPriority = isOnlyPrioritySkillText(skill.text);
     const desc = isOnlyPriority || !skill.text ? "설명이 없습니다." : skill.text;
     setInfoText(`[${skill.name}] ${desc}`);
   };
 
   const handleStatClick = (e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     setInfoText(`[능력치] HP: ${displayHp} / 스피드: ${displayStat.speed ?? 0} / 공격: ${displayStat.atk ?? 0} / 특수공격: ${displayStat.catk ?? 0} / 방어: ${displayStat.def ?? 0} / 특수방어: ${displayStat.cdef ?? 0}`);
   };
 
@@ -291,6 +401,7 @@ const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
             <FormToggleButton
               type="button"
               $active={showMegaForm}
+              style={{ outline: showFocus && focusKey === "form0" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
               onClick={(e) => {
                 e.stopPropagation();
                 setShowMegaForm(true);
@@ -301,6 +412,7 @@ const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
             <FormToggleButton
               type="button"
               $active={!showMegaForm}
+              style={{ outline: showFocus && focusKey === "form1" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
               onClick={(e) => {
                 e.stopPropagation();
                 setShowMegaForm(false);
@@ -316,6 +428,7 @@ const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
             <FormToggleButton
               type="button"
               $active={showEternamaxForm}
+              style={{ outline: showFocus && focusKey === "form0" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
               onClick={(e) => {
                 e.stopPropagation();
                 setShowEternamaxForm(true);
@@ -326,6 +439,7 @@ const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
             <FormToggleButton
               type="button"
               $active={!showEternamaxForm}
+              style={{ outline: showFocus && focusKey === "form1" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
               onClick={(e) => {
                 e.stopPropagation();
                 setShowEternamaxForm(false);
@@ -361,14 +475,14 @@ const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
 
             <MetaRow>
               <MetaLabel>특성:</MetaLabel>
-              <ClickableBadge type="button" onClick={handleAbilClick}>
+              <ClickableBadge type="button" style={{ outline: showFocus && focusKey === "abil" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={handleAbilClick}>
                 {displayAbil}
               </ClickableBadge>
             </MetaRow>
 
             <MetaRow>
               <MetaLabel>도구:</MetaLabel>
-              <ClickableBadge type="button" onClick={handleItemClick}>
+              <ClickableBadge type="button" style={{ outline: showFocus && focusKey === "item" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={handleItemClick}>
                 {displayItem || "없음"}
               </ClickableBadge>
             </MetaRow>
@@ -379,12 +493,13 @@ const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
 
         <BottomRow>
           <LeftCol>
-            <GraphBox onClick={handleStatClick} title="클릭하여 능력치 상세 보기">
+            <GraphBox style={{ outline: showFocus && focusKey === "stat" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={handleStatClick} title="클릭하여 능력치 상세 보기">
               <PreviewHexagonGraph hp={displayHp} stat={displayStat} />
             </GraphBox>
             {replacementAugmentInfo && (
               <AugmentCheckBtn
                 type="button"
+                style={{ outline: showFocus && focusKey === "augment" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
                 onClick={(e) => {
                   e.stopPropagation();
                   setShowAugmentModal(true);
@@ -400,7 +515,7 @@ const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
             {skills.map((skill, idx) => {
               const displayType = skillTypeCalculate(null, skill, { abil: displayAbil }) || skill.type || skill.stype;
               return (
-                <SkillRowButton key={skill.name || idx} type="button" onClick={(e) => handleSkillClick(e, skill)}>
+                <SkillRowButton key={skill.name || idx} type="button" style={{ outline: showFocus && focusKey === `skill${idx}` ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={(e) => handleSkillClick(e, skill)}>
                   <SkillTypeImg
                     src={`/pokemon/img/type/${displayType}.svg`}
                     alt={skill.name}
@@ -422,6 +537,7 @@ const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
         <ButtonGroup>
           <CloseActionButton
             type="button"
+            style={{ outline: showFocus && focusKey === "close" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
             onClick={(e) => {
               e.stopPropagation();
               if (onClose) onClose();
@@ -506,6 +622,7 @@ const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
             <SubModalFooter>
               <SubModalConfirmBtn
                 type="button"
+                style={{ outline: showFocus ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
                 onClick={(e) => {
                   e.stopPropagation();
                   setShowAugmentModal(false);

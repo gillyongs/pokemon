@@ -4,6 +4,7 @@ import sampleList from "../../../../entity/Pokemon/pokemonSampleList";
 import { getItemImageSrc } from "../../../../entity/Item";
 import AugmentPokemonPreviewModal from "../AugmentPokemonPreviewModal";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, CloseButton, ActionButton } from "./selectStyles";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
 const GRENINJA_OPTIONS = [
   {
@@ -30,11 +31,13 @@ const GRENINJA_OPTIONS = [
 ];
 
 const AugmentNinjaAppearedView = ({ ninjaAppearedAug, activePokemon, onSelect, onCancel }) => {
+  const showFocus = useKeyboardFocus();
   const [selectedSampleName, setSelectedSampleName] = useState(null);
   const [previewPokemon, setPreviewPokemon] = useState(null);
+  const [focusState, setFocusState] = useState({ zone: "options", idx: 0, subBtn: "select" }); // zone: "options" | "cancel"
 
   const handleCardClick = (e, option) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     if (selectedSampleName === option.sampleName) {
       setSelectedSampleName(null);
     } else {
@@ -43,7 +46,7 @@ const AugmentNinjaAppearedView = ({ ninjaAppearedAug, activePokemon, onSelect, o
   };
 
   const handleConfirm = (e, option) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     if (onSelect) {
       onSelect(ninjaAppearedAug, {
         targetPokemon: activePokemon,
@@ -53,12 +56,72 @@ const AugmentNinjaAppearedView = ({ ninjaAppearedAug, activePokemon, onSelect, o
   };
 
   const handleOpenPreview = (e, option) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     const sample = sampleList.getDataBySampleName(option.sampleName);
     if (sample) {
       setPreviewPokemon(sample);
     }
   };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (selectedSampleName) {
+          setSelectedSampleName(null);
+        } else {
+          onCancel?.();
+        }
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setSelectedSampleName(null);
+        setFocusState((prev) => {
+          if (prev.zone === "cancel") return { zone: "options", idx: GRENINJA_OPTIONS.length - 1, subBtn: "select" };
+          return { zone: "options", idx: Math.max(0, prev.idx - 1), subBtn: "select" };
+        });
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setSelectedSampleName(null);
+        setFocusState((prev) => {
+          if (prev.zone === "options") {
+            if (prev.idx + 1 < GRENINJA_OPTIONS.length) {
+              return { zone: "options", idx: prev.idx + 1, subBtn: "select" };
+            }
+            return { zone: "cancel", idx: 0, subBtn: "select" };
+          }
+          return prev;
+        });
+      } else if (e.key === "ArrowLeft" && selectedSampleName) {
+        e.preventDefault();
+        setFocusState((prev) => ({ ...prev, subBtn: "select" }));
+      } else if (e.key === "ArrowRight" && selectedSampleName) {
+        e.preventDefault();
+        setFocusState((prev) => ({ ...prev, subBtn: "info" }));
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusState.zone === "cancel") {
+          onCancel?.();
+          return;
+        }
+        const opt = GRENINJA_OPTIONS[focusState.idx];
+        if (!opt) return;
+        if (selectedSampleName === opt.sampleName) {
+          if (focusState.subBtn === "info") {
+            handleOpenPreview(null, opt);
+          } else {
+            handleConfirm(null, opt);
+          }
+        } else {
+          setSelectedSampleName(opt.sampleName);
+          setFocusState((prev) => ({ ...prev, subBtn: "select" }));
+        }
+      }
+    },
+    Boolean(!previewPokemon),
+  );
 
   return (
     <ViewWrapper onClick={() => setSelectedSampleName(null)}>
@@ -73,10 +136,11 @@ const AugmentNinjaAppearedView = ({ ninjaAppearedAug, activePokemon, onSelect, o
       </HeaderArea>
 
       <OptionsGrid>
-        {GRENINJA_OPTIONS.map((opt) => {
+        {GRENINJA_OPTIONS.map((opt, idx) => {
           const isSelected = selectedSampleName === opt.sampleName;
+          const isFocused = showFocus && focusState.zone === "options" && focusState.idx === idx;
           return (
-            <OptionCard key={opt.sampleName} $isSelected={isSelected} onClick={(e) => handleCardClick(e, opt)}>
+            <OptionCard key={opt.sampleName} style={{ outline: isFocused && !isSelected ? "2px solid #fde047" : "none", outlineOffset: "2px" }} $isSelected={isSelected} onClick={(e) => handleCardClick(e, opt)}>
               <OptionIconWrapper>
                 <PokemonImg
                   src={`/pokemon/img/pokemon/${opt.imgId}.webp`}
@@ -109,10 +173,10 @@ const AugmentNinjaAppearedView = ({ ninjaAppearedAug, activePokemon, onSelect, o
                     setSelectedSampleName(null);
                   }}
                 >
-                  <CardActionButton type="button" onClick={(e) => handleConfirm(e, opt)}>
+                  <CardActionButton type="button" style={{ outline: showFocus && focusState.subBtn === "select" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={(e) => handleConfirm(e, opt)}>
                     선택
                   </CardActionButton>
-                  <CardActionButton type="button" onClick={(e) => handleOpenPreview(e, opt)} title={`${opt.title} 상세정보 보기`}>
+                  <CardActionButton type="button" style={{ outline: showFocus && focusState.subBtn === "info" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={(e) => handleOpenPreview(e, opt)} title={`${opt.title} 상세정보 보기`}>
                     상세정보
                   </CardActionButton>
                 </CardActionOverlay>
@@ -123,7 +187,7 @@ const AugmentNinjaAppearedView = ({ ninjaAppearedAug, activePokemon, onSelect, o
       </OptionsGrid>
 
       <FooterArea>
-        <ActionButton type="button" $variant="back" onClick={onCancel}>
+        <ActionButton type="button" $variant="back" $isFocused={showFocus && focusState.zone === "cancel"} onClick={onCancel}>
           취소
         </ActionButton>
       </FooterArea>

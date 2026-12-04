@@ -4,30 +4,30 @@ import { isLegendary } from "../../calc/randomTeam";
 import TradeInfoModal from "./TradeInfoModal";
 import { isNormalAugment } from "../../entity/Augment/AugmentData";
 import { AugmentIcon } from "./augment/AugmentIcon";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../util/useKeyboardLayer";
 
 const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) => {
+  const showFocus = useKeyboardFocus();
   const [tradePlayerIdx, setTradePlayerIdx] = useState(null);
   const [tradeNpcIdx, setTradeNpcIdx] = useState(null);
   const [tradeInfoData, setTradeInfoData] = useState(null);
   const [tradeAlertMessage, setTradeAlertMessage] = useState(null);
+  const [focusState, setFocusState] = useState({ zone: "player", idx: 0 }); // zone: "player" | "playerInfo" | "npc" | "npcInfo" | "skip" | "confirm"
 
-  if (!isOpen || !battle) return null;
-
-  const playerTeamFixed = [battle.player, battle.playerBench1, battle.playerBench2]
-    .filter(Boolean)
-    .sort((a, b) => (a.originalIndex ?? 0) - (b.originalIndex ?? 0));
-  const npcTeamFixed = [battle.npc, battle.npcBench1, battle.npcBench2]
-    .filter(Boolean)
-    .sort((a, b) => (a.originalIndex ?? 0) - (b.originalIndex ?? 0));
-
-  const selectedPlayerPoke = tradePlayerIdx !== null ? playerTeamFixed[tradePlayerIdx] : null;
-  const selectedNpcPoke = tradeNpcIdx !== null ? npcTeamFixed[tradeNpcIdx] : null;
+  const playerTeamFixed = battle
+    ? [battle.player, battle.playerBench1, battle.playerBench2]
+        .filter(Boolean)
+        .sort((a, b) => (a.originalIndex ?? 0) - (b.originalIndex ?? 0))
+    : [];
+  const npcTeamFixed = battle
+    ? [battle.npc, battle.npcBench1, battle.npcBench2]
+        .filter(Boolean)
+        .sort((a, b) => (a.originalIndex ?? 0) - (b.originalIndex ?? 0))
+    : [];
 
   const checkIsLegendary = (p) => isLegendary(p);
   const checkIsPureLoveLocked = (p) => Boolean(p?.hasAugment?.("jinanSangae") || p?.hasAugment?.("rudePureLove"));
 
-  // 팀 내 초전설 포켓몬은 최대 1마리까지만 보유 가능
-  // (내 초전설을 보내고 일반을 받거나, 일반을 보내고 일반을 받거나, 내 초전설을 보내고 상대 초전설을 받는 것은 모두 가능)
   const canTrade = (playerPoke, npcPoke) => {
     if (!playerPoke || !npcPoke) return false;
     if (checkIsPureLoveLocked(playerPoke)) return false;
@@ -38,6 +38,109 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
     return remainingLegendaryCount + incomingLegendaryCount <= 1;
   };
 
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.POST_BATTLE_MODAL,
+    (e) => {
+      if (tradeAlertMessage) {
+        if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setTradeAlertMessage(null);
+        }
+        return;
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onSkipTrade?.();
+        return;
+      }
+
+      const pLen = playerTeamFixed.length;
+      const nLen = npcTeamFixed.length;
+
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "confirm") return { zone: "skip", idx: 0 };
+          if (prev.zone === "npcInfo") return { zone: "npc", idx: prev.idx };
+          if (prev.zone === "npc") return { zone: "playerInfo", idx: Math.min(prev.idx, Math.max(0, pLen - 1)) };
+          if (prev.zone === "playerInfo") return { zone: "player", idx: prev.idx };
+          return prev;
+        });
+        return;
+      }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "skip") return { zone: "confirm", idx: 0 };
+          if (prev.zone === "player") return { zone: "playerInfo", idx: prev.idx };
+          if (prev.zone === "playerInfo") return { zone: "npc", idx: Math.min(prev.idx, Math.max(0, nLen - 1)) };
+          if (prev.zone === "npc") return { zone: "npcInfo", idx: prev.idx };
+          return prev;
+        });
+        return;
+      }
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "player" || prev.zone === "playerInfo") {
+            if (prev.idx + 1 < pLen) return { ...prev, idx: prev.idx + 1 };
+            return { zone: "skip", idx: 0 };
+          }
+          if (prev.zone === "npc" || prev.zone === "npcInfo") {
+            if (prev.idx + 1 < nLen) return { ...prev, idx: prev.idx + 1 };
+            return { zone: "confirm", idx: 0 };
+          }
+          return prev;
+        });
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "skip") return { zone: "player", idx: Math.max(0, pLen - 1) };
+          if (prev.zone === "confirm") return { zone: "npc", idx: Math.max(0, nLen - 1) };
+          if (prev.idx > 0) return { ...prev, idx: prev.idx - 1 };
+          return prev;
+        });
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusState.zone === "skip") {
+          onSkipTrade?.();
+        } else if (focusState.zone === "confirm") {
+          if (tradePlayerIdx !== null && tradeNpcIdx !== null) {
+            const pp = playerTeamFixed[tradePlayerIdx];
+            const np = npcTeamFixed[tradeNpcIdx];
+            if (canTrade(pp, np)) {
+              onConfirmTrade(tradePlayerIdx, tradeNpcIdx);
+            }
+          }
+        } else if (focusState.zone === "player") {
+          const p = playerTeamFixed[focusState.idx];
+          if (p) handlePlayerCardClick(focusState.idx, p);
+        } else if (focusState.zone === "playerInfo") {
+          const p = playerTeamFixed[focusState.idx];
+          if (p) setTradeInfoData({ pokemon: p, list: playerTeamFixed });
+        } else if (focusState.zone === "npc") {
+          const p = npcTeamFixed[focusState.idx];
+          if (p) handleNpcCardClick(focusState.idx, p);
+        } else if (focusState.zone === "npcInfo") {
+          const p = npcTeamFixed[focusState.idx];
+          if (p) setTradeInfoData({ pokemon: p, list: npcTeamFixed });
+        }
+      }
+    },
+    Boolean(isOpen && battle && !tradeInfoData),
+  );
+
+  if (!isOpen || !battle) return null;
+
+  const selectedPlayerPoke = tradePlayerIdx !== null ? playerTeamFixed[tradePlayerIdx] : null;
+  const selectedNpcPoke = tradeNpcIdx !== null ? npcTeamFixed[tradeNpcIdx] : null;
+
+  // 팀 내 초전설 포켓몬은 최대 1마리까지만 보유 가능
+  // (내 초전설을 보내고 일반을 받거나, 일반을 보내고 일반을 받거나, 내 초전설을 보내고 상대 초전설을 받는 것은 모두 가능)
   const isTradeValid =
     tradePlayerIdx !== null &&
     tradeNpcIdx !== null &&
@@ -110,6 +213,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
                 <TradeCard
                   key={idx}
                   $selected={tradePlayerIdx === idx}
+                  $isFocused={showFocus && focusState.zone === "player" && focusState.idx === idx}
                   $disabled={isDisabled}
                   $pureLoveLocked={isPureLoveLocked}
                   onClick={() => handlePlayerCardClick(idx, p)}
@@ -143,6 +247,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
                       </TradeCardAugmentColumn>
                     )}
                     <TradeInfoButton
+                      $isFocused={showFocus && focusState.zone === "playerInfo" && focusState.idx === idx}
                       onClick={(e) => {
                         e.stopPropagation();
                         setTradeInfoData({ pokemon: p, list: playerTeamFixed });
@@ -164,6 +269,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
                 <TradeCard
                   key={idx}
                   $selected={tradeNpcIdx === idx}
+                  $isFocused={showFocus && focusState.zone === "npc" && focusState.idx === idx}
                   $disabled={isDisabled}
                   onClick={() => handleNpcCardClick(idx, p)}
                 >
@@ -195,6 +301,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
                       </TradeCardAugmentColumn>
                     )}
                     <TradeInfoButton
+                      $isFocused={showFocus && focusState.zone === "npcInfo" && focusState.idx === idx}
                       onClick={(e) => {
                         e.stopPropagation();
                         setTradeInfoData({ pokemon: p, list: npcTeamFixed });
@@ -209,10 +316,11 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
           </TradeColumn>
         </TradeContainer>
         <ModalButtonContainer>
-          <ModalButton onClick={onSkipTrade}>건너뛰기</ModalButton>
+          <ModalButton $isFocused={showFocus && focusState.zone === "skip"} onClick={onSkipTrade}>건너뛰기</ModalButton>
           <ModalButton
             $primary
             $isWin={true}
+            $isFocused={showFocus && focusState.zone === "confirm"}
             onClick={isTradeValid ? handleSubmit : undefined}
             style={{
               backgroundColor: isTradeValid ? "rgba(100, 255, 218, 0.1)" : "rgba(128, 128, 128, 0.1)",
@@ -352,6 +460,8 @@ const ModalButton = styled.button`
   color: ${(props) => (props.$primary ? (props.$isWin ? "#64ffda" : "#ff5252") : "#e0e0e0")};
   font-weight: bold;
   transition: all 0.3s ease;
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
 
   &:hover {
     background: ${(props) => (props.$primary ? (props.$isWin ? "rgba(100, 255, 218, 0.25)" : "rgba(255, 82, 82, 0.25)") : "rgba(255, 255, 255, 0.15)")};
@@ -405,6 +515,8 @@ const TradeCard = styled.div`
   justify-content: space-between;
   padding: 0 1vh;
   box-sizing: border-box;
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
 `;
 
 const TradeCardImage = styled.img`
@@ -471,6 +583,8 @@ const TradeInfoButton = styled.div`
   white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
 
   &:hover {
     background-color: rgba(0, 0, 0, 0.9);

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
 import styled from "styled-components";
 import { HeaderArea, HeaderTopRow, Title } from "./selectStyles";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
 // 종족값 600 포켓몬 (메가 포켓몬 제외)
 const STAT_600_POKEMONS = ["망나뇽", "마기라스", "보만다", "메타그로스", "라티아스", "라티오스", "한카리아스", "히드런", "삼삼드래", "랜드로스(화신폼)", "랜드로스(영물폼)", "게노세크트", "멜메탈", "드래펄트", "드닐레이브", "브리두라스", "자루도", "제라오라"].filter((p) => !p.startsWith("메가"));
@@ -282,11 +283,13 @@ function getOptionFontSize(text) {
 }
 
 const AugmentQuizView = ({ quizAug, activePokemon, onSelect }) => {
+  const showFocus = useKeyboardFocus();
   const quiz = useMemo(() => generateQuizQuestion(), []);
   const [selectedIdx, setSelectedIdx] = useState(null);
+  const [focusState, setFocusState] = useState({ zone: "options", idx: 0 }); // zone: "options" | "submit"
 
   const handleSubmit = (e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     if (selectedIdx === null) return;
     const isCorrect = Boolean(quiz.options[selectedIdx]?.isCorrect);
     if (onSelect) {
@@ -296,6 +299,54 @@ const AugmentQuizView = ({ quizAug, activePokemon, onSelect }) => {
       });
     }
   };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
+    (e) => {
+      const total = quiz.options.length;
+      if (e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4") {
+        const idx = Number(e.key) - 1;
+        if (idx < total) {
+          e.preventDefault();
+          setSelectedIdx(idx);
+          setFocusState({ zone: "submit", idx: 0 });
+        }
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusState((prev) => (prev.zone === "options" && prev.idx > 0 ? { zone: "options", idx: prev.idx - 1 } : prev));
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setFocusState((prev) => (prev.zone === "options" && prev.idx + 1 < total ? { zone: "options", idx: prev.idx + 1 } : prev));
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "submit") return { zone: "options", idx: Math.max(0, total - 1) };
+          if (prev.zone === "options" && prev.idx - 2 >= 0) return { zone: "options", idx: prev.idx - 2 };
+          return prev;
+        });
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "options") {
+            if (prev.idx + 2 < total) return { zone: "options", idx: prev.idx + 2 };
+            return { zone: "submit", idx: 0 };
+          }
+          return prev;
+        });
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusState.zone === "options") {
+          setSelectedIdx(focusState.idx);
+          setFocusState({ zone: "submit", idx: 0 });
+        } else if (focusState.zone === "submit") {
+          handleSubmit();
+        }
+      }
+    },
+    true,
+  );
 
   return (
     <ViewWrapper onClick={(e) => e.stopPropagation()}>
@@ -315,9 +366,10 @@ const AugmentQuizView = ({ quizAug, activePokemon, onSelect }) => {
           {quiz.options.map((opt, idx) => {
             const isSelected = selectedIdx === idx;
             const status = isSelected ? "selected" : "default";
+            const isFocused = showFocus && focusState.zone === "options" && focusState.idx === idx;
 
             return (
-              <OptionItem key={idx} $status={status} onClick={() => setSelectedIdx(idx)}>
+              <OptionItem key={idx} $status={status} $isFocused={isFocused} onClick={() => setSelectedIdx(idx)}>
                 <OptionHeader>
                   <OptionNumber $status={status}>{idx + 1}</OptionNumber>
                 </OptionHeader>
@@ -329,7 +381,7 @@ const AugmentQuizView = ({ quizAug, activePokemon, onSelect }) => {
       </QuizContainer>
 
       <FooterArea>
-        <SubmitButton disabled={selectedIdx === null} onClick={handleSubmit}>
+        <SubmitButton $isFocused={showFocus && focusState.zone === "submit"} disabled={selectedIdx === null} onClick={handleSubmit}>
           정답 제출하기
         </SubmitButton>
       </FooterArea>
@@ -403,6 +455,8 @@ const OptionItem = styled.button`
   width: 100%;
   min-height: 76px;
   box-sizing: border-box;
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
 
   &:hover {
     background: rgba(59, 130, 246, 0.18);
@@ -464,6 +518,8 @@ const SubmitButton = styled.button`
   border: 1px solid ${(props) => (props.disabled ? "rgba(255, 255, 255, 0.05)" : "rgba(59, 130, 246, 0.6)")};
   cursor: ${(props) => (props.disabled ? "not-allowed" : "pointer")};
   transition: all 0.2s ease;
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
 
   &:hover {
     ${(props) =>

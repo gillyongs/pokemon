@@ -3,12 +3,15 @@ import styled from "styled-components";
 import { AugmentIcon } from "../AugmentIcon";
 import { getRevolutionSuccessProbability } from "../../../../entity/Augment/AugmentData";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, ActionButton } from "./selectStyles";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
 const MIN_COST = 1;
 const MAX_COST = 10;
 
 const AugmentRevolutionView = ({ revolutionAug, activePokemon, onSelect, onCancel }) => {
+  const showFocus = useKeyboardFocus();
   const [cost, setCost] = useState(MIN_COST);
+  const [focusZone, setFocusZone] = useState("slider"); // "slider" | "back" | "confirm"
   const successProbability = getRevolutionSuccessProbability(cost);
 
   const handleCostChange = (nextCost) => {
@@ -28,6 +31,37 @@ const AugmentRevolutionView = ({ revolutionAug, activePokemon, onSelect, onCance
     e?.stopPropagation();
     onCancel?.();
   };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleCancel();
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (focusZone === "slider") handleCostChange(cost - 1);
+        else if (focusZone === "confirm") setFocusZone("back");
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (focusZone === "slider") handleCostChange(cost + 1);
+        else if (focusZone === "back") setFocusZone("confirm");
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (focusZone === "slider") setFocusZone("confirm");
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (focusZone === "back" || focusZone === "confirm") setFocusZone("slider");
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusZone === "back") handleCancel();
+        else handleConfirm();
+      }
+    },
+    true,
+  );
 
   return (
     <ViewContainer onClick={(e) => e.stopPropagation()}>
@@ -57,7 +91,7 @@ const AugmentRevolutionView = ({ revolutionAug, activePokemon, onSelect, onCance
           </SummaryDetails>
         </InfoSummaryCard>
 
-        <CostControl>
+        <CostControl style={{ outline: showFocus && focusZone === "slider" ? "2px solid #fde047" : "none", outlineOffset: "4px", borderRadius: "10px" }}>
           <ControlButton type="button" onClick={() => handleCostChange(MIN_COST)} aria-label="최소 코스트">
             MIN
           </ControlButton>
@@ -81,10 +115,10 @@ const AugmentRevolutionView = ({ revolutionAug, activePokemon, onSelect, onCance
       </ContentBody>
 
       <FooterArea>
-        <ActionButton type="button" $variant="back" onClick={handleCancel}>
+        <ActionButton type="button" $variant="back" $isFocused={showFocus && focusZone === "back"} onClick={handleCancel}>
           취소
         </ActionButton>
-        <ActionButton type="button" onClick={handleConfirm}>
+        <ActionButton type="button" $isFocused={showFocus && focusZone === "confirm"} onClick={handleConfirm}>
           선택 완료 ({cost} Cost)
         </ActionButton>
       </FooterArea>

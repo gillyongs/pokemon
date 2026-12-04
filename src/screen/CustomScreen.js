@@ -13,8 +13,10 @@ import { EntrySaveModal, EntryLoadModal, CustomAlertModal } from "../component/c
 import { filterSamplePokemons, buildCustomSlotEntry, resolveSlotPokemonData, isValidTeamArray, exportTeamToFile } from "../calc/customEntryUtil";
 import { fillRandomTeam, getRandomPokemonForSlot } from "../calc/randomTeam";
 import { testmode } from "../config/testMode";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../util/useKeyboardLayer";
 
 const CustomScreen = () => {
+  const showFocus = useKeyboardFocus();
   const navigate = useNavigate();
   const location = useLocation();
   const [selectedTeam, setSelectedTeam] = useState(() => location.state?.team1 || [null, null, null]);
@@ -54,6 +56,7 @@ const CustomScreen = () => {
   };
 
   const listAreaRef = useRef(null);
+  const searchInputRef = useRef(null);
   const [showTopBtn, setShowTopBtn] = useState(false);
 
   const [infoModalPokemon, setInfoModalPokemon] = useState(null);
@@ -63,6 +66,7 @@ const CustomScreen = () => {
   const [loadTargetType, setLoadTargetType] = useState(null);
   const [alertMessage, setAlertMessage] = useState(null);
   const fileInputRef = useRef(null);
+  const [focusState, setFocusState] = useState({ zone: "slots", idx: 0, subBtn: "card" }); // zone: "back" | "tabs" | "slots" | "actions" | "searchRow" | "list"
 
   const handleScroll = (e) => {
     if (e.target.scrollTop > 100) {
@@ -384,18 +388,177 @@ const CustomScreen = () => {
   };
 
   const currentTeam = getActiveTeam();
+  const visibleSamples = mayhemMode ? [...filteredSamples, ...filteredAugmentSamples] : filteredSamples;
+  const hasAnyModalOpen = Boolean(isFilterModalOpen || isOptionModalOpen || isSaveModalOpen || isLoadModalOpen || alertMessage || infoModalPokemon);
+
+  const getSampleGridCols = () => {
+    const grid = listAreaRef.current?.querySelector(".custom-sample-grid");
+    if (!grid || typeof window === "undefined") return 1;
+    const template = window.getComputedStyle(grid).gridTemplateColumns || "";
+    const count = template.split(" ").filter(Boolean).length;
+    return Math.max(1, count || 1);
+  };
+
+  const openSampleDetail = (pokemon) => {
+    if (!pokemon) return;
+    const sName = pokemon.sampleName || pokemon.id;
+    const targetNo = pokemon.dexNo || pokemon.no || pokemon.uniqueKey;
+    const existingSlotIndex = currentTeam.findIndex((entry) => {
+      if (!entry) return false;
+      const entryId = typeof entry === "object" ? entry.sampleName || entry.id : entry;
+      if (entryId === sName) return true;
+      const entrySample = sampleList.getDataBySampleName(entryId);
+      if ((entrySample?.sampleName || entrySample?.id) === sName) return true;
+      const entryNo = entrySample?.dexNo || entrySample?.no || entrySample?.uniqueKey;
+      return Boolean(targetNo && entryNo && targetNo === entryNo);
+    });
+
+    if (existingSlotIndex !== -1) {
+      setEditingSlotIndex(existingSlotIndex);
+      setInfoModalPokemon(resolveSlotPokemonData(currentTeam[existingSlotIndex]));
+    } else {
+      setEditingSlotIndex(null);
+      setInfoModalPokemon(pokemon);
+    }
+  };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.BATTLE_BASE,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (focusState.zone === "back") {
+          navigate("/");
+        } else {
+          setFocusState({ zone: "back", idx: 0, subBtn: "card" });
+        }
+        return;
+      }
+
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "list") {
+            if (prev.subBtn === "detail") {
+              return { ...prev, subBtn: "card" };
+            }
+            if (prev.idx > 0) {
+              return { ...prev, idx: prev.idx - 1, subBtn: "detail" };
+            }
+            return prev;
+          }
+          if (prev.zone === "tabs" || prev.zone === "slots" || prev.zone === "actions" || prev.zone === "searchRow") {
+            return { ...prev, idx: Math.max(0, prev.idx - 1) };
+          }
+          return prev;
+        });
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "list") {
+            if (prev.subBtn !== "detail") {
+              return { ...prev, subBtn: "detail" };
+            }
+            if (prev.idx + 1 < visibleSamples.length) {
+              return { ...prev, idx: prev.idx + 1, subBtn: "card" };
+            }
+            return prev;
+          }
+          const maxByZone = {
+            back: 0,
+            tabs: 1,
+            slots: 2,
+            actions: 3,
+            searchRow: 2,
+          };
+          return { ...prev, idx: Math.min(maxByZone[prev.zone] ?? 0, prev.idx + 1) };
+        });
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "tabs") return { zone: "back", idx: 0, subBtn: "card" };
+          if (prev.zone === "slots") return { zone: "tabs", idx: Math.min(1, prev.idx), subBtn: "card" };
+          if (prev.zone === "actions") return { zone: "slots", idx: Math.min(2, prev.idx), subBtn: "card" };
+          if (prev.zone === "searchRow") return { zone: "actions", idx: 2, subBtn: "card" };
+          if (prev.zone === "list") {
+            const cols = getSampleGridCols();
+            if (prev.idx - cols >= 0) return { zone: "list", idx: prev.idx - cols, subBtn: "card" };
+            return { zone: "searchRow", idx: 0, subBtn: "card" };
+          }
+          return prev;
+        });
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "back") return { zone: "tabs", idx: 0, subBtn: "card" };
+          if (prev.zone === "tabs") return { zone: "slots", idx: prev.idx, subBtn: "card" };
+          if (prev.zone === "slots") return { zone: "actions", idx: prev.idx === 2 ? 2 : prev.idx === 0 ? 0 : 2, subBtn: "card" };
+          if (prev.zone === "actions") return { zone: "searchRow", idx: 0, subBtn: "card" };
+          if (prev.zone === "searchRow") {
+            return visibleSamples.length > 0 ? { zone: "list", idx: 0, subBtn: "card" } : prev;
+          }
+          if (prev.zone === "list") {
+            const cols = getSampleGridCols();
+            if (prev.idx + cols < visibleSamples.length) return { zone: "list", idx: prev.idx + cols, subBtn: "card" };
+            if (prev.idx + 1 < visibleSamples.length) return { zone: "list", idx: visibleSamples.length - 1, subBtn: "card" };
+          }
+          return prev;
+        });
+      } else if ((e.key === "Backspace" || e.key === "Delete") && focusState.zone === "slots") {
+        if (currentTeam[focusState.idx]) {
+          e.preventDefault();
+          handleRemove(focusState.idx);
+        }
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusState.zone === "back") {
+          navigate("/");
+        } else if (focusState.zone === "tabs") {
+          setActiveTab(focusState.idx === 0 ? "player" : "npc");
+        } else if (focusState.zone === "slots") {
+          const entry = currentTeam[focusState.idx];
+          const data = resolveSlotPokemonData(entry);
+          if (data) {
+            setEditingSlotIndex(focusState.idx);
+            setInfoModalPokemon(data);
+          } else {
+            handleRandomPick(focusState.idx);
+          }
+        } else if (focusState.zone === "actions") {
+          if (focusState.idx === 0) setIsSaveModalOpen(true);
+          else if (focusState.idx === 1) setIsLoadModalOpen(true);
+          else if (focusState.idx === 2) startBattle();
+          else if (focusState.idx === 3) setIsOptionModalOpen(true);
+        } else if (focusState.zone === "searchRow") {
+          if (focusState.idx === 0) searchInputRef.current?.focus();
+          else if (focusState.idx === 1) setIsFilterModalOpen(true);
+          else if (focusState.idx === 2) handleGlobalReset();
+        } else if (focusState.zone === "list") {
+          const poke = visibleSamples[focusState.idx];
+          if (!poke) return;
+          const sName = poke.sampleName || poke.id;
+          if (focusState.subBtn === "detail" || e.shiftKey) {
+            openSampleDetail(poke);
+          } else {
+            handleSelect(sName);
+          }
+        }
+      }
+    },
+    !hasAnyModalOpen,
+  );
 
   return (
     <Container>
       <Header>
-        <BackButtonIcon onClick={() => navigate("/")}>&#8592;</BackButtonIcon>팀 구성
+        <BackButtonIcon style={{ outline: showFocus && focusState.zone === "back" ? "2px solid #f59e0b" : "none", borderRadius: "6px" }} onClick={() => navigate("/")}>&#8592;</BackButtonIcon>팀 구성
         {testmode && <TestButton onClick={handleTestSetup}>빠른구성</TestButton>}
       </Header>
       <TabContainer>
-        <Tab $active={activeTab === "player"} onClick={() => setActiveTab("player")}>
+        <Tab $active={activeTab === "player"} style={{ outline: showFocus && focusState.zone === "tabs" && focusState.idx === 0 ? "2px solid #f59e0b" : "none" }} onClick={() => setActiveTab("player")}>
           내 엔트리
         </Tab>
-        <Tab $active={activeTab === "npc"} onClick={() => setActiveTab("npc")}>
+        <Tab $active={activeTab === "npc"} style={{ outline: showFocus && focusState.zone === "tabs" && focusState.idx === 1 ? "2px solid #f59e0b" : "none" }} onClick={() => setActiveTab("npc")}>
           상대 엔트리
         </Tab>
       </TabContainer>
@@ -407,7 +570,7 @@ const CustomScreen = () => {
             const pokemonId = typeof pokemonEntry === "object" && pokemonEntry ? pokemonEntry.sampleName || pokemonEntry.id : pokemonEntry;
             const pokemonData = resolveSlotPokemonData(pokemonEntry);
             return (
-              <Slot key={index} className="team-slot" data-index={index} draggable={!!pokemonId} onDragStart={(e) => handleDragStart(e, index)} onDrop={(e) => handleDrop(e, index)} onDragOver={handleDragOver} onTouchStart={(e) => handleTouchStart(e, index)} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} $hasData={!!pokemonId}>
+              <Slot key={index} className="team-slot" data-index={index} style={{ outline: showFocus && focusState.zone === "slots" && focusState.idx === index ? "3px solid #f59e0b" : "none", outlineOffset: "2px" }} draggable={!!pokemonId} onDragStart={(e) => handleDragStart(e, index)} onDrop={(e) => handleDrop(e, index)} onDragOver={handleDragOver} onTouchStart={(e) => handleTouchStart(e, index)} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} $hasData={!!pokemonId}>
                 {pokemonData ? (
                   <PokemonCard
                     onClick={() => {
@@ -458,14 +621,14 @@ const CustomScreen = () => {
         </TeamSlots>
         <ActionArea>
           <LeftActionGroup>
-            <IconActionButton onClick={() => setIsSaveModalOpen(true)} title="샘플 저장" aria-label="샘플 저장">
+            <IconActionButton style={{ outline: showFocus && focusState.zone === "actions" && focusState.idx === 0 ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }} onClick={() => setIsSaveModalOpen(true)} title="샘플 저장" aria-label="샘플 저장">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
             </IconActionButton>
-            <IconActionButton onClick={() => setIsLoadModalOpen(true)} title="샘플 불러오기" aria-label="샘플 불러오기">
+            <IconActionButton style={{ outline: showFocus && focusState.zone === "actions" && focusState.idx === 1 ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }} onClick={() => setIsLoadModalOpen(true)} title="샘플 불러오기" aria-label="샘플 불러오기">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="17 8 12 3 7 8" />
@@ -474,8 +637,8 @@ const CustomScreen = () => {
             </IconActionButton>
             <input ref={fileInputRef} type="file" accept="text/plain,.txt" style={{ display: "none" }} onChange={handleFileChange} />
           </LeftActionGroup>
-          <StartButton onClick={startBattle}>배틀 시작!</StartButton>
-          <OptionButton onClick={() => setIsOptionModalOpen(true)}>게임 옵션</OptionButton>
+          <StartButton style={{ outline: showFocus && focusState.zone === "actions" && focusState.idx === 2 ? "3px solid #fde047" : "none", outlineOffset: "2px" }} onClick={startBattle}>배틀 시작!</StartButton>
+          <OptionButton style={{ outline: showFocus && focusState.zone === "actions" && focusState.idx === 3 ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }} onClick={() => setIsOptionModalOpen(true)}>게임 옵션</OptionButton>
         </ActionArea>
       </TeamArea>
 
@@ -493,10 +656,12 @@ const CustomScreen = () => {
           <SearchWrapper>
             <InputContainer>
               <SearchInput
+                ref={searchInputRef}
                 type="search"
                 enterKeyHint="search"
                 placeholder="이름 검색"
                 value={searchTerm}
+                style={{ outline: showFocus && focusState.zone === "searchRow" && focusState.idx === 0 ? "2px solid #f59e0b" : "none" }}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={(e) => {
                   // 모바일 키보드의 '이동'(Enter) 버튼을 누르면 키보드 닫기
@@ -505,12 +670,12 @@ const CustomScreen = () => {
               />
               {searchTerm && <ClearInputButton onClick={() => setSearchTerm("")}>✕</ClearInputButton>}
             </InputContainer>
-            <FilterButton onClick={() => setIsFilterModalOpen(true)}>
+            <FilterButton style={{ outline: showFocus && focusState.zone === "searchRow" && focusState.idx === 1 ? "2px solid #f59e0b" : "none" }} onClick={() => setIsFilterModalOpen(true)}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
               </svg>
             </FilterButton>
-            <FilterButton onClick={handleGlobalReset}>
+            <FilterButton style={{ outline: showFocus && focusState.zone === "searchRow" && focusState.idx === 2 ? "2px solid #f59e0b" : "none" }} onClick={handleGlobalReset}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
                 <path d="M3 3v5h5"></path>
@@ -519,11 +684,20 @@ const CustomScreen = () => {
           </SearchWrapper>
         </SectionHeader>
         {(() => {
-          const renderSampleCard = (pokemon) => {
+          const renderSampleCard = (pokemon, visibleIdx) => {
             const sName = pokemon.sampleName || pokemon.id;
             const isSelected = currentTeam.some((entry) => (typeof entry === "object" && entry ? entry.sampleName || entry.id : entry) === sName);
+            const isItemFocused = focusState.zone === "list" && focusState.idx === visibleIdx;
+            const isCardFocused = showFocus && isItemFocused && focusState.subBtn !== "detail";
+            const isDetailFocused = showFocus && isItemFocused && focusState.subBtn === "detail";
             return (
-              <ListItem key={sName} $isSelected={isSelected} onClick={() => handleSelect(sName)}>
+              <ListItem
+                key={sName}
+                $isSelected={isSelected}
+                style={{ outline: isCardFocused ? "3px solid #f59e0b" : "none", outlineOffset: "2px" }}
+                ref={isItemFocused ? (el) => el?.scrollIntoView?.({ block: "nearest", inline: "nearest" }) : undefined}
+                onClick={() => handleSelect(sName)}
+              >
                 <ImageWrapper style={{ flexShrink: 0 }}>
                   <img
                     src={`/pokemon/img/pokemon/${pokemon.img_id || pokemon.megaData?.uniqueKey || pokemon.uniqueKey}.webp`}
@@ -565,26 +739,10 @@ const CustomScreen = () => {
                   </SkillGrid>
                 </InfoCol>
                 <DetailButton
+                  style={{ outline: isDetailFocused ? "3px solid #f59e0b" : "none", outlineOffset: "2px" }}
                   onClick={(e) => {
                     e.stopPropagation();
-                    const targetNo = pokemon.dexNo || pokemon.no || pokemon.uniqueKey;
-                    const existingSlotIndex = currentTeam.findIndex((entry) => {
-                      if (!entry) return false;
-                      const entryId = typeof entry === "object" ? entry.sampleName || entry.id : entry;
-                      if (entryId === sName) return true;
-                      const entrySample = sampleList.getDataBySampleName(entryId);
-                      if ((entrySample?.sampleName || entrySample?.id) === sName) return true;
-                      const entryNo = entrySample?.dexNo || entrySample?.no || entrySample?.uniqueKey;
-                      return Boolean(targetNo && entryNo && targetNo === entryNo);
-                    });
-
-                    if (existingSlotIndex !== -1) {
-                      setEditingSlotIndex(existingSlotIndex);
-                      setInfoModalPokemon(resolveSlotPokemonData(currentTeam[existingSlotIndex]));
-                    } else {
-                      setEditingSlotIndex(null);
-                      setInfoModalPokemon(pokemon);
-                    }
+                    openSampleDetail(pokemon);
                   }}
                 >
                   샘플 수정
@@ -595,7 +753,7 @@ const CustomScreen = () => {
 
           return (
             <>
-              <Grid>{filteredSamples.map((pokemon) => renderSampleCard(pokemon))}</Grid>
+              <Grid className="custom-sample-grid">{filteredSamples.map((pokemon, idx) => renderSampleCard(pokemon, idx))}</Grid>
               {mayhemMode && filteredAugmentSamples.length > 0 && (
                 <>
                   <MayhemDivider>
@@ -603,7 +761,7 @@ const CustomScreen = () => {
                     <MayhemDividerText>아수라장 샘플</MayhemDividerText>
                     <MayhemDividerLine />
                   </MayhemDivider>
-                  <Grid>{filteredAugmentSamples.map((pokemon) => renderSampleCard(pokemon))}</Grid>
+                  <Grid>{filteredAugmentSamples.map((pokemon, idx) => renderSampleCard(pokemon, filteredSamples.length + idx))}</Grid>
                 </>
               )}
             </>

@@ -1,7 +1,7 @@
 import styled from "styled-components";
 import HpBar from "../../HpBar";
 
-const BenchPokemon = ({ battle, index, selected, handleSelected, setBench, setBottom, handleSwitch }) => {
+const BenchPokemon = ({ battle, index, selected, handleSelected, setBench, setBottom, handleSwitch, focusSubBtn = null }) => {
   const pokemon = battle[index];
   return (
     <BenchWrapper className={`${index} ${selected === index ? "selected" : ""}`} onClick={() => handleSelected(index)}>
@@ -25,13 +25,18 @@ const BenchPokemon = ({ battle, index, selected, handleSelected, setBench, setBo
       {selected === index && (
         <div>
           {index !== "player" && !pokemon.faint && (
-            <PokemonButton className="switch" onClick={() => handleSwitch(index)}>
+            <PokemonButton
+              className="switch"
+              style={focusSubBtn === "switch" ? { outline: "2px solid #fde047", outlineOffset: "2px" } : undefined}
+              onClick={() => handleSwitch(index)}
+            >
               교체
             </PokemonButton>
           )}
 
           <PokemonButton
             className={`info ${index} ${pokemon.faint}`}
+            style={focusSubBtn === "info" ? { outline: "2px solid #fde047", outlineOffset: "2px" } : undefined}
             onClick={(e) => {
               e.stopPropagation();
               setBench(index);

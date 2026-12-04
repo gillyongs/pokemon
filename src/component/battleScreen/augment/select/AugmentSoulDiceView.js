@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import styled, { keyframes, css } from "styled-components";
 import { ActionButton, ButtonGroup } from "./selectStyles";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 export const STAT_KEYS = ["atk", "def", "catk", "cdef", "speed"];
 
 export const STAT_DISPLAY_MAP = {
@@ -56,12 +57,33 @@ const AugmentSoulDiceView = ({ soulDiceAug, activePokemon, onSelect }) => {
   const [isRolling, setIsRolling] = useState(false);
   const [rollCount, setRollCount] = useState(1);
   const [animKey, setAnimKey] = useState(0);
+  const showFocus = useKeyboardFocus();
+  const [focusBtn, setFocusBtn] = useState("confirm"); // "roll" | "confirm"
 
   // 캐릭터 이름 화면 UI 표시용 "zl존" + p.name + "Vv" (실제 p.name은 변경하지 않음)
   const rawBaseName = (activePokemon?.name || "포켓몬").replace(/^zl존/, "").replace(/^상대\s*/, "").replace(/Vv$/, "");
   const displayName = `zl존${rawBaseName}Vv`;
 
   const rollIntervalRef = useRef(null);
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
+    (e) => {
+      if (isRolling) return;
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusBtn("roll");
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusBtn("confirm");
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusBtn === "roll") handleRollDice();
+        else handleConfirm();
+      }
+    },
+    true,
+  );
 
   const handleRollDice = (e) => {
     e?.stopPropagation();
@@ -179,6 +201,7 @@ const AugmentSoulDiceView = ({ soulDiceAug, activePokemon, onSelect }) => {
               <DiceButton
                 type="button"
                 key={animKey}
+                style={{ outline: showFocus && focusBtn === "roll" ? "2px solid #fde047" : "none", outlineOffset: "4px", borderRadius: "10px" }}
                 $isRolling={isRolling}
                 onClick={handleRollDice}
                 disabled={isRolling}
@@ -235,7 +258,7 @@ const AugmentSoulDiceView = ({ soulDiceAug, activePokemon, onSelect }) => {
 
       {/* 모달 하단 버튼: 확인 버튼만 배치 */}
       <ButtonGroup>
-        <ActionButton type="button" $variant="confirm" onClick={handleConfirm} disabled={isRolling}>
+        <ActionButton type="button" $variant="confirm" $isFocused={showFocus && focusBtn === "confirm"} onClick={handleConfirm} disabled={isRolling}>
           확인
         </ActionButton>
       </ButtonGroup>

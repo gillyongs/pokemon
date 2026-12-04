@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import styled from "styled-components";
 import { AugmentIcon } from "../AugmentIcon";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, ActionButton } from "./selectStyles";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
 const MIN_BONUS = 50;
 const MAX_BONUS = 500;
@@ -14,7 +15,9 @@ const AugmentPowerOfKingView = ({
   onSelect,
   onCancel,
 }) => {
+  const showFocus = useKeyboardFocus();
   const [bonus, setBonus] = useState(50);
+  const [focusZone, setFocusZone] = useState("slider"); // "slider" | "back" | "confirm"
   const isDraggingRef = useRef(false);
   const trackRef = useRef(null);
   const cost = bonus / 50;
@@ -110,17 +113,36 @@ const AugmentPowerOfKingView = ({
   };
 
   // 좌우 방향키로 조작 지원
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "ArrowLeft") {
-        setBonus((prev) => Math.max(MIN_BONUS, prev - STEP));
-      } else if (e.key === "ArrowRight") {
-        setBonus((prev) => Math.min(MAX_BONUS, prev + STEP));
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleCancel();
+        return;
       }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (focusZone === "slider") setBonus((prev) => Math.max(MIN_BONUS, prev - STEP));
+        else if (focusZone === "confirm") setFocusZone("back");
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (focusZone === "slider") setBonus((prev) => Math.min(MAX_BONUS, prev + STEP));
+        else if (focusZone === "back") setFocusZone("confirm");
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (focusZone === "slider") setFocusZone("confirm");
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (focusZone === "back" || focusZone === "confirm") setFocusZone("slider");
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusZone === "back") handleCancel();
+        else handleConfirm();
+      }
+    },
+    true,
+  );
 
   // 세그먼트 활성화 개수 (50일 때 2칸, 500일 때 20칸)
   const activeSegmentsCount = Math.round((bonus / MAX_BONUS) * TOTAL_SEGMENTS);
@@ -148,7 +170,7 @@ const AugmentPowerOfKingView = ({
         </InfoSummaryCard>
 
         {/* 슬라이더 컨트롤러 (드래그 조절 바) */}
-        <PokemonSliderContainer>
+        <PokemonSliderContainer style={{ outline: showFocus && focusZone === "slider" ? "2px solid #fde047" : "none", outlineOffset: "4px", borderRadius: "14px" }}>
           <SliderCapsule>
             {/* MIN 버튼 */}
             <TriggerButton type="button" onClick={handleMin} title="최소 수치 (50)">
@@ -203,10 +225,10 @@ const AugmentPowerOfKingView = ({
 
       {/* 푸터 영역 (모달 하단에 고정) */}
       <FooterArea>
-        <ActionButton type="button" $variant="back" onClick={handleCancel}>
+        <ActionButton type="button" $variant="back" $isFocused={showFocus && focusZone === "back"} onClick={handleCancel}>
           취소
         </ActionButton>
-        <ActionButton type="button" onClick={handleConfirm}>
+        <ActionButton type="button" $isFocused={showFocus && focusZone === "confirm"} onClick={handleConfirm}>
           선택 완료 ({cost} Cost)
         </ActionButton>
       </FooterArea>

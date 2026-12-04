@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import styled from "styled-components";
 import { AugmentIcon } from "./augment/AugmentIcon";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../util/useKeyboardLayer";
 import { getAugmentDisplayName, isBuffAugment, isCurseAugment, isSynergyAugment, isSynergyComponentAugment } from "../../entity/Augment/AugmentData";
 
 const ModalBackground = styled.div`
@@ -322,6 +323,7 @@ const CloseButton = styled.button`
 `;
 
 export default function LogModal({ log, onClose }) {
+  const showFocus = useKeyboardFocus();
   const listRef = useRef(null);
 
   // 로그를 열 때 항상 맨 아래(가장 최근 로그)로 이동
@@ -330,6 +332,23 @@ export default function LogModal({ log, onClose }) {
       listRef.current.scrollTop = listRef.current.scrollHeight;
     }
   }, []);
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.OVERLAY_MODAL,
+    (e) => {
+      if (e.key === "Escape" || e.key === "Enter" || e.key === " " || e.key.toLowerCase() === "l") {
+        e.preventDefault();
+        onClose?.();
+      } else if (e.key === "ArrowUp" && listRef.current) {
+        e.preventDefault();
+        listRef.current.scrollBy({ top: -100, behavior: "smooth" });
+      } else if (e.key === "ArrowDown" && listRef.current) {
+        e.preventDefault();
+        listRef.current.scrollBy({ top: 100, behavior: "smooth" });
+      }
+    },
+    true,
+  );
 
   return (
     <ModalBackground onClick={onClose}>
@@ -385,7 +404,7 @@ export default function LogModal({ log, onClose }) {
           )}
         </LogList>
 
-        <CloseButton onClick={onClose}>닫기</CloseButton>
+        <CloseButton style={{ outline: showFocus ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={onClose}>닫기</CloseButton>
       </ModalContainer>
     </ModalBackground>
   );

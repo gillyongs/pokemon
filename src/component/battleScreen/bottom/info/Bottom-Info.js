@@ -1,5 +1,5 @@
 // 배틀 중 포켓몬 상세 정보 화면 (SampleInfoModal 레이아웃 참고)
-import React, { useRef } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import styled from "styled-components";
 import TextBox from "../common/TextBox";
 import { TYPE_COLORS } from "../../../../entity/TypeData";
@@ -11,6 +11,7 @@ import { skillTypeCalculate } from "../../../../calc/skillTypeCalculate";
 import { abilObject } from "../../../../entity/Ability";
 import { isNormalAugment, getMaxAugmentSlots } from "../../../../entity/Augment/AugmentData";
 import { itemText, getItemDesc } from "../../../../entity/Item";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
 const statusTexts = {
   독: "매 턴 HP의 1/8의 데미지를 입는다.",
@@ -137,9 +138,33 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
   const clickCountRef = useRef(0);
   const isMayhem = Boolean(battle?.isMayhem);
   const augmentCount = (pokemon?.augments || []).filter((a) => isNormalAugment(a)).length;
+  const showFocus = useKeyboardFocus();
+  const [focusBtn, setFocusBtn] = useState("back"); // "back" | "prevPoke" | "nextPoke" | "status" | "abil" | "item" | "stat" | "augment" | "skill0".."skill3"
+
+  const visibleSkills = [1, 2, 3, 4]
+    .map((skillNumber) => {
+      const skill = pokemon.skill?.[skillNumber];
+      return skill && skill.name ? { skillNumber, skill } : null;
+    })
+    .filter(Boolean);
+
+  useEffect(() => {
+    setFocusBtn((prev) => {
+      if (prev?.startsWith("skill")) {
+        const idx = Number(prev.replace("skill", ""));
+        if (idx >= visibleSkills.length) {
+          return visibleSkills.length > 0 ? `skill${visibleSkills.length - 1}` : "back";
+        }
+      }
+      if (prev === "status" && getPokemonStatusText(pokemon) === "정상") {
+        return "abil";
+      }
+      return prev || "back";
+    });
+  }, [currentKey, visibleSkills.length, pokemon]);
 
   const handlePrevPokemon = (e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     clickCountRef.current = 0;
     const currentIndex = teamKeys.indexOf(currentKey);
     const prevIndex = (currentIndex - 1 + teamKeys.length) % teamKeys.length;
@@ -148,13 +173,150 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
   };
 
   const handleNextPokemon = (e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     clickCountRef.current = 0;
     const currentIndex = teamKeys.indexOf(currentKey);
     const nextIndex = (currentIndex + 1) % teamKeys.length;
     const nextKey = teamKeys[nextIndex];
     if (setBench) setBench(nextKey);
   };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.BOTTOM_INFO,
+    (e) => {
+      const hasMultiTeam = teamKeys.length > 1;
+      const skillKeys = visibleSkills.map((_, idx) => `skill${idx}`);
+      const statusTextCur = getPokemonStatusText(pokemon);
+      const hasStatus = statusTextCur !== "정상";
+
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (focusBtn === "back") {
+          setFocusBtn(hasStatus ? "status" : "abil");
+        } else if (focusBtn === "nextPoke") {
+          setFocusBtn("back");
+        } else if (focusBtn === "status" || focusBtn === "abil" || focusBtn === "item" || focusBtn === "stat" || focusBtn === "augment") {
+          if (hasMultiTeam) setFocusBtn("prevPoke");
+        } else if (focusBtn?.startsWith("skill")) {
+          const idx = Number(focusBtn.replace("skill", ""));
+          setFocusBtn(idx >= 2 && isMayhem ? "augment" : "stat");
+        }
+        return;
+      }
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (focusBtn === "prevPoke") {
+          setFocusBtn("stat");
+        } else if (focusBtn === "status" || focusBtn === "abil" || focusBtn === "item") {
+          setFocusBtn("back");
+        } else if (focusBtn === "stat") {
+          if (skillKeys[0]) setFocusBtn(skillKeys[0]);
+          else setFocusBtn("back");
+        } else if (focusBtn === "augment") {
+          if (skillKeys.length > 0) setFocusBtn(skillKeys[Math.min(2, skillKeys.length - 1)]);
+          else setFocusBtn("back");
+        } else if (focusBtn === "back" || focusBtn?.startsWith("skill")) {
+          if (hasMultiTeam) setFocusBtn("nextPoke");
+        }
+        return;
+      }
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (focusBtn === "back") {
+          if (skillKeys[0]) setFocusBtn(skillKeys[0]);
+          else if (isMayhem) setFocusBtn("augment");
+          else setFocusBtn("stat");
+        } else if (focusBtn === "status") {
+          setFocusBtn("abil");
+        } else if (focusBtn === "abil") {
+          setFocusBtn("item");
+        } else if (focusBtn === "item") {
+          setFocusBtn("stat");
+        } else if (focusBtn === "stat") {
+          if (isMayhem) setFocusBtn("augment");
+        } else if (focusBtn?.startsWith("skill")) {
+          const idx = Number(focusBtn.replace("skill", ""));
+          if (idx + 1 < skillKeys.length) setFocusBtn(skillKeys[idx + 1]);
+        } else if (focusBtn === "prevPoke") {
+          setFocusBtn("stat");
+        } else if (focusBtn === "nextPoke") {
+          setFocusBtn(skillKeys[0] || "back");
+        }
+        return;
+      }
+
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (focusBtn === "augment") {
+          setFocusBtn("stat");
+        } else if (focusBtn === "stat") {
+          setFocusBtn("item");
+        } else if (focusBtn === "item") {
+          setFocusBtn("abil");
+        } else if (focusBtn === "abil") {
+          if (hasStatus) setFocusBtn("status");
+          else setFocusBtn("back");
+        } else if (focusBtn === "status") {
+          setFocusBtn("back");
+        } else if (focusBtn?.startsWith("skill")) {
+          const idx = Number(focusBtn.replace("skill", ""));
+          if (idx > 0) setFocusBtn(skillKeys[idx - 1]);
+          else setFocusBtn("back");
+        } else if (focusBtn === "prevPoke") {
+          setFocusBtn("abil");
+        } else if (focusBtn === "nextPoke") {
+          setFocusBtn("back");
+        }
+        return;
+      }
+
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusBtn === "prevPoke") {
+          handlePrevPokemon();
+        } else if (focusBtn === "nextPoke") {
+          handleNextPokemon();
+        } else if (focusBtn === "status") {
+          handleStatusClick();
+        } else if (focusBtn === "abil") {
+          handleAbilClick();
+        } else if (focusBtn === "item") {
+          handleItemClick();
+        } else if (focusBtn === "stat") {
+          handleStatClick();
+        } else if (focusBtn === "augment" && isMayhem && onOpenAugmentStatus) {
+          onOpenAugmentStatus(pokemon);
+        } else if (focusBtn?.startsWith("skill")) {
+          const idx = Number(focusBtn.replace("skill", ""));
+          const item = visibleSkills[idx];
+          if (item) handleSkillClick(null, item.skill);
+        } else {
+          setText(" 누구로 교체할까?");
+          setBottom(battle.player.faint ? "mustSwitch" : battle.turn.switchBySkill ? "switchBySkill" : "switch");
+        }
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      if (key === "q" && hasMultiTeam) {
+        e.preventDefault();
+        handlePrevPokemon();
+      } else if (key === "e" && hasMultiTeam) {
+        e.preventDefault();
+        handleNextPokemon();
+      } else if (key === "a" && isMayhem && onOpenAugmentStatus) {
+        e.preventDefault();
+        onOpenAugmentStatus(pokemon);
+      } else if (e.key === "Escape" || e.key === "Backspace") {
+        e.preventDefault();
+        setText(" 누구로 교체할까?");
+        setBottom(battle.player.faint ? "mustSwitch" : battle.turn.switchBySkill ? "switchBySkill" : "switch");
+      }
+    },
+    true,
+  );
 
   const statusText = getPokemonStatusText(pokemon);
   const maxHp = pokemon.maxHp;
@@ -164,7 +326,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
   else if (hpRatio <= 0.5) hpColor = "#facc15";
 
   const handleAbilClick = (e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     clickCountRef.current = 0;
     const abilName = pokemon.abil?.name || pokemon.abil;
     if (!abilName) return;
@@ -173,7 +335,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
   };
 
   const handleItemClick = (e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     clickCountRef.current = 0;
     const hasItem = Boolean(pokemon.item && pokemon.item !== "");
     if (!hasItem) {
@@ -185,7 +347,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
   };
 
   const handleStatusClick = (e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     if (statusText === "정상") {
       clickCountRef.current += 1;
       if (clickCountRef.current === 5) {
@@ -200,7 +362,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
   };
 
   const handleStatClick = (e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     clickCountRef.current = 0;
     const hp = maxHp;
     const getStatSummary = (stat) => {
@@ -220,7 +382,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
   };
 
   const handleSkillClick = (e, skill) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     clickCountRef.current = 0;
     if (!skill) return;
     const isOnlyPriority = isOnlyPrioritySkillText(skill.text);
@@ -234,10 +396,10 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
       <InfoCard onClick={(e) => e.stopPropagation()}>
         {teamKeys.length > 1 && (
           <>
-            <NavArrowBtn $dir="left" type="button" onClick={handlePrevPokemon} title="이전 포켓몬">
+            <NavArrowBtn $dir="left" type="button" style={{ outline: showFocus && focusBtn === "prevPoke" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={handlePrevPokemon} title="이전 포켓몬">
               ‹
             </NavArrowBtn>
-            <NavArrowBtn $dir="right" type="button" onClick={handleNextPokemon} title="다음 포켓몬">
+            <NavArrowBtn $dir="right" type="button" style={{ outline: showFocus && focusBtn === "nextPoke" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={handleNextPokemon} title="다음 포켓몬">
               ›
             </NavArrowBtn>
           </>
@@ -259,7 +421,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
                 <PokemonTitle>{pokemon.name}</PokemonTitle>
                 {pokemon.isMega && <MegaIcon src="/pokemon/img/background/mega.webp" alt="mega" />}
                 {statusText !== "정상" && (
-                  <StatusBadge $color={statusColors[statusText] || "#64ffda"} onClick={handleStatusClick}>
+                  <StatusBadge $color={statusColors[statusText] || "#64ffda"} style={{ outline: showFocus && focusBtn === "status" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={handleStatusClick}>
                     {statusText}
                   </StatusBadge>
                 )}
@@ -268,7 +430,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
 
             <MetaRow>
               <MetaLabel>특성:</MetaLabel>
-              <ClickableBadge onClick={handleAbilClick}>
+              <ClickableBadge style={{ outline: showFocus && focusBtn === "abil" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={handleAbilClick}>
                 {pokemon.abil?.name || pokemon.abil}
                 {(pokemon.abil?.usedOnce && !pokemon.hasAugment?.("intrepidSword") && !pokemon.hasAugment?.("dauntlessShield")) || (pokemon.abil?.used && !pokemon.hasAugment?.("libero") && !pokemon.hasAugment?.("protean")) ? " (사용됨)" : ""}
               </ClickableBadge>
@@ -276,7 +438,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
 
             <MetaRow>
               <MetaLabel>아이템:</MetaLabel>
-              <ClickableBadge onClick={handleItemClick}>{pokemon.item && pokemon.item !== "" ? pokemon.item : "없음"}</ClickableBadge>
+              <ClickableBadge style={{ outline: showFocus && focusBtn === "item" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={handleItemClick}>{pokemon.item && pokemon.item !== "" ? pokemon.item : "없음"}</ClickableBadge>
             </MetaRow>
 
             <MetaRow>
@@ -288,6 +450,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
 
           <BackBtn
             type="button"
+            style={{ outline: showFocus && focusBtn === "back" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
             onClick={() => {
               setText(" 누구로 교체할까?");
               setBottom(battle.player.faint ? "mustSwitch" : battle.turn.switchBySkill ? "switchBySkill" : "switch");
@@ -302,11 +465,12 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
         <BottomRow>
           {isMayhem ? (
             <LeftCol>
-              <GraphBox $isMayhem={true} onClick={handleStatClick} title="클릭하여 능력치 상세 보기">
+              <GraphBox $isMayhem={true} style={{ outline: showFocus && focusBtn === "stat" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={handleStatClick} title="클릭하여 능력치 상세 보기">
                 <HexagonGraph pokemon={pokemon} battle={battle} />
               </GraphBox>
               <AugmentCheckBtn
                 type="button"
+                style={{ outline: showFocus && focusBtn === "augment" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
                 onClick={(e) => {
                   e.stopPropagation();
                   if (onOpenAugmentStatus) onOpenAugmentStatus(pokemon);
@@ -317,21 +481,19 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
               </AugmentCheckBtn>
             </LeftCol>
           ) : (
-            <GraphBox onClick={handleStatClick} title="클릭하여 능력치 상세 보기">
+            <GraphBox style={{ outline: showFocus && focusBtn === "stat" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={handleStatClick} title="클릭하여 능력치 상세 보기">
               <HexagonGraph pokemon={pokemon} battle={battle} />
             </GraphBox>
           )}
 
           <SkillsBox>
-            {[1, 2, 3, 4].map((skillNumber) => {
-              const skill = pokemon.skill?.[skillNumber];
-              if (!skill || !skill.name) return null;
+            {visibleSkills.map(({ skillNumber, skill }, idx) => {
               const pp = pokemon.pp?.[skillNumber] ?? skill.pp;
               const displayType = skillTypeCalculate(battle, skill, pokemon);
               const effectText = getTypeEffectText(battle, pokemon, skill, displayType);
 
               return (
-                <SkillRowButton key={skillNumber} onClick={(e) => handleSkillClick(e, skill)}>
+                <SkillRowButton key={skillNumber} style={{ outline: showFocus && focusBtn === `skill${idx}` ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={(e) => handleSkillClick(e, skill)}>
                   <SkillTypeImg src={`/pokemon/img/type/${displayType}.svg`} alt={displayType} />
                   <SkillMainInfo>
                     <SkillNameText>{skill.name}</SkillNameText>

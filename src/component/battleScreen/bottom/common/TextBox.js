@@ -14,9 +14,9 @@ const FadeInComponent = ({ text }) => {
   return transitions((styles, item) => (item ? <StyledText style={styles}>{item}</StyledText> : null));
 };
 
-const TextBox = ({ text, onClick }) => {
+const TextBox = ({ text, onClick, isFocused = false }) => {
   return (
-    <StyledTextBox textLength={getEffectiveTextLength(text)} onClick={onClick}>
+    <StyledTextBox textLength={getEffectiveTextLength(text)} $isFocused={isFocused} onClick={onClick}>
       <StyledTextLayer>
         <FadeInComponent className="text" text={text} />
       </StyledTextLayer>
@@ -43,6 +43,7 @@ const StyledTextBox = styled.div`
   background-position: center;
   background-repeat: no-repeat;
   background-color: rgba(0, 0, 0, 0.5);
+  box-shadow: ${({ $isFocused }) => ($isFocused ? "inset 0 0 0 2px rgba(253, 224, 71, 0.85)" : "none")};
   cursor: pointer;
   font-size: ${(props) => (props.textLength >= 35 ? "4vw" : "4.8vw")};
 

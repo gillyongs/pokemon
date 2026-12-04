@@ -1,8 +1,20 @@
 import React from "react";
 import styled from "styled-components";
 import { DIFFICULTY_BASE_AUGMENT_SLOTS } from "../../entity/Augment/AugmentData";
+import { KEYBOARD_PRIORITY, useKeyboardLayer } from "../../util/useKeyboardLayer";
 
 const RoundOptionsModal = ({ isOpen, onClose, difficulty = "노말", round = 1, teamOption = "선택", mayhemMode = false }) => {
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.OVERLAY_MODAL,
+    (e) => {
+      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onClose?.();
+      }
+    },
+    Boolean(isOpen),
+  );
+
   if (!isOpen) return null;
 
   const multiplier = (1.0 + (round - 1) * 0.1).toFixed(1);

@@ -4,8 +4,10 @@ import { abilObject } from "../../../../entity/Ability";
 import { drawScoutCandidates } from "../../../../entity/Augment/scoutCandidates";
 import { getItemDesc, getItemImageSrc } from "../../../../entity/Item";
 import TradeInfoModal from "../../TradeInfoModal";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
 const AugmentScoutView = ({ scoutAug, team, battle, onSelect, onCancel }) => {
+  const showFocus = useKeyboardFocus();
   const [candidates] = useState(() => drawScoutCandidates(team, 10));
   const [phase, setPhase] = useState("field");
   const [isReady, setIsReady] = useState(false);
@@ -13,6 +15,7 @@ const AugmentScoutView = ({ scoutAug, team, battle, onSelect, onCancel }) => {
   const [selectedSampleName, setSelectedSampleName] = useState(null);
   const [selectedTarget, setSelectedTarget] = useState(null);
   const [isTargetInfoOpen, setIsTargetInfoOpen] = useState(false);
+  const [focusState, setFocusState] = useState({ zone: "items", idx: 0 }); // zone: "items" | "info" | "cancel" | "confirm"
   const [detailText, setDetailText] = useState({ title: "상세 설명", text: "기술·특성·도구를 누르면 설명을 확인할 수 있습니다." });
   const selectedPokemon = candidates.find((candidate) => candidate.sampleName === selectedSampleName) || null;
 
@@ -43,7 +46,93 @@ const AugmentScoutView = ({ scoutAug, team, battle, onSelect, onCancel }) => {
     setSelectionStep("candidate");
     setSelectedTarget(null);
     setIsTargetInfoOpen(false);
+    setFocusState({ zone: "items", idx: Math.max(0, candidates.findIndex((c) => c.sampleName === selectedSampleName)) });
   };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (selectionStep === "team") handleBack();
+        else handleCancel();
+        return;
+      }
+      if (!isReady) return;
+      const isCand = selectionStep === "candidate";
+      const listLen = isCand ? candidates.length : team.length;
+      const cols = isCand ? 5 : team.length;
+
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "confirm") return { zone: "cancel", idx: 0 };
+          if (prev.zone === "items" && prev.idx > 0) return { zone: "items", idx: prev.idx - 1 };
+          return prev;
+        });
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "cancel") return { zone: "confirm", idx: 0 };
+          if (prev.zone === "items" && prev.idx + 1 < listLen) return { zone: "items", idx: prev.idx + 1 };
+          return prev;
+        });
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "cancel" || prev.zone === "confirm") {
+            if (!isCand && selectedTarget) return { zone: "info", idx: Math.max(0, team.indexOf(selectedTarget)) };
+            return { zone: "items", idx: Math.max(0, listLen - 1) };
+          }
+          if (prev.zone === "info") return { zone: "items", idx: prev.idx };
+          if (prev.zone === "items" && prev.idx - cols >= 0) return { zone: "items", idx: prev.idx - cols };
+          return prev;
+        });
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "items") {
+            if (isCand && prev.idx + cols < listLen) return { zone: "items", idx: prev.idx + cols };
+            if (!isCand && selectedTarget && team[prev.idx] === selectedTarget) return { zone: "info", idx: prev.idx };
+            return { zone: isCand ? (selectedPokemon ? "confirm" : "cancel") : selectedTarget ? "confirm" : "cancel", idx: 0 };
+          }
+          if (prev.zone === "info") return { zone: selectedTarget ? "confirm" : "cancel", idx: 0 };
+          return prev;
+        });
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusState.zone === "cancel") {
+          if (selectionStep === "team") handleBack();
+          else handleCancel();
+        } else if (focusState.zone === "confirm") {
+          if (selectionStep === "candidate" && selectedPokemon) {
+            setSelectionStep("team");
+            setFocusState({ zone: "items", idx: 0 });
+          } else if (selectionStep === "team" && selectedTarget) {
+            handleConfirm();
+          }
+        } else if (focusState.zone === "info" && selectedTarget) {
+          setIsTargetInfoOpen(true);
+        } else if (focusState.zone === "items") {
+          if (isCand) {
+            const c = candidates[focusState.idx];
+            if (c) {
+              setSelectedSampleName(c.sampleName);
+              setDetailText({ title: `${c.name} 정보`, text: "기술·특성·도구를 누르면 자세한 설명을 확인할 수 있습니다." });
+              setFocusState({ zone: "confirm", idx: 0 });
+            }
+          } else {
+            const p = team[focusState.idx];
+            if (p) {
+              setSelectedTarget(p);
+              setFocusState({ zone: "confirm", idx: 0 });
+            }
+          }
+        }
+      }
+    },
+    Boolean(!isTargetInfoOpen),
+  );
 
   const pokemonSummary = selectedPokemon && (
     <PokemonSummary>
@@ -222,6 +311,7 @@ const AugmentScoutView = ({ scoutAug, team, battle, onSelect, onCancel }) => {
                   <CardSlot key={candidate.sampleName}>
                     <ScoutCard
                       type="button"
+                      style={{ outline: showFocus && focusState.zone === "items" && focusState.idx === index ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
                       $selected={isSelected}
                       $legendary={isLegendary}
                       disabled={!isReady}
@@ -263,7 +353,7 @@ const AugmentScoutView = ({ scoutAug, team, battle, onSelect, onCancel }) => {
               <TeamPokemonGrid>
                 {team.map((pokemon, index) => (
                   <TeamPokemonSlot key={pokemon.originalIndex ?? pokemon.id ?? index} $selected={selectedTarget === pokemon}>
-                    <TeamPokemonButton type="button" $selected={selectedTarget === pokemon} disabled={!isReady} aria-pressed={selectedTarget === pokemon} aria-label={`교체할 포켓몬 ${pokemon.name} 선택`} onClick={() => setSelectedTarget(pokemon)}>
+                    <TeamPokemonButton type="button" style={{ outline: showFocus && focusState.zone === "items" && focusState.idx === index ? "2px solid #fde047" : "none", outlineOffset: "2px" }} $selected={selectedTarget === pokemon} disabled={!isReady} aria-pressed={selectedTarget === pokemon} aria-label={`교체할 포켓몬 ${pokemon.name} 선택`} onClick={() => setSelectedTarget(pokemon)}>
                       <TeamPokemonImage
                         src={`/pokemon/img/pokemon/${pokemon.img_id || pokemon.uniqueKey || pokemon.dexNo}.webp`}
                         alt=""
@@ -281,7 +371,7 @@ const AugmentScoutView = ({ scoutAug, team, battle, onSelect, onCancel }) => {
                     </TeamPokemonButton>
                     {selectedTarget === pokemon && (
                       <TeamInfoOverlay>
-                        <TeamInfoButton type="button" onClick={() => setIsTargetInfoOpen(true)}>
+                        <TeamInfoButton type="button" style={{ outline: showFocus && focusState.zone === "info" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={() => setIsTargetInfoOpen(true)}>
                           상세정보
                         </TeamInfoButton>
                       </TeamInfoOverlay>
@@ -299,10 +389,10 @@ const AugmentScoutView = ({ scoutAug, team, battle, onSelect, onCancel }) => {
         </DescriptionBox>
 
         <Footer>
-          <CancelButton type="button" onClick={selectionStep === "team" ? handleBack : handleCancel}>
+          <CancelButton type="button" style={{ outline: showFocus && focusState.zone === "cancel" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={selectionStep === "team" ? handleBack : handleCancel}>
             {selectionStep === "team" ? "되돌아가기" : "포기"}
           </CancelButton>
-          <ConfirmButton type="button" disabled={!selectedPokemon || !isReady || (selectionStep === "team" && !selectedTarget)} onClick={handleConfirm}>
+          <ConfirmButton type="button" style={{ outline: showFocus && focusState.zone === "confirm" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={!selectedPokemon || !isReady || (selectionStep === "team" && !selectedTarget)} onClick={handleConfirm}>
             스카우트
           </ConfirmButton>
         </Footer>

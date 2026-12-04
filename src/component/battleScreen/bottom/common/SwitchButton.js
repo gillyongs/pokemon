@@ -13,6 +13,8 @@ const SwitchButtonContainer = styled.div`
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   cursor: ${({ disabled }) => (disabled ? "default" : "pointer")};
   transition: all 0.2s ease;
 
@@ -30,14 +32,14 @@ const SwitchButtonContainer = styled.div`
   align-items: center;
 `;
 
-const SwitchButton = ({ onClick, innerText, disabled }) => {
+const SwitchButton = ({ onClick, innerText, disabled, isFocused = false }) => {
   const handleClick = (e) => {
     if (disabled) return;
     setTimeout(() => {
       if (onClick) onClick(e);
     }, 50);
   };
-  return <SwitchButtonContainer disabled={disabled} onClick={handleClick}>{innerText}</SwitchButtonContainer>;
+  return <SwitchButtonContainer disabled={disabled} $isFocused={isFocused} onClick={handleClick}>{innerText}</SwitchButtonContainer>;
 };
 
 export default SwitchButton;

@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import styled from "styled-components";
 import { itemText, getItemImageSrc } from "../../../entity/Item";
 import { typeCheck } from "../../../calc/typeEffectCalculate";
 import { skillTypeCalculate } from "../../../calc/skillTypeCalculate";
 import { Z_CRYSTAL_CONFIGS } from "../../../entity/Skill/ZMove";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
 const isPokemon = (pokemon, target) => {
   if (!pokemon || !target) return false;
@@ -288,7 +289,11 @@ const sortItems = (list, currentItem) => {
 };
 
 const ItemSearchModal = ({ pokemon, currentItem, onSelect, onClose }) => {
+  const showFocus = useKeyboardFocus();
   const [searchTerm, setSearchTerm] = useState("");
+  const [focusState, setFocusState] = useState({ zone: "items", idx: 0 }); // zone: "close" | "search" | "items"
+  const searchInputRef = useRef(null);
+  const gridRef = useRef(null);
 
   const baseItems = useMemo(() => {
     const list = getItemListForPokemon(pokemon);
@@ -303,10 +308,76 @@ const ItemSearchModal = ({ pokemon, currentItem, onSelect, onClose }) => {
     return sortItems(matched, currentItem);
   }, [searchTerm, baseItems, currentItem]);
 
+  const getGridCols = () => {
+    if (!gridRef.current || typeof window === "undefined") return 1;
+    const template = window.getComputedStyle(gridRef.current).gridTemplateColumns || "";
+    const count = template.split(" ").filter(Boolean).length;
+    return Math.max(1, count || 1);
+  };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.BAG_MODAL,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose?.();
+        return;
+      }
+      const total = filteredItems.length;
+      const cols = getGridCols();
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (focusState.zone === "items" && focusState.idx > 0) {
+          setFocusState({ zone: "items", idx: focusState.idx - 1 });
+        }
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (focusState.zone === "items" && focusState.idx + 1 < total) {
+          setFocusState({ zone: "items", idx: focusState.idx + 1 });
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (focusState.zone === "search") {
+          setFocusState({ zone: "close", idx: 0 });
+        } else if (focusState.zone === "items") {
+          if (focusState.idx - cols >= 0) {
+            setFocusState({ zone: "items", idx: focusState.idx - cols });
+          } else {
+            setFocusState({ zone: "search", idx: 0 });
+          }
+        }
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (focusState.zone === "close") {
+          setFocusState({ zone: "search", idx: 0 });
+        } else if (focusState.zone === "search") {
+          if (total > 0) setFocusState({ zone: "items", idx: 0 });
+        } else if (focusState.zone === "items") {
+          if (focusState.idx + cols < total) setFocusState({ zone: "items", idx: focusState.idx + cols });
+          else if (focusState.idx + 1 < total) setFocusState({ zone: "items", idx: total - 1 });
+        }
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusState.zone === "close") {
+          onClose?.();
+        } else if (focusState.zone === "search") {
+          searchInputRef.current?.focus();
+        } else if (focusState.zone === "items") {
+          const item = filteredItems[focusState.idx];
+          if (item) {
+            onSelect?.(item.name);
+            onClose?.();
+          }
+        }
+      }
+    },
+    true,
+  );
+
   return (
     <ModalOverlay onClick={onClose}>
       <ModalBox onClick={(e) => e.stopPropagation()}>
-        <CloseButton onClick={onClose} aria-label="닫기">
+        <CloseButton style={{ outline: showFocus && focusState.zone === "close" ? "2px solid #f59e0b" : "none" }} onClick={onClose} aria-label="닫기">
           ✕
         </CloseButton>
 
@@ -314,16 +385,38 @@ const ItemSearchModal = ({ pokemon, currentItem, onSelect, onClose }) => {
           <Title>
             아이템 선택 <CountText>({filteredItems.length}종)</CountText>
           </Title>
-          <SearchInput type="text" placeholder="아이템 이름 검색..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+          <SearchInput
+            ref={searchInputRef}
+            type="text"
+            placeholder="아이템 이름 검색..."
+            value={searchTerm}
+            style={{ outline: showFocus && focusState.zone === "search" ? "2px solid #f59e0b" : "none" }}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setFocusState((prev) => (prev.zone === "items" ? { zone: "items", idx: 0 } : prev));
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                e.target.blur();
+                if (filteredItems.length > 0) {
+                  setFocusState({ zone: "items", idx: 0 });
+                }
+              }
+            }}
+          />
         </HeaderArea>
 
         <ListArea>
-          <Grid>
-            {filteredItems.map((item) => {
+          <Grid ref={gridRef}>
+            {filteredItems.map((item, idx) => {
               const isSelected = item.name === currentItem;
+              const isFocused = focusState.zone === "items" && focusState.idx === idx;
               return (
                 <ItemCard
                   key={item.name}
+                  ref={isFocused ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined}
+                  style={{ outline: showFocus && isFocused ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }}
                   $isSelected={isSelected}
                   $isExclusive={item.isExclusive}
                   $isFavorite={item.isFavorite}

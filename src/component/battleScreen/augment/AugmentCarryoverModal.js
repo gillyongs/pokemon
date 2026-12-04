@@ -3,10 +3,12 @@ import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
 import { getAugmentStatusModalText, isPermanentBuff, isPermanentCurse, isNormalAugment, isSynergyAugment } from "../../../entity/Augment/AugmentData";
 import { testmode } from "../../../config/testMode";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
 // 다음 라운드로 넘길 증강 선택 모달
 
 const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
+  const showFocus = useKeyboardFocus();
   const [showEmptyConfirm, setShowEmptyConfirm] = useState(false);
   // 라운드 * 3 값 (1라운드: 3pt, 2라운드: 6pt, 3라운드: 9pt...)
   const maxPoints = (round || 1) * 3;
@@ -36,6 +38,8 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
   });
 
   const [selectedKeys, setSelectedKeys] = useState(new Set());
+  const [focusArea, setFocusArea] = useState(() => (allOwnedAugments.length > 0 ? { zone: "list", idx: 0 } : { zone: "confirm", idx: 0 })); // zone: "selectAll" | "list" | "confirm"
+  const [emptyConfirmBtn, setEmptyConfirmBtn] = useState("cancel"); // "cancel" | "proceed"
 
   // 현재 선택된 총 포인트 계산
   const currentCost = allOwnedAugments.reduce((sum, item) => {
@@ -191,6 +195,72 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
     proceedCarryover();
   };
 
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.POST_BATTLE_MODAL,
+    (e) => {
+      if (showEmptyConfirm) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          setShowEmptyConfirm(false);
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          setEmptyConfirmBtn((prev) => (prev === "cancel" ? "proceed" : "cancel"));
+        } else if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setShowEmptyConfirm(false);
+          if (emptyConfirmBtn === "proceed") {
+            proceedCarryover();
+          }
+        }
+        return;
+      }
+
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusArea((prev) => {
+          if (allOwnedAugments.length === 0) return { zone: "confirm", idx: 0 };
+          if (prev.zone === "confirm") return { zone: "list", idx: allOwnedAugments.length - 1 };
+          if (prev.zone === "list") {
+            if (prev.idx > 0) return { zone: "list", idx: prev.idx - 1 };
+            return { zone: "selectAll", idx: 0 };
+          }
+          return prev;
+        });
+        return;
+      }
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusArea((prev) => {
+          if (allOwnedAugments.length === 0) return { zone: "confirm", idx: 0 };
+          if (prev.zone === "selectAll") return { zone: "list", idx: 0 };
+          if (prev.zone === "list") {
+            if (prev.idx + 1 < allOwnedAugments.length) return { zone: "list", idx: prev.idx + 1 };
+            return { zone: "confirm", idx: 0 };
+          }
+          return prev;
+        });
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusArea.zone === "selectAll") {
+          handleToggleSelectAll();
+        } else if (focusArea.zone === "list" && allOwnedAugments[focusArea.idx]) {
+          toggleSelect(allOwnedAugments[focusArea.idx]);
+        } else if (focusArea.zone === "confirm" && !isCostOver) {
+          setEmptyConfirmBtn("cancel");
+          handleComplete();
+        }
+        return;
+      }
+      if (e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        handleToggleSelectAll();
+      }
+    },
+    true,
+  );
+
   return (
     <ModalOverlay>
       <ModalContainer onClick={(e) => e.stopPropagation()}>
@@ -204,7 +274,7 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
             사용 코스트: <HighlightText $isOver={isCostOver}>{currentCost}</HighlightText> / {maxPoints}
           </PointText>
           {allOwnedAugments.length > 0 && (
-            <SelectAllButton type="button" onClick={handleToggleSelectAll}>
+            <SelectAllButton type="button" $isFocused={showFocus && focusArea.zone === "selectAll"} onClick={handleToggleSelectAll}>
               {isAllSelected ? "전체 해제" : "전체 선택"}
             </SelectAllButton>
           )}
@@ -223,8 +293,10 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
                   <AugmentGrid>
                     {pokeAugs.map((item) => {
                       const isSelected = selectedKeys.has(item.uniqueKey);
+                      const flatIdx = allOwnedAugments.findIndex((x) => x.uniqueKey === item.uniqueKey);
+                      const isFocused = showFocus && focusArea.zone === "list" && focusArea.idx === flatIdx;
                       return (
-                        <AugmentCard key={item.uniqueKey} $selected={isSelected} onClick={() => toggleSelect(item)}>
+                        <AugmentCard key={item.uniqueKey} $selected={isSelected} $isFocused={isFocused} onClick={() => toggleSelect(item)}>
                           <IconCol>
                             <AugmentIcon id={item.augment.id} size={36} pokemon={item.pokemon} />
                             {item.augment.cost !== "-" && item.augment.cost !== undefined && <CostTag $selected={isSelected}>{item.augment.cost ?? 1} cost</CostTag>}
@@ -244,7 +316,7 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
         </CardScrollArea>
 
         <FooterArea>
-          <ConfirmButton type="button" onClick={handleComplete} disabled={isCostOver}>
+          <ConfirmButton type="button" $isFocused={showFocus && focusArea.zone === "confirm"} onClick={handleComplete} disabled={isCostOver}>
             선택 완료
           </ConfirmButton>
         </FooterArea>
@@ -258,11 +330,12 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
               {"\n"}증강을 선택하지 않고 다음 라운드로 넘어가시겠습니까?
             </ConfirmMessage>
             <ConfirmActions>
-              <CancelBtn type="button" onClick={() => setShowEmptyConfirm(false)}>
+              <CancelBtn type="button" style={{ outline: showFocus && emptyConfirmBtn === "cancel" ? "2px solid #fde047" : "none" }} onClick={() => setShowEmptyConfirm(false)}>
                 돌아가기
               </CancelBtn>
               <ProceedBtn
                 type="button"
+                style={{ outline: showFocus && emptyConfirmBtn === "proceed" ? "2px solid #fde047" : "none" }}
                 onClick={() => {
                   setShowEmptyConfirm(false);
                   proceedCarryover();
@@ -457,6 +530,8 @@ const SelectAllButton = styled.button`
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s ease;
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
 
   &:hover {
     background: rgba(100, 255, 218, 0.15);
@@ -529,6 +604,8 @@ const AugmentCard = styled.div`
   padding: 10px 12px;
   cursor: pointer;
   transition: all 0.15s ease;
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
 
   &:hover {
     border-color: ${(props) => (props.$selected ? "#64ffda" : "rgba(100, 255, 218, 0.6)")};
@@ -608,6 +685,8 @@ const ConfirmButton = styled.button`
   font-weight: bold;
   cursor: pointer;
   transition: all 0.2s ease;
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
 
   &:hover:not(:disabled) {
     background: rgba(100, 255, 218, 0.25);

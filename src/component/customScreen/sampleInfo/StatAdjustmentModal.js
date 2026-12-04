@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import styled from "styled-components";
 import PokemonData from "../../../entity/Pokemon/PokemonData";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
 export const STAT_KEYS = ["hp", "atk", "def", "catk", "cdef", "speed"];
 export const GRID_STAT_KEYS = ["hp", "speed", "atk", "catk", "def", "cdef"];
@@ -112,6 +113,9 @@ export const calculateStat = (base, iv, ev, isHp = false, natureUp = false, natu
 };
 
 const StatAdjustmentModal = ({ pokemon, currentHp, currentStat, currentEvs, currentNature, onSave, onClose }) => {
+  const showFocus = useKeyboardFocus();
+  const [focusState, setFocusState] = useState({ zone: "confirm", idx: 0, subIdx: 3 }); // zone: "close" | "natureUp" | "natureDown" | "presets" | "stats" | "confirm"
+  const evInputRefs = useRef({});
   const baseData = useMemo(() => {
     return (
       PokemonData.getPokemonDataByUniqueKey(pokemon.uniqueKey) || {
@@ -282,12 +286,106 @@ const StatAdjustmentModal = ({ pokemon, currentHp, currentStat, currentEvs, curr
     onClose();
   };
 
+  const presetKeys = ["sample", "AS252", "CS252", "HA252", "HC252", "HB252", "HD252", "reset"];
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.BAG_MODAL,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose?.();
+        return;
+      }
+
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "natureUp" || prev.zone === "natureDown" || prev.zone === "presets") {
+            return { ...prev, idx: Math.max(0, prev.idx - 1) };
+          }
+          if (prev.zone === "stats") {
+            if (prev.subIdx > 0) return { ...prev, subIdx: prev.subIdx - 1 };
+            if (prev.idx > 0) return { zone: "stats", idx: prev.idx - 1, subIdx: 4 };
+          }
+          return prev;
+        });
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "natureUp" || prev.zone === "natureDown") {
+            return { ...prev, idx: Math.min(NATURE_STAT_OPTIONS.length - 1, prev.idx + 1) };
+          }
+          if (prev.zone === "presets") {
+            return { ...prev, idx: Math.min(presetKeys.length - 1, prev.idx + 1) };
+          }
+          if (prev.zone === "stats") {
+            if (prev.subIdx < 4) return { ...prev, subIdx: prev.subIdx + 1 };
+            if (prev.idx + 1 < GRID_STAT_KEYS.length) return { zone: "stats", idx: prev.idx + 1, subIdx: 0 };
+          }
+          return prev;
+        });
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "natureUp") return { zone: "close", idx: 0, subIdx: 0 };
+          if (prev.zone === "natureDown") return { zone: "natureUp", idx: prev.idx, subIdx: 0 };
+          if (prev.zone === "presets") return { zone: "natureDown", idx: Math.min(NATURE_STAT_OPTIONS.length - 1, prev.idx), subIdx: 0 };
+          if (prev.zone === "stats") {
+            if (prev.idx - 2 >= 0) return { zone: "stats", idx: prev.idx - 2, subIdx: prev.subIdx };
+            return { zone: "presets", idx: 0, subIdx: 0 };
+          }
+          if (prev.zone === "confirm") return { zone: "stats", idx: GRID_STAT_KEYS.length - 1, subIdx: 3 };
+          return prev;
+        });
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "close") return { zone: "natureUp", idx: 0, subIdx: 0 };
+          if (prev.zone === "natureUp") return { zone: "natureDown", idx: prev.idx, subIdx: 0 };
+          if (prev.zone === "natureDown") return { zone: "presets", idx: 0, subIdx: 0 };
+          if (prev.zone === "presets") return { zone: "stats", idx: 0, subIdx: 3 };
+          if (prev.zone === "stats") {
+            if (prev.idx + 2 < GRID_STAT_KEYS.length) return { zone: "stats", idx: prev.idx + 2, subIdx: prev.subIdx };
+            return { zone: "confirm", idx: 0, subIdx: 0 };
+          }
+          return prev;
+        });
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusState.zone === "close") {
+          onClose?.();
+        } else if (focusState.zone === "natureUp") {
+          const opt = NATURE_STAT_OPTIONS[focusState.idx];
+          if (opt) setNature((prev) => ({ ...prev, up: prev.up === opt.key ? null : opt.key }));
+        } else if (focusState.zone === "natureDown") {
+          const opt = NATURE_STAT_OPTIONS[focusState.idx];
+          if (opt) setNature((prev) => ({ ...prev, down: prev.down === opt.key ? null : opt.key }));
+        } else if (focusState.zone === "presets") {
+          const pKey = presetKeys[focusState.idx];
+          if (pKey) handleApplyPreset(pKey);
+        } else if (focusState.zone === "stats") {
+          const statKey = GRID_STAT_KEYS[focusState.idx];
+          if (statKey) {
+            if (focusState.subIdx === 0) handleEvDirectSet(statKey, 0);
+            else if (focusState.subIdx === 1) handleEvChange(statKey, -4);
+            else if (focusState.subIdx === 2) evInputRefs.current[statKey]?.focus();
+            else if (focusState.subIdx === 3) handleEvChange(statKey, 4);
+            else if (focusState.subIdx === 4) handleEvDirectSet(statKey, 252);
+          }
+        } else if (focusState.zone === "confirm") {
+          handleConfirm();
+        }
+      }
+    },
+    true,
+  );
+
   return (
     <ModalOverlay onClick={onClose}>
       <ModalBox onClick={(e) => e.stopPropagation()}>
         <ModalHeader>
           <Title>능력치 설정</Title>
-          <CloseButton onClick={onClose} aria-label="닫기">
+          <CloseButton style={{ outline: showFocus && focusState.zone === "close" ? "2px solid #f59e0b" : "none" }} onClick={onClose} aria-label="닫기">
             ✕
           </CloseButton>
         </ModalHeader>
@@ -303,11 +401,12 @@ const StatAdjustmentModal = ({ pokemon, currentHp, currentStat, currentEvs, curr
             <NatureRow>
               <NatureRowLabel $type="up">상승 (▲ +10%)</NatureRowLabel>
               <NatureButtonGroup>
-                {NATURE_STAT_OPTIONS.map((opt) => {
+                {NATURE_STAT_OPTIONS.map((opt, idx) => {
                   const isSelected = nature.up === opt.key;
                   return (
                     <NatureSelectBtn
                       key={`up-${opt.key}`}
+                      style={{ outline: showFocus && focusState.zone === "natureUp" && focusState.idx === idx ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }}
                       $type="up"
                       $isSelected={isSelected}
                       onClick={() =>
@@ -327,11 +426,12 @@ const StatAdjustmentModal = ({ pokemon, currentHp, currentStat, currentEvs, curr
             <NatureRow>
               <NatureRowLabel $type="down">하락 (▼ -10%)</NatureRowLabel>
               <NatureButtonGroup>
-                {NATURE_STAT_OPTIONS.map((opt) => {
+                {NATURE_STAT_OPTIONS.map((opt, idx) => {
                   const isSelected = nature.down === opt.key;
                   return (
                     <NatureSelectBtn
                       key={`down-${opt.key}`}
+                      style={{ outline: showFocus && focusState.zone === "natureDown" && focusState.idx === idx ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }}
                       $type="down"
                       $isSelected={isSelected}
                       onClick={() =>
@@ -368,26 +468,37 @@ const StatAdjustmentModal = ({ pokemon, currentHp, currentStat, currentEvs, curr
 
           {/* 프리셋 버튼 */}
           <PresetSection>
-            <PresetBtn onClick={() => handleApplyPreset("sample")}>샘플 원본</PresetBtn>
-            <PresetBtn onClick={() => handleApplyPreset("AS252")}>AS252</PresetBtn>
-            <PresetBtn onClick={() => handleApplyPreset("CS252")}>CS252</PresetBtn>
-            <PresetBtn onClick={() => handleApplyPreset("HA252")}>HA252</PresetBtn>
-            <PresetBtn onClick={() => handleApplyPreset("HC252")}>HC252</PresetBtn>
-            <PresetBtn onClick={() => handleApplyPreset("HB252")}>HB252</PresetBtn>
-            <PresetBtn onClick={() => handleApplyPreset("HD252")}>HD252</PresetBtn>
-            <PresetBtn onClick={() => handleApplyPreset("reset")}>초기화</PresetBtn>
+            {[
+              { key: "sample", label: "샘플 원본" },
+              { key: "AS252", label: "AS252" },
+              { key: "CS252", label: "CS252" },
+              { key: "HA252", label: "HA252" },
+              { key: "HC252", label: "HC252" },
+              { key: "HB252", label: "HB252" },
+              { key: "HD252", label: "HD252" },
+              { key: "reset", label: "초기화" },
+            ].map((pItem, pIdx) => (
+              <PresetBtn
+                key={pItem.key}
+                style={{ outline: showFocus && focusState.zone === "presets" && focusState.idx === pIdx ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }}
+                onClick={() => handleApplyPreset(pItem.key)}
+              >
+                {pItem.label}
+              </PresetBtn>
+            ))}
           </PresetSection>
 
           {/* 4. 능력치 6개 목록 (2*3 그리드) */}
           <StatsListArea>
-            {GRID_STAT_KEYS.map((statKey) => {
+            {GRID_STAT_KEYS.map((statKey, statIdx) => {
               const isHp = statKey === "hp";
               const finalVal = isHp ? calculatedStats.hp : calculatedStats.stat[statKey];
               const isUp = !isHp && nature.up === statKey && nature.down !== statKey;
               const isDown = !isHp && nature.down === statKey && nature.up !== statKey;
+              const isCardFocused = focusState.zone === "stats" && focusState.idx === statIdx;
 
               return (
-                <StatCard key={statKey}>
+                <StatCard key={statKey} ref={isCardFocused ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined}>
                   <StatCardTop>
                     <StatLabelRow>
                       <StatName>{STAT_NAMES[statKey]}</StatName>
@@ -400,20 +511,30 @@ const StatAdjustmentModal = ({ pokemon, currentHp, currentStat, currentEvs, curr
                   </StatCardTop>
 
                   <EvControlRow>
-                    <StepBtn $wide onClick={() => handleEvDirectSet(statKey, 0)}>0</StepBtn>
-                    <StepBtn onClick={() => handleEvChange(statKey, -4)}>-4</StepBtn>
+                    <StepBtn $wide style={{ outline: showFocus && isCardFocused && focusState.subIdx === 0 ? "2px solid #f59e0b" : "none" }} onClick={() => handleEvDirectSet(statKey, 0)}>0</StepBtn>
+                    <StepBtn style={{ outline: showFocus && isCardFocused && focusState.subIdx === 1 ? "2px solid #f59e0b" : "none" }} onClick={() => handleEvChange(statKey, -4)}>-4</StepBtn>
                     <EvInput
+                      ref={(el) => {
+                        evInputRefs.current[statKey] = el;
+                      }}
                       type="number"
                       min="0"
                       max="252"
                       $isMax={(Number(evs[statKey]) || 0) === 252}
+                      style={{ outline: showFocus && isCardFocused && focusState.subIdx === 2 ? "2px solid #f59e0b" : "none" }}
                       value={evs[statKey] !== undefined ? evs[statKey] : 0}
                       onChange={(e) => handleEvInputChange(statKey, e.target.value)}
                       onBlur={() => handleEvInputBlur(statKey)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          e.target.blur();
+                        }
+                      }}
                       aria-label={`${STAT_NAMES[statKey]} 노력치 입력`}
                     />
-                    <StepBtn onClick={() => handleEvChange(statKey, 4)}>+4</StepBtn>
-                    <StepBtn $wide onClick={() => handleEvDirectSet(statKey, 252)}>252</StepBtn>
+                    <StepBtn style={{ outline: showFocus && isCardFocused && focusState.subIdx === 3 ? "2px solid #f59e0b" : "none" }} onClick={() => handleEvChange(statKey, 4)}>+4</StepBtn>
+                    <StepBtn $wide style={{ outline: showFocus && isCardFocused && focusState.subIdx === 4 ? "2px solid #f59e0b" : "none" }} onClick={() => handleEvDirectSet(statKey, 252)}>252</StepBtn>
                   </EvControlRow>
                 </StatCard>
               );
@@ -422,7 +543,7 @@ const StatAdjustmentModal = ({ pokemon, currentHp, currentStat, currentEvs, curr
         </ModalBody>
 
         <ModalFooter>
-          <ConfirmButton disabled={isCannotConfirm} $disabled={isCannotConfirm} onClick={handleConfirm}>
+          <ConfirmButton style={{ outline: showFocus && focusState.zone === "confirm" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={isCannotConfirm} $disabled={isCannotConfirm} onClick={handleConfirm}>
             능력치 설정 완료
           </ConfirmButton>
         </ModalFooter>

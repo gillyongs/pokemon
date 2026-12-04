@@ -13,6 +13,8 @@ const LogButtonContainer = styled.div`
   border: ${({ $isLog }) => ($isLog ? "none" : "1px solid rgba(255, 255, 255, 0.1)")};
   box-shadow: ${({ $isLog }) => ($isLog ? "none" : "0 3px 8px rgba(0, 0, 0, 0.35)")};
   box-sizing: border-box;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
@@ -30,8 +32,8 @@ const LogButtonContainer = styled.div`
   align-items: center;
 `;
 
-const LogButton = ({ onClick, innerText, isLog }) => {
-  return <LogButtonContainer $isLog={isLog} onClick={onClick}>{innerText}</LogButtonContainer>;
+const LogButton = ({ onClick, innerText, isLog, isFocused = false }) => {
+  return <LogButtonContainer $isLog={isLog} $isFocused={isFocused} onClick={onClick}>{innerText}</LogButtonContainer>;
 };
 
 export default LogButton;

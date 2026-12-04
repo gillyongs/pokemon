@@ -10,7 +10,8 @@ import LogModal from "../../LogModal";
 import FieldStatusModal, { hasAnyFieldOrStatusActive } from "../../FieldStatusModal";
 
 import styled from "styled-components";
-import { isSkillUsable } from "../../../../service/skillCheck/skillDisableCheck";
+import { isSkillUsable, getSkillUnusableReason } from "../../../../service/skillCheck/skillDisableCheck";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 import { getZCrystalByItem, isZMoveAble } from "../../../../entity/Skill/ZMove";
 import { isTeraAble } from "../../../../entity/Skill/Terastal";
 import { isDynamaxAble } from "../../../../entity/Skill/DymaxMove";
@@ -18,7 +19,8 @@ import { getItemImageSrc, isTeraOrbItem, isDynamaxBandItem } from "../../../../e
 import { abilObject } from "../../../../entity/Ability";
 import { TYPE_COLORS } from "../../../../entity/TypeData";
 
-const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, battleStartBySkillButton, textSkip, btObj }) => {
+const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, battleStartBySkillButton, textSkip, btObj, onOpenBag, onOpenAugmentStatus, skillFocus = "textbox", setSkillFocus, onDequeueText, isOverlayModalOpen = false }) => {
+  const showFocus = useKeyboardFocus();
   const [logOpen, setLogOpen] = useState(false);
   const [fieldOpen, setFieldOpen] = useState(false);
   const [useMega, setUseMega] = useState(false);
@@ -110,12 +112,314 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
     ? ![1, 2, 3, 4].some((num) => Boolean(battle.player?.skill?.[num]) && Number(battle.player?.pp?.[num] || 0) > 0)
     : ![1, 2, 3, 4].some((num) => isSkillUsable(battle.player, num));
 
+  const hasGimmick = Boolean(isMegaEvolveAble || (isZMoveAvailable && zCrystal) || isTeraAvailable || isDynamaxAvailable);
+  const activeFocus = skillFocus || "textbox";
+
+  useEffect(() => {
+    if (activeFocus === "gimmick" && !hasGimmick) {
+      setSkillFocus?.("augment");
+    } else if (activeFocus === "struggle" && !isAllSkillsDisabled) {
+      setSkillFocus?.("skill1");
+    }
+  }, [activeFocus, hasGimmick, isAllSkillsDisabled, setSkillFocus]);
+
+  const toggleGimmick = () => {
+    if (!queueObject.queueCheck()) return;
+    if (isMegaEvolveAble) {
+      const nextVal = !useMega;
+      setUseMega(nextVal);
+      setTriggerFlag("megaTrigger", nextVal);
+    } else if (isZMoveAvailable && zCrystal) {
+      const nextVal = !useZMove;
+      setUseZMove(nextVal);
+      setTriggerFlag("zTrigger", nextVal);
+    } else if (isTeraAvailable) {
+      const nextVal = !useTera;
+      setUseTera(nextVal);
+      setTriggerFlag("teraTrigger", nextVal);
+    } else if (isDynamaxAvailable) {
+      const nextVal = !useDynamax;
+      setUseDynamax(nextVal);
+      setTriggerFlag("dynamaxTrigger", nextVal);
+    }
+  };
+
+  const resetAllTriggers = () => {
+    setUseMega(false);
+    setUseZMove(false);
+    setUseTera(false);
+    setUseDynamax(false);
+    setTriggerFlag("megaTrigger", false);
+    setTriggerFlag("zTrigger", false);
+    setTriggerFlag("teraTrigger", false);
+    setTriggerFlag("dynamaxTrigger", false);
+  };
+
+  const handleSwitchAction = () => {
+    if (!queueObject.queueCheck()) return;
+    resetAllTriggers();
+    setSkillFocus?.("textbox");
+    setText(" 누구로 교체할까?");
+    setBottom("switch");
+  };
+
+  const clearDequeueIfReady = () => {
+    if (queueObject.queue.length > 0 && !battle.turn.textFreeze) {
+      queueObject.dequeue();
+    }
+  };
+
+  const handleSkillAction = (num) => {
+    clearDequeueIfReady();
+    if (!queueObject.queueCheck()) return;
+    const skill = battle.player?.skill?.[num];
+    const pp = battle.player?.pp?.[num];
+    const reason = dynamaxActive ? (!skill || pp <= 0 ? "해당 기술은 더 이상 사용할 수 없다!" : null) : getSkillUnusableReason(battle.player, num);
+    if (reason) {
+      const p = battle.player;
+      if (!p.auto && !p.charge && !p.recharge) {
+        queueObject.enqueue(battle, reason, "btn_skill_reject", { allowAct: true, noLog: true });
+        setText?.(reason);
+      }
+      return;
+    }
+    setSkillFocus?.("textbox");
+    handleBattleStartBySkillButton(num);
+  };
+
+  const handleStruggleAction = () => {
+    clearDequeueIfReady();
+    if (!queueObject.queueCheck()) return;
+    setSkillFocus?.("textbox");
+    handleBattleStartBySkillButton(5);
+  };
+
+  const handleTextBoxAction = () => {
+    if (onDequeueText) {
+      onDequeueText();
+      return;
+    }
+    if (queueObject.queue.length > 0) {
+      if (queueObject.queue[0]?.autoActTurn) return;
+      if (queueObject.queue[0]?.allowAct) {
+        queueObject.dequeue();
+      }
+    }
+    if (!curBattle.player.auto && !curBattle.player.charge && !curBattle.player.recharge) {
+      setText?.(curBattle.player.names("는") + " 무엇을 할까?");
+    }
+  };
+
+  const moveSkillFocus = (direction) => {
+    const transitions = {
+      textbox: {
+        ArrowDown: "log",
+      },
+      log: {
+        ArrowUp: "textbox",
+        ArrowDown: isAllSkillsDisabled ? "struggle" : "skill1",
+        ArrowRight: "field",
+      },
+      field: {
+        ArrowUp: "textbox",
+        ArrowDown: isAllSkillsDisabled ? "struggle" : "skill1",
+        ArrowLeft: "log",
+        ArrowRight: "switch",
+      },
+      switch: {
+        ArrowUp: "textbox",
+        ArrowDown: isAllSkillsDisabled ? "struggle" : "skill2",
+        ArrowLeft: "field",
+      },
+      skill1: {
+        ArrowUp: "log",
+        ArrowDown: "skill3",
+        ArrowRight: "skill2",
+      },
+      skill2: {
+        ArrowUp: "switch",
+        ArrowDown: "skill4",
+        ArrowLeft: "skill1",
+      },
+      skill3: {
+        ArrowUp: "skill1",
+        ArrowDown: "augment",
+        ArrowRight: "skill4",
+      },
+      skill4: {
+        ArrowUp: "skill2",
+        ArrowDown: "bag",
+        ArrowLeft: "skill3",
+      },
+      struggle: {
+        ArrowUp: "field",
+        ArrowDown: hasGimmick ? "gimmick" : "augment",
+        ArrowLeft: "augment",
+        ArrowRight: "bag",
+      },
+      augment: {
+        ArrowUp: isAllSkillsDisabled ? "struggle" : "skill3",
+        ArrowRight: hasGimmick ? "gimmick" : "bag",
+      },
+      gimmick: {
+        ArrowUp: isAllSkillsDisabled ? "struggle" : "skill3",
+        ArrowLeft: "augment",
+        ArrowRight: "bag",
+      },
+      bag: {
+        ArrowUp: isAllSkillsDisabled ? "struggle" : "skill4",
+        ArrowLeft: hasGimmick ? "gimmick" : "augment",
+      },
+    };
+    const next = transitions[activeFocus]?.[direction];
+    if (next) {
+      setSkillFocus?.(next);
+    }
+  };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.BOTTOM_SKILL,
+    (e) => {
+      if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        moveSkillFocus(e.key);
+        return;
+      }
+
+      if (e.key === "Escape") {
+        if (activeFocus !== "textbox") {
+          e.preventDefault();
+          setSkillFocus?.("textbox");
+        }
+        return;
+      }
+
+      if (e.key === "Enter" || e.key === " ") {
+        if (e.shiftKey && activeFocus.startsWith("skill")) {
+          const idx = Number(activeFocus.replace("skill", ""));
+          const sk = battle.player?.skill?.[idx];
+          if (sk?.text) {
+            e.preventDefault();
+            setText?.(sk.text);
+          }
+          return;
+        }
+        e.preventDefault();
+        if (activeFocus === "textbox") {
+          handleTextBoxAction();
+        } else if (activeFocus === "log") {
+          if (queueObject.queueCheck()) {
+            setLogOpen(true);
+          } else {
+            textSkip?.();
+          }
+        } else if (activeFocus === "field") {
+          setFieldOpen(true);
+        } else if (activeFocus === "switch") {
+          handleSwitchAction();
+        } else if (activeFocus === "struggle") {
+          handleStruggleAction();
+        } else if (activeFocus === "gimmick") {
+          toggleGimmick();
+        } else if (activeFocus === "augment") {
+          onOpenAugmentStatus?.();
+        } else if (activeFocus === "bag") {
+          onOpenBag?.();
+        } else if (activeFocus.startsWith("skill")) {
+          const idx = Number(activeFocus.replace("skill", ""));
+          if (isAllSkillsDisabled) {
+            handleStruggleAction();
+          } else {
+            handleSkillAction(idx);
+          }
+        }
+        return;
+      }
+
+      if ((e.key === "s" || e.key === "S") && !queueObject.queueCheck()) {
+        e.preventDefault();
+        textSkip?.();
+        return;
+      }
+
+      if (!queueObject.queueCheck()) return;
+
+      const digitFromCode = /^Digit([1-4])$/.exec(e.code || "")?.[1] || /^Numpad([1-4])$/.exec(e.code || "")?.[1];
+      if (digitFromCode && e.shiftKey) {
+        const num = Number(digitFromCode);
+        const sk = battle.player?.skill?.[num];
+        if (sk?.text) {
+          e.preventDefault();
+          setText?.(sk.text);
+        }
+        return;
+      }
+
+      if (e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4" || e.key === "5") {
+        e.preventDefault();
+        clearDequeueIfReady();
+        if (!queueObject.queueCheck()) return;
+
+        if (isAllSkillsDisabled) {
+          if (e.key === "1" || e.key === "5") {
+            setSkillFocus?.("textbox");
+            handleBattleStartBySkillButton(5);
+          }
+          return;
+        }
+        if (e.key === "5") return;
+
+        handleSkillAction(Number(e.key));
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      if (key === "q") {
+        e.preventDefault();
+        toggleGimmick();
+        return;
+      }
+
+      if (key === "e") {
+        e.preventDefault();
+        handleSwitchAction();
+        return;
+      }
+
+      if (key === "b" && onOpenBag) {
+        e.preventDefault();
+        onOpenBag();
+        return;
+      }
+
+      if (key === "a" && onOpenAugmentStatus) {
+        e.preventDefault();
+        onOpenAugmentStatus();
+        return;
+      }
+
+      if (key === "f") {
+        e.preventDefault();
+        setFieldOpen(true);
+        return;
+      }
+
+      if (key === "l") {
+        e.preventDefault();
+        setLogOpen(true);
+      }
+    },
+    Boolean(!logOpen && !fieldOpen && !isOverlayModalOpen),
+  );
+
   return (
     // prettier-ignore
     <div className="bottom-section">
       <TextBox
         text={text}
+        isFocused={showFocus && activeFocus === "textbox"}
         onClick={(e) => {
+          setSkillFocus?.("textbox");
           if (queueObject.queue.length > 0) {
             if (queueObject.queue[0]?.autoActTurn) return;
             if (queueObject.queue[0]?.allowAct) {
@@ -129,17 +433,18 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
         }}
       />
 
-      <SkillButton battle={battle} skillNumber={1} queueObject={queueObject} setText={setText} battleStartBySkillButton={handleBattleStartBySkillButton} zMoveActive={zMoveActive} zCrystal={zCrystal} teraActive={teraActive} teraType={teraType} dynamaxActive={dynamaxActive} megaSkinType={megaSkinType} />
+      <SkillButton battle={battle} skillNumber={1} queueObject={queueObject} setText={setText} battleStartBySkillButton={handleBattleStartBySkillButton} zMoveActive={zMoveActive} zCrystal={zCrystal} teraActive={teraActive} teraType={teraType} dynamaxActive={dynamaxActive} megaSkinType={megaSkinType} isFocused={showFocus && activeFocus === "skill1"} />
       
-      <SkillButton battle={battle} skillNumber={2} queueObject={queueObject} setText={setText} battleStartBySkillButton={handleBattleStartBySkillButton} zMoveActive={zMoveActive} zCrystal={zCrystal} teraActive={teraActive} teraType={teraType} dynamaxActive={dynamaxActive} megaSkinType={megaSkinType} />
+      <SkillButton battle={battle} skillNumber={2} queueObject={queueObject} setText={setText} battleStartBySkillButton={handleBattleStartBySkillButton} zMoveActive={zMoveActive} zCrystal={zCrystal} teraActive={teraActive} teraType={teraType} dynamaxActive={dynamaxActive} megaSkinType={megaSkinType} isFocused={showFocus && activeFocus === "skill2"} />
 
-      <SkillButton battle={battle} skillNumber={3} queueObject={queueObject} setText={setText} battleStartBySkillButton={handleBattleStartBySkillButton} zMoveActive={zMoveActive} zCrystal={zCrystal} teraActive={teraActive} teraType={teraType} dynamaxActive={dynamaxActive} megaSkinType={megaSkinType} />
+      <SkillButton battle={battle} skillNumber={3} queueObject={queueObject} setText={setText} battleStartBySkillButton={handleBattleStartBySkillButton} zMoveActive={zMoveActive} zCrystal={zCrystal} teraActive={teraActive} teraType={teraType} dynamaxActive={dynamaxActive} megaSkinType={megaSkinType} isFocused={showFocus && activeFocus === "skill3"} />
 
-      <SkillButton battle={battle} skillNumber={4} queueObject={queueObject} setText={setText} battleStartBySkillButton={handleBattleStartBySkillButton} zMoveActive={zMoveActive} zCrystal={zCrystal} teraActive={teraActive} teraType={teraType} dynamaxActive={dynamaxActive} megaSkinType={megaSkinType} />
+      <SkillButton battle={battle} skillNumber={4} queueObject={queueObject} setText={setText} battleStartBySkillButton={handleBattleStartBySkillButton} zMoveActive={zMoveActive} zCrystal={zCrystal} teraActive={teraActive} teraType={teraType} dynamaxActive={dynamaxActive} megaSkinType={megaSkinType} isFocused={showFocus && activeFocus === "skill4"} />
 
       {isAllSkillsDisabled && (
         <StruggleButton
           $disabled={!queueObject.queueCheck()}
+          $isFocused={showFocus && activeFocus === "struggle"}
           onClick={(e) => {
             e.stopPropagation();
             if (queueObject.queue.length > 0) {
@@ -147,6 +452,7 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
               queueObject.dequeue();
             }
             if (!queueObject.queueCheck()) return;
+            setSkillFocus?.("textbox");
             handleBattleStartBySkillButton(5);
           }}>
           <span>발버둥</span>
@@ -157,12 +463,11 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
         <MegaButton
           $active={Boolean(useMega && curBattle?.system?.megaTrigger?.player)}
           $disabled={!queueObject.queueCheck()}
+          $isFocused={showFocus && activeFocus === "gimmick"}
           onClick={(e) => {
             if (!queueObject.queueCheck()) return;
             e.stopPropagation();
-            const nextVal = !useMega;
-            setUseMega(nextVal);
-            setTriggerFlag("megaTrigger", nextVal);
+            toggleGimmick();
           }}>
           <MegaIcon src="/pokemon/img/background/mega.webp" alt="mega" />
           <span>메가진화</span>
@@ -174,12 +479,11 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
           $active={zMoveActive}
           $typeColor={zTypeColor}
           $disabled={!queueObject.queueCheck()}
+          $isFocused={showFocus && activeFocus === "gimmick"}
           onClick={(e) => {
             if (!queueObject.queueCheck()) return;
             e.stopPropagation();
-            const nextVal = !useZMove;
-            setUseZMove(nextVal);
-            setTriggerFlag("zTrigger", nextVal);
+            toggleGimmick();
           }}>
           <MegaIcon src={getItemImageSrc(zCrystal.itemName)} alt={zCrystal.itemName} />
           <span>Z기술</span>
@@ -191,12 +495,11 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
           $active={teraActive}
           $typeColor={teraTypeColor}
           $disabled={!queueObject.queueCheck()}
+          $isFocused={showFocus && activeFocus === "gimmick"}
           onClick={(e) => {
             if (!queueObject.queueCheck()) return;
             e.stopPropagation();
-            const nextVal = !useTera;
-            setUseTera(nextVal);
-            setTriggerFlag("teraTrigger", nextVal);
+            toggleGimmick();
           }}>
           <MegaIcon src={`/pokemon/img/type/${teraType}.svg`} alt={teraType} />
           <span>테라스탈</span>
@@ -207,12 +510,11 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
         <DynamaxButton
           $active={dynamaxActive}
           $disabled={!queueObject.queueCheck()}
+          $isFocused={showFocus && activeFocus === "gimmick"}
           onClick={(e) => {
             if (!queueObject.queueCheck()) return;
             e.stopPropagation();
-            const nextVal = !useDynamax;
-            setUseDynamax(nextVal);
-            setTriggerFlag("dynamaxTrigger", nextVal);
+            toggleGimmick();
           }}>
           <MegaIcon src="/pokemon/img/augment/dynamax.png" alt="다이맥스" />
           <span>다이맥스</span>
@@ -221,26 +523,15 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
 
       <SwitchButton
         disabled={!queueObject.queueCheck()}
-        onClick={() => {
-          if (queueObject.queueCheck()) {
-            setUseMega(false);
-            setUseZMove(false);
-            setUseTera(false);
-            setUseDynamax(false);
-            setTriggerFlag("megaTrigger", false);
-            setTriggerFlag("zTrigger", false);
-            setTriggerFlag("teraTrigger", false);
-            setTriggerFlag("dynamaxTrigger", false);
-            setText(" 누구로 교체할까?");
-            setBottom("switch");
-          }
-        }}
+        isFocused={showFocus && activeFocus === "switch"}
+        onClick={handleSwitchAction}
         innerText={"교체"}
       />
 
       <FieldButton
         innerText={"필드"}
         hasActive={hasAnyFieldOrStatusActive(battle)}
+        isFocused={showFocus && activeFocus === "field"}
         onClick={(e) => {
           e.stopPropagation();
           setFieldOpen(true);
@@ -249,6 +540,7 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
 
       <LogButton
         isLog={queueObject.queueCheck()}
+        isFocused={showFocus && activeFocus === "log"}
         onClick={(e) => {
           if (queueObject.queueCheck()) {
             setLogOpen(true);
@@ -300,6 +592,8 @@ const StruggleButton = styled.div`
   z-index: 10;
   user-select: none;
   box-sizing: border-box;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   transition: all 0.15s ease;
 
   ${({ $disabled }) =>
@@ -339,6 +633,8 @@ const MegaButton = styled.div`
   z-index: 10;
   user-select: none;
   box-sizing: border-box;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   transition: all 0.2s ease;
 
   ${({ $disabled, $active }) =>

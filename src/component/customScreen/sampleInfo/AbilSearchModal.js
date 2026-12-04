@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import styled from "styled-components";
 import { abilObject } from "../../../entity/Ability";
 import PokemonData from "../../../entity/Pokemon/PokemonData";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
 export const getAbilityListForPokemon = (pokemon) => {
   if (!pokemon) return [];
@@ -41,15 +42,64 @@ const sortAbilities = (list, currentAbil) => {
 };
 
 const AbilSearchModal = ({ pokemon, currentAbil, onSelect, onClose }) => {
+  const showFocus = useKeyboardFocus();
+  const [focusState, setFocusState] = useState({ zone: "list", idx: 0 }); // zone: "close" | "list"
   const abilities = useMemo(() => {
     const list = getAbilityListForPokemon(pokemon);
     return sortAbilities(list, currentAbil);
   }, [pokemon, currentAbil]);
 
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.BAG_MODAL,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose?.();
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (focusState.zone === "list" && focusState.idx > 0) {
+          setFocusState({ zone: "list", idx: focusState.idx - 1 });
+        }
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (focusState.zone === "list" && focusState.idx + 1 < abilities.length) {
+          setFocusState({ zone: "list", idx: focusState.idx + 1 });
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (focusState.zone === "list") {
+          if (focusState.idx > 0) setFocusState({ zone: "list", idx: focusState.idx - 1 });
+          else setFocusState({ zone: "close", idx: 0 });
+        }
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (focusState.zone === "close") {
+          if (abilities.length > 0) setFocusState({ zone: "list", idx: 0 });
+        } else if (focusState.zone === "list" && focusState.idx + 1 < abilities.length) {
+          setFocusState({ zone: "list", idx: focusState.idx + 1 });
+        }
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusState.zone === "close") {
+          onClose?.();
+        } else {
+          const item = abilities[focusState.idx];
+          if (item && item.isImplemented) {
+            onSelect?.(item.name);
+            onClose?.();
+          }
+        }
+      }
+    },
+    true,
+  );
+
   return (
     <ModalOverlay onClick={onClose}>
       <ModalBox onClick={(e) => e.stopPropagation()}>
-        <CloseButton onClick={onClose} aria-label="닫기">
+        <CloseButton style={{ outline: showFocus && focusState.zone === "close" ? "2px solid #f59e0b" : "none" }} onClick={onClose} aria-label="닫기">
           ✕
         </CloseButton>
 
@@ -59,13 +109,16 @@ const AbilSearchModal = ({ pokemon, currentAbil, onSelect, onClose }) => {
 
         <ListArea>
           <Grid>
-            {abilities.map((item) => {
+            {abilities.map((item, idx) => {
               const isSelected = item.name === currentAbil;
               const isClickable = item.isImplemented;
+              const isFocused = focusState.zone === "list" && focusState.idx === idx;
 
               return (
                 <AbilCard
                   key={item.name}
+                  ref={isFocused ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined}
+                  style={{ outline: showFocus && isFocused ? "2px solid #f59e0b" : "none", outlineOffset: "2px" }}
                   $isSelected={isSelected}
                   $isImplemented={item.isImplemented}
                   onClick={() => {

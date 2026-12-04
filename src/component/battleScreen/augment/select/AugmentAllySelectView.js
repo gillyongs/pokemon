@@ -1,9 +1,12 @@
 import React, { useState } from "react";
 import styled from "styled-components";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, CloseButton, ButtonGroup, ActionButton } from "./selectStyles";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
 const AugmentAllySelectView = ({ allySelectAug, battle, team = [], onSelect, onCancel }) => {
+  const showFocus = useKeyboardFocus();
   const [selectedIndex, setSelectedIndex] = useState(null);
+  const [focusState, setFocusState] = useState({ zone: "list", idx: 0 }); // zone: "list" | "back" | "confirm"
 
   const rawTeam = team && team.length > 0 ? team : [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
 
@@ -32,6 +35,62 @@ const AugmentAllySelectView = ({ allySelectAug, battle, team = [], onSelect, onC
 
   const isReviveMode = allySelectAug?.id === "monsterReborn";
 
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
+    (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleCancel();
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "back" || prev.zone === "confirm") {
+            return { zone: "list", idx: Math.max(0, allyEntries.length - 1) };
+          }
+          if (prev.idx > 0) return { zone: "list", idx: prev.idx - 1 };
+          return prev;
+        });
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusState((prev) => {
+          if (prev.zone === "list") {
+            if (prev.idx + 1 < allyEntries.length) return { zone: "list", idx: prev.idx + 1 };
+            return { zone: selectedIndex !== null ? "confirm" : "back", idx: 0 };
+          }
+          return prev;
+        });
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusState((prev) => (prev.zone === "confirm" ? { zone: "back", idx: 0 } : prev));
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setFocusState((prev) => (prev.zone === "back" ? { zone: "confirm", idx: 0 } : prev));
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusState.zone === "back") {
+          handleCancel();
+        } else if (focusState.zone === "confirm") {
+          handleConfirm();
+        } else if (focusState.zone === "list") {
+          const entry = allyEntries[focusState.idx];
+          if (entry) {
+            const p = entry.poke;
+            const fainted = Boolean(p.faint || p.hp <= 0);
+            const already = Boolean(p.tempStatus?.nanoEnhancerTurns > 0 || p.hasAugment?.("youArePoweredUp"));
+            const disabled = isReviveMode ? !fainted : fainted || already;
+            if (!disabled) {
+              setSelectedIndex(focusState.idx);
+              setFocusState({ zone: "confirm", idx: 0 });
+            }
+          }
+        }
+      }
+    },
+    true,
+  );
+
   return (
     <>
       <HeaderArea>
@@ -58,6 +117,7 @@ const AugmentAllySelectView = ({ allySelectAug, battle, team = [], onSelect, onC
             <AllyCard
               key={key}
               $isSelected={isSelected}
+              $isFocused={showFocus && focusState.zone === "list" && focusState.idx === idx}
               $disabled={isDisabled}
               onClick={(e) => {
                 e.stopPropagation();
@@ -111,10 +171,10 @@ const AugmentAllySelectView = ({ allySelectAug, battle, team = [], onSelect, onC
       </AllyList>
 
       <ButtonGroup>
-        <ActionButton $variant="back" onClick={handleCancel}>
+        <ActionButton $variant="back" $isFocused={showFocus && focusState.zone === "back"} onClick={handleCancel}>
           취소
         </ActionButton>
-        <ActionButton $variant="confirm" disabled={!selectedEntry?.poke} onClick={handleConfirm}>
+        <ActionButton $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedEntry?.poke} onClick={handleConfirm}>
           선택
         </ActionButton>
       </ButtonGroup>
@@ -143,6 +203,8 @@ const AllyCard = styled.div`
   border-radius: 12px;
   background: ${(props) => (props.$isSelected ? "rgba(56, 189, 248, 0.16)" : "rgba(15, 23, 42, 0.72)")};
   border: 1.5px solid ${(props) => (props.$isSelected ? "#38bdf8" : "rgba(148, 163, 184, 0.25)")};
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   box-shadow: ${(props) => (props.$isSelected ? "0 0 14px rgba(56, 189, 248, 0.28)" : "none")};
   cursor: ${(props) => (props.$disabled ? "not-allowed" : "pointer")};
   opacity: ${(props) => (props.$disabled ? 0.5 : 1)};

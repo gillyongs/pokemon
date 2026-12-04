@@ -11,6 +11,7 @@ import ItemSearchModal from "./ItemSearchModal";
 import AbilSearchModal from "./AbilSearchModal";
 import SkillSearchModal, { isOnlyPrioritySkillText } from "./SkillSearchModal";
 import StatAdjustmentModal from "./StatAdjustmentModal";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
 const HexagonGraph = ({ origin }) => {
   const MAX_STAT = 250;
@@ -103,6 +104,8 @@ const SampleInfoModal = ({ pokemon, onClose, onAdd, isFull, submitText = "팀에
   const [isSkillModalOpen, setIsSkillModalOpen] = useState(false);
   const [isStatModalOpen, setIsStatModalOpen] = useState(false);
   const [isAugmentModalOpen, setIsAugmentModalOpen] = useState(false);
+  const showFocus = useKeyboardFocus();
+  const [focusKey, setFocusKey] = useState("submit"); // "abil" | "item" | "stat" | "skill1".."skill4" | "augment" | "submit" | "close"
 
   const presetAugmentInfo = useMemo(() => {
     const presetIds = Array.isArray(p?.presetAugments) ? p.presetAugments : [];
@@ -226,10 +229,73 @@ const SampleInfoModal = ({ pokemon, onClose, onAdd, isFull, submitText = "팀에
     setInfoText(`[${skill.name}] ${desc}`);
   };
 
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.OVERLAY_MODAL,
+    (e) => {
+      if (isAugmentModalOpen) {
+        if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setIsAugmentModalOpen(false);
+        }
+        return;
+      }
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose?.();
+        return;
+      }
+
+      const order = [
+        "close",
+        "abil",
+        "item",
+        "stat",
+        "skill1",
+        "skill2",
+        "skill3",
+        "skill4",
+        ...(presetAugmentInfo ? ["augment"] : []),
+        "submit",
+      ];
+      const curIdx = Math.max(0, order.indexOf(focusKey));
+      if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusKey(order[(curIdx - 1 + order.length) % order.length]);
+      } else if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        e.preventDefault();
+        setFocusKey(order[(curIdx + 1) % order.length]);
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusKey === "close") onClose?.();
+        else if (focusKey === "abil") setIsAbilSearchOpen(true);
+        else if (focusKey === "item") setIsItemSearchOpen(true);
+        else if (focusKey === "stat") setIsStatModalOpen(true);
+        else if (focusKey.startsWith("skill")) {
+          if (e.shiftKey) {
+            const n = Number(focusKey.replace("skill", ""));
+            const skName = selectedSkills[n] || p.skill?.[n]?.name;
+            const sk = skName ? skillList.search(skName) : null;
+            if (sk) showSkillDesc(sk);
+          } else {
+            setIsSkillModalOpen(true);
+          }
+        } else if (focusKey === "augment") setIsAugmentModalOpen(true);
+        else if (focusKey === "submit") {
+          if (!isFull) {
+            onAdd?.(p, selectedItem, selectedAbil, selectedSkills, customStats);
+            onClose?.();
+          }
+        }
+      }
+    },
+    Boolean(!isItemSearchOpen && !isAbilSearchOpen && !isSkillModalOpen && !isStatModalOpen),
+  );
+
   return (
     <ModalOverlay onClick={onClose}>
       <ModalBox onClick={(e) => e.stopPropagation()}>
-        <CloseButton onClick={onClose} aria-label="닫기">
+        <CloseButton style={{ outline: showFocus && focusKey === "close" ? "2px solid #f59e0b" : "none", borderRadius: "6px" }} onClick={onClose} aria-label="닫기">
           ✕
         </CloseButton>
 
@@ -246,7 +312,7 @@ const SampleInfoModal = ({ pokemon, onClose, onAdd, isFull, submitText = "팀에
             </div>
             <div style={{ display: "flex", gap: "6px", alignItems: "center", fontSize: "0.85rem", whiteSpace: "nowrap" }}>
               <span style={{ color: "#777", width: "48px" }}>특성:</span>
-              <ClickableBadge {...bindLongPress(() => setIsAbilSearchOpen(true), showAbilDesc)} title="클릭하여 특성 변경 / 꾹 눌러서 설명 보기">
+              <ClickableBadge style={{ outline: showFocus && focusKey === "abil" ? "2px solid #f59e0b" : "none" }} {...bindLongPress(() => setIsAbilSearchOpen(true), showAbilDesc)} title="클릭하여 특성 변경 / 꾹 눌러서 설명 보기">
                 {selectedAbil}
               </ClickableBadge>
               {(() => {
@@ -265,7 +331,7 @@ const SampleInfoModal = ({ pokemon, onClose, onAdd, isFull, submitText = "팀에
             </div>
             <div style={{ display: "flex", gap: "6px", alignItems: "center", fontSize: "0.85rem", whiteSpace: "nowrap" }}>
               <span style={{ color: "#777", width: "48px" }}>아이템:</span>
-              <ClickableBadge {...bindLongPress(() => setIsItemSearchOpen(true), showItemDesc)} title="클릭하여 아이템 변경 / 꾹 눌러서 설명 보기">
+              <ClickableBadge style={{ outline: showFocus && focusKey === "item" ? "2px solid #f59e0b" : "none" }} {...bindLongPress(() => setIsItemSearchOpen(true), showItemDesc)} title="클릭하여 아이템 변경 / 꾹 눌러서 설명 보기">
                 {selectedItem}
               </ClickableBadge>
             </div>
@@ -276,12 +342,13 @@ const SampleInfoModal = ({ pokemon, onClose, onAdd, isFull, submitText = "팀에
 
         <div style={{ display: "flex", alignItems: "stretch", gap: "8px", marginBottom: "15px" }}>
           <LeftCol>
-            <GraphBox onClick={() => setIsStatModalOpen(true)} title="클릭하여 능력치(노력치/성격) 조절">
+            <GraphBox style={{ outline: showFocus && focusKey === "stat" ? "2px solid #f59e0b" : "none" }} onClick={() => setIsStatModalOpen(true)} title="클릭하여 능력치(노력치/성격) 조절">
               <HexagonGraph origin={{ ...p, hp: customStats.hp, stat: customStats.stat }} />
             </GraphBox>
             {presetAugmentInfo && (
               <AugmentCheckBtn
                 type="button"
+                style={{ outline: showFocus && focusKey === "augment" ? "2px solid #f59e0b" : "none" }}
                 onClick={() => setIsAugmentModalOpen(true)}
                 title="보유 증강 확인"
               >
@@ -298,6 +365,7 @@ const SampleInfoModal = ({ pokemon, onClose, onAdd, isFull, submitText = "팀에
               return (
                 <SkillButton
                   key={num}
+                  style={{ outline: showFocus && focusKey === `skill${num}` ? "2px solid #f59e0b" : "none" }}
                   {...bindLongPress(
                     () => setIsSkillModalOpen(true),
                     () => showSkillDesc(skill)
@@ -344,6 +412,7 @@ const SampleInfoModal = ({ pokemon, onClose, onAdd, isFull, submitText = "팀에
           <ModalButton
             disabled={isFull}
             $disabled={isFull}
+            style={{ outline: showFocus && focusKey === "submit" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
             onClick={() => {
               if (isFull) return;
               if (onAdd) {

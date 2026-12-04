@@ -1,10 +1,35 @@
-import React from "react";
+import React, { useState } from "react";
 import styled from "styled-components";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../util/useKeyboardLayer";
 
 const GameResultModal = ({ gameResult, onMainMenu, onNextRound, onSave }) => {
-  if (!gameResult) return null;
-
+  const showFocus = useKeyboardFocus();
   const isWin = gameResult === "win";
+  const [focusBtn, setFocusBtn] = useState("next"); // "save" | "next"
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.POST_BATTLE_MODAL,
+    (e) => {
+      if (isWin && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        e.preventDefault();
+        setFocusBtn((prev) => (prev === "next" ? "save" : "next"));
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (isWin) {
+          if (focusBtn === "save") onSave?.();
+          else onNextRound?.();
+        } else {
+          onMainMenu?.();
+        }
+      } else if (isWin && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        onSave?.();
+      }
+    },
+    Boolean(gameResult),
+  );
+
+  if (!gameResult) return null;
 
   return (
     <ModalOverlay>
@@ -12,6 +37,7 @@ const GameResultModal = ({ gameResult, onMainMenu, onNextRound, onSave }) => {
         <ModalTitle $isWin={isWin}>{isWin ? "승리!" : "패배..."}</ModalTitle>
         <ModalButtonContainer>
           <ModalButton
+            style={{ outline: showFocus && (!isWin || focusBtn === "save") ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
             onClick={(e) => {
               e.stopPropagation();
               if (isWin) {
@@ -27,6 +53,7 @@ const GameResultModal = ({ gameResult, onMainMenu, onNextRound, onSave }) => {
             <ModalButton
               $primary
               $isWin={true}
+              style={{ outline: showFocus && focusBtn === "next" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
               onClick={(e) => {
                 e.stopPropagation();
                 onNextRound();

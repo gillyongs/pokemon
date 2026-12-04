@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import styled, { keyframes } from "styled-components";
+import { KEYBOARD_PRIORITY, useKeyboardLayer } from "../../util/useKeyboardLayer";
 
 const formatWheelLabel = (name) => {
   if (!name) return "";
@@ -33,6 +34,17 @@ const TimeRouletteModal = ({ isOpen, rouletteData, onComplete }) => {
     clearTimers();
     onCompleteRef.current?.();
   };
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.POST_BATTLE_MODAL,
+    (e) => {
+      if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
+        e.preventDefault();
+        finishOnce();
+      }
+    },
+    Boolean(isOpen && rouletteData),
+  );
 
   useEffect(() => {
     if (!isOpen || !rouletteData) {

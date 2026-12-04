@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import styled from "styled-components";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../util/useKeyboardLayer";
 import { TYPE_COLORS } from "../../entity/TypeData";
 
 const STAT_LABEL_MAP = {
@@ -436,18 +437,18 @@ export const hasAnyFieldOrStatusActive = (battle) => {
 };
 
 const FieldStatusModal = ({ battle, onClose }) => {
+  const showFocus = useKeyboardFocus();
   const [selectedInfo, setSelectedInfo] = useState(null);
+  const [focusId, setFocusId] = useState("close");
 
-  if (!battle) return null;
-
-  const weatherObj = battle.field?.weather;
-  const terrainObj = battle.field?.terrain;
-  const roomObj = battle.field?.room;
+  const weatherObj = battle?.field?.weather;
+  const terrainObj = battle?.field?.terrain;
+  const roomObj = battle?.field?.room;
 
   const weatherType = weatherObj?.type ?? weatherObj?._type ?? null;
   const weatherTurn = weatherObj?.turnRemain ?? weatherObj?._turnRemain ?? null;
   const noWeatherAbils = ["에어록", "날씨부정"];
-  const suppressAbil = (!battle.player?.faint && noWeatherAbils.includes(battle.player?.abil?.name) && battle.player.abil.name) || (!battle.npc?.faint && noWeatherAbils.includes(battle.npc?.abil?.name) && battle.npc.abil.name) || null;
+  const suppressAbil = (!battle?.player?.faint && noWeatherAbils.includes(battle?.player?.abil?.name) && battle.player.abil.name) || (!battle?.npc?.faint && noWeatherAbils.includes(battle?.npc?.abil?.name) && battle.npc.abil.name) || null;
   const isWeatherSuppressed = Boolean(suppressAbil);
   const weatherMeta = weatherType ? WEATHER_INFO[weatherType] : null;
 
@@ -457,8 +458,128 @@ const FieldStatusModal = ({ battle, onClose }) => {
 
   const trickRoomTurn = roomObj?.trickRoom ?? roomObj?._trickRoom ?? null;
 
-  const playerSide = extractSideFieldEntries(battle.field?.player, [battle.player, battle.playerBench1, battle.playerBench2]);
-  const npcSide = extractSideFieldEntries(battle.field?.npc, [battle.npc, battle.npcBench1, battle.npcBench2]);
+  const playerSide = extractSideFieldEntries(battle?.field?.player, [battle?.player, battle?.playerBench1, battle?.playerBench2]);
+  const npcSide = extractSideFieldEntries(battle?.field?.npc, [battle?.npc, battle?.npcBench1, battle?.npcBench2]);
+  const playerStatuses = battle?.player ? extractPokemonStatuses(battle.player, false) : { ranks: [], effects: [] };
+  const npcStatuses = battle?.npc ? extractPokemonStatuses(battle.npc, true) : { ranks: [], effects: [] };
+
+  const fieldItems = [];
+  if (weatherType || isWeatherSuppressed) {
+    const turnSuffix = weatherTurn != null ? ` (남은 턴: ${weatherTurn}턴)` : weatherType ? " (특성 유지)" : "";
+    const descText = isWeatherSuppressed ? `특성 '${suppressAbil}'으로 인해 모든 날씨 효과가 무효화되어 있습니다.${weatherType ? `${turnSuffix}` : ""}` : `${weatherMeta?.desc || ""}${turnSuffix}`;
+    const titleLabel = [weatherType, suppressAbil ? `(${suppressAbil})` : ""].filter(Boolean).join(" ");
+    fieldItems.push({ id: "global-weather", title: `날씨 · ${titleLabel}`, desc: descText });
+  }
+  if (terrainType) {
+    const turnSuffix = terrainTurn != null ? ` (남은 턴: ${terrainTurn}턴)` : "";
+    fieldItems.push({ id: "global-terrain", title: `필드 · ${terrainType}`, desc: `${terrainMeta?.desc || ""}${turnSuffix}` });
+  }
+  if (trickRoomTurn != null) {
+    fieldItems.push({ id: "global-room", title: "공간 · 트릭룸", desc: `스피드가 느린 포켓몬부터 먼저 행동합니다. (남은 턴: ${trickRoomTurn}턴)` });
+  }
+  [...playerSide.buffs, ...playerSide.hazards].forEach((item, i) => {
+    fieldItems.push({ id: `field-player-${item.name}-${i}`, title: item.name, desc: item.desc });
+  });
+  [...npcSide.buffs, ...npcSide.hazards].forEach((item, i) => {
+    fieldItems.push({ id: `field-npc-${item.name}-${i}`, title: item.name, desc: item.desc });
+  });
+  if (battle?.player) {
+    playerStatuses.ranks.forEach((r) => {
+      fieldItems.push({ id: `rank-player-${r.key}`, title: `${battle.player.baseName} · ${r.label} ${r.val > 0 ? `+${r.val}` : r.val}`, desc: r.desc });
+    });
+    playerStatuses.effects.forEach((ef, idx) => {
+      fieldItems.push({ id: `effect-player-${ef.name}-${idx}`, title: `${battle.player.baseName} · ${ef.name}`, desc: ef.desc });
+    });
+  }
+  if (battle?.npc) {
+    npcStatuses.ranks.forEach((r) => {
+      fieldItems.push({ id: `rank-npc-${r.key}`, title: `${battle.npc.baseName} · ${r.label} ${r.val > 0 ? `+${r.val}` : r.val}`, desc: r.desc });
+    });
+    npcStatuses.effects.forEach((ef, idx) => {
+      fieldItems.push({ id: `effect-npc-${ef.name}-${idx}`, title: `${battle.npc.baseName} · ${ef.name}`, desc: ef.desc });
+    });
+  }
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.OVERLAY_MODAL,
+    (e) => {
+      if (e.key === "Escape" || e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        if (selectedInfo && e.key === "Escape") {
+          setSelectedInfo(null);
+        } else {
+          onClose?.();
+        }
+        return;
+      }
+
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (fieldItems.length === 0) return;
+        if (focusId === "close") {
+          setFocusId(fieldItems[fieldItems.length - 1].id);
+        } else {
+          const curIdx = fieldItems.findIndex((item) => item.id === focusId);
+          if (curIdx > 0) setFocusId(fieldItems[curIdx - 1].id);
+        }
+        return;
+      }
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (focusId === "close") return;
+        const curIdx = fieldItems.findIndex((item) => item.id === focusId);
+        if (curIdx !== -1 && curIdx + 1 < fieldItems.length) {
+          setFocusId(fieldItems[curIdx + 1].id);
+        } else {
+          setFocusId("close");
+        }
+        return;
+      }
+
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (fieldItems.length === 0) return;
+        if (focusId === "close") {
+          setFocusId(fieldItems[fieldItems.length - 1].id);
+        } else {
+          const curIdx = fieldItems.findIndex((item) => item.id === focusId);
+          if (curIdx > 0) setFocusId(fieldItems[curIdx - 1].id);
+        }
+        return;
+      }
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (fieldItems.length === 0) return;
+        if (focusId === "close") {
+          setFocusId(fieldItems[0].id);
+        } else {
+          const curIdx = fieldItems.findIndex((item) => item.id === focusId);
+          if (curIdx !== -1 && curIdx + 1 < fieldItems.length) setFocusId(fieldItems[curIdx + 1].id);
+          else setFocusId("close");
+        }
+        return;
+      }
+
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusId === "close") {
+          onClose?.();
+        } else {
+          const target = fieldItems.find((item) => item.id === focusId);
+          if (target) {
+            handleSelect(target.id, target.title, target.desc);
+          } else {
+            onClose?.();
+          }
+        }
+      }
+    },
+    Boolean(battle),
+  );
+
+  if (!battle) return null;
 
   const handleSelect = (id, title, desc) => {
     setSelectedInfo((prev) => (prev?.id === id ? null : { id, title, desc }));
@@ -481,7 +602,14 @@ const FieldStatusModal = ({ battle, onClose }) => {
               const itemId = `field-${sideKey}-${item.name}-${i}`;
               const isSelected = selectedInfo?.id === itemId;
               return (
-                <EffectItem key={itemId} $tone={item.tone} $selected={isSelected} onClick={() => handleSelect(itemId, item.name, item.desc)}>
+                <EffectItem
+                  key={itemId}
+                  $tone={item.tone}
+                  $selected={isSelected}
+                  ref={focusId === itemId ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined}
+                  style={{ outline: showFocus && focusId === itemId ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
+                  onClick={() => handleSelect(itemId, item.name, item.desc)}
+                >
                   <EffectName $tone={item.tone}>{item.name}</EffectName>
                   {item.badge && <EffectDetail $tone={item.tone}>{item.badge}</EffectDetail>}
                 </EffectItem>
@@ -524,7 +652,14 @@ const FieldStatusModal = ({ battle, onClose }) => {
                 const isSelected = selectedInfo?.id === chipId;
                 const titleText = `${pokemon.baseName} · ${r.label} ${r.val > 0 ? `+${r.val}` : r.val}`;
                 return (
-                  <RankChip key={r.key} $positive={r.val > 0} $selected={isSelected} onClick={() => handleSelect(chipId, titleText, r.desc)}>
+                  <RankChip
+                    key={r.key}
+                    $positive={r.val > 0}
+                    $selected={isSelected}
+                    ref={focusId === chipId ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined}
+                    style={{ outline: showFocus && focusId === chipId ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
+                    onClick={() => handleSelect(chipId, titleText, r.desc)}
+                  >
                     {r.label} {r.val > 0 ? `+${r.val}` : r.val}
                   </RankChip>
                 );
@@ -544,7 +679,15 @@ const FieldStatusModal = ({ battle, onClose }) => {
                 const isSelected = selectedInfo?.id === efId;
                 const titleText = `${pokemon.baseName} · ${ef.name}`;
                 return (
-                  <EffectItem key={efId} $tone={ef.tone} $customColor={ef.customColor} $selected={isSelected} onClick={() => handleSelect(efId, titleText, ef.desc)}>
+                  <EffectItem
+                    key={efId}
+                    $tone={ef.tone}
+                    $customColor={ef.customColor}
+                    $selected={isSelected}
+                    ref={focusId === efId ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined}
+                    style={{ outline: showFocus && focusId === efId ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
+                    onClick={() => handleSelect(efId, titleText, ef.desc)}
+                  >
                     <EffectName>{ef.name}</EffectName>
                     {ef.badge && <EffectDetail $tone={ef.tone}>{ef.badge}</EffectDetail>}
                   </EffectItem>
@@ -575,6 +718,8 @@ const FieldStatusModal = ({ battle, onClose }) => {
               $bg={weatherMeta?.bg}
               $border={weatherMeta?.border}
               $selected={selectedInfo?.id === "global-weather"}
+              ref={focusId === "global-weather" ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined}
+              style={{ outline: showFocus && focusId === "global-weather" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
               onClick={() => {
                 if (!weatherType && !isWeatherSuppressed) return;
                 const turnSuffix = weatherTurn != null ? ` (남은 턴: ${weatherTurn}턴)` : weatherType ? " (특성 유지)" : "";
@@ -597,6 +742,8 @@ const FieldStatusModal = ({ battle, onClose }) => {
               $bg={terrainMeta?.bg}
               $border={terrainMeta?.border}
               $selected={selectedInfo?.id === "global-terrain"}
+              ref={focusId === "global-terrain" ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined}
+              style={{ outline: showFocus && focusId === "global-terrain" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
               onClick={() => {
                 if (!terrainType) return;
                 const turnSuffix = terrainTurn != null ? ` (남은 턴: ${terrainTurn}턴)` : "";
@@ -615,6 +762,8 @@ const FieldStatusModal = ({ battle, onClose }) => {
               $bg="rgba(147, 51, 234, 0.45)"
               $border="rgba(192, 132, 252, 0.72)"
               $selected={selectedInfo?.id === "global-room"}
+              ref={focusId === "global-room" ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined}
+              style={{ outline: showFocus && focusId === "global-room" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
               onClick={() => {
                 if (trickRoomTurn == null) return;
                 handleSelect("global-room", "공간 · 트릭룸", `스피드가 느린 포켓몬부터 먼저 행동합니다. (남은 턴: ${trickRoomTurn}턴)`);
@@ -650,7 +799,7 @@ const FieldStatusModal = ({ battle, onClose }) => {
           )}
         </DescBox>
 
-        <CloseButton onClick={onClose}>닫기</CloseButton>
+        <CloseButton style={{ outline: showFocus && focusId === "close" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={onClose}>닫기</CloseButton>
       </ModalContainer>
     </ModalBackground>
   );

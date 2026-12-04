@@ -14,6 +14,8 @@ const FieldButtonContainer = styled.div`
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
   cursor: pointer;
   transition: all 0.2s ease;
   -webkit-tap-highlight-color: transparent;
@@ -31,8 +33,8 @@ const FieldButtonContainer = styled.div`
   align-items: center;
 `;
 
-const FieldButton = ({ onClick, innerText = "필드" }) => {
-  return <FieldButtonContainer onClick={onClick}>{innerText}</FieldButtonContainer>;
+const FieldButton = ({ onClick, innerText = "필드", isFocused = false }) => {
+  return <FieldButtonContainer $isFocused={isFocused} onClick={onClick}>{innerText}</FieldButtonContainer>;
 };
 
 export default FieldButton;

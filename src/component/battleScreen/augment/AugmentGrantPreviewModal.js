@@ -1,27 +1,60 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import styled from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
 import { getAugmentDesc, isPermanentBuff } from "../../../entity/Augment/AugmentData";
 import { AUGMENT_LIST } from "../../../entity/Augment/AugmentData";
 import AugmentPokemonPreviewModal from "./AugmentPokemonPreviewModal";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
 const AugmentGrantPreviewModal = ({ augmentId, grantInfo, pokemon, battle, onClose }) => {
+  const showFocus = useKeyboardFocus();
   const [previewPokemon, setPreviewPokemon] = useState(null);
+  const candidates = grantInfo?.candidates || [];
+  const hasCandidates = candidates.length > 0;
+  const [focusState, setFocusState] = useState(() => (hasCandidates ? { zone: "candidates", idx: 0 } : { zone: "confirm", idx: 0 }));
 
-  useEffect(() => {
-    const handleKeyDown = (e) => {
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.SUB_PREVIEW_MODAL,
+    (e) => {
       if (e.key === "Escape") {
-        if (previewPokemon) {
-          setPreviewPokemon(null);
+        e.preventDefault();
+        onClose?.();
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (focusState.zone === "candidates" && focusState.idx > 0) {
+          setFocusState({ zone: "candidates", idx: focusState.idx - 1 });
+        }
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (focusState.zone === "candidates" && focusState.idx + 1 < candidates.length) {
+          setFocusState({ zone: "candidates", idx: focusState.idx + 1 });
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (focusState.zone === "confirm" && hasCandidates) {
+          setFocusState({ zone: "candidates", idx: 0 });
+        }
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (focusState.zone === "candidates") {
+          setFocusState({ zone: "confirm", idx: 0 });
+        }
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusState.zone === "candidates") {
+          const cand = candidates[focusState.idx];
+          const sample = cand ? sampleList.getDataBySampleName(cand.sampleName || cand.name) : null;
+          if (sample) setPreviewPokemon(sample);
         } else {
-          onClose();
+          onClose?.();
         }
       }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose, previewPokemon]);
+    },
+    Boolean(!previewPokemon),
+  );
 
   const grantItems = useMemo(() => {
     if (!grantInfo?.items) return [];
@@ -44,8 +77,6 @@ const AugmentGrantPreviewModal = ({ augmentId, grantInfo, pokemon, battle, onClo
       return pDex === candDex;
     });
   };
-
-  const hasCandidates = Boolean(grantInfo?.candidates && grantInfo.candidates.length > 0);
 
   return (
     <>
@@ -72,6 +103,7 @@ const AugmentGrantPreviewModal = ({ augmentId, grantInfo, pokemon, battle, onClo
                       key={cand.sampleName || idx}
                       type="button"
                       $isUnavailable={isUnavailable}
+                      style={{ outline: showFocus && focusState.zone === "candidates" && focusState.idx === idx ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
                       onClick={() => {
                         const sample = sampleList.getDataBySampleName(cand.sampleName || cand.name);
                         if (sample) setPreviewPokemon(sample);
@@ -138,7 +170,7 @@ const AugmentGrantPreviewModal = ({ augmentId, grantInfo, pokemon, battle, onClo
           )}
 
           <ModalFooter>
-            <ConfirmBtn type="button" onClick={onClose}>
+            <ConfirmBtn type="button" style={{ outline: showFocus && focusState.zone === "confirm" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={onClose}>
               확인
             </ConfirmBtn>
           </ModalFooter>

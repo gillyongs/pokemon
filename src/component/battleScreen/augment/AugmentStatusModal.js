@@ -9,6 +9,7 @@ import AugmentSynergyPreviewModal from "./AugmentSynergyPreviewModal";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
 import TradeInfoModal from "../TradeInfoModal";
 import { getAugmentStatusName, getAugmentStatusModalText, isBuffAugment, isCurseAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isNormalAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, hasAnvilStats, getAnvilStatsStatusDesc, getMaxAugmentSlots } from "../../../entity/Augment/AugmentData";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
 const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose }) => {
   const [detailPokemon, setDetailPokemon] = useState(null);
@@ -17,9 +18,12 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
   const [grantPreviewInfo, setGrantPreviewInfo] = useState(null);
   const [noUnfairMissPreviewOpen, setNoUnfairMissPreviewOpen] = useState(false);
   const [selectedAugId, setSelectedAugId] = useState(null);
+  const showFocus = useKeyboardFocus();
+  const [focusTarget, setFocusTarget] = useState("cards"); // "cards" | "close"
 
   const handleCardClick = (e, aug) => {
     e.stopPropagation();
+    setFocusTarget("cards");
     setSelectedAugId((prev) => (prev === aug.id ? null : aug.id));
   };
   const resolvedTeam = team && team.length > 0 ? team : [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
@@ -32,8 +36,6 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
     return resolvedTeam[0] || null;
   });
 
-  if (!resolvedTeam || resolvedTeam.length === 0) return null;
-
   const currentAugments = [...(activePokemon?.augments || [])];
   if (hasAnvilStats(activePokemon) && !currentAugments.some((a) => (typeof a === "string" ? a === "anvilStat" : a?.id === "anvilStat"))) {
     currentAugments.push({
@@ -45,7 +47,6 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
     });
   }
   const sortedAugments = [...currentAugments].sort((a, b) => {
-    // 대분류: 일반 증강 (0) -> 시너지 (1) -> 버프 (2) -> 디버프 (3)
     const getCategoryOrder = (aug) => {
       if (isCurseAugment(aug)) return 3;
       if (isBuffAugment(aug)) return 2;
@@ -56,11 +57,103 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
     const catB = getCategoryOrder(b);
     if (catA !== catB) return catA - catB;
 
-    // 각 분류 내부에서는 획득한 순서대로 정렬
     const orderA = a.acquiredOrder ?? currentAugments.indexOf(a);
     const orderB = b.acquiredOrder ?? currentAugments.indexOf(b);
     return orderA - orderB;
   });
+
+  const openAugmentPreview = (aug) => {
+    if (!aug) return;
+    const sampleKey = AUGMENT_POKEMON_PREVIEW_MAP[aug.id];
+    const previewSample = sampleKey ? sampleList.getDataBySampleName(sampleKey) : null;
+    const synergyData = getAugmentSynergyInfo(aug.id);
+    const grantData = getAugmentGrantInfo(aug.id);
+    if (aug.id === "noUnfairMiss") {
+      setNoUnfairMissPreviewOpen(true);
+    } else if (previewSample) {
+      setPreviewInfo({ augmentId: aug.id, pokemon: previewSample });
+    } else if (synergyData) {
+      setSynergyPreviewInfo({ augmentId: aug.id, synergy: synergyData });
+    } else if (grantData) {
+      setGrantPreviewInfo({ augmentId: aug.id, grant: grantData });
+    }
+  };
+
+  const hasChildOverlay = Boolean(detailPokemon || previewInfo || synergyPreviewInfo || grantPreviewInfo || noUnfairMissPreviewOpen);
+
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.AUGMENT_STATUS_MODAL,
+    (e) => {
+      if (e.key === "Escape" || e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        if (selectedAugId && e.key === "Escape") {
+          setSelectedAugId(null);
+        } else {
+          onClose?.();
+        }
+        return;
+      }
+      if ((e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key.toLowerCase() === "q" || e.key.toLowerCase() === "e") && resolvedTeam.length > 1) {
+        e.preventDefault();
+        const curIdx = resolvedTeam.findIndex((p) => p === activePokemon || (activePokemon?.sampleName || activePokemon?.id) === (p.sampleName || p.id));
+        const delta = e.key === "ArrowLeft" || e.key.toLowerCase() === "q" ? -1 : 1;
+        const nextIdx = (Math.max(0, curIdx) + delta + resolvedTeam.length) % resolvedTeam.length;
+        setActivePokemon(resolvedTeam[nextIdx]);
+        setSelectedAugId(null);
+        setFocusTarget("cards");
+        return;
+      }
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (sortedAugments.length === 0) {
+          setFocusTarget("close");
+          return;
+        }
+        if (focusTarget === "close") return;
+        const curIdx = sortedAugments.findIndex((a) => a.id === selectedAugId);
+        if (curIdx === -1) {
+          setSelectedAugId(sortedAugments[0].id);
+        } else if (curIdx + 1 < sortedAugments.length) {
+          setSelectedAugId(sortedAugments[curIdx + 1].id);
+        } else {
+          setSelectedAugId(null);
+          setFocusTarget("close");
+        }
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (sortedAugments.length === 0) {
+          setFocusTarget("close");
+          return;
+        }
+        if (focusTarget === "close") {
+          setFocusTarget("cards");
+          setSelectedAugId(sortedAugments[sortedAugments.length - 1].id);
+          return;
+        }
+        const curIdx = sortedAugments.findIndex((a) => a.id === selectedAugId);
+        if (curIdx > 0) {
+          setSelectedAugId(sortedAugments[curIdx - 1].id);
+        } else if (curIdx === 0) {
+          setSelectedAugId(null);
+        }
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusTarget === "close") {
+          onClose?.();
+        } else if (selectedAugId) {
+          const targetAug = sortedAugments.find((a) => a.id === selectedAugId);
+          openAugmentPreview(targetAug);
+        }
+      }
+    },
+    Boolean(resolvedTeam && resolvedTeam.length > 0 && !hasChildOverlay),
+  );
+
+  if (!resolvedTeam || resolvedTeam.length === 0) return null;
 
   return (
     <ModalOverlay onClick={onClose}>
@@ -183,7 +276,7 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
         </CardContainer>
 
         <ButtonGroup>
-          <CloseActionButton type="button" onClick={onClose}>
+          <CloseActionButton type="button" $isFocused={showFocus && focusTarget === "close"} onClick={onClose}>
             닫기
           </CloseActionButton>
         </ButtonGroup>
@@ -675,7 +768,9 @@ const CloseActionButton = styled.button`
   border: 1px solid #64ffda;
   color: #ffffff;
   cursor: pointer;
-  box-shadow: 0 0 12px rgba(100, 255, 218, 0.35);
+  outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+  box-shadow: ${({ $isFocused }) => ($isFocused ? "0 0 14px rgba(253, 224, 71, 0.55)" : "0 0 12px rgba(100, 255, 218, 0.35)")};
 
   &:hover {
     background: linear-gradient(135deg, #14b8a6, #0284c7);

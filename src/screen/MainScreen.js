@@ -9,13 +9,16 @@ import { getRandomTeam } from "../calc/randomTeam";
 import FeedbackModal from "../component/mainScreen/FeedbackModal";
 import GameOptionModal from "../component/customScreen/GameOptionModal";
 import { parseBattleSave } from "../util/battleSave";
+import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../util/useKeyboardLayer";
 
 const MainScreen = () => {
+  const showFocus = useKeyboardFocus();
   const navigate = useNavigate();
   const [gameOption, setGameOption] = useRecoilState(gameOptionState);
   const [isTestMode, setIsTestMode] = useState(testmode);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isOptionModalOpen, setIsOptionModalOpen] = useState(false);
+  const [focusedIndex, setFocusedIndex] = useState(0);
   const saveFileInput = useRef(null);
   const [hostIp, setHostIp] = useState(() => {
     if (
@@ -106,6 +109,33 @@ const MainScreen = () => {
     reader.readAsText(file);
   };
 
+  useKeyboardLayer(
+    KEYBOARD_PRIORITY.BATTLE_BASE,
+    (e) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setFocusedIndex((prev) => (prev === 1 ? 0 : prev === 3 ? 2 : prev));
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setFocusedIndex((prev) => (prev === 0 ? 1 : prev === 2 ? 3 : prev));
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusedIndex((prev) => (prev === 4 ? 3 : prev >= 2 ? prev - 2 : prev));
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusedIndex((prev) => (prev < 2 ? prev + 2 : prev < 4 ? 4 : prev));
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (focusedIndex === 0) handleQuickStart();
+        else if (focusedIndex === 1) navigate("/custom");
+        else if (focusedIndex === 2) saveFileInput.current?.click();
+        else if (focusedIndex === 3) setIsOptionModalOpen(true);
+        else if (focusedIndex === 4) setIsFeedbackOpen(true);
+      }
+    },
+    Boolean(!isFeedbackOpen && !isOptionModalOpen),
+  );
+
   return (
     <>
       <GlobalStyle />
@@ -119,25 +149,25 @@ const MainScreen = () => {
             </Title>
           </TitleWrapper>
           <MenuContainer>
-            <MenuButton onClick={handleQuickStart}>
+            <MenuButton $isFocused={showFocus && focusedIndex === 0} onMouseEnter={() => setFocusedIndex(0)} onClick={handleQuickStart}>
               <IconWrapper>
                 <PokeballIcon />
               </IconWrapper>
               빠른시작
             </MenuButton>
-            <MenuButton onClick={() => navigate("/custom")}>
+            <MenuButton $isFocused={showFocus && focusedIndex === 1} onMouseEnter={() => setFocusedIndex(1)} onClick={() => navigate("/custom")}>
               <IconWrapper>
                 <PokeballIcon />
               </IconWrapper>
               팀엔트리
             </MenuButton>
-            <MenuButton onClick={() => saveFileInput.current?.click()}>
+            <MenuButton $isFocused={showFocus && focusedIndex === 2} onMouseEnter={() => setFocusedIndex(2)} onClick={() => saveFileInput.current?.click()}>
               <IconWrapper>
                 <PokeballIcon />
               </IconWrapper>
               불러오기
             </MenuButton>
-            <MenuButton onClick={() => setIsOptionModalOpen(true)}>
+            <MenuButton $isFocused={showFocus && focusedIndex === 3} onMouseEnter={() => setFocusedIndex(3)} onClick={() => setIsOptionModalOpen(true)}>
               <IconWrapper>
                 <PokeballIcon />
               </IconWrapper>
@@ -162,6 +192,8 @@ const MainScreen = () => {
         <FeedbackButtonContainer>
           <FeedbackImageButton
             type="button"
+            $isFocused={showFocus && focusedIndex === 4}
+            onMouseEnter={() => setFocusedIndex(4)}
             onClick={() => setIsFeedbackOpen(true)}
             aria-label="게시판 열기"
             title="게시판"
@@ -476,6 +508,15 @@ const MenuButton = styled.button`
     inset 0 -4px 0 rgba(0, 0, 0, 0.1);
   font-weight: bold;
 
+  ${({ $isFocused }) =>
+    $isFocused &&
+    `
+    background: #ffcb05;
+    color: #3b4cca;
+    transform: translateY(-4px);
+    box-shadow: 0 0 0 3px #fde047, 0 8px 15px rgba(0, 0, 0, 0.3);
+  `}
+
   @media (max-width: 768px) {
     padding: 0.8rem 0.6rem;
     font-size: 0.92rem;
@@ -572,6 +613,8 @@ const FeedbackImageButton = styled.button`
   justify-content: center;
   transition: transform 0.2s ease, filter 0.2s ease;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+  outline: ${({ $isFocused }) => ($isFocused ? "3px solid #fde047" : "none")};
+  border-radius: 12px;
 
   &:hover {
     transform: translateY(-3px) scale(1.06);

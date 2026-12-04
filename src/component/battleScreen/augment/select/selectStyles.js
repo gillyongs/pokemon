@@ -72,6 +72,8 @@ export const ActionButton = styled.button`
   font-family: inherit;
   transition: all 0.2s ease;
   user-select: none;
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
 
   ${(props) =>
     props.$variant === "back"
