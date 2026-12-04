@@ -19,6 +19,7 @@ import PokemonImage from "../component/battleScreen/top/PokemonImage";
 import ItemImage from "../component/battleScreen/top/ItemImage";
 import TriggerBanner from "../component/battleScreen/top/TriggerBanner";
 import BagModal from "../component/battleScreen/BagModal";
+import ShopModal from "../component/battleScreen/ShopModal";
 import AnnoyingDogWalker from "../component/battleScreen/top/AnnoyingDogWalker";
 import SmallCuteWalker from "../component/battleScreen/bottom/SmallCuteWalker";
 import BottomSectionSkill from "../component/battleScreen/bottom/skill/Bottom-Skill";
@@ -48,6 +49,7 @@ const Battle = () => {
   const isTradeModalOpen = useBattleStore((s) => s.isTradeModalOpen);
   const isRoundOptionsOpen = useBattleStore((s) => s.isRoundOptionsOpen);
   const isDebugModalOpen = useBattleStore((s) => s.isDebugModalOpen);
+  const isShopModalOpen = useBattleStore((s) => s.isShopModalOpen);
   const [isBagOpen, setIsBagOpen] = useState(false);
   const augmentModalOpen = useBattleStore((s) => s.augmentModalOpen);
   const isBattleStartAugment = useBattleStore((s) => s.isBattleStartAugment);
@@ -325,6 +327,12 @@ const Battle = () => {
             useBattleStore.getState().useBagItemInBattle(itemId, targetKey, queueObject);
           }}
         />
+        {isShopModalOpen && (
+          <ShopModal
+            battle={activeBattle}
+            onComplete={(opts) => useBattleStore.getState().closeShopModal(opts)}
+          />
+        )}
         <GameResultModal gameResult={!isTradeModalOpen ? gameResult : null} onMainMenu={() => navigate("/")} onNextRound={handleNextRound} onSave={handleSaveBattle} />
         <AfterBattleTradeModal isOpen={isTradeModalOpen} battle={activeBattle} onConfirmTrade={submitTrade} onSkipTrade={handleSkipTrade} />
         {augmentModalOpen && <AugmentSelectModal team={isTitanSelection && augmentTargetPoke ? [augmentTargetPoke] : [battleLive?.player, battleLive?.playerBench1, battleLive?.playerBench2].filter(Boolean)} initialTarget={augmentTargetPoke || battleLive?.player} augments={augmentChoices} targetPokemon={augmentTargetPoke || battleLive?.player} battle={activeBattle} onSelect={handleSelectAugment} onClose={handleCloseAugment} isTestMode={testmode} isTitanSelection={isTitanSelection} isBattleStartAugment={isBattleStartAugment} />}

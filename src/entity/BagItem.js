@@ -34,6 +34,7 @@ const createGemBagItem = (type) => {
     id,
     name,
     gemType: type,
+    price: 100,
     desc: `해당 아이템을 사용한 턴 ${type} 타입 기술의 위력이 50% 증가한다.`,
     image: getItemImageSrc(name),
     instant: true,
@@ -62,12 +63,168 @@ const GEM_BAG_ITEMS = ALL_POKEMON_TYPES.reduce((acc, type) => {
   return acc;
 }, {});
 
+const createPotionBagItem = ({ id, name, price, healAmount = 0, fullHp = false, image, shopBuyable = true }) => {
+  const isTargetEligible = (pokemon) => Boolean(pokemon && !pokemon.faint && pokemon.hp > 0 && pokemon.hp < pokemon.maxHp);
+  return {
+    id,
+    name,
+    price,
+    ...(shopBuyable === false ? { shopBuyable: false } : {}),
+    desc: fullHp ? "포켓몬 1마리의 HP를 모두 회복한다." : `포켓몬 1마리의 HP를 ${healAmount} 회복한다.`,
+    image,
+    instant: true,
+    needsTarget: true,
+    isTargetEligible,
+    canUse: (battle) => {
+      if (!battle?.player || battle.player.faint || battle.player.hp <= 0) return false;
+      const party = [battle.player, battle.playerBench1, battle.playerBench2].filter(Boolean);
+      return party.some((p) => isTargetEligible(p));
+    },
+    apply: (battle, targetPoke, enqueue) => {
+      if (!isTargetEligible(targetPoke)) return false;
+      targetPoke.hp = fullHp ? targetPoke.maxHp : Math.min(targetPoke.maxHp, Math.floor(targetPoke.hp + healAmount));
+      if (enqueue) {
+        enqueue(battle, fullHp ? josa(`${targetPoke.names("는")} 체력을 모두 회복했다!`) : josa(`${targetPoke.names("는")} 체력을 ${healAmount} 회복했다!`), `heal_${id}`);
+      }
+      return true;
+    },
+  };
+};
+
+const createAilmentHealBagItem = ({ id, name, ailmentKeys, statusLabel, image }) => {
+  const isTargetEligible = (pokemon) => Boolean(pokemon && !pokemon.faint && pokemon.hp > 0 && pokemon.ailment && ailmentKeys.some((k) => pokemon.ailment[k] !== null && pokemon.ailment[k] !== undefined));
+  return {
+    id,
+    name,
+    price: 200,
+    desc: `포켓몬 1마리의 ${statusLabel} 상태를 회복한다.`,
+    image,
+    instant: true,
+    needsTarget: true,
+    isTargetEligible,
+    canUse: (battle) => {
+      if (!battle?.player || battle.player.faint || battle.player.hp <= 0) return false;
+      const party = [battle.player, battle.playerBench1, battle.playerBench2].filter(Boolean);
+      return party.some((p) => isTargetEligible(p));
+    },
+    apply: (battle, targetPoke, enqueue) => {
+      if (!isTargetEligible(targetPoke)) return false;
+      ailmentKeys.forEach((k) => {
+        if (targetPoke.ailment && k in targetPoke.ailment) {
+          targetPoke.ailment[k] = null;
+        }
+      });
+      if (enqueue) {
+        enqueue(battle, josa(`${targetPoke.names("는")} ${statusLabel} 상태에서 회복되었다!`), `heal_${id}`);
+      }
+      return true;
+    },
+  };
+};
+
 export const BAG_ITEMS = {
+  potion: createPotionBagItem({
+    id: "potion",
+    name: "상처약",
+    price: 100,
+    healAmount: 20,
+    image: "/pokemon/img/item/bag/상처약.png",
+    shopBuyable: false,
+  }),
+  superPotion: createPotionBagItem({
+    id: "superPotion",
+    name: "좋은상처약",
+    price: 300,
+    healAmount: 60,
+    image: "/pokemon/img/item/bag/좋은상처약.png",
+  }),
+  hyperPotion: createPotionBagItem({
+    id: "hyperPotion",
+    name: "고급상처약",
+    price: 600,
+    healAmount: 120,
+    image: "/pokemon/img/item/bag/고급상처약.png",
+  }),
+  maxPotion: createPotionBagItem({
+    id: "maxPotion",
+    name: "풀회복약",
+    price: 1500,
+    fullHp: true,
+    image: "/pokemon/img/item/bag/풀회복약.png",
+  }),
+  antidote: createAilmentHealBagItem({
+    id: "antidote",
+    name: "해독제",
+    ailmentKeys: ["poison", "mpoison"],
+    statusLabel: "독",
+    image: "/pokemon/img/item/bag/해독제.png",
+  }),
+  paralyzeHeal: createAilmentHealBagItem({
+    id: "paralyzeHeal",
+    name: "마비치료제",
+    ailmentKeys: ["mabi"],
+    statusLabel: "마비",
+    image: "/pokemon/img/item/bag/마비치료제.png",
+  }),
+  burnHeal: createAilmentHealBagItem({
+    id: "burnHeal",
+    name: "화상치료제",
+    ailmentKeys: ["burn"],
+    statusLabel: "화상",
+    image: "/pokemon/img/item/bag/화상치료제.png",
+  }),
+  awakening: createAilmentHealBagItem({
+    id: "awakening",
+    name: "잠깨는약",
+    ailmentKeys: ["sleep"],
+    statusLabel: "잠듦",
+    image: "/pokemon/img/item/bag/잠깨는약.png",
+  }),
+  iceHeal: createAilmentHealBagItem({
+    id: "iceHeal",
+    name: "얼음치료제",
+    ailmentKeys: ["freeze", "freezeBug"],
+    statusLabel: "얼음",
+    image: "/pokemon/img/item/bag/얼음치료제.png",
+  }),
+  fullHeal: {
+    id: "fullHeal",
+    name: "만병통치제",
+    price: 600,
+    desc: "포켓몬 1마리의 상태이상과 혼란을 모두 회복한다.",
+    image: "/pokemon/img/item/bag/만병통치제.png",
+    instant: true,
+    needsTarget: true,
+    isTargetEligible: (pokemon) => {
+      if (!pokemon || pokemon.faint || pokemon.hp <= 0) return false;
+      const hasAilment = Boolean(pokemon.ailment && Object.values(pokemon.ailment).some((v) => v !== null));
+      const hasConfuse = Boolean(pokemon.tempStatus?.confuse);
+      return hasAilment || hasConfuse;
+    },
+    canUse: (battle) => {
+      if (!battle?.player || battle.player.faint || battle.player.hp <= 0) return false;
+      const party = [battle.player, battle.playerBench1, battle.playerBench2].filter(Boolean);
+      return party.some((p) => BAG_ITEMS.fullHeal.isTargetEligible(p));
+    },
+    apply: (battle, targetPoke, enqueue) => {
+      if (!BAG_ITEMS.fullHeal.isTargetEligible(targetPoke)) return false;
+      targetPoke.resetAilment?.();
+      if (targetPoke.tempStatus) {
+        targetPoke.tempStatus.confuse = null;
+      }
+      if (enqueue) {
+        enqueue(battle, josa(`${targetPoke.names("는")} 상태이상을 모두 회복했다!`), "heal_fullHeal");
+      }
+      return true;
+    },
+  },
   revivePiece: {
     id: "revivePiece",
     name: "기력의 조각",
+    price: 2000,
     desc: "기절해 버린 포켓몬 1마리의 HP를 절반까지 회복한다.",
-    image: "/pokemon/img/augment/bagRevivePiece.png",
+    image: "/pokemon/img/item/bag/기력의조각.png",
+    instant: true,
     needsTarget: true,
     isTargetEligible: (pokemon) => Boolean(pokemon && (pokemon.faint || pokemon.hp <= 0)),
     canUse: (battle) => {
@@ -86,8 +243,10 @@ export const BAG_ITEMS = {
   maxRevive: {
     id: "maxRevive",
     name: "기력의 덩어리",
+    price: 5000,
     desc: "기절해 버린 포켓몬 1마리의 HP를 모두 회복한다.",
-    image: "/pokemon/img/augment/bagMaxRevive.png",
+    image: "/pokemon/img/item/bag/기력의덩어리.png",
+    instant: true,
     needsTarget: true,
     isTargetEligible: (pokemon) => Boolean(pokemon && (pokemon.faint || pokemon.hp <= 0)),
     canUse: (battle) => {
@@ -106,8 +265,10 @@ export const BAG_ITEMS = {
   fullRestore: {
     id: "fullRestore",
     name: "회복약",
+    price: 2000,
     desc: "포켓몬 1마리의 HP와 상태이상을 모두 치료한다.",
-    image: "/pokemon/img/augment/bagFullRestore.png",
+    image: "/pokemon/img/item/bag/회복약.png",
+    instant: true,
     needsTarget: true,
     isTargetEligible: (pokemon) => {
       if (!pokemon || pokemon.faint || pokemon.hp <= 0) return false;
@@ -133,6 +294,29 @@ export const BAG_ITEMS = {
       }
       return true;
     },
+  },
+  goldenOrb: {
+    id: "goldenOrb",
+    name: "금구슬",
+    price: 10000,
+    shopBuyable: false,
+    desc: "상점에서 판매하면 5,000원을 획득할 수 있다.",
+    image: "/pokemon/img/item/bag/금구슬.png",
+    needsTarget: false,
+    canUse: () => false,
+    apply: () => false,
+  },
+  merchantTicket: {
+    id: "merchantTicket",
+    name: "떠돌이 상인 호출권",
+    price: 1000,
+    desc: "사용 시 떠돌이 상인 상점을 연다.",
+    image: "/pokemon/img/item/bag/떠돌이상인호출권.png",
+    instant: true,
+    opensShop: true,
+    needsTarget: false,
+    canUse: () => true,
+    apply: () => true,
   },
   ...GEM_BAG_ITEMS,
 };
@@ -183,4 +367,83 @@ export const getBagItemsWithCount = (battle) => {
     }))
     .filter((entry) => entry.def && entry.count > 0)
     .sort((a, b) => (a.def.name || "").localeCompare(b.def.name || "", "ko"));
+};
+
+export const getSellPrice = (itemDef) => Math.floor(Number(itemDef?.price || 0) / 2);
+
+const AILMENT_CURE_IDS = new Set(["antidote", "paralyzeHeal", "burnHeal", "awakening", "iceHeal"]);
+const BASIC_POTION_IDS = new Set(["potion", "superPotion", "hyperPotion"]);
+
+export const getShopSlotPool = (slotIndex) => {
+  if (slotIndex === 0) {
+    return BAG_ITEM_LIST.filter((item) => item && item.gemType);
+  }
+  if (slotIndex === 1) {
+    return BAG_ITEM_LIST.filter((item) => item && AILMENT_CURE_IDS.has(item.id));
+  }
+  if (slotIndex === 2) {
+    return BAG_ITEM_LIST.filter((item) => item && BASIC_POTION_IDS.has(item.id));
+  }
+  return BAG_ITEM_LIST.filter(
+    (item) =>
+      item &&
+      item.shopBuyable !== false &&
+      !item.gemType &&
+      !AILMENT_CURE_IDS.has(item.id) &&
+      !BASIC_POTION_IDS.has(item.id),
+  );
+};
+
+const getAttackSkillTypes = (battle, pokes) => {
+  const types = new Set();
+  pokes.filter(Boolean).forEach((poke) => {
+    [1, 2, 3, 4].forEach((slot) => {
+      const skill = poke.skill?.[slot];
+      if (skill && isAttackSkill(skill)) {
+        const type = skillTypeCalculate(battle, skill, poke);
+        if (type) types.add(type);
+      }
+    });
+  });
+  return Array.from(types);
+};
+
+export const rollShopSlotItem = (slotIndex, excludeIds = [], battle = null, options = {}) => {
+  const excluded = new Set(excludeIds);
+  const pool = getShopSlotPool(slotIndex);
+  if (pool.length === 0) return null;
+
+  if (slotIndex === 0 && battle) {
+    if (options.isInitial) {
+      const playerTypes = new Set(getAttackSkillTypes(battle, [battle.player]));
+      const preferred = pool.filter((item) => playerTypes.has(item.gemType));
+      if (preferred.length > 0) {
+        const preferredCandidates = preferred.filter((item) => !excluded.has(item.id));
+        const source = preferredCandidates.length > 0 ? preferredCandidates : preferred;
+        return source[Math.floor(Math.random() * source.length)];
+      }
+    } else {
+      const teamTypes = new Set(getAttackSkillTypes(battle, [battle.player, battle.playerBench1, battle.playerBench2]));
+      const preferred = pool.filter((item) => teamTypes.has(item.gemType));
+      if (preferred.length > 0 && Math.random() < 0.8) {
+        const preferredCandidates = preferred.filter((item) => !excluded.has(item.id));
+        const source = preferredCandidates.length > 0 ? preferredCandidates : preferred;
+        return source[Math.floor(Math.random() * source.length)];
+      }
+    }
+  }
+
+  const candidates = pool.filter((item) => !excluded.has(item.id));
+  const source = candidates.length > 0 ? candidates : pool;
+  return source[Math.floor(Math.random() * source.length)];
+};
+
+export const rollShopItems = (count = 5, battle = null) => {
+  const result = [];
+  for (let i = 0; i < count; i += 1) {
+    const excludeIds = i >= 3 ? result.slice(3).map((item) => item?.id).filter(Boolean) : [];
+    const picked = rollShopSlotItem(i, excludeIds, battle, { isInitial: i === 0 });
+    if (picked) result.push(picked);
+  }
+  return result;
 };

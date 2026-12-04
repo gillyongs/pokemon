@@ -19,6 +19,12 @@ import { getBagItemDef, consumeBagItem } from "../entity/BagItem";
 
 const initialBattle = createBattle(["갸라도스", "어써러셔", "어써러셔"], ["코터스", "어써러셔", "어써러셔"]);
 
+const ROUND_CLEAR_MONEY_BY_DIFFICULTY = {
+  이지: 100,
+  노말: 200,
+  하드: 300,
+};
+
 // 배틀 승리 시 증강 효과 처리 (예: 그냥 쉬움 - 전원 생존 승리 시 스택 +1)
 export const applyWinAugments = (...battles) => {
   const seen = new Set();
@@ -26,6 +32,8 @@ export const applyWinAugments = (...battles) => {
     if (!b || seen.has(b) || b._winAugmentProcessed) continue;
     seen.add(b);
     b._winAugmentProcessed = true;
+    const rewardMoney = ROUND_CLEAR_MONEY_BY_DIFFICULTY[b.difficulty] ?? 100;
+    b.addMoney?.(rewardMoney);
     const team = [b.player, b.playerBench1, b.playerBench2].filter(Boolean);
     const allAlive = team.length > 0 && team.every((p) => !p.faint && p.hp > 0);
     if (!allAlive) continue;
@@ -46,6 +54,7 @@ const getInitialDataState = () => ({
   isTradeModalOpen: false,
   isRoundOptionsOpen: false,
   isDebugModalOpen: false,
+  isShopModalOpen: false,
   augmentModalOpen: false,
   isBattleStartAugment: false,
   isTitanSelection: false,
@@ -125,7 +134,7 @@ export const useBattleStore = createStore((set, get) => ({
       return;
     }
 
-    const { team1, team2, difficulty = gameOption.difficulty, teamOption = gameOption.teamOption, round = defaultOption.round, mayhemMode = gameOption.mayhemMode, carriedAugments, carriedAnvilStats, carriedExtraAugmentSlots, carriedRejectedAugmentCounts, carriedBag } = locationState || {};
+    const { team1, team2, difficulty = gameOption.difficulty, teamOption = gameOption.teamOption, round = defaultOption.round, mayhemMode = gameOption.mayhemMode, carriedAugments, carriedAnvilStats, carriedExtraAugmentSlots, carriedRejectedAugmentCounts, carriedBag, carriedMoney } = locationState || {};
 
     queueObject.initQueue();
     set({
@@ -146,6 +155,9 @@ export const useBattleStore = createStore((set, get) => ({
     }
     if (carriedBag && typeof carriedBag === "object") {
       nextBattle.bag = { ...carriedBag };
+    }
+    if (carriedMoney !== undefined && Number.isFinite(Number(carriedMoney))) {
+      nextBattle.money = Math.max(0, Math.floor(Number(carriedMoney)));
     }
     set({ battleLive: nextBattle, battle: nextBattle });
 
@@ -512,6 +524,7 @@ export const useBattleStore = createStore((set, get) => ({
       set({
         battleLive: updated,
         battle: updated,
+        isShopModalOpen: Boolean(itemDef.opensShop),
         text: josa(`${battleLive.player?.names?.("는") || "플레이어는"} ${itemDef.name}#{을} 사용했다!`),
       });
       return;
@@ -524,6 +537,29 @@ export const useBattleStore = createStore((set, get) => ({
     }
     battleStart(battleLive, { type: "bagItem", itemId, targetKey }, npcChoice(battle, 1), queueObject);
     set({ selectedNpcChoice: null });
+  },
+
+  closeShopModal: (options) => {
+    const { battleLive } = get();
+    if (!battleLive) {
+      set({ isShopModalOpen: false });
+      return;
+    }
+    if (options?.resolvedBag && typeof options.resolvedBag === "object") {
+      battleLive.bag = { ...options.resolvedBag };
+    }
+    if (options?.resolvedMoney !== undefined && Number.isFinite(Number(options.resolvedMoney))) {
+      battleLive.money = Math.max(0, Math.floor(Number(options.resolvedMoney)));
+    }
+    const updated = cloneWithMethods(battleLive);
+    const bought = Number(options?.boughtCount || 0);
+    const sold = Number(options?.soldCount || 0);
+    set({
+      battleLive: updated,
+      battle: updated,
+      isShopModalOpen: false,
+      ...(bought > 0 || sold > 0 ? { text: `떠돌이 상인과 거래를 마쳤다! (구매 ${bought}회 / 판매 ${sold}회)` } : {}),
+    });
   },
 
   textSkip: (queueObject) => {
@@ -1140,6 +1176,7 @@ export const useBattleStore = createStore((set, get) => ({
         carriedExtraAugmentSlots: serializedExtraSlots,
         carriedRejectedAugmentCounts: carriedRejectedCounts ? { ...carriedRejectedCounts } : undefined,
         carriedBag: curBattle?.bag ? { ...curBattle.bag } : {},
+        carriedMoney: Math.max(0, Number(curBattle?.money || 0)),
       },
       replace: true,
     });

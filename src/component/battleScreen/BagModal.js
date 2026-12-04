@@ -40,6 +40,10 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem }) => {
     >
       <ModalContainer onClick={(e) => e.stopPropagation()}>
         <Header>
+          <MoneyWrap>
+            <MoneyLabel>소지금</MoneyLabel>
+            <MoneyBadge>{(battle?.getMoney?.() ?? 0).toLocaleString()}원</MoneyBadge>
+          </MoneyWrap>
           <Title>가방</Title>
           <HeaderCloseButton type="button" onClick={onClose} aria-label="닫기">
             ✕
@@ -111,12 +115,11 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem }) => {
                       }
                     }}
                   >
-                    {def.instant && <InstantBadge>즉발</InstantBadge>}
                     <ItemIconWrap>
-                      <ItemImg src={def.image} alt={def.name} />
+                      <ItemImg src={def.image} alt={def.name} $isNormalGem={id === "normalGem"} />
                     </ItemIconWrap>
                     <ItemInfo>
-                      <ItemTitleRow $hasInstant={Boolean(def.instant)}>
+                      <ItemTitleRow>
                         <ItemName>{def.name}</ItemName>
                         <CountBadge>x{count}</CountBadge>
                       </ItemTitleRow>
@@ -152,13 +155,7 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem }) => {
           </ItemList>
         )}
 
-        <FooterRow>
-          {selectedEntry ? (
-            <BackButton onClick={() => setSelectedItemId(null)}>뒤로</BackButton>
-          ) : (
-            <CloseButton onClick={onClose}>닫기</CloseButton>
-          )}
-        </FooterRow>
+        <FooterRow>{selectedEntry ? <BackButton onClick={() => setSelectedItemId(null)}>뒤로</BackButton> : <CloseButton onClick={onClose}>닫기</CloseButton>}</FooterRow>
       </ModalContainer>
     </ModalBackground>
   );
@@ -232,6 +229,31 @@ const Title = styled.div`
   color: #64ffda;
 `;
 
+const MoneyWrap = styled.div`
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+`;
+
+const MoneyLabel = styled.span`
+  font-size: 12px;
+  font-weight: bold;
+  color: #cbd5e1;
+`;
+
+const MoneyBadge = styled.div`
+  font-size: 12px;
+  font-weight: bold;
+  color: #fde047;
+  background: rgba(250, 204, 21, 0.14);
+  border: 1px solid rgba(250, 204, 21, 0.4);
+  border-radius: 999px;
+  padding: 3px 9px;
+`;
+
 const ItemList = styled.div`
   flex: 1;
   min-height: 0;
@@ -274,20 +296,6 @@ const ItemCard = styled.div`
     background: ${({ $usable, $isSelected }) => ($isSelected ? "rgba(20, 45, 58, 0.95)" : $usable ? "rgba(40, 55, 78, 0.95)" : "rgba(15, 23, 42, 0.55)")};
     border-color: ${({ $usable, $isSelected }) => ($isSelected ? "#64ffda" : $usable ? "rgba(74, 222, 128, 0.95)" : "rgba(100, 116, 139, 0.4)")};
   }
-`;
-
-const InstantBadge = styled.span`
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  padding: 1.5px 7px;
-  font-size: 11px;
-  font-weight: bold;
-  color: #64ffda;
-  background: rgba(20, 184, 166, 0.18);
-  border: 1px solid rgba(100, 255, 218, 0.5);
-  border-radius: 4px;
-  pointer-events: none;
 `;
 
 const CardActionOverlay = styled.div`
@@ -347,6 +355,7 @@ const ItemImg = styled.img`
   width: 34px;
   height: 34px;
   object-fit: contain;
+  transform: ${({ $isNormalGem }) => ($isNormalGem ? "scale(0.75)" : "none")};
 `;
 
 const ItemInfo = styled.div`
@@ -358,7 +367,6 @@ const ItemTitleRow = styled.div`
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-right: ${({ $hasInstant }) => ($hasInstant ? "44px" : "0")};
 `;
 
 const ItemName = styled.div`

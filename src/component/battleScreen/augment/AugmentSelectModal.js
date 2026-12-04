@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
-import { AUGMENT_LIST, getAugmentSelDesc, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isSynergyComponentAugment, isNormalAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isItemAugment, isOnceUpgradeAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, REPLACEMENT_AUGMENT_IDS } from "../../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, getAugmentSelDesc, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isSynergyComponentAugment, isNormalAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isItemAugment, isShopAugment, isOnceUpgradeAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, REPLACEMENT_AUGMENT_IDS } from "../../../entity/Augment/AugmentData";
 import { isMaxMoveAugment } from "../../../entity/Skill/DymaxMove";
 import { isZMoveAugment } from "../../../entity/Skill/ZMove";
 import { rollTeamAugments, getAugmentWeight, getAugmentProbabilityMap } from "../../../calc/augmentRoll";
 import { testmode, testValue, subscribeTestMode } from "../../../config/testMode";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
 import TradeInfoModal from "../TradeInfoModal";
+import ShopModal from "../ShopModal";
 import AugmentStatusModal from "./AugmentStatusModal";
 import AugmentPokemonPreviewModal from "./AugmentPokemonPreviewModal";
 import AugmentSynergyPreviewModal from "./AugmentSynergyPreviewModal";
@@ -41,6 +42,7 @@ const TEST_FILTER_CYCLE = [
   { key: "battle", label: "필터: 배틀", variant: "green" },
   { key: "replacement", label: "필터: 교체", variant: "purple" },
   { key: "item", label: "필터: 아이템", variant: "pink" },
+  { key: "shop", label: "필터: 상점", variant: "blue" },
 ];
 
 const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, initialTarget = null, battle = null, onSelect, onClose, isTestMode: propTestMode = null, isTitanSelection = false, isBattleStartAugment = false }) => {
@@ -81,6 +83,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
   const [skillSelectAug, setSkillSelectAug] = useState(null);
   const [switchSelectAug, setSwitchSelectAug] = useState(null);
   const [allySelectAug, setAllySelectAug] = useState(null);
+  const [shopAug, setShopAug] = useState(null);
   const [typeSelectAug, setTypeSelectAug] = useState(null);
   const [selectedType, setSelectedType] = useState(null);
   const [allSkillSelectAug, setAllSkillSelectAug] = useState(null);
@@ -196,6 +199,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       if (categoryFilter === "skill" && !isSkillAugment(aug)) return;
       if (categoryFilter === "battle" && !isBattleAugment(aug)) return;
       if (categoryFilter === "item" && !isItemAugment(aug)) return;
+      if (categoryFilter === "shop" && !isShopAugment(aug)) return;
 
       if (checkEligibility(aug, activePokemon)) {
         eligible.push(aug);
@@ -274,6 +278,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
     setSkillSelectAug(null);
     setSwitchSelectAug(null);
     setAllySelectAug(null);
+    setShopAug(null);
     setSwordEnhanceAug(null);
     setArcaneShadeSwordAug(null);
     setStarforceAug(null);
@@ -414,6 +419,11 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
 
     if (targetAug.id === "youArePoweredUp" || targetAug.id === "monsterReborn") {
       setAllySelectAug(targetAug);
+      return;
+    }
+
+    if (targetAug.id === "wanderingMerchant" || targetAug.id === "gemShop") {
+      setShopAug(targetAug);
       return;
     }
 
@@ -619,9 +629,11 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                 onSelect={(aug, opts) => {
                   emitSelect(aug, opts);
                   setAllySelectAug(null);
+    setShopAug(null);
                 }}
                 onCancel={() => {
                   setAllySelectAug(null);
+    setShopAug(null);
                 }}
               />
             ) : skillSelectAug ? (
@@ -638,6 +650,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                   setSkillSelectAug(null);
                   setSwitchSelectAug(null);
                   setAllySelectAug(null);
+    setShopAug(null);
                   setSelectedType(null);
                   setAllSkillSelectAug(null);
                   setSelectedChangeSkillName(null);
@@ -648,15 +661,18 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                     setSkillSelectAug(null);
                     setSwitchSelectAug(null);
                     setAllySelectAug(null);
+    setShopAug(null);
                   } else if (skillSelectAug?.id === "changeSkill") {
                     setAllSkillSelectAug(skillSelectAug);
                     setSkillSelectAug(null);
                     setSwitchSelectAug(null);
                     setAllySelectAug(null);
+    setShopAug(null);
                   } else {
                     setSkillSelectAug(null);
                     setSwitchSelectAug(null);
                     setAllySelectAug(null);
+    setShopAug(null);
                   }
                 }}
               />
@@ -952,7 +968,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                             e.stopPropagation();
                             setCategoryFilter(nextItem.key);
                           }}
-                          title="클릭하여 필터 전환 (없음 → 시너지 → 기술 → 배틀 → 교체 → 아이템)"
+                          title="클릭하여 필터 전환 (없음 → 시너지 → 기술 → 배틀 → 교체 → 아이템 → 상점)"
                         >
                           {activeItem.label}
                         </FilterCycleButton>
@@ -972,6 +988,17 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       </ModalOverlay>
 
       {isStatusOpen && <AugmentStatusModal battle={battle} team={resolvedTeam} onClose={() => setIsStatusOpen(false)} />}
+      {shopAug && (
+        <ShopModal
+          battle={battle}
+          shopType={shopAug.id === "gemShop" ? "gem" : "merchant"}
+          onComplete={(opts) => {
+            emitSelect(shopAug, opts);
+            setShopAug(null);
+          }}
+          onCancel={() => setShopAug(null)}
+        />
+      )}
       {detailPokemon && <TradeInfoModal pokemon={detailPokemon} pokemonList={resolvedTeam} battle={battle} onClose={() => setDetailPokemon(null)} />}
       {previewInfo && <AugmentPokemonPreviewModal augmentId={previewInfo.augmentId} pokemon={previewInfo.pokemon} onClose={() => setPreviewInfo(null)} />}
       {synergyPreviewInfo && <AugmentSynergyPreviewModal synergy={synergyPreviewInfo.synergy} activeAugmentId={synergyPreviewInfo.augmentId} activePokemon={activePokemon} battle={battle} team={resolvedTeam} onClose={() => setSynergyPreviewInfo(null)} />}

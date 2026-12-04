@@ -45,6 +45,26 @@ export const BattleAccess = {
     return Boolean(this.field?.weather?.hasWeather?.(this));
   },
 
+  // --- 돈(money) 접근/수정 메서드 ---
+  getMoney() {
+    const val = Number(this.money || 0);
+    return Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+  },
+
+  addMoney(amount) {
+    const add = Math.max(0, Math.floor(Number(amount) || 0));
+    this.money = this.getMoney() + add;
+    return this.money;
+  },
+
+  spendMoney(amount) {
+    const cost = Math.max(0, Math.floor(Number(amount) || 0));
+    const cur = this.getMoney();
+    if (cur < cost) return false;
+    this.money = cur - cost;
+    return true;
+  },
+
   // --- 이벤트 시스템 (pub/sub) ---
   on(event, callback) {
     if (!this._events) this._events = {};

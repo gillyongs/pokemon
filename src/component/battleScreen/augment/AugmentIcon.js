@@ -117,13 +117,15 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
     );
   }
 
-  if (id === "bagRevivePiece" || id === "bagMaxRevive" || id === "bagFullRestore") {
+  if (id === "bagRevivePiece" || id === "bagMaxRevive" || id === "bagFullRestore" || id === "bagGoldenOrb" || id === "bagMerchantTicket") {
     const bagImgMap = {
-      bagRevivePiece: "/pokemon/img/augment/bagRevivePiece.png",
-      bagMaxRevive: "/pokemon/img/augment/bagMaxRevive.png",
-      bagFullRestore: "/pokemon/img/augment/bagFullRestore.png",
+      bagRevivePiece: "/pokemon/img/item/bag/기력의조각.png",
+      bagMaxRevive: "/pokemon/img/item/bag/기력의덩어리.png",
+      bagFullRestore: "/pokemon/img/item/bag/회복약.png",
+      bagGoldenOrb: "/pokemon/img/item/bag/금구슬.png",
+      bagMerchantTicket: "/pokemon/img/item/bag/떠돌이상인호출권.png",
     };
-    const strokeColor = id === "bagFullRestore" ? "#4ade80" : "#facc15";
+    const strokeColor = id === "bagFullRestore" ? "#4ade80" : id === "bagMerchantTicket" ? "#38bdf8" : "#facc15";
     return (
       <IconFrame $size={size} $noGlow={noGlow}>
         <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
@@ -158,6 +160,26 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           <image href="/pokemon/img/item/gem/불꽃주얼.webp" x="18" y="8" width="28" height="28" preserveAspectRatio="xMidYMid meet" />
           <image href="/pokemon/img/item/gem/물주얼.webp" x="8" y="27" width="28" height="28" preserveAspectRatio="xMidYMid meet" />
           <image href="/pokemon/img/item/gem/전기주얼.webp" x="28" y="27" width="28" height="28" preserveAspectRatio="xMidYMid meet" />
+        </svg>
+      </IconFrame>
+    );
+  }
+
+  if (id === "wanderingMerchant" || id === "gemShop") {
+    const merchantImg = id === "gemShop" ? "/pokemon/img/augment/gemShop.jpg?v=2" : "/pokemon/img/augment/wanderingMerchant.jpg";
+    const clipId = `${id}Clip`;
+    return (
+      <IconFrame $size={size} $noGlow={noGlow}>
+        <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id={clipId}>
+              <circle cx="32" cy="32" r="29" />
+            </clipPath>
+          </defs>
+          <circle cx="32" cy="32" r="29" fill="#14243b" />
+          <image href={merchantImg} x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clipId})`} />
+          <circle cx="53" cy="49" r="3" fill="#14243b" clipPath={`url(#${clipId})`} />
+          <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="2.5" />
         </svg>
       </IconFrame>
     );

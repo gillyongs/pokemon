@@ -10,7 +10,7 @@ import { createMaxMoveAugments, applyDynamax, isDynamaxAble, isMaxMoveAugment } 
 import { createZMoveAugments, isZMoveAugment } from "../Skill/ZMove";
 import { isTeraAble, applyTerastal } from "../Skill/Terastal";
 import { isTeraOrbItem, isDynamaxBandItem, isZCrystalItem, hasMegaCapability } from "../Item";
-import { addBagItem, getBagItemDef, GEM_BAG_ITEM_IDS } from "../BagItem";
+import { addBagItem, getBagItemDef, getBagItemCount, GEM_BAG_ITEM_IDS } from "../BagItem";
 import { rollSoulDiceStats } from "../../component/battleScreen/augment/select/AugmentSoulDiceView";
 import { getScoutCandidatePool } from "./scoutCandidates";
 
@@ -414,7 +414,9 @@ export const getChangeSkillCandidates = () => allSkills.filter((skill) => skill 
 
 const BATTLE_AUGMENT_ID_SET = new Set(["tailwind", "stealthRock", "stickyWeb", "intimidate", "soundBarrier", "furubeYurayura", "heroesNeverDie", "monsterReborn", "nanoEnhancer", "youArePoweredUp", "rush", "growUp", "dynamax", "terastal", "nigerundayo", "russianRoulette", "oddEven"]);
 
-const ITEM_AUGMENT_ID_SET = new Set(["bagFullRestore", "bagRevivePiece", "bagMaxRevive", "gemGacha", "rainbowAllOutAttack"]);
+const ITEM_AUGMENT_ID_SET = new Set(["bagFullRestore", "bagRevivePiece", "bagMaxRevive", "gemGacha", "rainbowAllOutAttack", "bagGoldenOrb", "bagMerchantTicket"]);
+
+const SHOP_AUGMENT_ID_SET = new Set(["wanderingMerchant", "gemShop"]);
 
 const RAW_AUGMENT_LIST = [
   // 단순 구현 ==========================================================
@@ -3754,43 +3756,43 @@ const RAW_AUGMENT_LIST = [
       addBagItem(battle, "fullRestore", 1);
     },
   },
-  {
-    id: "gemGacha",
-    name: "주얼 가챠",
-    desc: "랜덤한 타입의 주얼을 3개 획득합니다.\n주얼을 사용한 턴 해당 타입의 기술의 위력이 50% 증가합니다.",
-    screenText: function () {
-      const typesText = Array.isArray(this.gainedGemTypes) && this.gainedGemTypes.length > 0 ? this.gainedGemTypes.join(", ") : "랜덤";
-      return `[증강 주얼 가챠] ${typesText} 타입 주얼을 획득했다!`;
-    },
-    logModalText: function () {
-      const typesText = Array.isArray(this.gainedGemTypes) && this.gainedGemTypes.length > 0 ? this.gainedGemTypes.join(", ") : "랜덤";
-      return `${typesText} 타입 주얼을 획득했다!`;
-    },
-    cost: "-",
-    noCarryover: true,
-    weight: 100,
-    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
-    onApply: function (pokemon, battle, options) {
-      const pool = [...GEM_BAG_ITEM_IDS];
-      for (let i = pool.length - 1; i > 0; i -= 1) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-      const pickedIds = pool.slice(0, 3);
-      const gainedTypes = [];
-      pickedIds.forEach((gemId) => {
-        const gemDef = getBagItemDef(gemId);
-        if (gemId && gemDef) {
-          addBagItem(battle, gemId, 1);
-          gainedTypes.push(gemDef.gemType || gemDef.name.replace(/주얼$/, ""));
-        }
-      });
-      this.gainedGemTypes = gainedTypes;
-      if (options && typeof options === "object") {
-        options.resolvedGrantedAug = this;
-      }
-    },
-  },
+  // {
+  //   id: "gemGacha",
+  //   name: "주얼 가챠",
+  //   desc: "랜덤한 타입의 주얼을 3개 획득합니다.\n주얼을 사용한 턴 해당 타입의 기술의 위력이 50% 증가합니다.",
+  //   screenText: function () {
+  //     const typesText = Array.isArray(this.gainedGemTypes) && this.gainedGemTypes.length > 0 ? this.gainedGemTypes.join(", ") : "랜덤";
+  //     return `[증강 주얼 가챠] ${typesText} 타입 주얼을 획득했다!`;
+  //   },
+  //   logModalText: function () {
+  //     const typesText = Array.isArray(this.gainedGemTypes) && this.gainedGemTypes.length > 0 ? this.gainedGemTypes.join(", ") : "랜덤";
+  //     return `${typesText} 타입 주얼을 획득했다!`;
+  //   },
+  //   cost: "-",
+  //   noCarryover: true,
+  //   weight: 100,
+  //   isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
+  //   onApply: function (pokemon, battle, options) {
+  //     const pool = [...GEM_BAG_ITEM_IDS];
+  //     for (let i = pool.length - 1; i > 0; i -= 1) {
+  //       const j = Math.floor(Math.random() * (i + 1));
+  //       [pool[i], pool[j]] = [pool[j], pool[i]];
+  //     }
+  //     const pickedIds = pool.slice(0, 3);
+  //     const gainedTypes = [];
+  //     pickedIds.forEach((gemId) => {
+  //       const gemDef = getBagItemDef(gemId);
+  //       if (gemId && gemDef) {
+  //         addBagItem(battle, gemId, 1);
+  //         gainedTypes.push(gemDef.gemType || gemDef.name.replace(/주얼$/, ""));
+  //       }
+  //     });
+  //     this.gainedGemTypes = gainedTypes;
+  //     if (options && typeof options === "object") {
+  //       options.resolvedGrantedAug = this;
+  //     }
+  //   },
+  // },
   {
     id: "rainbowAllOutAttack",
     name: "무지개색 총공격이다!",
@@ -3803,12 +3805,123 @@ const RAW_AUGMENT_LIST = [
     },
     cost: "-",
     noCarryover: true,
-    weight: 30,
+    weight: 100,
     isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
     onApply: function (pokemon, battle) {
       GEM_BAG_ITEM_IDS.forEach((gemId) => {
         addBagItem(battle, gemId, 1);
       });
+    },
+  },
+  {
+    id: "bagGoldenOrb",
+    name: "금구슬",
+    desc: "금구슬을 1개 획득합니다.\n상점에서 판매 시 5,000원을 획득할 수 있습니다.",
+    screenText: function () {
+      return "[증강 금구슬] 금구슬을 1개 획득했다!";
+    },
+    logModalText: function () {
+      return "금구슬을 1개 획득했다!";
+    },
+    cost: "-",
+    noCarryover: true,
+    weight: 80,
+    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
+    onApply: function (pokemon, battle) {
+      addBagItem(battle, "goldenOrb", 1);
+    },
+  },
+  {
+    id: "wanderingMerchant",
+    name: "떠돌이 상인",
+    desc: "떠돌이 상인에게서 아이템을 구매할 수 있습니다.",
+    selDesc: function (pokemon, battle) {
+      const money = battle?.getMoney?.() ?? 0;
+      return `떠돌이 상인에게서 아이템을 구매할 수 있습니다.\n(현재 소지금: ${money.toLocaleString()}원)`;
+    },
+    screenText: function (target, prevPokeName, options) {
+      const bought = Number(options?.boughtCount || 0);
+      const sold = Number(options?.soldCount || 0);
+      if (bought > 0 || sold > 0) {
+        return `[증강 떠돌이 상인] 떠돌이 상인과 거래했다!`;
+      }
+      return "[증강 떠돌이 상인] 떠돌이 상인이 모습을 감췄다!";
+    },
+    logModalText: function (target, prevPokeName, options) {
+      return "떠돌이 상인과 거래하였습니다.";
+    },
+    cost: "-",
+    noCarryover: true,
+    weight: (pokemon, battle) => {
+      const effectiveMoney = (battle?.getMoney?.() ?? 0) + getBagItemCount(battle, "goldenOrb") * 5000;
+      return Math.floor(effectiveMoney / 10);
+    },
+    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
+    onApply: function (pokemon, battle, options) {
+      if (options?.resolvedBag && typeof options.resolvedBag === "object") {
+        battle.bag = { ...options.resolvedBag };
+      }
+      if (options?.resolvedMoney !== undefined && Number.isFinite(Number(options.resolvedMoney))) {
+        battle.money = Math.max(0, Math.floor(Number(options.resolvedMoney)));
+      }
+    },
+  },
+  {
+    id: "gemShop",
+    name: "주얼 상점",
+    desc: "보석 상인에게서 주얼을 구매할 수 있습니다.",
+    selDesc: function (pokemon, battle) {
+      const money = battle?.getMoney?.() ?? 0;
+      return `보석 상인에게서 주얼을 구매할 수 있습니다.\n(현재 소지금: ${money.toLocaleString()}원)`;
+    },
+    screenText: function (target, prevPokeName, options) {
+      const bought = Number(options?.boughtCount || 0);
+      const sold = Number(options?.soldCount || 0);
+      if (bought > 0 || sold > 0) {
+        return `[증강 주얼 상점] 보석 상인과 거래를 마쳤다! (구매 ${bought}회 / 판매 ${sold}회)`;
+      }
+      return "[증강 주얼 상점] 보석 상인이 모습을 감췄다!";
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const bought = Number(options?.boughtCount || 0);
+      const sold = Number(options?.soldCount || 0);
+      if (bought > 0 || sold > 0) {
+        return `보석 상인과 거래를 마쳤습니다. (구매 ${bought}회 / 판매 ${sold}회)`;
+      }
+      return "보석 상인과 거래를 마쳤습니다.";
+    },
+    cost: "-",
+    noCarryover: true,
+    weight: (pokemon, battle) => {
+      const effectiveMoney = (battle?.getMoney?.() ?? 0) + getBagItemCount(battle, "goldenOrb") * 5000;
+      return Math.floor(effectiveMoney / 10);
+    },
+    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
+    onApply: function (pokemon, battle, options) {
+      if (options?.resolvedBag && typeof options.resolvedBag === "object") {
+        battle.bag = { ...options.resolvedBag };
+      }
+      if (options?.resolvedMoney !== undefined && Number.isFinite(Number(options.resolvedMoney))) {
+        battle.money = Math.max(0, Math.floor(Number(options.resolvedMoney)));
+      }
+    },
+  },
+  {
+    id: "bagMerchantTicket",
+    name: "떠돌이 상인 호출권",
+    desc: "떠돌이 상인 호출권을 1개 획득합니다.\n원하는 타이밍에 아이템을 구매할 수 있습니다.",
+    screenText: function () {
+      return "[증강 떠돌이 상인 호출권] 떠돌이 상인 호출권을 1개 획득했다!";
+    },
+    logModalText: function () {
+      return "떠돌이 상인 호출권을 1개 획득했다!";
+    },
+    cost: "-",
+    noCarryover: true,
+    weight: 80,
+    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
+    onApply: function (pokemon, battle) {
+      addBagItem(battle, "merchantTicket", 1);
     },
   },
   {
@@ -5345,6 +5458,8 @@ export const isBattleAugment = (augmentOrId) => BATTLE_AUGMENT_ID_SET.has(getAug
 
 export const isItemAugment = (augmentOrId) => ITEM_AUGMENT_ID_SET.has(getAugmentId(augmentOrId));
 
+export const isShopAugment = (augmentOrId) => SHOP_AUGMENT_ID_SET.has(getAugmentId(augmentOrId));
+
 export const getGimmickFamily = (augmentOrId) => {
   const id = getAugmentId(augmentOrId);
   if (!id) return null;
@@ -5430,6 +5545,7 @@ export const getAugmentTopRightBadge = (augment, { includeSynergyComponent = tru
   if (isMaxMoveAugment(id)) return { label: "다이기술", variant: "orange" };
   if (isZMoveAugment(id)) return { label: "Z기술", variant: "orange" };
   if (isSkillAugment(augment)) return { label: "기술", variant: "orange" };
+  if (isShopAugment(id)) return { label: "상점", variant: "blue" };
   if (isItemAugment(id)) return { label: "아이템", variant: "pink" };
   if (isGambleAugment(id)) return { label: "도박", variant: "lime" };
   if (isBattleAugment(id)) return { label: "배틀", variant: "green" };
