@@ -62,6 +62,7 @@ class Battle {
     this.roundGimmickAugments = { terastal: false, dynamax: false }; // 해당 라운드 테라스탈/다이맥스 증강 획득 여부
     this.hasKnockoutAugmentThisRound = false; // 해당 라운드 적 처치 증강 획득 여부 (최대 1회)
     this.bag = {}; // 가방 아이템 ({ [itemId]: count })
+    this.money = 0; // 보유 돈
 
     this._events = {};
     this.initEventListeners();
