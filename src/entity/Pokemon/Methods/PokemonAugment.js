@@ -79,7 +79,7 @@ export const PokemonAugment = {
 
   // applyAugment 이후 시너지 활성화 여부 확인
   checkAugmentSynergies(battle) {
-    const { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, getSynergyThreshold, syncTeamBearBuffs } = require("../../Augment/AugmentData");
+    const { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, getSynergyThreshold } = require("../../Augment/AugmentData");
 
     Object.entries(AUGMENT_SYNERGY_MAP).forEach(([synergyId, requiredIds]) => {
       const existingAug = (this.augments || []).find((a) => (typeof a === "string" ? a === synergyId : a.id === synergyId));
@@ -134,8 +134,5 @@ export const PokemonAugment = {
         }
       }
     });
-    if (typeof syncTeamBearBuffs === "function") {
-      syncTeamBearBuffs(battle);
-    }
   },
 };

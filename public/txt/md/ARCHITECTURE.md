@@ -9,6 +9,7 @@
 모든 개발 및 코드 수정 시 아래 원칙을 반드시 준수해야 합니다:
 
 ### 1. `PokemonInstance` 및 `Battle` 내부 값에 직접 접근하지 말고, `PokemonInstanceAccess`와 `BattleAccess`에 getter와 setter를 선언하여 접근 및 수정한다
+
 - 포켓몬 인스턴스(`PokemonInstance`) 및 배틀(`Battle`) 내부의 프로퍼티에 외부 파일(`service`, `calc`, `component`, `npc`, `screen` 등)에서 직접 접근(`p.o.xxx` 또는 `battle.field.xxx` 등)하여 값을 읽거나 변경하지 않는다.
 - 데이터 조회 및 변경은 반드시 `PokemonInstanceAccess.js`와 `BattleAccess.js`에 명시적으로 선언된 getter와 setter를 통해서만 수행하여 캡슐화와 데이터 무결성을 보장한다.
 
@@ -19,15 +20,17 @@ const isSunny = battle.field?.weather?.isSunny?.(battle);
 pokemon.o.megaData.abil = newAbil;
 
 // ⭕ Good (Access 계층의 getter/setter 사용)
-const skill = pokemon.skill;       // PokemonInstanceAccess getter
-const isSunny = battle.isSunny;    // BattleAccess getter
-pokemon.megaAbil = newAbil;        // PokemonInstanceAccess setter
+const skill = pokemon.skill; // PokemonInstanceAccess getter
+const isSunny = battle.isSunny; // BattleAccess getter
+pokemon.megaAbil = newAbil; // PokemonInstanceAccess setter
 ```
 
 ---
 
 ### 2. 코드는 필요한 코드만 간결하게 작성한다
+
 - **2-1. 과도한 다중 조건문 금지**: "혹시 몰라서" 조건문을 여러 겹으로 엮지 않는다. 코드를 분석하여 런타임에 보장된 정확한 단일 값만을 조건에 사용한다.
+
 ```javascript
 // ❌ Bad (혹시 몰라 여러 경로를 중복해서 검사)
 if (pokemon.abil?.name === "가뭄" || pokemon.abil === "가뭄" || pokemon.o?.abil === "가뭄" || pokemon.o?.abil?.name === "가뭄")
@@ -35,7 +38,9 @@ if (pokemon.abil?.name === "가뭄" || pokemon.abil === "가뭄" || pokemon.o?.a
 // ⭕ Good (정확히 필요한 단일 값만 사용)
 if (pokemon.abil.name === "가뭄")
 ```
+
 - **2-2. 사용하지 않는 함수를 미리 작성하지 않는다 (YAGNI)**: 새로운 객체나 모듈을 구현할 때 "나중에 쓸 것 같다"는 추측으로 미리 함수를 작성해놓지 않는다. 모든 함수는 실제로 해당 기능이 필요해지는 시점에 구현한다.
+
 ```javascript
 // ❌ Bad (실제 호출부가 없는 미래 대비용 메서드 사전 작성)
 class PokemonSampleList {
@@ -48,7 +53,9 @@ class PokemonSampleList {
   getDataByUniqueKey(key) { ... }
 }
 ```
+
 - **2-3. 함수의 인자 타입 및 순서는 고정하여 사용한다**: 각 인자의 type에 따라 유동적으로 다르게 분기 처리(polymorphic argument)하지 않는다. 인자의 이름과 전달되는 값의 타입 및 순서를 명확하게 고정된 단일 시그니처로 유지한다.
+
 ```javascript
 // ❌ Bad (인자 타입에 따라 유동적으로 다르게 처리)
 function calculateHp(pokemonOrHp, optionsOrBattle) {
@@ -66,6 +73,7 @@ function hpCalculate(pokemon) {
 ---
 
 ### 3. `export`해서 밖에서 사용하지 않는 함수는 `export`로 지정하지 않는다
+
 - 다른 파일에서 참조(`import`)하지 않는 함수는 불필요하게 `export`를 붙이지 않는다.
 - 해당 파일 내부에서만 사용하는 작은 규모의 내부 함수는 파일 최대한 밑(최하단)에 작성하여 상단의 주요 로직 및 공개 인터페이스의 가독성을 보장한다.
 
@@ -87,6 +95,7 @@ function parseSpeedModifier(pokemon) { ... }
 ---
 
 ### 4. 특정 함수나 변수명을 바꾸라 지시하였을 때 하위 호환용 래퍼 함수를 두지 말고 무조건 모든 호출부를 바꾼다
+
 - 함수명이나 프로퍼티명을 변경할 때, 기존 코드가 깨질 것을 염려하여 이전 이름을 남겨두는 하위 호환용 래퍼 함수를 방치하지 않는다.
 - 코드베이스 전체(`git grep`)를 전수 조사하여 모든 호출부를 새로운 표준 명칭으로 일괄 변경한다.
 
@@ -103,6 +112,7 @@ getDataById(id) {
 ---
 
 ### 5. 옵셔널 체이닝(`?.`)을 최대한 사용하지 않는다
+
 - `PokemonInstance`와 `Battle`은 생성자에서 모든 프로퍼티를 명시적으로 선언하고 `null`, `false`, `0`, 빈 객체 등으로 초기화해두고 있으므로 정상적인 인스턴스에서 특정 프로퍼티가 존재하지 않는 경우는 없다.
 - 습관적으로 `?.`을 남발하면 오타나 구조적 결함 같은 런타임 오류가 조용히 `undefined`로 무마되어 디버깅과 에러 탐지 기회를 놓치게 된다. 필수 불가결한 경우를 제외하고는 직접 접근을 사용하여 오류 발생 시 즉시 발견되도록 한다.
 
@@ -119,6 +129,7 @@ if (pokemon.ailment.burn) { ... }
 ---
 
 ### 6. `PokemonInstance`나 `Battle`에 프로퍼티 추가 시 해당 파일에 해당 프로퍼티를 명시적으로 적어놓는다
+
 - 즉, 해당 파일(`PokemonInstance.js` 또는 `Battle.js`)에 미리 적혀있지 않은 동적 프로퍼티를 외부 파일이나 런타임에서 함부로 선언/할당하지 않는다.
 - 새로운 상태나 플래그가 필요하다면 반드시 해당 클래스의 생성자(`constructor`)에 기본값(`null`, `false`, `0` 등)과 설명을 명시적으로 선언해 둔 뒤 사용한다.
 
@@ -140,6 +151,7 @@ class PokemonInstance {
 ---
 
 ### 7. 증강 판정은 최대한 `hasAugment`만을 사용한다
+
 - 증강에 대한 조건문 판정을 위해 기술(`Skill`)이나 포켓몬 객체에 임의의 커스텀 플래그/프로퍼티(예: `isLostTechnologyHyperBeam` 등)를 추가하거나 `augments` 배열을 직접 순회하며 특정 아이디가 존재하는지 체크하지 않고, `pokemon.hasAugment("증강ID")`를 통해 직접 판정한다.
 
 ```javascript
@@ -174,7 +186,7 @@ flowchart TD
         Switch["switch.js (포켓몬 교체)"]
         Damage["damage.js (HP 차감/기절/처형)"]
         TurnEnd["turnEnd.js (턴 종료/지속효과)"]
-        
+
         BattleStart --> Switch
         BattleStart --> SkillUse
         SkillUse --> Damage
@@ -193,7 +205,7 @@ flowchart TD
         Enqueue["enqueue({ battle, text })<br/>(cloneWithMethods로 deep copy)"]
         QueueState["Recoil queueState"]
         Dequeue["dequeue() (클릭 또는 자동 진행)"]
-        
+
         Enqueue --> QueueState --> Dequeue
     end
 
@@ -201,7 +213,7 @@ flowchart TD
         BattleScreen["BattleScreen (메인 배틀 화면)"]
         PokemonInfo["PokemonInfo / Bottom-Info (체력바/스탯)"]
         AugmentModal["AugmentSelectModal / CarryoverModal"]
-        
+
         Dequeue --> BattleScreen
         BattleScreen --> PokemonInfo
         BattleScreen --> AugmentModal
@@ -218,20 +230,20 @@ flowchart TD
 
 특정 기능을 수정하거나 추가할 때 반드시 함께 확인·수정해야 하는 파일 목록입니다.
 
-| 작업 유형 | 필수 수정 / 확인 파일 | 핵심 체크포인트 |
-| :--- | :--- | :--- |
-| **신규 증강(Augment) 추가** | 1. `src/entity/Augment/AugmentData.js` (`AUGMENT_LIST`, 필요 시 `AUGMENT_SYNERGY_MAP`, `SYNERGY_ACTIVATION_THRESHOLD`, `SYNERGY_INFO_MAP`)<br>2. `src/component/battleScreen/augment/AugmentIcon.js` (아이콘 SVG 또는 PNG `<image>`, 배경 원 제외 조건 `id !== "..."`)<br>3. 효과 발동처 (`damageCalculate.js` / `speedCheck.js` / `hpCalculate.js` / `getStat.js` / `turnEnd.js` / `onHit.js` / `damage.js` / `SkillEffect.js` / `skillUse.js` / `ailment.js` / `PokemonRecover.js` 등)<br>4. 신규 상태 프로퍼티 필요 시 `PokemonInstance.js` 및 `PokemonInstanceAccess.js` | - 상세 절차는 **[AUGMENT_ADD_GUIDE.md](file:///c:/Users/khs20/pokemon/public/txt/md/AUGMENT_ADD_GUIDE.md)** 참조.<br>- 증강 판정은 항상 `pokemon.hasAugment("id")` (팀 버프는 `pokemon.hasAugmentOnTeam("id", battle)`) 사용.<br>- 교체형 증강(`REPLACEMENT_AUGMENT_IDS`)은 우측 상단에 '교체' 배지 표시.<br>- 스택/상태를 가지는 증강이면 아래 **라운드 승계 직렬화 지점** 필수 수정. |
-| **스택/상태형 증강 승계 추가** | 1. `src/entity/Pokemon/PokemonInstance.js` & `src/entity/Pokemon/Methods/PokemonAugment.js` (`checkAugmentSynergies`, `applyAugment`)<br>2. `src/entity/Augment/AugmentData.js` (`onApply`에서 `options` 복원, `statusModalText` / `getDesc` 표기)<br>3. `src/component/battleScreen/augment/AugmentCarryoverModal.js` (`carriedMap` 직렬화)<br>4. `src/store/battleStore.js` (`effectiveCarriedMap` → `serializedCarried` → 초기 `applyAugment` 호출 옵션) | `navigate("/battle", { state })`는 함수를 복제할 수 없으므로(`DataCloneError`), plain 객체(`serializedCarried`)에 상태 필드를 명시적으로 복사해야 다음 라운드로 전달됨. |
-| **최대 HP 관련 로직 수정** | 1. `src/calc/hpCalculate.js`<br>2. `src/entity/Pokemon/Methods/PokemonInstanceAccess.js` (`maxHp` getter) | `pokemon.o.hp`를 직접 수정하지 말고 `hpCalculate(pokemon)` 내부에 합연산(`giantAbsorption`) 및 곱연산(`ironWall`, `hyperBody`, `growUp`, `praiseTheSun`) 규칙을 추가할 것. 배틀 내 최대 HP 조회는 모두 `p.maxHp`를 통함. |
-| **공격/방어/특공/특방/스피드 스탯 증강 수정** | `src/calc/getStat.js` (`getAugmentedStat`, `getHighestStatInfo`) | 합연산(`arcaneShadeSword`, `swordEnhance`, `mejaisSoulstealer`, `soulDice`, `axeOfDespair`, `rush`, `powerOfKing`, `holyElfBlessing`, `salamandra`, `flamingKatana`, `sunfireCape`, 팀 버프 `haste`, `waterOmotics`, `giantSoldierOfStone`) → 곱연산(`lifePartner`, `soulMinion`, `jinanSangae`, `pokemonQuizExpert`, `rampagingPower`, `threeBearsHouse`, `rabadonsDeathcap`, `allOrNothing`, `allInDefense`, `limiterRemoval`, `dragonRoar`) → 팀 시너지(`echoOfHero`, `mapleWarrior`, `millenniumShield`) → 디버프(`armorBreak`) 순서로 계산됨. |
-| **스피드/우선도 계산 수정** | `src/calc/speedCheck.js` (`speedCalculate`, `priCalculate`, `skillSpeedCheck`, `speedCheck`) | 메가진화 예상 스피드는 `getExpectedMegaSpeed`에서 가상 뷰(`megaPokemonView`)로 계산됨. `believeInMyself` 등 스피드 배율 적용 여부 확인. |
-| **데미지 공식/배율 수정** | `src/calc/damageCalculate.js` (공식 산출), `src/service/damage/damage.js` (실제 체력 차감/기띠/옹골참/탈/대타/처형) | `damageCalculate`는 순수 계산(로그 기록 포함)만 수행하고, 실제 HP 감소·기절·열매·처형은 `damage.js`(`attackDamage`)와 `PokemonGetDamage.js`에서 수행함. |
-| **상태이상 및 회복 로직 수정** | `src/service/ailment.js` (`ailmentAbleCheck`, `applyAilment`, `getBurnStack`), `src/entity/Pokemon/Methods/PokemonRecover.js` (`_doRecover`) | `sunBreathing` 화상 최대 13스택 중첩(`pokemon.ailment.burn = 1..13`) 및 2스택 이상 치유 70% 감소, `superheatedGladius` 화상 대상 추가 화상 시 최대 HP 10% 데미지 처리. |
-| **턴 종료 효과 추가/수정** | `src/service/turnEnd.js` | **주의**: `battle.resetBattleTurn()`은 반드시 `turnEnd.js` 맨 마지막 줄에서 호출되어야 함. 워모그, 타오르는 천 개의 태양, 태불방, 거인의 흡수, 상태이상 데미지(태양 만세 회복 연동) 처리 순서 준수. |
-| **기술(Skill) 추가/수정** | `src/entity/Skill/PokemonSkillList.js`, `src/entity/Skill/skillList/*.js`, `src/entity/Skill/SkillEffect.js`, `src/entity/Skill/SkillRequirement.js` | 공격 전 체크는 `src/service/skillCheck.js`, 명중 후 접촉 판정은 `src/service/onHit.js`, 부가효과는 `SkillEffect.js`에서 처리. |
-| **특성(Ability) 추가/수정** | `src/entity/Ability.js` (`abilObject`, `noTraceAbil`, `noRandomAbil`, `applyAbilityEffects`) 및 `PokemonAbil.js` (`changeAbil`) | 공식 설명 텍스트 등록 필수. 등장 시 발동 특성은 `applyAbilityEffects`, 스킨류 특성은 `src/calc/skillTypeCalculate.js` & `damageCalculate.js` 연동. |
-| **도구(Item) 추가/수정** | `src/entity/Item.js` (`itemText`, `noNullItem`), `src/component/customScreen/sampleInfo/ItemSearchModal.js` | **도구 이미지는 사용자가 직접 관리하므로 `public/img/item/` 디렉터리는 절대 수정하지 않는다.** |
-| **NPC AI 판단 로직 수정** | `src/npc/npc.js`, `src/npc/ai/easy.js` (`getKillableSkill`, `calculatePokemonSwitchScore`), `src/npc/ai/calculateSkillScore.js` | AI가 데미지를 시뮬레이션할 때는 `damageCalculate(..., { ai: true, randNum })`를 사용하여 `pokemon.log` 오염 및 일반 급소 변수를 배제함. |
+| 작업 유형                                     | 필수 수정 / 확인 파일                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 핵심 체크포인트                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| :-------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **신규 증강(Augment) 추가**                   | 1. `src/entity/Augment/list/` (증강 정의, 시너지면 `augmentSynergyData.js`의 `AUGMENT_SYNERGY_MAP`)<br>2. `src/component/battleScreen/augment/AugmentIcon.js` (아이콘 SVG 또는 PNG `<image>`, 배경 원 제외 조건 `id !== "..."`)<br>3. 효과 발동처 (`damageCalculate.js` / `speedCheck.js` / `hpCalculate.js` / `getStat.js` / `turnEnd.js` / `onHit.js` / `damage.js` / `SkillEffect.js` / `skillUse.js` / `ailment.js` / `PokemonRecover.js` 등)<br>4. 신규 상태 프로퍼티 필요 시 `PokemonInstance.js` 및 `PokemonInstanceAccess.js` | - 상세 절차는 **[AUGMENT_ADD_GUIDE.md](file:///c:/Users/khs20/pokemon/public/txt/md/AUGMENT_ADD_GUIDE.md)** 참조.<br>- 증강 판정은 항상 `pokemon.hasAugment("id")` (팀 버프는 `battle.hasAugmentOnTeam(pokemon, "id")`) 사용.<br>- 교체형 증강(`REPLACEMENT_AUGMENT_IDS`)은 우측 상단에 '교체' 배지 표시.<br>- 스택/상태를 가지는 증강이면 아래 **라운드 승계 직렬화 지점** 필수 수정.                                                                                                                                                             |
+| **스택/상태형 증강 승계 추가**                | 1. `src/entity/Pokemon/PokemonInstance.js` & `src/entity/Pokemon/Methods/PokemonAugment.js` (`checkAugmentSynergies`, `applyAugment`)<br>2. `src/entity/Augment/AugmentData.js` (`onApply`에서 `options` 복원, `statusModalText` / `getDesc` 표기)<br>3. `src/component/battleScreen/augment/AugmentCarryoverModal.js` (`carriedMap` 직렬화)<br>4. `src/store/battleStore.js` (`effectiveCarriedMap` → `serializedCarried` → 초기 `applyAugment` 호출 옵션)                                                                           | `navigate("/battle", { state })`는 함수를 복제할 수 없으므로(`DataCloneError`), plain 객체(`serializedCarried`)에 상태 필드를 명시적으로 복사해야 다음 라운드로 전달됨.                                                                                                                                                                                                                                                                                                                                                                            |
+| **최대 HP 관련 로직 수정**                    | 1. `src/calc/hpCalculate.js`<br>2. `src/entity/Pokemon/Methods/PokemonInstanceAccess.js` (`maxHp` getter)                                                                                                                                                                                                                                                                                                                                                                                                                             | `pokemon.o.hp`를 직접 수정하지 말고 `hpCalculate(pokemon)` 내부에 합연산(`giantAbsorption`) 및 곱연산(`ironWall`, `hyperBody`, `growUp`, `praiseTheSun`) 규칙을 추가할 것. 배틀 내 최대 HP 조회는 모두 `p.maxHp`를 통함.                                                                                                                                                                                                                                                                                                                           |
+| **공격/방어/특공/특방/스피드 스탯 증강 수정** | `src/calc/getStat.js` (`getAugmentedStat`, `getHighestStatInfo`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 합연산(`arcaneShadeSword`, `swordEnhance`, `mejaisSoulstealer`, `soulDice`, `axeOfDespair`, `rush`, `powerOfKing`, `holyElfBlessing`, `salamandra`, `flamingKatana`, `sunfireCape`, 팀 버프 `haste`, `waterOmotics`, `giantSoldierOfStone`) → 곱연산(`lifePartner`, `soulMinion`, `jinanSangae`, `pokemonQuizExpert`, `rampagingPower`, `threeBearsHouse`, `rabadonsDeathcap`, `allOrNothing`, `allInDefense`, `limiterRemoval`, `dragonRoar`) → 팀 시너지(`echoOfHero`, `mapleWarrior`, `millenniumShield`) → 디버프(`armorBreak`) 순서로 계산됨. |
+| **스피드/우선도 계산 수정**                   | `src/calc/speedCheck.js` (`speedCalculate`, `priCalculate`, `skillSpeedCheck`, `speedCheck`)                                                                                                                                                                                                                                                                                                                                                                                                                                          | 메가진화 예상 스피드는 `getExpectedMegaSpeed`에서 가상 뷰(`megaPokemonView`)로 계산됨. `believeInMyself` 등 스피드 배율 적용 여부 확인.                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **데미지 공식/배율 수정**                     | `src/calc/damageCalculate.js` (공식 산출), `src/service/damage/damage.js` (실제 체력 차감/기띠/옹골참/탈/대타/처형)                                                                                                                                                                                                                                                                                                                                                                                                                   | `damageCalculate`는 순수 계산(로그 기록 포함)만 수행하고, 실제 HP 감소·기절·열매·처형은 `damage.js`(`attackDamage`)와 `PokemonGetDamage.js`에서 수행함.                                                                                                                                                                                                                                                                                                                                                                                            |
+| **상태이상 및 회복 로직 수정**                | `src/service/ailment.js` (`ailmentAbleCheck`, `applyAilment`, `getBurnStack`), `src/entity/Pokemon/Methods/PokemonRecover.js` (`_doRecover`)                                                                                                                                                                                                                                                                                                                                                                                          | `sunBreathing` 화상 최대 13스택 중첩(`pokemon.ailment.burn = 1..13`) 및 2스택 이상 치유 70% 감소, `superheatedGladius` 화상 대상 추가 화상 시 최대 HP 10% 데미지 처리.                                                                                                                                                                                                                                                                                                                                                                             |
+| **턴 종료 효과 추가/수정**                    | `src/service/turnEnd.js`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | **주의**: `battle.resetBattleTurn()`은 반드시 `turnEnd.js` 맨 마지막 줄에서 호출되어야 함. 워모그, 타오르는 천 개의 태양, 태불방, 거인의 흡수, 상태이상 데미지(태양 만세 회복 연동) 처리 순서 준수.                                                                                                                                                                                                                                                                                                                                                |
+| **기술(Skill) 추가/수정**                     | `src/entity/Skill/PokemonSkillList.js`, `src/entity/Skill/skillList/*.js`, `src/entity/Skill/SkillEffect.js`, `src/entity/Skill/SkillRequirement.js`                                                                                                                                                                                                                                                                                                                                                                                  | 공격 전 체크는 `src/service/skillCheck.js`, 명중 후 접촉 판정은 `src/service/onHit.js`, 부가효과는 `SkillEffect.js`에서 처리.                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **특성(Ability) 추가/수정**                   | `src/entity/Ability.js` (`abilObject`, `noTraceAbil`, `noRandomAbil`, `applyAbilityEffects`) 및 `PokemonAbil.js` (`changeAbil`)                                                                                                                                                                                                                                                                                                                                                                                                       | 공식 설명 텍스트 등록 필수. 등장 시 발동 특성은 `applyAbilityEffects`, 스킨류 특성은 `src/calc/skillTypeCalculate.js` & `damageCalculate.js` 연동.                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **도구(Item) 추가/수정**                      | `src/entity/Item.js` (`itemText`, `noNullItem`), `src/component/customScreen/sampleInfo/ItemSearchModal.js`                                                                                                                                                                                                                                                                                                                                                                                                                           | **도구 이미지는 사용자가 직접 관리하므로 `public/img/item/` 디렉터리는 절대 수정하지 않는다.**                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| **NPC AI 판단 로직 수정**                     | `src/npc/npc.js`, `src/npc/ai/easy.js` (`getKillableSkill`, `calculatePokemonSwitchScore`), `src/npc/ai/calculateSkillScore.js`                                                                                                                                                                                                                                                                                                                                                                                                       | AI가 데미지를 시뮬레이션할 때는 `damageCalculate(..., { ai: true, randNum })`를 사용하여 `pokemon.log` 오염 및 일반 급소 변수를 배제함.                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ---
 
@@ -264,7 +276,7 @@ flowchart TD
    - **외부 직접 접근 금지**: `p.stat`, `p.skill`, `p.maxHp` 등 getter를 사용하고 원본 복원은 `resetType()`, `resetAbil()` 등의 전용 메서드를 사용.
 2. **`p` 최상위 프로퍼티 (배틀 내 영구/가변 상태)**
    - `p.hp` (현재 체력), `p.faint` (기절 여부), `p.type1` / `p.type2` (현재 타입 - 날개쉬기 등으로 임시 변경 가능), `p.item` (현재 아이템 - 소모/탈취 시 `null`), `p.abil` (현재 특성 객체), `p.pp` (`{1,2,3,4,5}`), `p.isMega`, `p.augments` (보유 증강 배열).
-   - 증강 상태값: `p.dragonKillCount` (용용죽겠지), `p.mejaiStack` (메자이), `p.practiceCritStack` (연습이 치명타를 낳는다), `p.giantBonusHp` (거인의 흡수), `p.hasEchoOfHeroBuff` (영웅의 메아리).
+   - 증강 상태값: `p.dragonKillCount` (용용죽겠지), `p.mejaiStack` (메자이), `p.practiceCritStack` (연습이 치명타를 낳는다), `p.giantBonusHp` (거인의 흡수), `p.hasHyperBodyBuff` (하이퍼 바디).
 3. **`p.ailment` (주요 상태이상 - 교체해도 유지됨)**
    - `{ burn, freeze, poison, mpoison, mabi, sleep }`
    - 기절 또는 전용 치유 기술/아이템으로만 해제.
@@ -308,6 +320,7 @@ flowchart LR
 ```
 
 ### 4.1 최대 HP 계산: `hpCalculate(pokemon)` (`src/calc/hpCalculate.js`)
+
 - **역할**: `pokemon.o.hp`는 원본으로 보존한 채, 증강 효과가 반영된 **실제 최대 HP**를 반환.
 - **계산 순서**:
   1. 기본 기준값: `pokemon.baseHp`
@@ -320,28 +333,31 @@ flowchart LR
 - **필수 규칙**: 회복량, 최대체력 비례 피해(모래바람, 가시갑옷, 태불방, 거인의 흡수, 초고열 글라디우스 등), 풀피 판정(멀티스케일, 기띠, 옹골참), 처형(징수의 총), UI 체력바는 모두 `pokemon.maxHp`를 사용해야 합니다.
 
 ### 4.2 기초 스탯 증강 계산: `getAugmentedStat(pokemon, statKey, battle)` (`src/calc/getStat.js`)
+
 - **역할**: `pokemon.stat[statKey]`를 기준으로 상시 적용되는 스탯 증강을 계산하고 `pokemon.log.getStat[statKey]`에 기록.
 - **계산 순서**:
-  1. **특수 고정/기본 보정**: `최강의잉어킹` (999 고정), `gearStack` (중첩 * 20), `anvilStats` (모루 파편 누적치), `전관예우` (노력치 252 보정).
+  1. **특수 고정/기본 보정**: `최강의잉어킹` (999 고정), `gearStack` (중첩 \* 20), `anvilStats` (모루 파편 누적치), `전관예우` (노력치 252 보정).
   2. **합적용**:
      - 개인 증강: `arcaneShadeSword` (주흔작/스타포스/잠재 flat), `swordEnhance`, `mejaisSoulstealer` (`catk + stack * 20`), `soulDice`, `axeOfDespair` (`atk + 100`), `rush` (`atk + 70`), `powerOfKing` (`atk, catk + bonus`), `holyElfBlessing` (`def, cdef + 200`), `salamandra` (불꽃 타입 `atk, catk + 70`), `flamingKatana` (`atk + 65, catk + 40, speed + 17`), `sunfireCape` (불꽃 타입 `def, cdef + 70`).
      - 팀 버프(`hasAugmentOnTeam`): `haste` (`speed + 40`), `waterOmotics` (물 타입 아군 `def, cdef + 200`), `giantSoldierOfStone` (바위 타입 아군 `def, cdef + 200`).
   3. **곱적용**:
-     - 개인 증강: `arcaneShadeSword` (위대한 엄니의 소울 *1.3 / 잠재 % 증가), `lifePartner` (*1.1), `soulMinion` (*1.5), `jinanSangae` (*1.3), `pokemonQuizExpert` (*1.3), `rampagingPower` (*1.5), `threeBearsHouse` (곰 수에 따라 *1.1 / *1.3 / *1.5), `rabadonsDeathcap` (`catk` *1.3), `allOrNothing` (*2 / 0.5), `allInDefense` (방/특방 *2, 공/특공/스피드 *0.5), `limiterRemoval` (공/특공/스피드 *1.5), `dragonRoar` (반피 이상 스피드 *2).
+     - 개인 증강: `arcaneShadeSword` (위대한 엄니의 소울 *1.3 / 잠재 % 증가), `lifePartner` (*1.1), `soulMinion` (*1.5), `jinanSangae` (*1.3), `pokemonQuizExpert` (*1.3), `rampagingPower` (*1.5), `threeBearsHouse` (곰 수에 따라 *1.1 / *1.3 / *1.5), `rabadonsDeathcap` (`catk` *1.3), `allOrNothing` (*2 / 0.5), `allInDefense` (방/특방 *2, 공/특공/스피드 *0.5), `limiterRemoval` (공/특공/스피드 *1.5), `dragonRoar` (반피 이상 스피드 \*2).
   4. **팀 시너지 곱연산 및 피격 디버프**:
-     - `echoOfHero` (영웅의 메아리): 팀 아군 `atk, catk` *1.4
-     - `mapleWarrior` (메이플 용사): 팀 아군 전 스탯 *1.15
-     - `millenniumShield` (천년 방패): 팀 아군 `def, cdef` *2.0
+     - `echoOfHero` (영웅의 메아리): 팀 아군 `atk, catk` \*1.4
+     - `mapleWarrior` (메이플 용사): 팀 아군 전 스탯 \*1.15
+     - `millenniumShield` (천년 방패): 팀 아군 `def, cdef` \*2.0
      - `armorBreak` (방어구 부수기): 피격 누적 스택당 `def, cdef` -5% (최대 15스택 = -75%)
 - **`getHighestStatInfo(pokemon, battle)`**: 실효 스탯(`getAugmentedStat * rankMultiplier`) 중 가장 높은 스탯 반환 (`hhgghgg` 등에서 활용).
 
 ### 4.3 스피드 계산: `speedCalculate(pokemon, baseSpeed, battle, abil, rankOverride)` (`src/calc/speedCheck.js`)
+
 - **계산 순서**:
   1. 기본 스피드: `hhgghgg` 보유 시 최고 스탯값 사용, 아니면 `getAugmentedStat(pokemon, "speed", battle)`.
   2. 상태 및 도구 배율: 랭크 배율, 마비(`* 0.5`), 구애스카프(`* 1.5`), 고대활성/쿼크차지(`* 1.5`), 곡예(`* 2`), 순풍(`* 2`), 쓱쓱(`* 2`), 패스트스타트 5턴 후(`* 2`), 슬로스타트 5턴 미만(`* 0.5`).
   3. 증강 배율: `dragonHunter` (상대 드래곤 시 `* 1.5`), `dragonDie` (`1 + Math.floor(killCount / 2) * 0.1`), `lastWarrior` (혼자 남았을 때 `* 1.6`), `believeInMyself` (남은 아군 적을 때 `* 2`).
 
 ### 4.4 데미지 계산: `damageCalculate(battle, num, ai)` (`src/calc/damageCalculate.js`)
+
 - **스탯 치환 증강 (`applyStatSwapAugments`)**: `swordAndShield` (`atk`/`def` 중 높은 값 공유), `specialSwordAndShield` (`catk`/`cdef` 중 높은 값 공유), `ksante` (`def`/`cdef` 중 높은 값 공유), `hhgghgg` (`atk, def, catk, cdef` 4개 중 최고값 공유).
 - **확정 급소 잠금 (`fatalStrike`)**: `치명적인 일격` 보유 포켓몬이 기술로 한 번이라도 급소를 맞히면 `skill.fatalStrike = true`로 영구 잠금되어 이후 해당 기술이 항상 확정 급소로 적중(`SkillButton.js`에 `급소` 배지 표시).
 - **데미지 배율 증강**:
@@ -368,7 +384,7 @@ flowchart LR
 - **`enqueue`가 호출되는 바로 그 순간의 `battle` 상태가 화면에 렌더링됩니다.**
 - 따라서 체력 감소, 스탯 랭크 변화, 증강 상태 누적 등의 이벤트가 발생하면:
   - **반드시 내부 상태 변이(수치 계산 및 값 할당)를 먼저 끝낸 후 `enqueue`를 호출**해야 화면에 텍스트가 나타날 때 바뀐 체력바와 수치가 일치합니다.
-  - *(예외: 메가진화 전 "빛났다!" 같은 준비 연출은 변이 전에 `enqueue`, 변이 완료 후 완료 텍스트 `enqueue`)*
+  - _(예외: 메가진화 전 "빛났다!" 같은 준비 연출은 변이 전에 `enqueue`, 변이 완료 후 완료 텍스트 `enqueue`)_
 
 ---
 
@@ -388,23 +404,23 @@ flowchart LR
 
 포켓몬이 지정된 조건 증강 중 임계치(`getSynergyThreshold(synergyId, requiredIds)`, 기본 3개) 이상을 보유하면 공명 시너지 증강(`synergy: true`)을 즉시 획득합니다. 하나의 조건 증강이 복수의 시너지에 속할 수 있으며(예: `sunfireCape`, `sunfireAegis`, `aThousandBlazingSuns`), `getAugmentSynergyInfo(augId)`는 일치하는 모든 시너지 배열(`synergies`)을 함께 반환합니다.
 
-| 공명 시너지 ID (`이름`) | 조건 증강 목록 (`requiredIds`) | 활성 임계치 | 핵심 효과 |
-| :--- | :--- | :---: | :--- |
-| **`praiseTheSun`** (태양 만세) | `sunfireCape`, `sunfireAegis`, `aThousandBlazingSuns`, `sunBreathing` | 4개 중 3개 | 최대 HP 1.5배 증가 + 상대가 화상 데미지를 입었을 때 해당 수치만큼 체력 회복 |
-| **`superheatedGladius`** (초고열 글라디우스) | `salamandra`, `flamingKatana`, `aThousandBlazingSuns` | 3개 | 공격 시 상대에게 화상을 입힌 후 공격 + 이미 화상인 적에게 추가 화상 부여 시 최대 HP 10% 데미지 |
-| **`millenniumShield`** (천년 방패) | `holyElfBlessing`, `giantSoldierOfStone`, `waterOmotics` | 3개 | **[팀 버프]** 모든 아군 포켓몬의 방어와 특수방어 2배 (`syncTeamMillenniumShieldBuff`) |
-| **`airmanGaTaosenai`** (에어맨이 쓰러지지 않아) | `mandoocornEndure`, `butItRefused`, `nothingHappened` | 3개 | 기절할 데미지를 받을 때 총 20번(`airmanRemainCount`) HP 1로 버팀 |
-| **`symphonyFor100Metronomes`** (100개의 메트로놈을 위한 교향시) | `metronome`, `doubleMetronome`, `tripleMetronome` | 3개 | 메트로놈 연속 사용 스택이 다른 기술 사용/실패 시에도 초기화되지 않음 |
-| **`berserk`** (버서크) | `powerStrike`, `ironWall`, `dragonRoar` | 3개 | 현재 HP가 절반 이하일 때 적에게 입히는 데미지 2배 |
-| **`mapleWarrior`** (메이플 용사) | `sharpEyes`, `haste`, `hyperBody` | 3개 | **[팀 버프]** 파티 전원의 모든 능력치 15% 증가 (`syncTeamMapleWarriorBuff`) |
-| **`echoOfHero`** (영웅의 메아리) | `threeSnails`, `nimbleMoves`, `recovery`, `soulDice` | 4개 중 3개 | **[팀 버프]** 모든 아군 포켓몬의 공격과 특수공격 40% 증가 (`syncTeamEchoOfHeroBuff`) |
-| **`dragonDie`** (용용 죽겠지) | `dragonSlayer`, `dragonHunter`, `dragonKiller` | 3개 | 드래곤 타입 포켓몬 2마리 처치 시마다 모든 능력치 +10% (`dragonKillCount`) |
-| **`wujuStyle`** (우주류 검술) | `lastManStanding`, `lastSamurai`, `lastWarrior` | 3개 | 공격 후 적에게 30의 추가 고정 데미지 |
-| **`mejaisSoulstealer`** (메자이의 영혼약탈자) | `rabadonsDeathcap`, `voidStaff`, `ludensEcho` | 3개 | 적 처치 시 중첩 +1 (기절 시 -1), 중첩당 특공 +20 (`mejaiStack`) |
-| **`practiceMakesCritical`** (연습이 치명타를 낳는다) | `infinityEdge`, `bladeOfTheRuinedKing`, `collector` | 3개 | 공격 시마다 스택 +1, 스택당 급소 확률 +1% (`practiceCritStack`) |
-| **`gamblingAddict`** (도박 중독) | `lifeIsOneShot`, `allOrNothing`, `randomAbility` | 3개 | 도박 관련 증강(`russianRoulette`, `oddEven`, `highRiskHighReturn`) 추가 등장 해금 |
-| **`giantAbsorption`** (거인의 흡수) | `thornmail`, `warmogsArmor`, `sunfireAegis`, `spiritVisage`, `sunfireCape` | 5개 중 3개 | 매 턴 상대에게 내 최대 HP의 3% 데미지 + 절반만큼 추가 최대 HP(`giantBonusHp`) 영구 획득 |
-| **`lostTechnologyCritical`** (과거의 영광 - 급소) | `specialSwordAndShield`, `lostTechnologyBlizzard`, `lostTechnologyPsychic`, `lostTechnologyHyperBeam` | 4개 중 3개 | 1세대 스피드 종족값 기반 급소 확률 공식 적용 |
+| 공명 시너지 ID (`이름`)                                         | 조건 증강 목록 (`requiredIds`)                                                                        | 활성 임계치 | 핵심 효과                                                                                      |
+| :-------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- | :---------: | :--------------------------------------------------------------------------------------------- |
+| **`praiseTheSun`** (태양 만세)                                  | `sunfireCape`, `sunfireAegis`, `aThousandBlazingSuns`, `sunBreathing`                                 | 4개 중 3개  | 최대 HP 1.5배 증가 + 상대가 화상 데미지를 입었을 때 해당 수치만큼 체력 회복                    |
+| **`superheatedGladius`** (초고열 글라디우스)                    | `salamandra`, `flamingKatana`, `aThousandBlazingSuns`                                                 |     3개     | 공격 시 상대에게 화상을 입힌 후 공격 + 이미 화상인 적에게 추가 화상 부여 시 최대 HP 10% 데미지 |
+| **`millenniumShield`** (천년 방패)                              | `holyElfBlessing`, `giantSoldierOfStone`, `waterOmotics`                                              |     3개     | **[팀 버프]** 모든 아군 포켓몬의 방어와 특수방어 2배 (`getStat.js`)                            |
+| **`airmanGaTaosenai`** (에어맨이 쓰러지지 않아)                 | `mandoocornEndure`, `butItRefused`, `nothingHappened`                                                 |     3개     | 기절할 데미지를 받을 때 총 20번(`airmanRemainCount`) HP 1로 버팀                               |
+| **`symphonyFor100Metronomes`** (100개의 메트로놈을 위한 교향시) | `metronome`, `doubleMetronome`, `tripleMetronome`                                                     |     3개     | 메트로놈 연속 사용 스택이 다른 기술 사용/실패 시에도 초기화되지 않음                           |
+| **`berserk`** (버서크)                                          | `powerStrike`, `ironWall`, `dragonRoar`                                                               |     3개     | 현재 HP가 절반 이하일 때 적에게 입히는 데미지 2배                                              |
+| **`mapleWarrior`** (메이플 용사)                                | `sharpEyes`, `haste`, `hyperBody`                                                                     |     3개     | **[팀 버프]** 파티 전원의 모든 능력치 15% 증가 (`getStat.js`)                                  |
+| **`echoOfHero`** (영웅의 메아리)                                | `threeSnails`, `nimbleMoves`, `recovery`, `soulDice`                                                  | 4개 중 3개  | **[팀 버프]** 모든 아군 포켓몬의 공격과 특수공격 40% 증가 (`getStat.js`)                       |
+| **`dragonDie`** (용용 죽겠지)                                   | `dragonSlayer`, `dragonHunter`, `dragonKiller`                                                        |     3개     | 드래곤 타입 포켓몬 2마리 처치 시마다 모든 능력치 +10% (`dragonKillCount`)                      |
+| **`wujuStyle`** (우주류 검술)                                   | `lastManStanding`, `lastSamurai`, `lastWarrior`                                                       |     3개     | 공격 후 적에게 30의 추가 고정 데미지                                                           |
+| **`mejaisSoulstealer`** (메자이의 영혼약탈자)                   | `rabadonsDeathcap`, `voidStaff`, `ludensEcho`                                                         |     3개     | 적 처치 시 중첩 +1 (기절 시 -1), 중첩당 특공 +20 (`mejaiStack`)                                |
+| **`practiceMakesCritical`** (연습이 치명타를 낳는다)            | `infinityEdge`, `bladeOfTheRuinedKing`, `collector`                                                   |     3개     | 공격 시마다 스택 +1, 스택당 급소 확률 +1% (`practiceCritStack`)                                |
+| **`gamblingAddict`** (도박 중독)                                | `lifeIsOneShot`, `allOrNothing`, `randomAbility`                                                      |     3개     | 도박 관련 증강(`russianRoulette`, `oddEven`, `highRiskHighReturn`) 추가 등장 해금              |
+| **`giantAbsorption`** (거인의 흡수)                             | `thornmail`, `warmogsArmor`, `sunfireAegis`, `spiritVisage`, `sunfireCape`                            | 5개 중 3개  | 매 턴 상대에게 내 최대 HP의 3% 데미지 + 절반만큼 추가 최대 HP(`giantBonusHp`) 영구 획득        |
+| **`lostTechnologyCritical`** (과거의 영광 - 급소)               | `specialSwordAndShield`, `lostTechnologyBlizzard`, `lostTechnologyPsychic`, `lostTechnologyHyperBeam` | 4개 중 3개  | 1세대 스피드 종족값 기반 급소 확률 공식 적용                                                   |
 
 ### 6.3 증강 UI 및 시너지 프리뷰 모달 규칙
 
@@ -439,6 +455,7 @@ sequenceDiagram
 ```
 
 ### 7.1 턴 개시 및 행동 결정 (`src/service/battleStart.js`)
+
 1. 메가진화 예약이 있는 경우 공격/교체보다 먼저 `megaEvolve` 실행.
 2. 행동 우선순위:
    - 양측 교체: `speedCheck` 빠른 쪽 먼저 교체 → `turnEnd`.
@@ -446,6 +463,7 @@ sequenceDiagram
    - 양측 공격: `skillSpeedCheck`로 우선도 및 스피드 판정 후 선공 공격 → 피격자 생존 시 후공 공격 → `turnEnd`.
 
 ### 7.2 공격 실행 파이프라인 (`src/service/skillUse.js`)
+
 1. **행동 전 체크 (`beforeSkillCheck`)**: 수면, 결빙, 마비, 풀죽음, 혼란 자해, 도발, 앙코르 등 판정.
 2. **PP 차감 및 구애류 고정**.
 3. **명중 및 방어 체크 (`afterSkillCheck`)**: 기습 조건, 방어/니들가드, 타입 무효, 명중률 판정.
@@ -455,6 +473,7 @@ sequenceDiagram
 7. **기술 부가효과 (`SkillEffect.js`)**: 랭크 변화, 상태이상, 장판 설치, 반동/흡수.
 
 ### 7.3 턴 종료 파이프라인 (`src/service/turnEnd.js`)
+
 1. 필드/날씨/지형/트릭룸/벽/순풍 턴 카운트 감소.
 2. 희망사항, 그래스필드, 먹다남은음식/회복 증강(`leftOver`) 처리.
 3. **[증강] 워모그의 갑옷**: 최대 HP의 3% 회복 (이번 턴 무피격 시 6% 회복).
@@ -493,7 +512,7 @@ src/
 │   │   ├── augmentRules.js    # 분류, 배지, 슬롯, 차단 규칙, 시너지 조회
 │   │   ├── augmentText.js     # 4대 증강 텍스트 포맷터
 │   │   ├── augmentGimmick.js  # 메가/Z/다이맥스/테라스탈 기믹 제한 규칙
-│   │   ├── teamBuffSync.js    # 팀 버프 동기화 팩토리, replacePokemon, applyEternamax
+│   │   ├── teamBuffSync.js    # 하이퍼바디/곰 팀 버프 동기화, replacePokemon, applyEternamax
 │   │   ├── specialMechanics.js# 아케인셰이드, 모루, 혁명, 내려찍기, 1회성 궁극기
 │   │   └── list/              # 카테고리별 증강 데이터 배열 (battle/itemShop/skillChange/replacement/gamble/pokemon/synergy/normal)
 │   ├── Pokemon/               # 포켓몬 데이터, 인스턴스, 샘플 리스트
@@ -527,4 +546,3 @@ src/
    - 신규 증강 및 시너지 등록 시: [AUGMENT_ADD_GUIDE.md](file:///c:/Users/khs20/pokemon/public/txt/md/AUGMENT_ADD_GUIDE.md) 준수.
    - 신규 포켓몬 및 메가진화 등록 시: [POKEMON_ADD_GUIDE.md](file:///c:/Users/khs20/pokemon/public/txt/md/POKEMON_ADD_GUIDE.md) 및 [POKEMON_IMG_GUIDE.md](file:///c:/Users/khs20/pokemon/public/txt/md/POKEMON_IMG_GUIDE.md) 준수.
    - 도구 이미지는 사용자가 직접 넣으므로 `public/img/item/` 디렉터리는 손대지 않습니다.
-

@@ -105,8 +105,15 @@ const DEDICATED_AUGMENT_IMAGE_OPTIONS = {
   "0983": { shiftUp: true, offsetY: -5, scale: 1.2 },
 };
 
+const ICON_ALIAS_MAP = {
+  ampItUp: "letsPlayProperly",
+  sharpEyesBuff: "sharpEyes",
+  hasteBuff: "haste",
+  hyperBodyBuff: "hyperBody",
+};
+
 export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = null, shiftUp = false, offsetY = null, offsetX = null, scale = null, imageOptions = null, sign = null, noGlow = false }) => {
-  const id = rawId === "ampItUp" ? "letsPlayProperly" : rawId;
+  const id = ICON_ALIAS_MAP[rawId] || rawId;
   if (id === "nanoEnhancer") {
     return (
       <IconFrame $size={size} $noGlow={true}>
@@ -5775,16 +5782,6 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           <g clipPath="url(#lwClip)">
             <circle cx="32" cy="32" r="30" fill="#14243b" />
             <image href="/pokemon/img/augment/firePunchHeIsGod.jpg" xlinkHref="/pokemon/img/augment/firePunchHeIsGod.jpg" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 살아줘 (히든 영구 버프) */}
-        {id === "liveOn" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#14243b" />
-            <image href="/pokemon/img/augment/liveOn.jpg" xlinkHref="/pokemon/img/augment/liveOn.jpg" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
             <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
             <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
           </g>

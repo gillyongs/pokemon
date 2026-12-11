@@ -6,11 +6,11 @@
  */
 import { josa } from "josa";
 import sampleList from "../../Pokemon/pokemonSampleList";
+import { generatePokemonInstance } from "../../Pokemon/PokemonInstance";
 import { findAugmentById } from "../augmentRegistry";
 import { isSynergyAugmentId } from "../augmentSynergyData";
 import { getScoutCandidatePool } from "../scoutCandidates";
 import { hasPokemonOnTeam, resolveTeamMembers } from "../augmentHelpers";
-import { isBearPokemon, replacePokemon, syncTeamBearBuffs } from "../teamBuffSync";
 
 export const REPLACEMENT_AUGMENTS = [
   createReplacementAugment({
@@ -61,90 +61,6 @@ export const REPLACEMENT_AUGMENTS = [
     },
     grantAugmentId: "soulMinion",
   }),
-  createReplacementAugment({
-    id: "threeBears",
-    name: "곰은 사람을 찢어",
-    desc: "현재 포켓몬을 곰 포켓몬 중 한마리와 교체합니다. 곰 포켓몬의 수에 따라 능력치가 증가하는 증강을 추가로 획득합니다.",
-    isEligible: (pokemon) => !isBearPokemon(pokemon),
-    pickTarget: (pokemon, battle) => {
-      const candidates = [
-        { sampleName: "다투곰", dexNo: "0901" },
-        { sampleName: "달투곰", dexNo: "0901" },
-        { sampleName: "악라오스", dexNo: "0892" },
-        { sampleName: "물라오스", dexNo: "0892" },
-        { sampleName: "툰베어", dexNo: "0614" },
-        { sampleName: "이븐곰", dexNo: "0760" },
-      ];
-      const otherTeammates = resolveTeamMembers(pokemon, battle, null).filter((p) => p !== pokemon);
-      const picked = pickUniqueReplacementCandidate(candidates, otherTeammates);
-      return picked ? picked.sampleName : null;
-    },
-    grantAugmentId: "threeBearsHouse",
-    afterReplace: (newPoke, battle) => {
-      syncTeamBearBuffs(battle);
-    },
-  }),
-  {
-    id: "threeBearsHouse",
-    name: "곰 세마리가 한 집에 있어",
-    desc: "팀의 곰 포켓몬 수에 따라 모든 능력치가 증가합니다.",
-    screenText: function (target) {
-      return `[증강] ${target ? target.names("는") : "포켓몬은"} 팀의 곰 포켓몬 수에 따라 모든 능력치가 증가했다!`;
-    },
-    statusModalText: function (pokemon, battle) {
-      const b = battle || (typeof window !== "undefined" && window.__battle) || null;
-      const side = pokemon?.team === "npc" ? "npc" : "player";
-      const team = b ? (side === "npc" ? [b.npc, b.npcBench1, b.npcBench2] : [b.player, b.playerBench1, b.playerBench2]).filter(Boolean) : [];
-      const count = team.length > 0 ? Math.min(3, Math.max(1, team.filter(isBearPokemon).length)) : this?.bearCount || 1;
-      const multMap = { 1: "1.1", 2: "1.3", 3: "1.5" };
-      const mult = multMap[count] || (this?.mult ? String(this.mult) : "1.1");
-      return `팀에 곰 포켓몬이 ${count}마리 있어 능력치가 ${mult}배 상승합니다.`;
-    },
-    getDesc: (pokemon, battle, options = null) => {
-      if (options?.showCurrentStats) {
-        const b = battle || (typeof window !== "undefined" && window.__battle) || null;
-        const side = pokemon?.team === "npc" ? "npc" : "player";
-        const team = b ? (side === "npc" ? [b.npc, b.npcBench1, b.npcBench2] : [b.player, b.playerBench1, b.playerBench2]).filter(Boolean) : [];
-        const count = team.length > 0 ? Math.min(3, Math.max(1, team.filter(isBearPokemon).length)) : 1;
-        const multMap = { 1: "1.1", 2: "1.3", 3: "1.5" };
-        const mult = multMap[count] || "1.1";
-        return `팀에 곰 포켓몬이 ${count}마리 있어 능력치가 ${mult}배 상승합니다.`;
-      }
-      return "팀의 곰 포켓몬 수에 따라 모든 능력치가 증가합니다.";
-    },
-    cost: 0,
-    weight: (pokemon, battle) => {
-      const side = pokemon?.team === "npc" ? "npc" : "player";
-      const team = battle ? (side === "npc" ? [battle.npc, battle.npcBench1, battle.npcBench2] : [battle.player, battle.playerBench1, battle.playerBench2]).filter(Boolean) : [];
-      const bearCount = team.filter(isBearPokemon).length;
-      if (bearCount <= 1) return 100;
-      if (bearCount === 2) return 300;
-      return 500;
-    },
-    isEligible: (pokemon) => {
-      if (!isBearPokemon(pokemon)) return false;
-      const augs = pokemon?.augments || [];
-      if (pokemon?.hasAugment?.("threeBearsHouse") || augs.some((a) => (typeof a === "string" ? a === "threeBearsHouse" : a?.id === "threeBearsHouse"))) {
-        return false;
-      }
-      return true;
-    },
-    onApply: function (pokemon, battle) {
-      if (!pokemon) return;
-      const side = pokemon?.team === "npc" ? "npc" : "player";
-      const team = battle ? (side === "npc" ? [battle.npc, battle.npcBench1, battle.npcBench2] : [battle.player, battle.playerBench1, battle.playerBench2]).filter(Boolean) : [];
-      const bearCount = team.filter(isBearPokemon).length || 1;
-      const mult = bearCount >= 3 ? 1.5 : bearCount === 2 ? 1.3 : 1.1;
-
-      const houseAug = (pokemon.augments || []).find((a) => (typeof a === "string" ? a === "threeBearsHouse" : a?.id === "threeBearsHouse"));
-      if (houseAug && typeof houseAug === "object") {
-        houseAug.bearCount = bearCount;
-        houseAug.mult = mult;
-      }
-
-      syncTeamBearBuffs(battle);
-    },
-  },
   createReplacementAugment({
     id: "magikarpJump",
     name: "최강의 잉어킹",
@@ -212,7 +128,7 @@ function getReplacementAugmentWeight(pokemon) {
 }
 
 // 팀 중복을 피해 후보 풀에서 교체할 포켓몬 1마리 추첨
-function pickUniqueReplacementCandidate(candidates, team, { getDexNo } = {}) {
+export function pickUniqueReplacementCandidate(candidates, team, { getDexNo } = {}) {
   if (!Array.isArray(candidates) || candidates.length === 0) return null;
   const resolveDex =
     typeof getDexNo === "function"
@@ -227,7 +143,7 @@ function pickUniqueReplacementCandidate(candidates, team, { getDexNo } = {}) {
 }
 
 // 포켓몬 교체 증강 공통 생성기
-function createReplacementAugment({ id, name, desc, weight = (pokemon) => getReplacementAugmentWeight(pokemon), fixedTargetLabel = null, isEligible = null, pickTarget, grantAugmentId = null, afterReplace = null, ...rest }) {
+export function createReplacementAugment({ id, name, desc, weight = (pokemon) => getReplacementAugmentWeight(pokemon), fixedTargetLabel = null, isEligible = null, pickTarget, grantAugmentId = null, afterReplace = null, ...rest }) {
   return {
     id,
     name,
@@ -279,4 +195,58 @@ function createReplacementAugment({ id, name, desc, weight = (pokemon) => getRep
     },
     ...rest,
   };
+}
+
+// 증강에서 포켓몬을 다른 포켓몬으로 교체/변경하는 공통 함수
+function replacePokemon(pokemon, newPokemonOrId, battle, options = {}) {
+  if (!pokemon) return null;
+  const newPoke = typeof newPokemonOrId === "string" ? generatePokemonInstance(newPokemonOrId, pokemon.team || "player") : newPokemonOrId;
+  if (!newPoke) return pokemon;
+  newPoke.originalIndex = pokemon.originalIndex !== undefined ? pokemon.originalIndex : 0;
+  newPoke.isFirst = Boolean(pokemon.isFirst);
+
+  const shouldResetAugments = options?.resetAugments !== false;
+  if (shouldResetAugments) {
+    newPoke.augments = [];
+  } else {
+    const excludeId = options?.excludeAugmentId;
+    newPoke.augments = (pokemon.augments || []).filter((a) => a && (excludeId ? a.id !== excludeId : true) && a.cost !== "-");
+  }
+
+  Object.keys(pokemon).forEach((key) => {
+    if (!Object.prototype.hasOwnProperty.call(newPoke, key)) {
+      delete pokemon[key];
+    }
+  });
+
+  Object.setPrototypeOf(pokemon, Object.getPrototypeOf(newPoke));
+  Object.assign(pokemon, newPoke);
+  pokemon.augments = newPoke.augments;
+  pokemon.img_id = newPoke.img_id || null;
+  pokemon.isMega = false;
+  delete pokemon.isEternamax;
+
+  if (battle) {
+    const targetIdx = pokemon.originalIndex;
+    const isNpc = pokemon.team === "npc";
+    if (!isNpc) {
+      if (battle.player === pokemon || (targetIdx !== undefined && battle.player?.originalIndex === targetIdx)) {
+        battle.player = pokemon;
+      } else if (battle.playerBench1 === pokemon || (targetIdx !== undefined && battle.playerBench1?.originalIndex === targetIdx)) {
+        battle.playerBench1 = pokemon;
+      } else if (battle.playerBench2 === pokemon || (targetIdx !== undefined && battle.playerBench2?.originalIndex === targetIdx)) {
+        battle.playerBench2 = pokemon;
+      }
+    } else {
+      if (battle.npc === pokemon || (targetIdx !== undefined && battle.npc?.originalIndex === targetIdx)) {
+        battle.npc = pokemon;
+      } else if (battle.npcBench1 === pokemon || (targetIdx !== undefined && battle.npcBench1?.originalIndex === targetIdx)) {
+        battle.npcBench1 = pokemon;
+      } else if (battle.npcBench2 === pokemon || (targetIdx !== undefined && battle.npcBench2?.originalIndex === targetIdx)) {
+        battle.npcBench2 = pokemon;
+      }
+    }
+  }
+
+  return pokemon;
 }

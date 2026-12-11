@@ -29,8 +29,8 @@ export const hpCalculate = (pokemon) => {
     logText += ` * 2.0 (아이언 월)`;
   }
 
-  // 하이퍼 바디: 파티 전원의 Max HP가 60% 증가
-  if (pokemon?.hasHyperBodyBuff || pokemon?.hasAugmentOnTeam?.("hyperBody") || hasAugmentId(pokemon, "hyperBody")) {
+  // 하이퍼 바디: 최대 HP가 60% 증가
+  if (hasAugmentId(pokemon, "hyperBodyBuff")) {
     hp = Math.round(hp * 1.6);
     logText += ` * 1.6 (하이퍼 바디)`;
   }

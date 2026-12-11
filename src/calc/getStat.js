@@ -1,4 +1,5 @@
 import { getMultiplier } from "./rankStat";
+import { getBearMultiplier } from "../entity/Augment/special/threeBears";
 
 export const getAugmentedStat = (pokemon, statKey, battle = null) => {
   const baseStatObj = pokemon?.stat;
@@ -181,13 +182,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
         val += 100;
         logText += ` + 100 (테미 갑빠옷)`;
       }
+    } else if (augId === "hasteBuff" && statKey === "speed") {
+      val += 40;
+      logText += ` + 40 (헤이스트)`;
     }
-  }
-
-  // 헤이스트: 파티 전원의 스피드가 40 증가
-  if (hasTeamAug("haste") && statKey === "speed") {
-    val += 40;
-    logText += ` + 40 (헤이스트)`;
   }
 
   // 물의 조종자: 모든 아군 물, 얼음타입 포켓몬의 방어와 특수방어가 200 증가
@@ -457,16 +455,6 @@ export const getHighestStatInfo = (pokemon, battle = null) => {
     }
   }
   return best;
-};
-
-const BEAR_DEX = ["0614", "0760", "0892", "0901"];
-
-const getBearMultiplier = (pokemon, battle) => {
-  if (!battle) return 1.1;
-  const team = pokemon?.team === "npc" ? [battle.npc, battle.npcBench1, battle.npcBench2] : [battle.player, battle.playerBench1, battle.playerBench2];
-  const count = team.filter((p) => p && BEAR_DEX.includes(p.dexNo)).length;
-
-  return count >= 3 ? 1.5 : count === 2 ? 1.3 : 1.1;
 };
 
 export const STAT_KEYS = ["atk", "def", "catk", "cdef", "speed"];

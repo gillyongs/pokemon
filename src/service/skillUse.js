@@ -199,7 +199,7 @@ export const skillUse = (bt, enqueue) => {
         for (let i = 1; i <= num; i++) {
           atk.turn.critical = null;
           // 급소 여부 계산 (연속기는 매 타격마다 독립 판정)
-          if (criticalCalculate(cri, atk, bt)) {
+          if (criticalCalculate(cri, atk)) {
             atk.turn.critical = true;
           }
           // 급소확정
@@ -227,7 +227,7 @@ export const skillUse = (bt, enqueue) => {
         // 연속기 아닌 경우
         atk.turn.critical = null;
         // 급소 여부 계산
-        if (criticalCalculate(cri, atk, bt)) {
+        if (criticalCalculate(cri, atk)) {
           atk.turn.critical = true;
         }
         // 급소확정

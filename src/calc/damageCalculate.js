@@ -929,7 +929,7 @@ export const damageCalculate = (battle, num, ai) => {
       attackPokemon.log.damage2 += " * 1.3 (무한의 대검)";
     }
 
-    const hasSE = Boolean(battle?.hasAugmentOnTeam?.(attackPokemon, "sharpEyes"));
+    const hasSE = Boolean(attackPokemon?.hasAugment?.("sharpEyesBuff"));
     if (hasSE) {
       damage *= 1.4;
       attackPokemon.log.damage2 += " * 1.4 (샤프 아이즈)";

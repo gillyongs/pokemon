@@ -3,8 +3,8 @@ import { createBattle } from "../entity/Battle";
 import { defaultOption } from "../config/defaultOption";
 import { setSelectedNpcAct } from "../config/testMode";
 import { consoleLog } from "../util/consoleLog";
-import { rollAugments } from "../calc/augmentRoll";
-import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentSelDesc, isBuffAugment, isCurseAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isNormalAugment, syncTeamHyperBodyBuff, stripEmoji, isReplacementAugment } from "../entity/Augment/AugmentData";
+import { rollTeamAugments } from "../calc/augmentRoll";
+import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentSelDesc, isBuffAugment, isCurseAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isNormalAugment, stripEmoji, isReplacementAugment } from "../entity/Augment/AugmentData";
 import { generatePokemonInstance } from "../entity/Pokemon/PokemonInstance";
 import { switchNpcAuto } from "../service/switch";
 import { speedCheck } from "../calc/speedCheck";
@@ -61,7 +61,7 @@ const getInitialDataState = () => ({
   isBattleStartAugment: false,
   isTitanSelection: false,
   isTitanPendingStart: false,
-  augmentChoices: [],
+  augmentChoicesMap: null,
   augmentTargetPoke: null,
   isAugmentStatusOpen: false,
   augmentStatusInitialPoke: null,
@@ -93,6 +93,7 @@ export const useBattleStore = createStore((set, get) => ({
     const curBattle = get().battleLive || get().battle;
     if (!curBattle) return;
     set({
+      augmentChoicesMap: null,
       augmentModalOpen: true,
       isBattleStartAugment: (curBattle.currentTurnCount ?? curBattle.turnCount ?? 1) === 1,
       isTitanSelection: false,
@@ -431,13 +432,15 @@ export const useBattleStore = createStore((set, get) => ({
 
       if (queue[0].isAugment) {
         const curB = get().battleLive;
-        const target = curB.player || [curB.player, curB.playerBench1, curB.playerBench2].find((p) => p && !p.faint) || curB.player;
+        const team = curB.getTeam("player");
+        const target = curB.player || team.find((p) => !p.faint) || curB.player;
         if (target) {
           const isStart = Boolean(queue[0]?.isBattleStartAugment);
-          const choices = rollAugments(target, 3, curB, { isBattleStartAugment: isStart });
-          if (choices && choices.length > 0) {
+          const choicesMap = rollTeamAugments(team, curB, { isBattleStartAugment: isStart });
+          const hasChoices = Object.values(choicesMap).some((list) => Array.isArray(list) && list.length > 0);
+          if (hasChoices) {
             set({
-              augmentChoices: choices,
+              augmentChoicesMap: choicesMap,
               augmentTargetPoke: target,
               augmentModalOpen: true,
               isBattleStartAugment: isStart,
@@ -619,7 +622,7 @@ export const useBattleStore = createStore((set, get) => ({
   },
 
   handleSelectAugment: (selectedAugment, options = null, queueObject) => {
-    set({ augmentModalOpen: false, isBattleStartAugment: false });
+    set({ augmentModalOpen: false, augmentChoicesMap: null, isBattleStartAugment: false });
     const { battleLive: curBattle, augmentTargetPoke, isTitanSelection, isTitanPendingStart } = get();
     if (!curBattle) return;
 
@@ -928,7 +931,7 @@ export const useBattleStore = createStore((set, get) => ({
 
   handleCloseAugment: (queueObject, screenText) => {
     const { isTitanSelection, isTitanPendingStart, battleLive: curBattle } = get();
-    set({ augmentModalOpen: false, isBattleStartAugment: false, isTitanSelection: false });
+    set({ augmentModalOpen: false, augmentChoicesMap: null, isBattleStartAugment: false, isTitanSelection: false });
     if (!curBattle) return;
 
     const head = queueObject.queue[0];
@@ -1209,7 +1212,6 @@ export const useBattleStore = createStore((set, get) => ({
     } else if (curBattle.playerBench2 === playerPoke) {
       curBattle.playerBench2 = newPoke;
     }
-    syncTeamHyperBodyBuff(curBattle, newPoke);
 
     set({
       battle: cloneWithMethods(curBattle),

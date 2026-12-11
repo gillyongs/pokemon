@@ -15,8 +15,8 @@ import { getAugmentedStat } from "../../../calc/getStat";
 import { getMultiplier } from "../../../calc/rankStat";
 import { Skill } from "../../Skill/Skill";
 import { rollSoulDiceStats } from "../../../component/battleScreen/augment/select/AugmentSoulDiceView";
+import { findAugmentById } from "../augmentRegistry";
 import { hasPokemonName, hasSkill, hasAttackSkill, getAttackSkills, isTankPokemon, isSpecialPokemon, canPickStatSwapAugment, hasStatRatioDiff, getStatCompareDesc, getTypeDefenseAugmentWeight, canInflictBurn, canInflictPoison } from "../augmentHelpers";
-import { syncTeamHyperBodyBuff } from "../teamBuffSync";
 import { resolveCurrentSkillName, getRevolutionSuccessProbability } from "../specialMechanics";
 
 export const SYNERGY_AUGMENTS = [
@@ -288,15 +288,37 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "sharpEyes",
     name: "샤프 아이즈",
-    desc: "파티 전원의 급소 확률이 15%, 급소 데미지가 40% 증가합니다.",
+    desc: "배틀이 시작할 때 파티 전원의 급소 확률이 15%, 급소 데미지가 40% 증가하는 버프를 겁니다.",
     cost: 2,
+    onApply: function (pokemon, battle) {
+      applyPartyBuff(pokemon, battle, "sharpEyesBuff");
+    },
+  },
+  {
+    id: "sharpEyesBuff",
+    name: "샤프 아이즈",
+    desc: "급소 확률이 15%, 급소 데미지가 40% 증가합니다.",
+    buf: true,
+    isRandom: false,
+    weight: "-",
     // criticalCalculate.js, damageCalculate.js에 구현
   },
   {
     id: "haste",
     name: "헤이스트",
-    desc: "파티 전원의 스피드가 40 증가합니다.",
+    desc: "배틀이 시작할 때 파티 전원의 스피드가 40 증가하는 버프를 겁니다.",
     cost: 5,
+    onApply: function (pokemon, battle) {
+      applyPartyBuff(pokemon, battle, "hasteBuff");
+    },
+  },
+  {
+    id: "hasteBuff",
+    name: "헤이스트",
+    desc: "스피드가 40 증가합니다.",
+    buf: true,
+    isRandom: false,
+    weight: "-",
     // getStat.js에 구현
   },
   {
@@ -305,12 +327,17 @@ export const SYNERGY_AUGMENTS = [
     desc: "배틀이 시작할 때 파티 전원의 최대 HP가 60% 증가하는 버프를 겁니다.\n(현재 체력은 유지됩니다.)",
     cost: 3,
     onApply: function (pokemon, battle) {
-      if (battle) {
-        syncTeamHyperBodyBuff(battle, pokemon);
-      } else if (pokemon) {
-        pokemon.hasHyperBodyBuff = true;
-      }
+      applyPartyBuff(pokemon, battle, "hyperBodyBuff");
     },
+  },
+  {
+    id: "hyperBodyBuff",
+    name: "하이퍼 바디",
+    desc: "최대 HP가 60% 증가합니다.",
+    buf: true,
+    isRandom: false,
+    weight: "-",
+    // hpCalculate.js에 구현
   },
   // ===============================================================================================================================
 
@@ -1173,3 +1200,13 @@ export const SYNERGY_AUGMENTS = [
   // [기술교체 증강 -> skillChangeAugments.js] becomeFirePunch, iWillBecomeFirePunch, firePunchThreeTimes
   // ============================================================================
 ];
+
+// 하이퍼바디, 샤프아이즈, 헤이스트
+function applyPartyBuff(pokemon, battle, buffId) {
+  const buffAug = findAugmentById(buffId);
+  if (!buffAug) return;
+  const team = battle?.getTeam?.(pokemon) || (pokemon ? [pokemon] : []);
+  team.forEach((member) => {
+    member?.applyAugment?.(buffAug, battle);
+  });
+}

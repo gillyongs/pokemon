@@ -1,7 +1,7 @@
 import PokemonData from "../entity/Pokemon/PokemonData";
 import { hasSomehowWorkOut } from "../util/randomCheck";
 
-export const criticalCalculate = (input, pokemon = null, battle = null) => {
+export const criticalCalculate = (input, pokemon = null) => {
   let probability = 0;
   switch (input) {
     case 0:
@@ -38,8 +38,8 @@ export const criticalCalculate = (input, pokemon = null, battle = null) => {
     probability += 0.25;
   }
 
-  // 증강 샤프 아이즈: 파티 전원의 급소 확률 15% 증가
-  if (battle?.hasAugmentOnTeam?.(pokemon, "sharpEyes")) {
+  // 증강 샤프 아이즈: 급소 확률 15% 증가
+  if (pokemon?.hasAugment?.("sharpEyesBuff")) {
     probability += 0.15;
   }
 
