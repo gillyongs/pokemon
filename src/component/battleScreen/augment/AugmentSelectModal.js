@@ -4,7 +4,7 @@ import { AugmentIcon } from "./AugmentIcon";
 import { AUGMENT_LIST, getAugmentSelDesc, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isSynergyComponentAugment, isNormalAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isItemAugment, isShopAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon } from "../../../entity/Augment/AugmentData";
 import { isMaxMoveAugment } from "../../../entity/Skill/DymaxMove";
 import { isZMoveAugment } from "../../../entity/Skill/ZMove";
-import { rollTeamAugments, getAugmentWeight, getAugmentProbabilityMap } from "../../../calc/augmentRoll";
+import { rollTeamAugments, getAugmentWeight, getAugmentProbabilityMap } from "../../../entity/Augment/util/augmentRoll";
 import { testmode, testValue, subscribeTestMode } from "../../../config/testMode";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
 import TradeInfoModal from "../TradeInfoModal";

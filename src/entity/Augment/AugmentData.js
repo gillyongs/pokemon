@@ -1,5 +1,5 @@
 import { isBattlePlayerActive } from "./augmentHelpers";
-import { buildMutuallyExclusiveMap } from "./augmentSynergyData";
+import { buildMutuallyExclusiveMap } from "./augmentRules";
 import { initAugmentRegistry } from "./util/augmentRegistry";
 import { BATTLE_AUGMENTS } from "./list/battleAugments";
 import { ITEM_AUGMENTS, SHOP_AUGMENTS } from "./list/itemShopAugments";

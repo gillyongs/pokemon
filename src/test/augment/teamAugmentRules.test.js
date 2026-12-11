@@ -1,6 +1,9 @@
 import { createBattle } from "../../entity/Battle";
-import { AUGMENT_LIST, getBlockedAugmentIdsForPokemon, getMaxAugmentSlots, isAugmentSlotsFull } from "../../entity/Augment/AugmentData";
-import { rollAugments, rollTeamAugments, getForcedSynergyAugment } from "../../calc/augmentRoll";
+import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, getAugmentScreenText, getBlockedAugmentIdsForPokemon, getMaxAugmentSlots, getSynergyThreshold, isAugmentSlotsFull } from "../../entity/Augment/AugmentData";
+import { rollTeamAugments, getForcedSynergyAugment } from "../../entity/Augment/util/augmentRoll";
+import { getAugmentedStat } from "../../calc/getStat";
+import { criticalCalculate } from "../../calc/criticalCalculate";
+import { resolveTriggerBanner } from "../../util/triggerBannerResolver";
 
 describe("team augment rules and slot behavior", () => {
   afterEach(() => {
@@ -28,7 +31,7 @@ describe("team augment rules and slot behavior", () => {
     expect(blockedForP3.has("rabadonsDeathcap")).toBe(true);
     expect(blockedForP3.has("voidStaff")).toBe(true);
 
-    const rolledP3 = rollAugments(p3, 50, battle);
+    const rolledP3 = rollTeamAugments([p3], battle, { count: 50 })[p3.originalIndex];
     expect(rolledP3.some((a) => ["ludensEcho", "rabadonsDeathcap", "voidStaff", "rush"].includes(a.id))).toBe(false);
   });
 
@@ -70,7 +73,7 @@ describe("team augment rules and slot behavior", () => {
 
     expect(isAugmentSlotsFull(p1, battle)).toBe(false);
     expect(anvilStat.isEligible(p1, battle)).toBe(false);
-    expect(rollAugments(p1, 100, battle).some((a) => a.id === "anvilStat")).toBe(false);
+    expect(rollTeamAugments([p1], battle, { count: 100 })[p1.originalIndex].some((a) => a.id === "anvilStat")).toBe(false);
 
     // Fill 3 slots including smashDown
     const smashDown = AUGMENT_LIST.find((a) => a.id === "smashDown");
@@ -81,7 +84,7 @@ describe("team augment rules and slot behavior", () => {
     expect(isAugmentSlotsFull(p1, battle)).toBe(true);
     expect(anvilStat.isEligible(p1, battle)).toBe(true);
 
-    const fullRoll = rollAugments(p1, 3, battle);
+    const fullRoll = rollTeamAugments([p1], battle)[p1.originalIndex];
     expect(fullRoll[0].id).toBe("anvilStat");
     expect(fullRoll[1].id).toBe("hardSmashDown");
 
@@ -95,7 +98,7 @@ describe("team augment rules and slot behavior", () => {
     const battle = createBattle(["플라엣테", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"]);
     const floette = battle.player;
     floette.item = "진화의휘석";
-    const rolled = rollAugments(floette, 3, battle);
+    const rolled = rollTeamAugments([floette], battle)[floette.originalIndex];
     expect(rolled.some((a) => a.id === "eviolite")).toBe(false);
 
     // Synergy rate: 1 owned -> 50% (0.49 passes, 0.51 fails)
@@ -112,6 +115,24 @@ describe("team augment rules and slot behavior", () => {
     expect(getForcedSynergyAugment(gengar, null, battle)).toBeNull();
     jest.spyOn(Math, "random").mockReturnValueOnce(0.29).mockReturnValueOnce(0);
     expect(getForcedSynergyAugment(gengar, null, battle)?.id).toBe("voidStaff");
+
+    // Different synergies (1 + 1 = 2 owned) -> 30% union of both synergies' missing augments
+    const hardBattle = createBattle(["팬텀", "갸라도스", "윈디"], ["나인테일", "파르셀", "럭키"], { difficulty: "하드", mayhemMode: true });
+    const p = hardBattle.player;
+    p.applyAugment(AUGMENT_LIST.find((a) => a.id === "ludensEcho"), hardBattle);
+    p.applyAugment(AUGMENT_LIST.find((a) => a.id === "metronome"), hardBattle);
+    jest.spyOn(Math, "random").mockReturnValueOnce(0.31);
+    expect(getForcedSynergyAugment(p, null, hardBattle)).toBeNull();
+    jest.spyOn(Math, "random").mockReturnValueOnce(0.29).mockReturnValueOnce(0);
+    const unionPicked = getForcedSynergyAugment(p, null, hardBattle);
+    expect(["rabadonsDeathcap", "voidStaff", "doubleMetronome", "tripleMetronome"]).toContain(unionPicked?.id);
+
+    // Once any synergy is activated (even with free slots in Hard mode) -> disabled (null)
+    p.applyAugment(AUGMENT_LIST.find((a) => a.id === "rabadonsDeathcap"), hardBattle);
+    p.applyAugment(AUGMENT_LIST.find((a) => a.id === "voidStaff"), hardBattle);
+    expect(p.hasAugment("mejaisSoulstealer")).toBe(true);
+    jest.spyOn(Math, "random").mockReturnValueOnce(0.01).mockReturnValueOnce(0);
+    expect(getForcedSynergyAugment(p, null, hardBattle)).toBeNull();
   });
 
   test("supports dynamic extraAugmentSlots in getMaxAugmentSlots and applyAugment", () => {
@@ -145,5 +166,75 @@ describe("team augment rules and slot behavior", () => {
     normals.slice(0, 4).forEach((n) => expect(normalBattle.player.applyAugment(n, normalBattle)).toBe(true));
     expect(isAugmentSlotsFull(normalBattle.player, normalBattle)).toBe(true);
     expect(normalBattle.player.applyAugment(normals[4], normalBattle)).toBe(false);
+  });
+
+  test("party buffs (haste, sharpEyes, hyperBody) grant round buff objects to whole team including holder and persist on teammates if holder is replaced", () => {
+    const battle = createBattle(["갸라도스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"], { difficulty: "하드", mayhemMode: true });
+    const [p1, p2] = [battle.player, battle.playerBench1];
+
+    const p2BaseAtk = getAugmentedStat(p2, "atk", battle);
+    const p2BaseDef = getAugmentedStat(p2, "def", battle);
+    const p2BaseSpeed = getAugmentedStat(p2, "speed", battle);
+    const p2BaseMaxHp = p2.maxHp;
+
+    p1.applyAugment(AUGMENT_LIST.find((a) => a.id === "echoOfHero"), battle);
+    p1.applyAugment(AUGMENT_LIST.find((a) => a.id === "millenniumShield"), battle);
+    p1.applyAugment(AUGMENT_LIST.find((a) => a.id === "haste"), battle);
+    p1.applyAugment(AUGMENT_LIST.find((a) => a.id === "sharpEyes"), battle);
+    p1.applyAugment(AUGMENT_LIST.find((a) => a.id === "hyperBody"), battle);
+
+    expect(p1.hasAugment("mapleWarrior")).toBe(true);
+    // Holder has both source augment and round buff
+    expect(p1.hasAugment("haste")).toBe(true);
+    expect(p1.hasAugment("hasteBuff")).toBe(true);
+    expect(p1.hasAugment("sharpEyes")).toBe(true);
+    expect(p1.hasAugment("sharpEyesBuff")).toBe(true);
+    expect(p1.hasAugment("hyperBody")).toBe(true);
+    expect(p1.hasAugment("hyperBodyBuff")).toBe(true);
+    // Teammate receives round buffs without legacy flags
+    expect(p2.hasAugment("hasteBuff")).toBe(true);
+    expect(p2.hasAugment("sharpEyesBuff")).toBe(true);
+    expect(p2.hasAugment("hyperBodyBuff")).toBe(true);
+    expect(p2.hasHyperBodyBuff).toBeUndefined();
+
+    // echoOfHero (*1.4) + mapleWarrior (*1.15)
+    expect(getAugmentedStat(p2, "atk", battle)).toBe(Math.round(Math.round(p2BaseAtk * 1.4) * 1.15));
+    // mapleWarrior (*1.15) + millenniumShield (*2)
+    expect(getAugmentedStat(p2, "def", battle)).toBe(Math.round(Math.round(p2BaseDef * 1.15) * 2));
+    // hasteBuff (+40) + mapleWarrior (*1.15)
+    expect(getAugmentedStat(p2, "speed", battle)).toBe(Math.round((p2BaseSpeed + 40) * 1.15));
+    expect(p2.maxHp).toBe(Math.round(p2BaseMaxHp * 1.6));
+
+    // sharpEyesBuff grants +15% crit even without battle arg
+    jest.spyOn(Math, "random").mockReturnValueOnce(0.15);
+    expect(criticalCalculate(0, p2)).toBe(true);
+
+    // If p1 loses augments (e.g. replaced), p2 keeps round buffs for the battle
+    p1.augments = [];
+    expect(p2.hasAugment("hasteBuff")).toBe(true);
+    expect(p2.hasAugment("sharpEyesBuff")).toBe(true);
+    expect(p2.hasAugment("hyperBodyBuff")).toBe(true);
+    expect(getAugmentedStat(p2, "speed", battle)).toBe(p2BaseSpeed + 40);
+    expect(p2.maxHp).toBe(Math.round(p2BaseMaxHp * 1.6));
+  });
+
+  test("all synergies (including 4-component gamblingAddict) activate at 3 components", () => {
+    Object.entries(AUGMENT_SYNERGY_MAP).forEach(([synergyId, requiredIds]) => {
+      expect(getSynergyThreshold(synergyId, requiredIds)).toBe(3);
+    });
+
+    const battle = createBattle(["갸라도스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"], { difficulty: "하드", mayhemMode: true });
+    const p1 = battle.player;
+    ["lifeIsOneShot", "allOrNothing", "revolution"].forEach((id) => {
+      p1.applyAugment(AUGMENT_LIST.find((a) => a.id === id), battle, { targetStat: "atk" });
+    });
+    expect(p1.hasAugment("gamblingAddict")).toBe(true);
+
+    // Multiline augment name (revolution) resolves trigger banner cleanly
+    const revAug = AUGMENT_LIST.find((a) => a.id === "revolution");
+    const screenText = getAugmentScreenText(revAug, p1, "", { revolutionResult: "success" });
+    const resolved = resolveTriggerBanner(battle, screenText, "bs_aug_gain", { triggerPokemon: p1 });
+    expect(resolved.triggerBanner?.augmentId).toBe("revolution");
+    expect(resolved.triggerBanner?.name).toBe("실패하면 반역, 성공하면 혁명 아닙니까!");
   });
 });

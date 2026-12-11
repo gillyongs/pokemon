@@ -8,7 +8,7 @@ import { josa } from "josa";
 import sampleList from "../../Pokemon/pokemonSampleList";
 import { generatePokemonInstance } from "../../Pokemon/PokemonInstance";
 import { findAugmentById } from "../util/augmentRegistry";
-import { isSynergyAugmentId } from "../augmentSynergyData";
+import { getNormalAugmentCount } from "../augmentRules";
 import { getScoutCandidatePool } from "../scoutCandidates";
 import { hasPokemonOnTeam, resolveTeamMembers } from "../augmentHelpers";
 
@@ -115,13 +115,7 @@ export const REPLACEMENT_AUGMENTS = [
 // 교체 증강 가중치: 일반 증강 0개 -> 100, 1개 -> 50, 2개 이상 -> 0 (진안상애/무례하긴 순애야 보유 시 0)
 function getReplacementAugmentWeight(pokemon) {
   if (pokemon?.hasAugment?.("jinanSangae") || pokemon?.hasAugment?.("rudePureLove")) return 0;
-  const count = Array.isArray(pokemon?.augments)
-    ? pokemon.augments.filter((a) => {
-        if (!a) return false;
-        const id = typeof a === "string" ? a : a.id;
-        return !a.buf && !a.curse && !a.synergy && !isSynergyAugmentId(id);
-      }).length
-    : 0;
+  const count = getNormalAugmentCount(pokemon);
   if (count === 0) return 100;
   if (count === 1) return 50;
   return 0;

@@ -1,3 +1,7 @@
+import { AUGMENT_SYNERGY_MAP, isSynergyAugment, hasSynergyStackOptions, syncPokemonSynergies } from "../../Augment/util/synergy";
+import { findAugmentById } from "../../Augment/util/augmentRegistry";
+import { isCurseAugment, isBuffAugment, isNormalAugment, getMaxAugmentSlots } from "../../Augment/augmentRules";
+
 export const PokemonAugment = {
   // 특정 증강을 지니고 있는지 체크
   hasAugment(nameOrId) {
@@ -17,8 +21,7 @@ export const PokemonAugment = {
       this.augments = [];
     }
     const augId = typeof augment === "string" ? augment : augment.id;
-    const { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, isCurseAugment, isBuffAugment, isSynergyAugment, isNormalAugment, getMaxAugmentSlots } = require("../../Augment/AugmentData");
-    const fullAug = AUGMENT_LIST.find((a) => a.id === augId);
+    const fullAug = findAugmentById(augId);
     const augObj = typeof augment === "object" ? { ...(fullAug || {}), ...augment } : { ...(fullAug || {}), id: augment };
     const isInstant = augObj.cost === "-";
 
@@ -43,7 +46,7 @@ export const PokemonAugment = {
       if (normalCount >= getMaxAugmentSlots(this, battle) && !isInstant) return false;
     }
     if (!isInstant && this.hasAugment(augId)) {
-      if ((augObj.buf || augObj.synergy) && (options?.dragonKillCount !== undefined || options?.mejaiStack !== undefined || options?.practiceCritStack !== undefined || options?.giantBonusHp !== undefined || options?.airmanRemainCount !== undefined || options?.justEasyCount !== undefined)) {
+      if ((augObj.buf || augObj.synergy) && hasSynergyStackOptions(options)) {
         const existingBuf = this.augments.find((a) => a.id === augId);
         if (existingBuf && typeof existingBuf.onApply === "function") {
           existingBuf.onApply(this, battle, options);
@@ -72,67 +75,10 @@ export const PokemonAugment = {
     }
 
     // 3종 증강 세트 공명 시너지 체크 (조건 충족 시 활성화, 미충족 시 비활성화)
-    this.checkAugmentSynergies(battle);
+    syncPokemonSynergies(this, battle);
 
     return true;
   },
 
   // applyAugment 이후 시너지 활성화 여부 확인
-  checkAugmentSynergies(battle) {
-    const { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, getSynergyThreshold } = require("../../Augment/AugmentData");
-
-    Object.entries(AUGMENT_SYNERGY_MAP).forEach(([synergyId, requiredIds]) => {
-      const existingAug = (this.augments || []).find((a) => (typeof a === "string" ? a === synergyId : a.id === synergyId));
-      if (existingAug?.isForced) {
-        // testMode 등에서 직접 선택된 시너지는 조건 없이 무조건 활성화 유지
-        return;
-      }
-
-      const threshold = typeof getSynergyThreshold === "function" ? getSynergyThreshold(synergyId, requiredIds) : requiredIds.length;
-      const ownedCount = requiredIds.filter((reqId) => this.hasAugment(reqId)).length;
-      const hasAllConditions = ownedCount >= threshold;
-      const hasSynergyNow = Boolean(existingAug);
-
-      if (hasAllConditions) {
-        // 활성화 조건 만족: 아직 활성화되지 않았다면 추가
-        if (!hasSynergyNow) {
-          const synergyAug = AUGMENT_LIST.find((a) => a.id === synergyId);
-          if (synergyAug) {
-            const augObj = { ...synergyAug, id: synergyId, synergy: true };
-            delete augObj.buf;
-            delete augObj.curse;
-            if (augObj.acquiredOrder === undefined) {
-              this._augmentCounter = (this._augmentCounter || 0) + 1;
-              augObj.acquiredOrder = this._augmentCounter;
-            }
-            if (synergyId === "dragonDie") augObj.dragonKillCount = Number(this.dragonKillCount || 0);
-            if (synergyId === "mejaisSoulstealer") augObj.mejaiStack = Number(this.mejaiStack || 0);
-            if (synergyId === "practiceMakesCritical") augObj.practiceCritStack = Number(this.practiceCritStack || 0);
-            if (synergyId === "giantAbsorption") augObj.giantBonusHp = Number(this.giantBonusHp || 0);
-            if (synergyId === "airmanGaTaosenai") augObj.airmanRemainCount = Number(this.airmanRemainCount ?? 20);
-            if (synergyId === "justEasy") augObj.justEasyCount = Number(this.justEasyCount ?? 0);
-            if (!this.augments) this.augments = [];
-            this.augments.push(augObj);
-            if (typeof augObj.onApply === "function") {
-              augObj.onApply(this, battle, {
-                isHiddenGrant: true,
-                isCarryover: true,
-                dragonKillCount: this.dragonKillCount,
-                mejaiStack: this.mejaiStack,
-                practiceCritStack: this.practiceCritStack,
-                giantBonusHp: this.giantBonusHp,
-                airmanRemainCount: this.airmanRemainCount,
-                justEasyCount: this.justEasyCount,
-              });
-            }
-          }
-        }
-      } else {
-        // 활성화 조건 불만족: 기존에 활성화되어 있었다면 비활성화 (제거만 하고 스택/중첩은 유지)
-        if (hasSynergyNow) {
-          this.augments = (this.augments || []).filter((a) => (typeof a === "string" ? a !== synergyId : a.id !== synergyId));
-        }
-      }
-    });
-  },
 };

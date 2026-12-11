@@ -1,6 +1,6 @@
 import { createBattle } from "../../entity/Battle";
 import { AUGMENT_LIST, SMASH_DOWN_UPGRADE_CHAIN, getAugmentDisplayName, getAugmentStatusModalText } from "../../entity/Augment/AugmentData";
-import { rollAugments } from "../../calc/augmentRoll";
+import { rollTeamAugments } from "../../entity/Augment/util/augmentRoll";
 
 test("smashDown augment chain replaces skill and guarantees all 6 upgrade stages (50 to 3200)", () => {
   const battle = createBattle(["갸라도스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"]);
@@ -31,7 +31,7 @@ test("smashDown augment chain replaces skill and guarantees all 6 upgrade stages
 
   const expectedPowers = [100, 200, 400, 800, 1600, 3200];
   SMASH_DOWN_UPGRADE_CHAIN.forEach((cfg, idx) => {
-    const roll = rollAugments(physical, 3, battle);
+    const roll = rollTeamAugments([physical], battle)[physical.originalIndex];
     expect(roll[0].id).toBe(cfg.id);
     const upgradeAug = AUGMENT_LIST.find((a) => a.id === cfg.id);
     expect(upgradeAug).toBeDefined();
@@ -42,7 +42,7 @@ test("smashDown augment chain replaces skill and guarantees all 6 upgrade stages
     expect(getAugmentDisplayName(ownedAug)).toBe(cfg.name);
   });
 
-  const finalRoll = rollAugments(physical, 3, battle);
+  const finalRoll = rollTeamAugments([physical], battle)[physical.originalIndex];
   expect(finalRoll.some((a) => SMASH_DOWN_UPGRADE_CHAIN.some((c) => c.id === a.id))).toBe(false);
 
   // 다음 라운드 이월 시 smashDownStage 유지 확인
@@ -58,5 +58,5 @@ test("smashDown augment chain replaces skill and guarantees all 6 upgrade stages
   expect(nextPhysical.skill[1].power).toBe(100);
   const carriedAug = nextPhysical.augments.find((a) => a.id === "smashDown");
   expect(getAugmentDisplayName(carriedAug)).toBe("쎄게내려찍기");
-  expect(rollAugments(nextPhysical, 3, nextBattle)[0].id).toBe("superHardSmashDown");
+  expect(rollTeamAugments([nextPhysical], nextBattle)[nextPhysical.originalIndex][0].id).toBe("superHardSmashDown");
 });

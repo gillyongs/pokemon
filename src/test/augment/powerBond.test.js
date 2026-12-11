@@ -1,5 +1,5 @@
 import { createBattle } from "../../entity/Battle";
-import { AUGMENT_LIST, deleted_augment, getBlockedAugmentIdsForPokemon } from "../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, getBlockedAugmentIdsForPokemon } from "../../entity/Augment/AugmentData";
 import { getAugmentedStat } from "../../calc/getStat";
 import { skillUse } from "../../service/skillUse";
 import skillList from "../../entity/Skill/skillList";
@@ -92,13 +92,12 @@ test("limiterRemoval (cost 5) doubles atk/catk (not speed) and deals 45% maxHp r
   expect(startHp - battle.player.hp).toBe(Math.max(1, Math.floor(battle.player.maxHp * 0.45)));
 });
 
-test("gworenda has cost 5 and cyberneticFusionSupport is moved to deleted_augment", () => {
+test("gworenda has cost 5 and cyberneticFusionSupport is removed from AUGMENT_LIST", () => {
   const gworenda = AUGMENT_LIST.find((a) => a.id === "gworenda");
   expect(gworenda).toBeDefined();
   expect(gworenda.cost).toBe(5);
 
   expect(AUGMENT_LIST.some((a) => a.id === "cyberneticFusionSupport")).toBe(false);
-  expect(deleted_augment.some((a) => a.id === "cyberneticFusionSupport")).toBe(true);
 });
 
 test("finalFusion synergy triggers when 3 of powerBond, limiterRemoval, futureFusion, gworenda are acquired", () => {

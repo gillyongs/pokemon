@@ -7,7 +7,7 @@ import {
 } from "../../entity/Augment/AugmentData";
 import { applyDynamax, restoreDynamax, isDynamaxAble } from "../../entity/Skill/DymaxMove";
 import { isTeraAble } from "../../entity/Skill/Terastal";
-import { rollAugments } from "../../calc/augmentRoll";
+import { rollTeamAugments } from "../../entity/Augment/util/augmentRoll";
 
 const findAugment = (id) => AUGMENT_LIST.find((a) => a.id === id);
 
@@ -35,7 +35,7 @@ describe("pokemon & party gimmick exclusivity rules", () => {
       expect(blockedMega.has(id)).toBe(true);
       expect(findAugment(id).isEligible(p1, battle)).toBe(false);
     });
-    expect(rollAugments(p1, 50, battle).some((a) => isGimmickAugment(a))).toBe(false);
+    expect(rollTeamAugments([p1], battle, { count: 50 })[p1.originalIndex].some((a) => isGimmickAugment(a))).toBe(false);
 
     // Z-Crystal holder
     const battle2 = createBattle(["윈디", "갸라도스", "럭키"], ["팬텀", "파르셀", "나인테일"]);
@@ -132,7 +132,7 @@ describe("pokemon & party gimmick exclusivity rules", () => {
     p1.item = "먹다남은음식";
 
     for (let i = 0; i < 30; i++) {
-      const choices = rollAugments(p1, 20, battle);
+      const choices = rollTeamAugments([p1], battle, { count: 20 })[p1.originalIndex];
       const gimmickChoices = choices.filter((a) => isGimmickAugment(a));
       expect(gimmickChoices.length).toBeLessThanOrEqual(1);
     }

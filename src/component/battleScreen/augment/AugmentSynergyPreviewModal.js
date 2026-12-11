@@ -3,7 +3,7 @@ import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
 import { getAugmentDesc } from "../../../entity/Augment/AugmentData";
 import { AUGMENT_LIST, MUTUALLY_EXCLUSIVE_MAP, getBlockedAugmentIdsForPokemon } from "../../../entity/Augment/AugmentData";
-import { getAugmentWeight } from "../../../calc/augmentRoll";
+import { getAugmentWeight } from "../../../entity/Augment/util/augmentRoll";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
 const getSynergyAugmentUnobtainableReason = (aug, pokemon, battle = null, team = null) => {

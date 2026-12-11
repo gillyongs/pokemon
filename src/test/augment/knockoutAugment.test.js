@@ -1,6 +1,6 @@
 import { createBattle } from "../../entity/Battle";
 import { AUGMENT_LIST, isNormalAugment } from "../../entity/Augment/AugmentData";
-import { rollAugments } from "../../calc/augmentRoll";
+import { rollTeamAugments } from "../../entity/Augment/util/augmentRoll";
 import { turnEnd } from "../../service/turnEnd";
 
 test("knockout augment selection still appears when every player Pokemon has three augments", () => {
@@ -16,5 +16,5 @@ test("knockout augment selection still appears when every player Pokemon has thr
   turnEnd(battle, (_, text, id, options) => queued.push({ text, id, options }));
 
   expect(queued.some(({ id, options }) => id === "end_ko_augment" && options.isAugment)).toBe(true);
-  expect(rollAugments(battle.player, 3, battle).some(({ id }) => id === "anvilStat")).toBe(true);
+  expect(rollTeamAugments([battle.player], battle)[battle.player.originalIndex].some(({ id }) => id === "anvilStat")).toBe(true);
 });

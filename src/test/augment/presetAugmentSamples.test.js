@@ -3,7 +3,7 @@ import PokemonData from "../../entity/Pokemon/PokemonData";
 import { getSkillListForPokemon } from "../../entity/Skill/PokemonSkillList";
 import { useBattleStore } from "../../store/battleStore";
 import { damageCalculate } from "../../calc/damageCalculate";
-import { AUGMENT_LIST, deleted_augment, getAugmentDesc, isNormalAugment } from "../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, getAugmentDesc, isNormalAugment } from "../../entity/Augment/AugmentData";
 
 const createMockQueue = () => {
   const entries = [];
@@ -21,7 +21,6 @@ test("presetAugments are configured on the specified mayhem-exclusive samples on
   expect(sampleList.getDataBySampleName("레지기가스").abil.name).toBe("패스트스타트");
   expect(PokemonData.getPokemonDataByUniqueKey("0486").abilList).toEqual(["패스트스타트", "슬로스타트"]);
   expect(AUGMENT_LIST.some((a) => ["legendaryTitan", "fastStarter", "soaring", "klinklangGear", "mewtwoStrikesBack", "veteranPrivilege", "threeThousandYears", "evioliteShuckle", "cyberneticFusionSupport"].includes(a.id))).toBe(false);
-  expect(deleted_augment.map((a) => a.id)).toEqual(["legendaryTitan", "fastStarter", "soaring", "klinklangGear", "mewtwoStrikesBack", "veteranPrivilege", "threeThousandYears", "evioliteShuckle", "cyberneticFusionSupport"]);
   const regigigasSkills = getSkillListForPokemon("0486").map((s) => s.name);
   expect(regigigasSkills).toContain("묵사발");
   expect(regigigasSkills).toContain("하드프레스");
