@@ -13,6 +13,7 @@ import { isTeraOrbItem, isDynamaxBandItem, isZCrystalItem, hasMegaCapability } f
 import { addBagItem, getBagItemDef, getBagItemCount, GEM_BAG_ITEM_IDS } from "../BagItem";
 import { rollSoulDiceStats } from "../../component/battleScreen/augment/select/AugmentSoulDiceView";
 import { getScoutCandidatePool } from "./scoutCandidates";
+import { getUsdKrwRate } from "../../util/exchangeRate";
 
 export const getReplacementAugmentWeight = (pokemon) => {
   if (pokemon?.hasAugment?.("jinanSangae") || pokemon?.hasAugment?.("rudePureLove")) return 0;
@@ -412,7 +413,7 @@ const withGimmickEligibility = (augments) =>
 
 export const getChangeSkillCandidates = () => allSkills.filter((skill) => skill && skill.name && !skill.name.endsWith("+") && !EXCLUDED_CHANGE_SKILL_NAMES.has(skill.name) && !skill.feature?.once && !skill.feature?.isMaxMove && !skill.feature?.isZMove);
 
-const BATTLE_AUGMENT_ID_SET = new Set(["tailwind", "stealthRock", "stickyWeb", "intimidate", "soundBarrier", "furubeYurayura", "heroesNeverDie", "monsterReborn", "nanoEnhancer", "youArePoweredUp", "rush", "growUp", "dynamax", "terastal", "nigerundayo", "russianRoulette", "oddEven"]);
+const BATTLE_AUGMENT_ID_SET = new Set(["tailwind", "stealthRock", "stickyWeb", "intimidate", "soundBarrier", "furubeYurayura", "heroesNeverDie", "monsterReborn", "nanoEnhancer", "youArePoweredUp", "rush", "growUp", "dynamax", "terastal", "nigerundayo", "russianRoulette", "oddEven", "oneDollar", "fourDollars"]);
 
 const ITEM_AUGMENT_ID_SET = new Set(["bagFullRestore", "bagRevivePiece", "bagMaxRevive", "gemGacha", "rainbowAllOutAttack", "bagGoldenOrb", "bagMerchantTicket"]);
 
@@ -3847,6 +3848,64 @@ const RAW_AUGMENT_LIST = [
     isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
     onApply: function (pokemon, battle) {
       addBagItem(battle, "goldenOrb", 1);
+    },
+  },
+  {
+    id: "oneDollar",
+    name: "1달러",
+    desc: "1달러를 얻습니다.",
+    selDesc: function () {
+      const amount = getUsdKrwRate();
+      return `소지금을 ${amount}원 얻습니다.`;
+    },
+    screenText: function (target, prevPokeName, options) {
+      const amount = options && options.gainedMoney !== undefined ? options.gainedMoney : this.gainedMoney !== undefined ? this.gainedMoney : getUsdKrwRate();
+      return `[증강 1달러] 소지금을 ${amount}원 얻었다!`;
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const amount = options && options.gainedMoney !== undefined ? options.gainedMoney : this.gainedMoney !== undefined ? this.gainedMoney : getUsdKrwRate();
+      return `소지금을 ${amount}원 얻었다!`;
+    },
+    cost: "-",
+    noCarryover: true,
+    weight: 100,
+    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
+    onApply: function (pokemon, battle, options) {
+      const amount = getUsdKrwRate();
+      this.gainedMoney = amount;
+      if (options && typeof options === "object") {
+        options.gainedMoney = amount;
+      }
+      battle.addMoney(amount);
+    },
+  },
+  {
+    id: "fourDollars",
+    name: "4딸라!",
+    desc: "4달러를 얻습니다.",
+    selDesc: function () {
+      const amount = getUsdKrwRate() * 4;
+      return `소지금을 ${amount}원 얻습니다.`;
+    },
+    screenText: function (target, prevPokeName, options) {
+      const amount = options && options.gainedMoney !== undefined ? options.gainedMoney : this.gainedMoney !== undefined ? this.gainedMoney : getUsdKrwRate() * 4;
+      return `[증강 4딸라!] 소지금을 ${amount}원 얻었다!`;
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const amount = options && options.gainedMoney !== undefined ? options.gainedMoney : this.gainedMoney !== undefined ? this.gainedMoney : getUsdKrwRate() * 4;
+      return `소지금을 ${amount}원 얻었다!`;
+    },
+    cost: "-",
+    noCarryover: true,
+    weight: 100,
+    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
+    onApply: function (pokemon, battle, options) {
+      const amount = getUsdKrwRate() * 4;
+      this.gainedMoney = amount;
+      if (options && typeof options === "object") {
+        options.gainedMoney = amount;
+      }
+      battle.addMoney(amount);
     },
   },
   {

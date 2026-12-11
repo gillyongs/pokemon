@@ -168,6 +168,38 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
     );
   }
 
+  if (id === "oneDollar") {
+    return (
+      <IconFrame $size={size} $noGlow={noGlow}>
+        <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="oneDollarClip">
+              <circle cx="32" cy="32" r="29" />
+            </clipPath>
+          </defs>
+          <image href="/pokemon/img/augment/oneDollar.png" x="3" y="3" width="58" height="58" preserveAspectRatio="xMidYMid slice" clipPath="url(#oneDollarClip)" />
+          <circle cx="32" cy="32" r="29.5" fill="none" stroke="#4ade80" strokeWidth="2.5" />
+        </svg>
+      </IconFrame>
+    );
+  }
+
+  if (id === "fourDollars") {
+    return (
+      <IconFrame $size={size} $noGlow={noGlow}>
+        <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="fourDollarsClip">
+              <circle cx="32" cy="32" r="29" />
+            </clipPath>
+          </defs>
+          <image href="/pokemon/img/augment/fourDollars.png" x="3" y="3" width="58" height="58" preserveAspectRatio="xMidYMid slice" clipPath="url(#fourDollarsClip)" />
+          <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="2.5" />
+        </svg>
+      </IconFrame>
+    );
+  }
+
   if (id === "gemGacha") {
     return (
       <IconFrame $size={size} $noGlow={noGlow}>

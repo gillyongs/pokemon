@@ -32,6 +32,7 @@ import AugmentTypeSelectView from "./select/AugmentTypeSelectView";
 import AugmentQuizView from "./select/AugmentQuizView";
 import AugmentScoutView from "./select/AugmentScoutView";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
+import { fetchUsdKrwRate, getUsdKrwRate, subscribeUsdKrwRate } from "../../../util/exchangeRate";
 
 import { AUGMENT_POKEMON_PREVIEW_MAP, getAugmentGrantInfo } from "./augmentPreviewConstants";
 export { AUGMENT_POKEMON_PREVIEW_MAP, getAugmentGrantInfo };
@@ -73,6 +74,16 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
     return subscribeTestMode(({ testmode: tm }) => {
       setIsTestMode(Boolean(tm));
     });
+  }, []);
+
+  const [, setUsdKrwRate] = useState(() => getUsdKrwRate());
+
+  useEffect(() => {
+    const unsubscribe = subscribeUsdKrwRate((rate) => {
+      setUsdKrwRate(rate);
+    });
+    fetchUsdKrwRate();
+    return unsubscribe;
   }, []);
   const [isPeekMode, setIsPeekMode] = useState(false);
   const [isStatusOpen, setIsStatusOpen] = useState(false);

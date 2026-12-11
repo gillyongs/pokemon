@@ -7,10 +7,12 @@ import Battle from "./screen/BattleScreen";
 import MainScreen from "./screen/MainScreen";
 import CustomScreen from "./screen/CustomScreen";
 import { trackDailyVisit } from "./config/analytics";
+import { fetchUsdKrwRate } from "./util/exchangeRate";
 
 function App() {
   useEffect(() => {
     trackDailyVisit();
+    fetchUsdKrwRate();
   }, []);
 
   return (
