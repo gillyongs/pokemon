@@ -45,6 +45,7 @@ const TEST_FILTER_CYCLE = [
   { key: "replacement", label: "필터: 교체", variant: "purple" },
   { key: "item", label: "필터: 아이템", variant: "pink" },
   { key: "shop", label: "필터: 상점", variant: "blue" },
+  { key: "etc", label: "필터: etc", variant: "yellow" },
 ];
 
 const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, initialTarget = null, battle = null, onSelect, onClose, isTestMode: propTestMode = null, isTitanSelection = false, isBattleStartAugment = false }) => {
@@ -215,6 +216,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       if (categoryFilter === "battle" && !isBattleAugment(aug)) return;
       if (categoryFilter === "item" && !isItemAugment(aug)) return;
       if (categoryFilter === "shop" && !isShopAugment(aug)) return;
+      if (categoryFilter === "etc" && (isReplacementAugment(aug) || isSynergyAugment(aug) || isSynergyComponentAugment(aug) || isSkillAugment(aug) || isBattleAugment(aug) || isItemAugment(aug) || isShopAugment(aug))) return;
 
       if (checkEligibility(aug, activePokemon)) {
         eligible.push(aug);
@@ -1237,7 +1239,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                             e.stopPropagation();
                             setCategoryFilter(nextItem.key);
                           }}
-                          title="클릭하여 필터 전환 (없음 → 시너지 → 기술 → 배틀 → 교체 → 아이템 → 상점)"
+                          title="클릭하여 필터 전환 (없음 → 시너지 → 기술 → 배틀 → 교체 → 아이템 → 상점 → etc)"
                         >
                           {activeItem.label}
                         </FilterCycleButton>

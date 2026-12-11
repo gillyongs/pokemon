@@ -1012,8 +1012,8 @@ const RAW_AUGMENT_LIST = [
     id: "allInDefense",
     name: "아픈 건 싫으니까 방어력에 올인하려고 합니다.",
     desc: "공격과 특수공격, 스피드가 절반이 됩니다.\n방어와 특수방어가 2배가 됩니다.",
-    cost: 0,
-    weight: 150,
+    cost: 2,
+    weight: 100,
     isEligible: (pokemon) => isTankPokemon(pokemon),
     // getStat.js에 구현
   },
