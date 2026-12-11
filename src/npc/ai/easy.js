@@ -349,7 +349,7 @@ export function calculatePokemonSwitchScore(bt, sn, skObj) {
     }
   }
 
-  const playerSkills = [1, 2, 3, 4].map((num) => bt.player.skill[num]);
+  const playerSkills = bt.player.getSkills();
   for (const sk of playerSkills) {
     const list = sk?.skillEffectList;
     if (list && typeof list[Symbol.iterator] === "function") {

@@ -85,7 +85,7 @@ const hasEligibleSkillForZMove = (pokemon, configOrAugId) => {
   if (pokemon.hasAugment?.("terastalOrb") || pokemon.hasAugment?.("dynamaxBand")) return false;
   if (pokemon.uniqueKey === "0890-m" || pokemon.isEternamax || pokemon.hasAugment?.("eternamax")) return false;
   if (hasZMove(pokemon) || hasMaxMove(pokemon)) return false;
-  return [1, 2, 3, 4].some((slot) => isEligibleBaseSkillForZMove(pokemon.skill[slot], configOrAugId));
+  return pokemon.getSkills().some((sk) => isEligibleBaseSkillForZMove(sk, configOrAugId));
 };
 
 // 선택한 원본 기술을 기반으로 실시간 위력 및 물리/특수가 반영된 Z기술 객체를 생성
@@ -199,15 +199,15 @@ export const createZMoveAugments = (renamePokemonSkill) =>
       let slot = Number(options?.replaceSlot || options?.chosenSlot || this?.replacedSlot);
       const targetPrevName = options?.replacedSkillName || this?.replacedSkillName;
 
-      if ((!slot || !pokemon.skill[slot]) && targetPrevName) {
-        slot = [1, 2, 3, 4].find((s) => pokemon.skill[s]?.name === targetPrevName || pokemon.skill[s]?.originalName === targetPrevName);
+      if ((!slot || !pokemon.getSkill(slot)) && targetPrevName) {
+        slot = pokemon.findSkillSlot((sk) => sk?.name === targetPrevName || sk?.originalName === targetPrevName);
       }
-      if (!slot || !pokemon.skill[slot]) {
-        slot = [1, 2, 3, 4].find((s) => isEligibleBaseSkillForZMove(pokemon.skill[s], config));
+      if (!slot || !pokemon.getSkill(slot)) {
+        slot = pokemon.findSkillSlot((sk) => isEligibleBaseSkillForZMove(sk, config));
       }
-      if (!slot || !pokemon.skill[slot]) return;
+      if (!slot || !pokemon.getSkill(slot)) return;
 
-      const prevSkill = pokemon.skill[slot];
+      const prevSkill = pokemon.getSkill(slot);
       const rawPrevName = (targetPrevName && targetPrevName !== config.moveName ? targetPrevName : null) || prevSkill?.baseSkillSnapshot?.name || (prevSkill?.originalName && prevSkill.originalName !== config.moveName ? prevSkill.originalName : null) || (prevSkill?.name && prevSkill.name !== config.moveName ? prevSkill.name : null) || "기존 기술";
 
       const zMoveSkill = buildZMoveFromSkill(prevSkill, config, slot);
@@ -228,10 +228,7 @@ export const createZMoveAugments = (renamePokemonSkill) =>
       }
 
       pokemon.isGimmik = true;
-      pokemon.skill[slot] = zMoveSkill;
-      if (pokemon.pp) {
-        pokemon.pp[slot] = zMoveSkill.pp;
-      }
+      pokemon.setSkill(slot, zMoveSkill, { resetPp: true });
     },
   }));
 
@@ -260,7 +257,7 @@ export const getZMoveConfig = (augOrId) => {
 // 사용처: ZMove.js (hasEligibleSkillForZMove)
 export const hasZMove = (pokemon) => {
   if (!pokemon?.skill) return false;
-  return [1, 2, 3, 4].some((slot) => Boolean(pokemon.skill[slot]?.feature?.isZMove));
+  return pokemon.getSkills().some((sk) => Boolean(sk.feature?.isZMove));
 };
 
 const Z_MOVE_AUGMENT_CONFIGS = Object.values(Z_CRYSTAL_CONFIGS).reduce((acc, cfg) => {

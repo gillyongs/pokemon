@@ -8,6 +8,7 @@ import { PokemonGetDamage } from "./Methods/PokemonGetDamage.js";
 import { PokemonRank } from "./Methods/PokemonRank.js";
 import { PokemonMega } from "./Methods/PokemonMega.js";
 import { PokemonAugment } from "./Methods/PokemonAugment.js";
+import { PokemonSkillAccess } from "./Methods/PokemonSkillAccess.js";
 import { PokemonInstanceAccess } from "./Methods/PokemonInstanceAccess.js";
 import { isMegaStoneItem, isZCrystalItem, isTeraOrbItem, isDynamaxBandItem } from "../Item.js";
 
@@ -67,7 +68,7 @@ class PokemonInstance {
     };
 
     const isRayquaza = Boolean(this.o.dexNo === "0384");
-    const hasDragonAscent = isRayquaza && [1, 2, 3, 4].some((n) => this.o.skill?.[n]?.name === "화룡점정");
+    const hasDragonAscent = isRayquaza && this.hasSkill("화룡점정");
     this._isGimmik = Boolean(isMegaStoneItem(this.item) || isZCrystalItem(this.item) || isTeraOrbItem(this.item) || isDynamaxBandItem(this.item) || hasDragonAscent);
 
     // instance에서 새로 추가되는 가변값 ===============================================================
@@ -441,7 +442,7 @@ class PokemonInstance {
   }
 }
 
-Object.assign(PokemonInstance.prototype, PokemonRecover, PokemonAbil, PokemonGetDamage, PokemonRank, PokemonMega, PokemonAugment);
+Object.assign(PokemonInstance.prototype, PokemonRecover, PokemonAbil, PokemonGetDamage, PokemonRank, PokemonMega, PokemonAugment, PokemonSkillAccess);
 Object.defineProperties(PokemonInstance.prototype, Object.getOwnPropertyDescriptors(PokemonInstanceAccess));
 
 // entry: sampleName 문자열 또는 커스텀 슬롯 엔트리 객체

@@ -1,5 +1,5 @@
 import { josa } from "josa";
-import { hasSkill, isPhysicalPokemon } from "../augmentHelpers";
+import { isPhysicalPokemon } from "../augmentHelpers";
 import { createSkillChangeAugment } from "../specialMechanics";
 
 // 6단계 강화 체인
@@ -88,7 +88,7 @@ export const SMASH_DOWN_AUGMENTS = [
       return this.desc;
     },
     cost: 1,
-    isEligible: (pokemon) => isPhysicalPokemon(pokemon) && !hasSkill(pokemon, "내려찍기") && [1, 2, 3, 4].some((slot) => Boolean(pokemon?.skill?.[slot])),
+    isEligible: (pokemon) => isPhysicalPokemon(pokemon) && !pokemon.hasSkill("내려찍기") && pokemon.getSkills().length > 0,
     afterReplace: function (pokemon, battle, options, slot, prevSkillName) {
       const stage = Number(options?.smashDownStage ?? pokemon.smashDownStage ?? this?.smashDownStage ?? 0);
       const stageName = SMASH_DOWN_UPGRADE_CHAIN.find((c) => c.stage === stage)?.name || "내려찍기";

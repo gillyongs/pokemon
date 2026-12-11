@@ -12,7 +12,7 @@ import { POKEMON_SKILL_AUGMENTS, POKEMON_ABIL_AUGMENTS, POKEMON_AUGMENTS } from 
 import { SYNERGY_AUGMENTS } from "./list/synergyAugments";
 import { NORMAL_AUGMENTS } from "./list/normalAugments";
 
-export { hasPokemonName, isAttackSkill, hasAttackSkill, getAttackSkills } from "./augmentHelpers";
+export { hasPokemonName } from "./augmentHelpers";
 export { hasGamblingAddict };
 
 export { SKILL_RENAME_ORIGIN_MAP, resolveCurrentSkillName, renamePokemonSkill, isNimbleSkill, isChoiceAndFocusSkill, isZeroSumBuffSkill, isZeroSumNerfSkill, hasAnvilStats, getAnvilStatsStatusDesc, getArcaneSwordFullName, hasArcaneShadeSword, getArcaneSwordData, getRevolutionSuccessProbability, rollRevolutionResult, ONCE_UPGRADE_SKILL_MAP, isOnceUpgradeAugment, getOnceUpgradeSkillName, getChangeSkillCandidates } from "./specialMechanics";

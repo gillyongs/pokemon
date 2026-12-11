@@ -404,7 +404,7 @@ export const calculateSkillScore = (bt, sn, skObj, isAttack) => {
       if (skillEffect.name === "마비" && statusAbleCheck(skillEffect.name, player)) {
         let value = (50 * effectProbability) / 100;
 
-        const hasPsychoCut = ["1", "2", "3", "4"].some((key) => npc.skill[key]?.name === "병상첨병");
+        const hasPsychoCut = npc.hasSkill("병상첨병");
         if (hasPsychoCut) value *= 1.3;
 
         score += value;
@@ -491,7 +491,7 @@ const rankScoreCalculate = (bt, sn, skillEffect) => {
       }
 
       // 바디프레스 스킬이 있으면 방어력 증가에 추가 보정
-      const isBodyPress = [1, 2, 3, 4].some((num) => npc.skill[num]?.name === "바디프레스");
+      const isBodyPress = npc.hasSkill("바디프레스");
       if (skillEffect.stat === "def" && isBodyPress) {
         value += 15;
       }

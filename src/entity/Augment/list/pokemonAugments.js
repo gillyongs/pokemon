@@ -1,6 +1,6 @@
 // 특정 포켓몬 전용 증강
 import { josa } from "josa";
-import { hasPokemonName, hasSkill, hasCurrentAndOriginalAbil } from "../augmentHelpers";
+import { hasPokemonName, hasCurrentAndOriginalAbil } from "../augmentHelpers";
 import { renamePokemonSkill, createSkillChangeAugment } from "../specialMechanics";
 
 export const POKEMON_SKILL_AUGMENTS = [
@@ -13,7 +13,7 @@ export const POKEMON_SKILL_AUGMENTS = [
     weight: 300,
     shiftUp: true,
     imageOptions: { shiftUp: true, offsetY: -5.5, scale: 1.15 },
-    isEligible: (pokemon) => hasPokemonName(pokemon, "보만다") && !hasSkill(pokemon, "지진"),
+    isEligible: (pokemon) => hasPokemonName(pokemon, "보만다") && !pokemon.hasSkill("지진"),
   }),
   createSkillChangeAugment({
     id: "danceOfGarchomp",
@@ -22,7 +22,7 @@ export const POKEMON_SKILL_AUGMENTS = [
     desc: '지닌 기술 중 하나를 "용의춤"으로 변경합니다.',
     cost: 0,
     weight: 300,
-    isEligible: (pokemon) => hasPokemonName(pokemon, "한카리아스") && !hasSkill(pokemon, "용의춤"),
+    isEligible: (pokemon) => hasPokemonName(pokemon, "한카리아스") && !pokemon.hasSkill("용의춤"),
   }),
   createSkillChangeAugment({
     id: "giveMeKnockOff",
@@ -31,7 +31,7 @@ export const POKEMON_SKILL_AUGMENTS = [
     desc: "기술 중 하나를 탁쳐서떨구기와 교체합니다.",
     cost: 0,
     weight: 300,
-    isEligible: (pokemon) => (hasPokemonName(pokemon, "절각참") || hasPokemonName(pokemon, "대도각참")) && !hasSkill(pokemon, "탁쳐서떨구기"),
+    isEligible: (pokemon) => (hasPokemonName(pokemon, "절각참") || hasPokemonName(pokemon, "대도각참")) && !pokemon.hasSkill("탁쳐서떨구기"),
   }),
   {
     id: "manilaClam",
@@ -41,7 +41,7 @@ export const POKEMON_SKILL_AUGMENTS = [
     weight: 200,
     shiftUp: true,
     imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
-    isEligible: (pokemon) => hasSkill(pokemon, "해수스파우팅") || hasSkill(pokemon, "바지락조개"),
+    isEligible: (pokemon) => pokemon.hasSkill("해수스파우팅") || pokemon.hasSkill("바지락조개"),
     onApply: function (pokemon) {
       renamePokemonSkill(pokemon, "해수스파우팅", "바지락조개");
     },

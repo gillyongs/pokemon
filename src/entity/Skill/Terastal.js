@@ -13,7 +13,7 @@ export const isTeraAble = (pokemon, battle = null) => {
   if (pokemon.tempStatus?.dynamax > 0 || pokemon.hasDynamaxed) return false;
   if (pokemon.uniqueKey === "0890-m" || pokemon.isEternamax || pokemon.hasAugment?.("eternamax")) return false;
   if (pokemon.hasAugment?.("dynamaxBand")) return false;
-  if ([1, 2, 3, 4].some((n) => pokemon.skill?.[n]?.feature?.isMaxMove || pokemon.skill?.[n]?.feature?.isZMove)) {
+  if (pokemon.getSkills().some((sk) => sk.feature?.isMaxMove || sk.feature?.isZMove)) {
     return false;
   }
   return Boolean(pokemon.teraType || pokemon.type1);

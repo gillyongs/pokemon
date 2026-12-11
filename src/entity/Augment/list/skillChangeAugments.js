@@ -4,7 +4,7 @@ import { josa } from "josa";
 import { createMaxMoveAugments } from "../../Skill/DymaxMove";
 import { createZMoveAugments } from "../../Skill/ZMove";
 import { withGimmickEligibility } from "../augmentGimmick";
-import { hasSkill, isSpecialPokemon } from "../augmentHelpers";
+import { isSpecialPokemon } from "../augmentHelpers";
 import { renamePokemonSkill, replacePokemonSkillSlot, createSkillChangeAugment, createOnceUpgradeAugment } from "../specialMechanics";
 
 export const SKILL_CHANGE_AUGMENTS = [
@@ -104,7 +104,7 @@ export const SKILL_CHANGE_AUGMENTS = [
     skillName: "생츄어리",
     desc: "기술 중 하나를 생츄어리와 교체합니다. 생츄어리는 적의 체력을 1로 만들지만 다음턴 움직일 수 없습니다.",
     cost: 0,
-    isEligible: (pokemon) => !hasSkill(pokemon, "생츄어리"),
+    isEligible: (pokemon) => !pokemon.hasSkill("생츄어리"),
   }),
 
   createSkillChangeAugment({
@@ -113,7 +113,7 @@ export const SKILL_CHANGE_AUGMENTS = [
     skillName: "타임룰렛",
     desc: "기술 중 하나를 타임룰렛과 교체합니다. 타임룰렛 사용 시 필드의 두 포켓몬 중 하나가 기절합니다.",
     cost: 5,
-    isEligible: (pokemon) => !hasSkill(pokemon, "타임룰렛"),
+    isEligible: (pokemon) => !pokemon.hasSkill("타임룰렛"),
   }),
 
   createOnceUpgradeAugment({

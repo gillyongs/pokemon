@@ -33,15 +33,15 @@ export const createMaxMoveAugments = (renamePokemonSkill) =>
       let slot = Number(options?.replaceSlot || options?.chosenSlot || this?.replacedSlot);
       const targetPrevName = options?.replacedSkillName || this?.replacedSkillName;
 
-      if ((!slot || !pokemon.skill[slot]) && targetPrevName) {
-        slot = [1, 2, 3, 4].find((s) => pokemon.skill[s]?.name === targetPrevName || pokemon.skill[s]?.originalName === targetPrevName);
+      if ((!slot || !pokemon.getSkill(slot)) && targetPrevName) {
+        slot = pokemon.findSkillSlot((sk) => sk?.name === targetPrevName || sk?.originalName === targetPrevName);
       }
-      if (!slot || !pokemon.skill[slot]) {
-        slot = [1, 2, 3, 4].find((s) => isEligibleBaseSkillForMaxMove(pokemon.skill[s], config));
+      if (!slot || !pokemon.getSkill(slot)) {
+        slot = pokemon.findSkillSlot((sk) => isEligibleBaseSkillForMaxMove(sk, config));
       }
-      if (!slot || !pokemon.skill[slot]) return;
+      if (!slot || !pokemon.getSkill(slot)) return;
 
-      const prevSkill = pokemon.skill[slot];
+      const prevSkill = pokemon.getSkill(slot);
       const rawPrevName = (targetPrevName && targetPrevName !== config.moveName ? targetPrevName : null) || prevSkill?.baseSkillSnapshot?.name || (prevSkill?.originalName && prevSkill.originalName !== config.moveName ? prevSkill.originalName : null) || (prevSkill?.name && prevSkill.name !== config.moveName ? prevSkill.name : null) || "기존 기술";
 
       const maxMoveSkill = buildMaxMoveFromSkill(prevSkill, config, slot);
@@ -62,10 +62,7 @@ export const createMaxMoveAugments = (renamePokemonSkill) =>
       }
 
       pokemon.isGimmik = true;
-      pokemon.skill[slot] = maxMoveSkill;
-      if (pokemon.pp) {
-        pokemon.pp[slot] = maxMoveSkill.pp;
-      }
+      pokemon.setSkill(slot, maxMoveSkill, { resetPp: true });
     },
   }));
 
@@ -88,8 +85,8 @@ const hasEligibleSkillForMaxMove = (pokemon, configOrAugId) => {
   if (pokemon.isGimmik || hasGimmickItem(pokemon) || pokemon.hasDynamaxed) return false;
   if (pokemon.hasAugment?.("terastalOrb") || pokemon.hasAugment?.("dynamaxBand")) return false;
   if (pokemon.uniqueKey === "0890-m" || pokemon.isEternamax || pokemon.hasAugment?.("eternamax")) return false;
-  if (hasMaxMove(pokemon) || [1, 2, 3, 4].some((slot) => pokemon.skill[slot]?.feature?.isZMove)) return false;
-  return [1, 2, 3, 4].some((slot) => isEligibleBaseSkillForMaxMove(pokemon.skill[slot], configOrAugId));
+  if (hasMaxMove(pokemon) || pokemon.getSkills().some((sk) => sk.feature?.isZMove)) return false;
+  return pokemon.getSkills().some((sk) => isEligibleBaseSkillForMaxMove(sk, configOrAugId));
 };
 
 // 해당 기술이 특정 다이기술 증강으로 변환 가능한 공격 기술인지 판정
@@ -113,7 +110,7 @@ export const isDynamaxAble = (pokemon, battle = null) => {
   if (pokemon.isTera) return false;
   if (pokemon.uniqueKey === "0890-m" || pokemon.isEternamax || pokemon.hasAugment?.("eternamax")) return false;
   if (pokemon.hasAugment?.("terastalOrb")) return false;
-  if ([1, 2, 3, 4].some((n) => pokemon.skill?.[n]?.feature?.isMaxMove || pokemon.skill?.[n]?.feature?.isZMove)) {
+  if (pokemon.getSkills().some((sk) => sk.feature?.isMaxMove || sk.feature?.isZMove)) {
     return false;
   }
   return true;
@@ -237,7 +234,7 @@ export const buildMaxGuardFromSkill = (baseSkill, slot = null) => {
 // 다이맥스 기술이 존재하면 다이맥스와 다이번 ... 다이어택 등 증강이 나오지 않는다
 export const hasMaxMove = (pokemon) => {
   if (!pokemon?.skill) return false;
-  return [1, 2, 3, 4].some((slot) => Boolean(pokemon.skill[slot]?.feature?.isMaxMove));
+  return pokemon.getSkills().some((sk) => Boolean(sk.feature?.isMaxMove));
 };
 
 // 선택한 원본 기술을 기반으로 실시간 위력 및 물리/특수가 반영된 다이기술 객체를 생성

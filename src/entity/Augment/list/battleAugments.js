@@ -5,7 +5,7 @@ import { applyDynamax, isDynamaxAble } from "../../Skill/DymaxMove";
 import { isTeraAble, applyTerastal } from "../../Skill/Terastal";
 import { getUsdKrwRate } from "../../../util/exchangeRate";
 import { isGimmickAugmentBlocked } from "../augmentGimmick";
-import { getFaintedPlayerCount, hasSkill, isPhysicalPokemon } from "../augmentHelpers";
+import { isPhysicalPokemon } from "../augmentHelpers";
 
 export const BATTLE_AUGMENTS = [
   {
@@ -21,7 +21,7 @@ export const BATTLE_AUGMENTS = [
     isEligible: (pokemon, battle) => {
       const teamSide = pokemon?.team || "player";
       if (battle?.field?.[teamSide]?.tailwind) return false;
-      if (hasSkill(pokemon, "순풍")) return false;
+      if (pokemon.hasSkill("순풍")) return false;
       return true;
     },
     onApply: function (pokemon, battle) {
@@ -77,7 +77,7 @@ export const BATTLE_AUGMENTS = [
       const teamSide = pokemon?.team || "player";
       const oppSide = teamSide === "player" ? "npc" : "player";
       if (battle?.field?.[oppSide]?.sRock) return false;
-      if (hasSkill(pokemon, "스텔스록")) return false;
+      if (pokemon.hasSkill("스텔스록")) return false;
       return true;
     },
     onApply: function (pokemon, battle) {
@@ -106,7 +106,7 @@ export const BATTLE_AUGMENTS = [
       const oppSide = teamSide === "player" ? "npc" : "player";
       const b = battle || (typeof window !== "undefined" && window.__battle) || null;
       if (b?.field?.[oppSide]?.stickyWeb) return false;
-      if (hasSkill(pokemon, "끈적끈적네트")) return false;
+      if (pokemon.hasSkill("끈적끈적네트")) return false;
       return true;
     },
     onApply: function (pokemon, battle) {
@@ -249,8 +249,8 @@ export const BATTLE_AUGMENTS = [
       return "기절한 모든 아군 포켓몬을 부활시켰습니다.";
     },
     cost: "-",
-    weight: (pokemon, battle) => 70 * getFaintedPlayerCount(battle),
-    isEligible: (pokemon, battle) => getFaintedPlayerCount(battle) > 0,
+    weight: (pokemon, battle) => 70 * (battle?.getFaintedCount?.("player") ?? 0),
+    isEligible: (pokemon, battle) => (battle?.getFaintedCount?.("player") ?? 0) > 0,
     onApply: function (pokemon, battle, options) {
       [battle?.player, battle?.playerBench1, battle?.playerBench2].filter((ally) => ally && (ally.faint || ally.hp <= 0)).forEach((ally) => ally.handleResurrection(battle, 1, options?.enqueue, options));
     },
@@ -269,7 +269,7 @@ export const BATTLE_AUGMENTS = [
     },
     cost: "-",
     noCarryover: true,
-    isEligible: (pokemon, battle) => getFaintedPlayerCount(battle) > 0,
+    isEligible: (pokemon, battle) => (battle?.getFaintedCount?.("player") ?? 0) > 0,
     onApply: function (pokemon, battle, options) {
       const ally = options?.targetPokemon || [battle?.player, battle?.playerBench1, battle?.playerBench2].find((p) => p && (p.faint || p.hp <= 0));
       if (ally && (ally.faint || ally.hp <= 0)) {

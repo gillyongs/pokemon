@@ -16,7 +16,7 @@ import { getMultiplier } from "../../../calc/rankStat";
 import { Skill } from "../../Skill/Skill";
 import { rollSoulDiceStats } from "../../../component/battleScreen/augment/select/AugmentSoulDiceView";
 import { findAugmentById } from "../util/augmentRegistry";
-import { hasPokemonName, hasSkill, hasAttackSkill, getAttackSkills, isTankPokemon, isSpecialPokemon, canPickStatSwapAugment, hasStatRatioDiff, getStatCompareDesc, getTypeDefenseAugmentWeight, canInflictBurn, canInflictPoison } from "../augmentHelpers";
+import { hasPokemonName, isTankPokemon, isSpecialPokemon, canPickStatSwapAugment, hasStatRatioDiff, getStatCompareDesc, getTypeDefenseAugmentWeight, canInflictBurn, canInflictPoison } from "../augmentHelpers";
 import { resolveCurrentSkillName, getRevolutionSuccessProbability } from "../specialMechanics";
 
 export const SYNERGY_AUGMENTS = [
@@ -226,7 +226,7 @@ export const SYNERGY_AUGMENTS = [
     isEligible: (pokemon, battle, team, options) => {
       if (!options?.isBattleStartAugment) return false;
       if (!pokemon?.isFirst && pokemon?.originalIndex !== 0) return false;
-      return hasAttackSkill(pokemon);
+      return pokemon.hasAttackSkill();
     },
     // damageCalculate.js, battleStart.js에 구현
   },
@@ -671,7 +671,7 @@ export const SYNERGY_AUGMENTS = [
     isRandom: false,
     weight: "-",
     statusModalText: function (pokemon) {
-      const atkSkills = getAttackSkills(pokemon);
+      const atkSkills = pokemon.getAttackSkills();
       if (atkSkills.length > 0) {
         const lines = atkSkills.map((sk) => `(${sk.name} ${Number(sk.useCount || 0)}회 사용)`);
         return `${this.desc}\n${lines.join("\n")}`;
@@ -685,7 +685,7 @@ export const SYNERGY_AUGMENTS = [
     desc: "똑같은 기술을 연속으로 사용하면 위력이 20%씩 최대 5번 증가합니다. 그만두면 위력이 되돌아갑니다.",
     cost: 1,
     unlockCondition: "공격 기술 보유 시 등장",
-    isEligible: (pokemon) => hasAttackSkill(pokemon),
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
     statusModalText: function (pokemon) {
       const count = Number(pokemon?.tempStatus?.sameSkillCount || 0);
       const skillName = pokemon?.tempStatus?.sameSkillName;
@@ -715,7 +715,7 @@ export const SYNERGY_AUGMENTS = [
     },
     cost: 1,
     unlockCondition: "메트로놈 증강 보유 시 등장",
-    isEligible: (pokemon) => pokemon?.hasAugment?.("metronome") && hasAttackSkill(pokemon),
+    isEligible: (pokemon) => pokemon?.hasAugment?.("metronome") && pokemon.hasAttackSkill(),
     onApply: function (pokemon) {
       pokemon.item = "메트로놈";
     },
@@ -726,7 +726,7 @@ export const SYNERGY_AUGMENTS = [
     desc: "현재 포켓몬의 특성을 메트로놈으로 변경합니다.\n(똑같은 기술을 연속으로 사용했을 때 위력이 20%씩 최대 5번 증가합니다.)",
     cost: 1,
     unlockCondition: "더블 메트로놈 증강 보유 시 등장",
-    isEligible: (pokemon) => pokemon?.hasAugment?.("doubleMetronome") && hasAttackSkill(pokemon),
+    isEligible: (pokemon) => pokemon?.hasAugment?.("doubleMetronome") && pokemon.hasAttackSkill(),
     onApply: function (pokemon) {
       pokemon.changeAbil?.("메트로놈");
     },
@@ -807,7 +807,7 @@ export const SYNERGY_AUGMENTS = [
     desc: "효과가 대단한 기술의 위력이 3배 증가합니다.",
     cost: 3,
     unlockCondition: "공격 기술 보유 시 등장",
-    isEligible: (pokemon) => hasAttackSkill(pokemon),
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
     // damageCalculate.js에 구현
   },
   // ==========================================================================================================================
@@ -984,7 +984,7 @@ export const SYNERGY_AUGMENTS = [
     },
     cost: 1,
     unlockCondition: "켄타로스 또는 뮤츠가 눈보라 기술 보유 시 등장",
-    isEligible: (pokemon) => (hasPokemonName(pokemon, "켄타로스") || hasPokemonName(pokemon, "뮤츠")) && hasSkill(pokemon, "눈보라"),
+    isEligible: (pokemon) => (hasPokemonName(pokemon, "켄타로스") || hasPokemonName(pokemon, "뮤츠")) && pokemon.hasSkill("눈보라"),
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
       let slot = Number(options?.replaceSlot);
@@ -1018,7 +1018,7 @@ export const SYNERGY_AUGMENTS = [
     },
     cost: 0,
     unlockCondition: "켄타로스 전용 증강",
-    isEligible: (pokemon) => hasPokemonName(pokemon, "켄타로스") && hasSkill(pokemon, "파괴광선"),
+    isEligible: (pokemon) => hasPokemonName(pokemon, "켄타로스") && pokemon.hasSkill("파괴광선"),
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
       let slot = Number(options?.replaceSlot);
@@ -1168,7 +1168,7 @@ export const SYNERGY_AUGMENTS = [
     desc: "공격 후 적에게 70의 고정 데미지를 입힙니다. 한번 발동하면 3턴 뒤 다시 사용할 수 있습니다. 적을 처치하면 즉시 다시 사용할 수 있습니다.",
     cost: 5,
     unlockCondition: "공격 기술 보유 시 등장",
-    isEligible: (pokemon) => hasAttackSkill(pokemon),
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
     onApply: function (pokemon) {
       if (!pokemon) return;
       if (!pokemon.agument) pokemon.agument = {};
@@ -1182,7 +1182,7 @@ export const SYNERGY_AUGMENTS = [
     desc: "최대 HP인 적을 한 방에 쓰러뜨리면 공격, 특공, 스피드가 1랭크 상승합니다.",
     cost: 3,
     unlockCondition: "공격 기술 보유 시 등장",
-    isEligible: (pokemon) => hasAttackSkill(pokemon),
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
     // damage.js에 구현
   },
   // [기술교체 증강 -> skillChangeAugments.js] ryuuYoWagaTekiWoKurae (류요 와가테키오 쿠라에!)

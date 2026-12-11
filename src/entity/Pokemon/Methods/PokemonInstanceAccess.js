@@ -502,12 +502,12 @@ export const PokemonInstanceAccess = {
     if (this.isMega || this.isTera) return true;
     if (isMegaStoneItem(this.item) || isZCrystalItem(this.item) || isTeraOrbItem(this.item) || isDynamaxBandItem(this.item)) return true;
     const isRayquaza = Boolean(this.dexNo === "0384");
-    if (isRayquaza && [1, 2, 3, 4].some((n) => this.skill?.[n]?.name === "화룡점정")) {
+    if (isRayquaza && this.hasSkill("화룡점정")) {
       return true;
     }
     if (this.tempStatus?.dynamax > 0) return true;
     if (this.hasAugment?.("terastalOrb") || this.hasAugment?.("dynamaxBand")) return true;
-    if ([1, 2, 3, 4].some((n) => this.skill?.[n]?.feature?.isMaxMove || this.skill?.[n]?.feature?.isZMove)) {
+    if (this.getSkills().some((sk) => sk.feature?.isMaxMove || sk.feature?.isZMove)) {
       return true;
     }
     return false;

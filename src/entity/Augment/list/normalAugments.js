@@ -18,7 +18,7 @@ import { isTeraAble } from "../../Skill/Terastal";
 import { findAugmentById } from "../util/augmentRegistry";
 import { isAugmentSlotsFull } from "../augmentRules";
 import { isGimmickAugmentBlocked } from "../augmentGimmick";
-import { hasPokemonName, getPokemonSkills, hasAttackSkill, getAttackSkills, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, canPickStatSwapAugment, hasStatRatioDiff, getStatCompareDesc, canInflictBurn } from "../augmentHelpers";
+import { hasPokemonName, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, canPickStatSwapAugment, hasStatRatioDiff, getStatCompareDesc, canInflictBurn } from "../augmentHelpers";
 import { resolveCurrentSkillName, getAnvilStatsStatusDesc, getArcaneSwordFullName, hasArcaneShadeSword, getArcaneSwordData } from "../specialMechanics";
 
 export const NORMAL_AUGMENTS = [
@@ -37,7 +37,7 @@ export const NORMAL_AUGMENTS = [
     name: "더블 업 찬스!",
     desc: "기술이 빗나가거나 방어에 막혔을 경우 다시 한번 공격을 실행합니다.\n해당 공격의 데미지는 2배가 됩니다.",
     cost: 0,
-    isEligible: (pokemon) => hasAttackSkill(pokemon),
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
     // skillCheck.js, damageCalculate.js에 구현
   },
   {
@@ -53,7 +53,7 @@ export const NORMAL_AUGMENTS = [
     name: "치명적인 일격",
     desc: "사용한 기술이 급소에 맞았을 경우, 해당 기술은 계속 급소에 적중합니다.",
     cost: 0,
-    isEligible: (pokemon) => hasAttackSkill(pokemon),
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
     // skillUse.js 및 damageCalculate.js에 구현
   },
   {
@@ -61,7 +61,7 @@ export const NORMAL_AUGMENTS = [
     name: "한놈만",
     desc: "맨 처음 공격한 상대에게 2배의 데미지를 입힙니다. 그 외에 상대에겐 0.8배의 데미지를 입힙니다.",
     cost: 3,
-    isEligible: (pokemon) => hasAttackSkill(pokemon),
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
     statusModalText: function (pokemon) {
       const targetName = pokemon.focusOneTarget;
       if (targetName) {
@@ -77,7 +77,7 @@ export const NORMAL_AUGMENTS = [
     desc: "명중률이 80% 이상인 기술이 절대 빗나가지 않습니다.",
     cost: 0,
     //명중률이 80~99인 기술이 존재할 때만 등장
-    isEligible: (pokemon) => getPokemonSkills(pokemon).some((sk) => typeof sk?.accur === "number" && sk.accur >= 80 && sk.accur <= 99),
+    isEligible: (pokemon) => pokemon.getSkills().some((sk) => typeof sk?.accur === "number" && sk.accur >= 80 && sk.accur <= 99),
     // accuracyCalculate.js에 구현
   },
   {
@@ -93,7 +93,7 @@ export const NORMAL_AUGMENTS = [
     name: "선택과 집중",
     desc: "선택한 공격기의 위력이 2배가 됩니다.\n다른 기술의 위력은 0.5배로 감소합니다.",
     cost: 3,
-    isEligible: (pokemon) => !pokemon?.hasAugment?.("choiceAndFocus") && hasAttackSkill(pokemon),
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("choiceAndFocus") && pokemon.hasAttackSkill(),
     screenText: function (target, prevPokeName, options) {
       const skillName = options?.chosenSkillName || this?.chosenSkillName || target?.choiceAndFocusSkillName;
       return skillName ? `[증강] ${skillName}의 위력이 증가하였다!` : "[증강] 선택한 기술의 위력이 증가하였다!";
@@ -135,7 +135,7 @@ export const NORMAL_AUGMENTS = [
     desc: "랜덤한 기술 하나의 위력이 2배가 됩니다.\n다른 기술 하나의 위력이 0.5배가 됩니다.",
     cost: 0,
     unlockCondition: "공격 기술을 2개 이상 보유 시 등장",
-    isEligible: (pokemon) => !pokemon?.hasAugment?.("zeroSumGame") && getAttackSkills(pokemon).length >= 2,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("zeroSumGame") && pokemon.getAttackSkills().length >= 2,
     screenText: function (target, prevPokeName, options) {
       const buff = options?.zeroSumBuffSkillName || this?.zeroSumBuffSkillName || target?.zeroSumBuffSkillName;
       const nerf = options?.zeroSumNerfSkillName || this?.zeroSumNerfSkillName || target?.zeroSumNerfSkillName;
@@ -166,7 +166,7 @@ export const NORMAL_AUGMENTS = [
       let nerfSkillName = resolveCurrentSkillName(pokemon, options?.zeroSumNerfSkillName);
 
       if (!buffSkillName || !nerfSkillName) {
-        const attackSkills = getAttackSkills(pokemon);
+        const attackSkills = pokemon.getAttackSkills();
         if (attackSkills.length >= 2) {
           const shuffled = [...attackSkills].sort(() => Math.random() - 0.5);
           buffSkillName = shuffled[0].name;
