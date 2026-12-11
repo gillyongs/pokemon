@@ -1170,23 +1170,6 @@ export const SYNERGY_AUGMENTS = [
     weight: "-",
     // speedCheck.js(priCalculate)에 구현
   },
-  // 히든 증강: firePunchHeIsGod + 파이어펀치 3개 + 불꽃펀치 1개 달성 시 기존 증강 제거 후 영구 버프 liveOn(살아줘) 지급
-  {
-    id: "liveOn",
-    name: "살아줘",
-    desc: "불꽃펀치의 위력이 10배가 되고 우선도가 1 증가합니다.",
-    buf: true,
-    permanent: true,
-    isRandom: false,
-    weight: "-",
-    isEligible: () => false,
-    onApply: function (pokemon) {
-      if (pokemon?.ailment?.burn) {
-        pokemon.ailment.burn = null;
-      }
-    },
-    // speedCheck.js(priCalculate), damageCalculate.js에 구현
-  },
   // [기술교체 증강 -> skillChangeAugments.js] becomeFirePunch, iWillBecomeFirePunch, firePunchThreeTimes
   // ============================================================================
 ];

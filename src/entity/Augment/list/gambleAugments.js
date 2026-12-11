@@ -116,11 +116,9 @@ export const GAMBLE_AUGMENTS = [
       if (grantedAug) {
         pokemon.applyAugment(grantedAug, battle, options);
       }
-      if (options && typeof options === "object") {
-        options.resolvedHighRiskResult = pickedResult;
-        options.resolvedGrantedId = grantedId;
-        options.resolvedGrantedAug = grantedAug;
-      }
+      options.resolvedHighRiskResult = pickedResult;
+      options.resolvedGrantedId = grantedId;
+      options.resolvedGrantedAug = grantedAug;
     },
   },
 ];

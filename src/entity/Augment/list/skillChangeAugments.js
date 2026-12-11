@@ -135,7 +135,6 @@ export const SKILL_CHANGE_AUGMENTS = [
     skillName: "파이어펀치",
     desc: "기술 중 하나를 파이어펀치와 교체합니다.\n불꽃타입 펀치 기술의 위력이 2배가 됩니다.",
     extraEffectDesc: "불꽃타입 펀치 기술의 위력이 2배 증가합니다.",
-    saveReplacedSkillData: true,
     cost: 3,
   }),
   createSkillChangeAugment({
@@ -144,7 +143,6 @@ export const SKILL_CHANGE_AUGMENTS = [
     skillName: "파이어펀치",
     desc: "기술 중 하나를 파이어펀치와 교체합니다.\n화상 상태가 되며 절대 낫지 않습니다.\n근성을 보여 펀치 기술의 위력이 2배가 되고 불꽃타입 기술이 적에게 화상을 입힙니다.",
     extraEffectDesc: "화상을 입는 대신 펀치 기술의 위력이 2배, 불꽃타입 기술이 적에게 화상을 입힙니다.",
-    saveReplacedSkillData: true,
     cost: 3,
     beforeReplace: function (pokemon) {
       if (!pokemon) return;
@@ -158,7 +156,6 @@ export const SKILL_CHANGE_AUGMENTS = [
     skillName: "파이어펀치",
     desc: "기술 중 하나를 파이어펀치와 교체합니다.\n불꽃타입 펀치 기술이 연속으로 2번 공격하게 바뀝니다.",
     extraEffectDesc: "불꽃타입 펀치 기술이 적을 2번 연속 공격합니다.",
-    saveReplacedSkillData: true,
     cost: 3,
   }),
 

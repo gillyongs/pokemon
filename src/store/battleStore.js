@@ -4,7 +4,7 @@ import { defaultOption } from "../config/defaultOption";
 import { setSelectedNpcAct } from "../config/testMode";
 import { consoleLog } from "../util/consoleLog";
 import { rollAugments } from "../calc/augmentRoll";
-import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentSelDesc, isBuffAugment, isCurseAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isNormalAugment, syncTeamHyperBodyBuff, stripEmoji, isReplacementAugment, checkAndTriggerLiveOn } from "../entity/Augment/AugmentData";
+import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentSelDesc, isBuffAugment, isCurseAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isNormalAugment, syncTeamHyperBodyBuff, stripEmoji, isReplacementAugment } from "../entity/Augment/AugmentData";
 import { generatePokemonInstance } from "../entity/Pokemon/PokemonInstance";
 import { switchNpcAuto } from "../service/switch";
 import { speedCheck } from "../calc/speedCheck";
@@ -707,8 +707,6 @@ export const useBattleStore = createStore((set, get) => ({
         });
       }
     });
-
-    checkAndTriggerLiveOn(target, curBattle, collectEnqueue);
 
     const isTitanSecond = isTitanSelection;
     set({ isTitanSelection: false });

@@ -1,14 +1,16 @@
 /**
  * [포켓몬 교체 증강 공통 규칙]
- *   - 가중치 로직 (augmentHelpers.js / getReplacementAugmentWeight):
+ *   - 가중치 로직 (getReplacementAugmentWeight): 일반 증강 0개 → 100, 1개 → 50, 2개 이상 → 0
  *   - "진안상애" 또는 "무례하긴, 순애야." 보유 시 등장 차단
  *   - 배틀 시작 시 최초 증강 선택(options.isBattleStartAugment === true)에만 등장
  */
+import { josa } from "josa";
 import sampleList from "../../Pokemon/pokemonSampleList";
+import { findAugmentById } from "../augmentRegistry";
+import { isSynergyAugmentId } from "../augmentSynergyData";
 import { getScoutCandidatePool } from "../scoutCandidates";
 import { hasPokemonOnTeam, resolveTeamMembers } from "../augmentHelpers";
-import { isBearPokemon, syncTeamBearBuffs } from "../teamBuffSync";
-import { createReplacementAugment, pickUniqueReplacementCandidate } from "../specialMechanics";
+import { isBearPokemon, replacePokemon, syncTeamBearBuffs } from "../teamBuffSync";
 
 export const REPLACEMENT_AUGMENTS = [
   createReplacementAugment({
@@ -191,3 +193,90 @@ export const REPLACEMENT_AUGMENTS = [
     grantAugmentId: (newPoke) => (newPoke.abil?.name === "리베로" || newPoke.originalAbil?.name === "리베로" ? "libero" : "protean"),
   }),
 ];
+
+// --- 내부 헬퍼 함수 ---
+
+// 교체 증강 가중치: 일반 증강 0개 -> 100, 1개 -> 50, 2개 이상 -> 0 (진안상애/무례하긴 순애야 보유 시 0)
+function getReplacementAugmentWeight(pokemon) {
+  if (pokemon?.hasAugment?.("jinanSangae") || pokemon?.hasAugment?.("rudePureLove")) return 0;
+  const count = Array.isArray(pokemon?.augments)
+    ? pokemon.augments.filter((a) => {
+        if (!a) return false;
+        const id = typeof a === "string" ? a : a.id;
+        return !a.buf && !a.curse && !a.synergy && !isSynergyAugmentId(id);
+      }).length
+    : 0;
+  if (count === 0) return 100;
+  if (count === 1) return 50;
+  return 0;
+}
+
+// 팀 중복을 피해 후보 풀에서 교체할 포켓몬 1마리 추첨
+function pickUniqueReplacementCandidate(candidates, team, { getDexNo } = {}) {
+  if (!Array.isArray(candidates) || candidates.length === 0) return null;
+  const resolveDex =
+    typeof getDexNo === "function"
+      ? getDexNo
+      : (entry) => {
+          if (typeof entry === "string") return sampleList.getDataBySampleName(entry)?.dexNo;
+          return entry?.dexNo;
+        };
+  const available = candidates.filter((entry) => !hasPokemonOnTeam(team, resolveDex(entry)));
+  const pool = available.length > 0 ? available : candidates;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+// 포켓몬 교체 증강 공통 생성기
+function createReplacementAugment({ id, name, desc, weight = (pokemon) => getReplacementAugmentWeight(pokemon), fixedTargetLabel = null, isEligible = null, pickTarget, grantAugmentId = null, afterReplace = null, ...rest }) {
+  return {
+    id,
+    name,
+    desc,
+    isReplacement: true,
+    screenText: function (target, prevPokeName) {
+      const fromName = prevPokeName || "포켓몬";
+      const toName = fixedTargetLabel || target?.name || "";
+      return josa(`[증강] ${fromName}#{이} ${toName}#{으로} 교체되었다!`);
+    },
+    logModalText: function (target, prevPokeName) {
+      const fromName = prevPokeName || "포켓몬";
+      const toName = fixedTargetLabel || target?.name || "";
+      return josa(`${fromName}#{이} ${toName}#{으로} 교체되었다!`);
+    },
+    cost: "-",
+    weight,
+    isEligible: (pokemon, battle, team, options) => {
+      if (!options?.isBattleStartAugment) return false;
+      if (getReplacementAugmentWeight(pokemon) <= 0) return false;
+      return typeof isEligible === "function" ? isEligible(pokemon, battle, team, options) : true;
+    },
+    onApply: function (pokemon, battle, options) {
+      const pickedTarget = typeof pickTarget === "function" ? pickTarget.call(this, pokemon, battle, options) : pickTarget;
+      if (!pickedTarget) return;
+      const newPoke = replacePokemon(pokemon, pickedTarget, battle, { resetAugments: true });
+      if (!newPoke) return;
+
+      const resolvedGrantId = typeof grantAugmentId === "function" ? grantAugmentId(newPoke, battle, options) : grantAugmentId;
+      if (resolvedGrantId) {
+        const grantAug = findAugmentById(resolvedGrantId);
+        if (grantAug) {
+          if (typeof newPoke.applyAugment === "function") {
+            const grantOptions = options ? { ...options, replaceSlot: undefined } : undefined;
+            newPoke.applyAugment(grantAug, battle, grantOptions);
+          } else {
+            if (!newPoke.augments) newPoke.augments = [];
+            if (!newPoke.augments.some((a) => (typeof a === "string" ? a === resolvedGrantId : a?.id === resolvedGrantId))) {
+              newPoke.augments.push({ ...grantAug });
+              if (typeof grantAug.onApply === "function") grantAug.onApply(newPoke, battle, options);
+            }
+          }
+        }
+      }
+
+      if (typeof afterReplace === "function") {
+        afterReplace.call(this, newPoke, battle, options);
+      }
+    },
+    ...rest,
+  };
+}

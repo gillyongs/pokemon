@@ -190,7 +190,7 @@ export const priCalculate = (battle, pokemon, skill) => {
   const pokeObj = typeof pokemon === "string" ? battle?.[pokemon] : pokemon;
   const skillType = skillTypeCalculate(battle, skill, pokeObj);
 
-  if ((skill.feature?.punch && pokeObj?.hasAugment?.("firePunchHeIsGod") && skillType === "불꽃") || (skill.name === "불꽃펀치" && pokeObj?.hasAugment?.("liveOn"))) {
+  if (skill.feature?.punch && pokeObj?.hasAugment?.("firePunchHeIsGod") && skillType === "불꽃") {
     prior += 1;
   }
 

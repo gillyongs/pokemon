@@ -1260,9 +1260,6 @@ const powerCalculate = (battle, skill, num, ai) => {
   if (atk?.hasAugment?.("iWillBecomeFirePunch") && skill.feature?.punch) {
     power *= 2;
   }
-  if (atk?.hasAugment?.("liveOn") && skill.name === "불꽃펀치") {
-    power *= 10;
-  }
 
   return Math.floor(power);
 };

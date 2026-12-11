@@ -68,13 +68,13 @@ export function resolveTriggerBanner(battle, rawText, id, option = {}) {
   let category = null;
   let triggerName = null;
 
-  if (/^특성[:\s]+(.+)$/.test(tag)) {
+  if (/^특성[:\s]+(.+)$/s.test(tag)) {
     category = "ability";
     triggerName = tag.replace(/^특성[:\s]+/, "").trim();
-  } else if (/^(?:아이템|도구)[:\s]+(.+)$/.test(tag)) {
+  } else if (/^(?:아이템|도구)[:\s]+(.+)$/s.test(tag)) {
     category = "item";
     triggerName = tag.replace(/^(?:아이템|도구)[:\s]+/, "").trim();
-  } else if (/^(?:증강|버프|시너지|디버프|저주)[:\s]+(.+)$/.test(tag)) {
+  } else if (/^(?:증강|버프|시너지|디버프|저주)[:\s]+(.+)$/s.test(tag)) {
     category = "augment";
     triggerName = tag.replace(/^(?:증강|버프|시너지|디버프|저주)[:\s]+/, "").trim();
   } else if (tag === "잠재능력") {
@@ -152,8 +152,8 @@ export function resolveTriggerBanner(battle, rawText, id, option = {}) {
       }
     } else if (category === "augment") {
       const augId = foundAug?.id || "cube";
-      const plrHas = Boolean(plr?.hasAugment?.(augId) || plr?.hasAugmentOnTeam?.(augId, battle));
-      const npcHas = Boolean(npc?.hasAugment?.(augId) || npc?.hasAugmentOnTeam?.(augId, battle));
+      const plrHas = Boolean(battle?.hasAugmentOnTeam?.("player", augId));
+      const npcHas = Boolean(battle?.hasAugmentOnTeam?.("npc", augId));
 
       if (plrHas && !npcHas) {
         side = "player";
@@ -176,7 +176,7 @@ export function resolveTriggerBanner(battle, rawText, id, option = {}) {
     side,
     category,
     pokemonName,
-    name: category === "augment" ? foundAug?.shortName || foundAug?.name || triggerName : triggerName,
+    name: (category === "augment" ? foundAug?.shortName || foundAug?.name || triggerName : triggerName).replace(/\s*\n\s*/g, " "),
     pokeImgId: ownerPokemon?.img_id || ownerPokemon?.uniqueKey || "0001",
     itemName: category === "item" ? triggerName : null,
     augmentId: category === "augment" ? foundAug?.id || "cube" : null,
