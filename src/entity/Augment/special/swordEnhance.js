@@ -1,3 +1,9 @@
+/**
+ * [검 강화하기(swordEnhance) 전용 모듈]
+ * - 강화 단계별 티어(0~20), 성공 확률, 보너스 공/특공 계산 및 증강 정의
+ * - 실제 스탯 합산은 calc/getStat.js, 강화 미니게임 UI는 AugmentSwordEnhanceView.js에 구현
+ */
+
 export const SWORD_ENHANCE_TIERS = [
   { level: 0, name: "낡은 단검", bladeColor: "#94a3b8", edgeColor: "#cbd5e1", hiltColor: "#78350f", auraColor: "transparent", glow: false },
   { level: 1, name: "수련용 목검", bladeColor: "#b45309", edgeColor: "#d97706", hiltColor: "#451a03", auraColor: "transparent", glow: false },
@@ -30,3 +36,54 @@ export const getSwordEnhanceTier = (level = 0) => {
 export const getSwordEnhanceProb = (level = 0) => {
   return Math.max(1, 95 - (Number(level) || 0) * 5);
 };
+
+export const getSwordEnhanceBonusAtk = (level = 0, failed = false) => {
+  return failed ? 0 : 20 + (Number(level) || 0) * 20;
+};
+
+const resolveSwordEnhanceState = (pokemon, aug, options) => {
+  const failed = Boolean(options?.swordFailed ?? aug?.swordFailed ?? pokemon?.swordFailed);
+  const level = Number(options?.swordLevel ?? aug?.swordLevel ?? pokemon?.swordLevel ?? 0);
+  const bonusAtk = options?.swordBonusAtk !== undefined ? Number(options.swordBonusAtk) : aug?.swordBonusAtk !== undefined ? Number(aug.swordBonusAtk) : pokemon?.swordBonusAtk !== undefined ? Number(pokemon.swordBonusAtk) : getSwordEnhanceBonusAtk(level, failed);
+  return { failed, level, bonusAtk };
+};
+
+export const SWORD_ENHANCE_AUGMENTS = [
+  {
+    id: "swordEnhance",
+    name: "검 강화하기",
+    desc: "검을 강화하여 강화 단계에 따라 공격과 특수공격을 획득합니다.",
+    selDesc: function () {
+      return "검을 강화하여 강화 단계에 따라 공격과 특수공격을 획득합니다.";
+    },
+    screenText: function (target, prevPokeName, options) {
+      const { failed, bonusAtk } = resolveSwordEnhanceState(target, this, options);
+      return failed ? "[증강] 강화에 실패하였다..." : `[증강] 검 강화에 성공하여 공격과 특수공격을 ${bonusAtk} 얻었다!`;
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const { failed, bonusAtk } = resolveSwordEnhanceState(target, this, options);
+      return failed ? "강화에 실패하였다..." : `검 강화에 성공하여 공격과 특수공격을 ${bonusAtk} 얻었다!`;
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const { failed, bonusAtk } = resolveSwordEnhanceState(pokemon, this, options);
+      if (failed) return "강화에 실패하였습니다.";
+      return `검 강화에 성공하여 공격과 특수공격을 ${bonusAtk} 획득하였습니다.`;
+    },
+    cost: 1,
+    onApply: function (pokemon, battle, options) {
+      const level = Number(options?.swordLevel ?? 0);
+      const failed = Boolean(options?.swordFailed ?? false);
+      const bonusAtk = options?.swordBonusAtk !== undefined ? Number(options.swordBonusAtk) : getSwordEnhanceBonusAtk(level, failed);
+      const sName = options?.swordName;
+
+      this.swordLevel = level;
+      this.swordFailed = failed;
+      this.swordBonusAtk = bonusAtk;
+      this.swordName = sName;
+      pokemon.swordLevel = level;
+      pokemon.swordFailed = failed;
+      pokemon.swordBonusAtk = bonusAtk;
+      pokemon.swordName = sName;
+    },
+  },
+];

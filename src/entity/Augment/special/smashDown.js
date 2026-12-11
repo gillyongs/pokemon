@@ -1,5 +1,5 @@
 import { josa } from "josa";
-import { isPhysicalPokemon } from "../augmentHelpers";
+import { isPhysicalPokemon } from "../util/augmentUtils";
 import { createSkillChangeAugment } from "../specialMechanics";
 
 // 6단계 강화 체인

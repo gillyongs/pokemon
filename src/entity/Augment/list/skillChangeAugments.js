@@ -4,7 +4,7 @@ import { josa } from "josa";
 import { createMaxMoveAugments } from "../../Skill/DymaxMove";
 import { createZMoveAugments } from "../../Skill/ZMove";
 import { withGimmickEligibility } from "../augmentGimmick";
-import { isSpecialPokemon } from "../augmentHelpers";
+import { isSpecialPokemon } from "../util/augmentUtils";
 import { renamePokemonSkill, replacePokemonSkillSlot, createSkillChangeAugment, createOnceUpgradeAugment } from "../specialMechanics";
 
 export const SKILL_CHANGE_AUGMENTS = [

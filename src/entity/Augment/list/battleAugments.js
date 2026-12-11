@@ -5,7 +5,7 @@ import { applyDynamax, isDynamaxAble } from "../../Skill/DymaxMove";
 import { isTeraAble, applyTerastal } from "../../Skill/Terastal";
 import { getUsdKrwRate } from "../../../util/exchangeRate";
 import { isGimmickAugmentBlocked } from "../augmentGimmick";
-import { isPhysicalPokemon } from "../augmentHelpers";
+import { isPhysicalPokemon } from "../util/augmentUtils";
 
 export const BATTLE_AUGMENTS = [
   {

@@ -16,7 +16,7 @@ import { getMultiplier } from "../../../calc/rankStat";
 import { Skill } from "../../Skill/Skill";
 import { rollSoulDiceStats } from "../../../component/battleScreen/augment/select/AugmentSoulDiceView";
 import { findAugmentById } from "../util/augmentRegistry";
-import { hasPokemonName, isTankPokemon, isSpecialPokemon, canPickStatSwapAugment, hasStatRatioDiff, getStatCompareDesc, getTypeDefenseAugmentWeight, canInflictBurn, canInflictPoison } from "../augmentHelpers";
+import { hasPokemonName, isTankPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison } from "../util/augmentUtils";
 import { resolveCurrentSkillName, getRevolutionSuccessProbability } from "../specialMechanics";
 
 export const SYNERGY_AUGMENTS = [
@@ -951,17 +951,7 @@ export const SYNERGY_AUGMENTS = [
     isRandom: false,
     weight: "-",
   },
-  {
-    id: "specialSwordAndShield",
-    name: "과거의 영광 (특수)",
-    desc: function (pokemon, battle) {
-      return getStatCompareDesc(pokemon, "catk", "cdef", battle);
-    },
-    cost: 2,
-    unlockCondition: "특수 포켓몬에게만 등장",
-    isEligible: (pokemon, battle) => canPickStatSwapAugment(pokemon) && isSpecialPokemon(pokemon) && hasStatRatioDiff(pokemon, "catk", "cdef", 1.5, battle),
-    // damageCalculate.js에 구현
-  },
+  // [스탯 단일화 증강 -> special/statSwap.js] specialSwordAndShield (과거의 영광 (특수))
   {
     id: "lostTechnologyPsychic",
     name: "과거의 영광 (에스퍼)",
@@ -1209,4 +1199,19 @@ function applyPartyBuff(pokemon, battle, buffId) {
   team.forEach((member) => {
     member?.applyAugment?.(buffAug, battle);
   });
+}
+
+// 암석거인, 물의조종자
+// 특정 타입 방어 증강 가중치 계산 (본인 해당 타입 +100, 팀원 1마리당 +50)
+function getTypeDefenseAugmentWeight(pokemon, battle, targetTypes) {
+  const types = Array.isArray(targetTypes) ? targetTypes : [targetTypes];
+  const hasTargetType = (p) => Boolean(p && (types.includes(p.type1) || types.includes(p.type2)));
+  let w = 0;
+  if (hasTargetType(pokemon)) {
+    w += 100;
+  }
+  const team = battle?.getTeam?.(pokemon) || [];
+  const otherTypeCount = team.filter((p) => p !== pokemon && hasTargetType(p)).length;
+  w += otherTypeCount * 50;
+  return w;
 }

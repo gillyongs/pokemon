@@ -1,0 +1,115 @@
+// 포켓몬 이름 확인
+export const hasPokemonName = (pokemon, keyword) => Boolean(pokemon && keyword && pokemon.name.includes(keyword));
+
+// 포켓몬 보유 여부 확인
+// 교체 증강에서 이미 해당 포켓몬이 존재할 경우 제외하는 용도
+export const hasPokemonOnTeam = (team, dexNo) => {
+  if (!Array.isArray(team) || !dexNo) return false;
+  return team.some((p) => p && p.dexNo === dexNo);
+};
+
+// 반드시 해당 특성이여야 하는 경우 (리베로, 변환자재, 불요의검, 불굴의방패)
+export const hasCurrentAndOriginalAbil = (pokemon, abilName) => {
+  if (!pokemon || !abilName) return false;
+  return pokemon.abil.name === abilName && pokemon.originalAbil.name === abilName;
+};
+
+// 현재, 원래, 메진 특성 중 하나라도 해당되는 경우
+// 어둠의자식들(쾌청관련특성), 함꼐 폭사하자 (내용물분출)
+export const hasSomeAbil = (pokemon, abilName) => {
+  if (pokemon?.abil?.name === abilName) return true;
+  if (pokemon?.originalAbil?.name === abilName) return true;
+  if (pokemon?.megaData?.abil === abilName) return true;
+  return false;
+};
+
+// 현재 필드에 나와 있는 플레이어 포켓몬(battle.player)인지 확인
+// 배틀, 도박, 아이템, 상점 증강에 일괄 적용
+export const isBattlePlayerActive = (pokemon, battle) => {
+  if (!battle || !battle.player || !pokemon) return false;
+  if (battle.player.faint || battle.player.hp <= 0) return false;
+  if (pokemon === battle.player) return true;
+  if (pokemon.id && battle.player.id && pokemon.id === battle.player.id) return true;
+  if (pokemon.originalIndex !== undefined && battle.player.originalIndex !== undefined && pokemon.originalIndex === battle.player.originalIndex) return true;
+  return false;
+};
+
+// 함꼐 폭사하자 - 기합의띠 확인
+export const hasSomeItem = (pokemon, itemName) => pokemon.item === itemName || pokemon.originalItem === itemName;
+
+// 포켓몬 역할군 =================================================================
+
+// 탱 관련 증강 가중치 조정에 주로 사용
+export const isTankPokemon = (pokemon) => {
+  const TANK_ROLES = ["막이", "물리막이", "특수막이"];
+  return TANK_ROLES.includes(pokemon.role);
+};
+
+// 공겨기 판단 제외 기술들
+const EXCLUDED_STAT_TYPE_SKILLS = ["지구던지기", "속임수", "바디프레스"];
+
+// 특수 포켓몬 여부 -> 특수기가 있고 특수 노력치 준 경우
+// 한카z 메진전에 cs252 줘도 물리가 더 높아서 메자이 안 떴었어 가중치로 판단하게 수정함
+export const isSpecialPokemon = (pokemon) => {
+  const stat = pokemon.stat;
+  const atkEv = Number(pokemon?.o?.evs?.atk ?? 0);
+  const catkEv = Number(pokemon?.o?.evs?.catk ?? 0);
+  if (atkEv >= 150 && catkEv < 150) return false;
+  if (catkEv < 150 && stat.catk < stat.atk) return false;
+  return pokemon.getSkills().some((sk) => sk?.stype === "catk" && !EXCLUDED_STAT_TYPE_SKILLS.includes(sk?.name));
+};
+
+// 물리 포켓몬 여부
+export const isPhysicalPokemon = (pokemon) => {
+  const stat = pokemon.stat;
+  const atkEv = Number(pokemon?.o?.evs?.atk ?? 0);
+  const catkEv = Number(pokemon?.o?.evs?.catk ?? 0);
+  if (catkEv >= 150 && atkEv < 150) return false;
+  if (atkEv < 150 && stat.atk < stat.catk) return false;
+  return pokemon.getSkills().some((sk) => {
+    // 테라버스트는 물리기 판단
+    const stype = sk?.name === "테라버스트" && stat.atk > stat.catk ? "atk" : sk?.stype;
+    return stype === "atk" && !EXCLUDED_STAT_TYPE_SKILLS.includes(sk?.name);
+  });
+};
+
+// ==========================================================
+// 상태이상 부여 가능 여부
+
+// 화상 : 할머니의 고추기름, 태양의 호흡
+export const canInflictBurn = (pokemon) => {
+  if (pokemon.abil?.name === "불꽃몸") return true;
+  const burnAugments = ["salamandra", "flamingKatana", "sunfireCape", "aThousandBlazingSuns"];
+  if (burnAugments.some((augment) => pokemon.hasAugment?.(augment))) {
+    return true;
+  }
+  return pokemon.getSkills().some((sk) => Array.isArray(sk.skillEffectList) && sk.skillEffectList.some((eff) => eff.name === "화상" || eff.name === "트라이어택"));
+};
+
+// 독 : 고독
+export const canInflictPoison = (pokemon) => {
+  if (["독수", "포자"].includes(pokemon.abil?.name)) return true;
+  const poisonAugments = ["muhyeongjidok", "mancheonhwau"];
+  if (poisonAugments.some((augment) => pokemon.hasAugment?.(augment))) {
+    return true;
+  }
+  return pokemon.getSkills().some((sk) => sk.name === "독압정" || (Array.isArray(sk.skillEffectList) && sk.skillEffectList.some((eff) => eff.name === "독" || eff.name === "맹독")));
+};
+
+// =============================================================
+
+// 팀 순회하면서 기믹 사용 확인같은거 하는데 씀
+
+export const resolveTeamMembers = (pokemon, battle, team) => {
+  if (Array.isArray(team) && team.length > 0) return team.filter(Boolean);
+  if (battle?.getTeam) return battle.getTeam(pokemon);
+  return pokemon ? [pokemon] : [];
+};
+
+export const isSamePokemonRef = (a, b) => {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  if (a.id && b.id && a.id === b.id) return true;
+  if (a.originalIndex !== undefined && b.originalIndex !== undefined && a.originalIndex === b.originalIndex) return true;
+  return false;
+};

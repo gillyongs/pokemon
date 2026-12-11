@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import styled, { keyframes } from "styled-components";
-import { getSwordEnhanceTier, getSwordEnhanceProb } from "../../../../entity/Augment/swordEnhance";
+import { getSwordEnhanceTier, getSwordEnhanceProb, getSwordEnhanceBonusAtk } from "../../../../entity/Augment/special/swordEnhance";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, ButtonGroup, ActionButton } from "./selectStyles";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
@@ -14,7 +14,7 @@ const AugmentSwordEnhanceView = ({ swordEnhanceAug, activePokemon, onSelect, onC
 
   const currentSwordTier = getSwordEnhanceTier(swordLevel);
   const currentSwordProb = getSwordEnhanceProb(swordLevel);
-  const currentSwordBonusAtk = swordFailed ? 0 : 20 + swordLevel * 20;
+  const currentSwordBonusAtk = getSwordEnhanceBonusAtk(swordLevel, swordFailed);
 
   const handleTryEnhance = (e) => {
     e?.stopPropagation();
@@ -35,7 +35,7 @@ const AugmentSwordEnhanceView = ({ swordEnhanceAug, activePokemon, onSelect, onC
     e?.stopPropagation();
     if (!swordEnhanceAug || !activePokemon) return;
     const finalTier = getSwordEnhanceTier(swordLevel);
-    const finalBonusAtk = swordFailed ? 0 : 20 + swordLevel * 20;
+    const finalBonusAtk = getSwordEnhanceBonusAtk(swordLevel, swordFailed);
     onSelect(swordEnhanceAug, {
       targetPokemon: activePokemon,
       swordLevel,

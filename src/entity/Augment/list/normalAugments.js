@@ -5,20 +5,18 @@
  *   - anvilStat(모루 능력치): 일반 증강 슬롯이 꽉 찼을 때(isAugmentSlotsFull)만 등장하며
  *     0번 슬롯 최상단 확정 + 본인/팀 중복 차단 예외(중복 획득 가능)
  *   - revivePiece / maxRevive: 상호 배타 그룹(동시 등장 불가), 기절한 포켓몬에게만 등장
- *   - swordAndShield / specialSwordAndShield / ksante / hhgghgg: 스탯 치환 4종 상호 배타 그룹
  *   - terastalOrb / dynamaxBand: 일반 파일에 속하지만 기믹 증강 규칙 + terastal/dynamax와 4종 상호 배타 그룹 적용
  *   - lifePartner / soulMinion: 교체 증강 보너스 전용 (isRandom: false, weight: "-")
  *   - letsPlayProperly / ampItUp: ampItUp은 letsPlayProperly 보유 + 버프 비활성 상태일 때만 등장
  */
 import { abilObject, noRandomAbil } from "../../Ability";
 import { josa } from "josa";
-import { getHighestStatInfo } from "../../../calc/getStat";
 import { isDynamaxAble } from "../../Skill/DymaxMove";
 import { isTeraAble } from "../../Skill/Terastal";
 import { findAugmentById } from "../util/augmentRegistry";
 import { isAugmentSlotsFull } from "../augmentRules";
 import { isGimmickAugmentBlocked } from "../augmentGimmick";
-import { hasPokemonName, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, canPickStatSwapAugment, hasStatRatioDiff, getStatCompareDesc, canInflictBurn } from "../augmentHelpers";
+import { hasPokemonName, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, canInflictBurn } from "../util/augmentUtils";
 import { resolveCurrentSkillName, getAnvilStatsStatusDesc, getArcaneSwordFullName, hasArcaneShadeSword, getArcaneSwordData } from "../specialMechanics";
 
 export const NORMAL_AUGMENTS = [
@@ -297,49 +295,6 @@ export const NORMAL_AUGMENTS = [
       this.kingStatBonus = bonus;
       this.cost = cost;
       pokemon.kingStatBonus = bonus;
-    },
-  },
-  {
-    id: "swordEnhance",
-    name: "검 강화하기",
-    desc: "검을 강화하여 강화 단계에 따라 공격과 특수공격을 획득합니다.",
-    selDesc: function () {
-      return "검을 강화하여 강화 단계에 따라 공격과 특수공격을 획득합니다.";
-    },
-    screenText: function (target, prevPokeName, options) {
-      const failed = Boolean(options?.swordFailed ?? this?.swordFailed ?? target?.swordFailed);
-      const level = Number(options?.swordLevel ?? this?.swordLevel ?? target?.swordLevel ?? 0);
-      const bonusAtk = options?.swordBonusAtk !== undefined ? Number(options.swordBonusAtk) : this?.swordBonusAtk !== undefined ? Number(this.swordBonusAtk) : target?.swordBonusAtk !== undefined ? Number(target.swordBonusAtk) : failed ? 0 : 20 + level * 20;
-      return failed ? "[증강] 강화에 실패하였다..." : `[증강] 검 강화에 성공하여 공격과 특수공격을 ${bonusAtk} 얻었다!`;
-    },
-    logModalText: function (target, prevPokeName, options) {
-      const failed = Boolean(options?.swordFailed ?? this?.swordFailed ?? target?.swordFailed);
-      const level = Number(options?.swordLevel ?? this?.swordLevel ?? target?.swordLevel ?? 0);
-      const bonusAtk = options?.swordBonusAtk !== undefined ? Number(options.swordBonusAtk) : this?.swordBonusAtk !== undefined ? Number(this.swordBonusAtk) : target?.swordBonusAtk !== undefined ? Number(target.swordBonusAtk) : failed ? 0 : 20 + level * 20;
-      return failed ? "강화에 실패하였다..." : `검 강화에 성공하여 공격과 특수공격을 ${bonusAtk} 얻었다!`;
-    },
-    statusModalText: function (pokemon, battle, options) {
-      const failed = Boolean(options?.swordFailed ?? this?.swordFailed ?? pokemon?.swordFailed);
-      const level = Number(options?.swordLevel ?? this?.swordLevel ?? pokemon?.swordLevel ?? 0);
-      const bonusAtk = options?.swordBonusAtk !== undefined ? Number(options.swordBonusAtk) : this?.swordBonusAtk !== undefined ? Number(this.swordBonusAtk) : pokemon?.swordBonusAtk !== undefined ? Number(pokemon.swordBonusAtk) : failed ? 0 : 20 + level * 20;
-      if (failed) return "강화에 실패하였습니다.";
-      return `검 강화에 성공하여 공격과 특수공격을 ${bonusAtk} 획득하였습니다.`;
-    },
-    cost: 1,
-    onApply: function (pokemon, battle, options) {
-      const level = Number(options?.swordLevel ?? 0);
-      const failed = Boolean(options?.swordFailed ?? false);
-      const bonusAtk = options?.swordBonusAtk !== undefined ? Number(options.swordBonusAtk) : failed ? 0 : 20 + level * 20;
-      const sName = options?.swordName;
-
-      this.swordLevel = level;
-      this.swordFailed = failed;
-      this.swordBonusAtk = bonusAtk;
-      this.swordName = sName;
-      pokemon.swordLevel = level;
-      pokemon.swordFailed = failed;
-      pokemon.swordBonusAtk = bonusAtk;
-      pokemon.swordName = sName;
     },
   },
   {
@@ -637,43 +592,6 @@ export const NORMAL_AUGMENTS = [
       this.pickedStat = pickedStat;
       this.pickedAmount = pickedAmount;
     },
-  },
-  {
-    id: "swordAndShield",
-    name: "오른손엔 방패 왼손엔 검",
-    desc: function (pokemon, battle) {
-      return getStatCompareDesc(pokemon, "atk", "def", battle);
-    },
-    cost: 2,
-    isEligible: (pokemon, battle) => canPickStatSwapAugment(pokemon) && isPhysicalPokemon(pokemon) && hasStatRatioDiff(pokemon, "atk", "def", 1.5, battle),
-    // damageCalculate.js에 구현
-  },
-  {
-    id: "ksante",
-    name: "체력 4700 방어력 329 마저201 인 챔피언👤이 저지불가🚫, 쉴드🛡, 벽🧱 넘기는 거 있고요. 에어본🌪 있고, 심지어 쿨타임은 1️⃣초밖에 안되고 마나🧙♂️는 1️⃣5️⃣ 들고 w는 심지어 변신💫하면 쿨 초기화에다가 패시브는 고정피해🗡가 들어가며 그 다음에 방마저🥋 올리면📈 올릴수록📈 스킬 가속⏰이 생기고! q에 스킬가속⏰이 생기고 스킬 속도🚀가 빨라지고📈 그 다음에 공격력🗡 계수가 있어가지고 W가 그 이익-으아아아악😱",
-    desc: function (pokemon, battle) {
-      return getStatCompareDesc(pokemon, "def", "cdef", battle);
-    },
-    cost: 3,
-    weight: (pokemon) => (isTankPokemon(pokemon) ? 200 : 30),
-    shortName: "그 긴거",
-    isEligible: (pokemon, battle) => canPickStatSwapAugment(pokemon) && hasStatRatioDiff(pokemon, "def", "cdef", 1.5, battle),
-    // damageCalculate.js에 구현
-  },
-  {
-    id: "hhgghgg",
-    name: "H.H.G.G.H.G.G",
-    desc: function (pokemon, battle) {
-      const highest = getHighestStatInfo(pokemon, battle);
-      if (highest) {
-        return `항상 가장 높은 값의 능력치를 사용합니다. (${highest.label} ${highest.displayValue})`;
-      }
-      return "항상 가장 높은 값의 능력치를 사용합니다.";
-    },
-    cost: 10,
-    weight: 20,
-    isEligible: canPickStatSwapAugment,
-    // damageCalculate.js, speedCheck.js에 구현
   },
   {
     id: "lifePartner",

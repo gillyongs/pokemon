@@ -10,7 +10,7 @@ import { generatePokemonInstance } from "../../Pokemon/PokemonInstance";
 import { findAugmentById } from "../util/augmentRegistry";
 import { getNormalAugmentCount } from "../augmentRules";
 import { getScoutCandidatePool } from "../scoutCandidates";
-import { hasPokemonOnTeam, resolveTeamMembers } from "../augmentHelpers";
+import { hasPokemonOnTeam, resolveTeamMembers } from "../util/augmentUtils";
 
 export const REPLACEMENT_AUGMENTS = [
   createReplacementAugment({
