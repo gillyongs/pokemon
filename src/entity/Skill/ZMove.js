@@ -175,7 +175,6 @@ export const createZMoveAugments = (renamePokemonSkill) =>
     name: config.moveName,
     desc: buildZMoveAugmentDesc(config),
     cost: config.cost ?? 5,
-    weight: 100,
     isEligible: (pokemon) => hasEligibleSkillForZMove(pokemon, config),
     screenText: function (target, prevPokeName, options) {
       const augOnPoke = target?.augments?.find((a) => a.id === config.augmentId);

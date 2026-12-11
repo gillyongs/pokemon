@@ -486,7 +486,16 @@ src/
 │   ├── Battle.js              # 배틀 런타임 상태 클래스
 │   ├── BattleAccess.js        # 배틀 상태 Getter/Setter 캡슐화
 │   ├── Item.js                # 도구 데이터 및 텍스트
-│   ├── Augment/               # 증강 데이터 정의 및 적용 함수
+│   ├── Augment/               # 증강 도메인 모듈 (AugmentData.js 진입점 + 규칙/시너지/헬퍼/list/*.js)
+│   │   ├── AugmentData.js     # 카테고리 자동 태깅 및 AUGMENT_LIST 조립·공용 export 진입점
+│   │   ├── augmentHelpers.js  # isEligible/weight 공용 조건 헬퍼
+│   │   ├── augmentSynergyData.js # 시너지 맵, 임계치, 시너지 메타데이터, 배타 그룹
+│   │   ├── augmentRules.js    # 분류, 배지, 슬롯, 차단 규칙, 시너지 조회
+│   │   ├── augmentText.js     # 4대 증강 텍스트 포맷터
+│   │   ├── augmentGimmick.js  # 메가/Z/다이맥스/테라스탈 기믹 제한 규칙
+│   │   ├── teamBuffSync.js    # 팀 버프 동기화 팩토리, replacePokemon, applyEternamax
+│   │   ├── specialMechanics.js# 아케인셰이드, 모루, 혁명, 내려찍기, 1회성 궁극기
+│   │   └── list/              # 카테고리별 증강 데이터 배열 (battle/itemShop/skillChange/replacement/gamble/pokemon/synergy/normal)
 │   ├── Pokemon/               # 포켓몬 데이터, 인스턴스, 샘플 리스트
 │   │   └── Methods/
 │   │       └── PokemonInstanceAccess.js # 포켓몬 인스턴스 Getter/Setter 캡슐화
