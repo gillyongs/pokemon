@@ -71,6 +71,7 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
   }
 
   const augments = pokemon?.augments || [];
+  const hasTeamAug = (augId) => Boolean(battle?.hasAugmentOnTeam?.(pokemon, augId));
 
   // 합적용 ==============================================================================
   for (const aug of augments) {
@@ -184,19 +185,19 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
   }
 
   // 헤이스트: 파티 전원의 스피드가 40 증가
-  if (pokemon?.hasAugmentOnTeam?.("haste", battle) && statKey === "speed") {
+  if (hasTeamAug("haste") && statKey === "speed") {
     val += 40;
     logText += ` + 40 (헤이스트)`;
   }
 
   // 물의 조종자: 모든 아군 물, 얼음타입 포켓몬의 방어와 특수방어가 200 증가
-  if (pokemon?.hasAugmentOnTeam?.("waterOmotics", battle) && (["물", "얼음"].includes(pokemon?.type1) || ["물", "얼음"].includes(pokemon?.type2)) && (statKey === "def" || statKey === "cdef")) {
+  if (hasTeamAug("waterOmotics") && (["물", "얼음"].includes(pokemon?.type1) || ["물", "얼음"].includes(pokemon?.type2)) && (statKey === "def" || statKey === "cdef")) {
     val += 200;
     logText += ` + 200 (물의 조종자)`;
   }
 
   // 암석거인: 모든 아군 바위, 땅타입 포켓몬의 방어와 특수방어가 200 증가
-  if (pokemon?.hasAugmentOnTeam?.("giantSoldierOfStone", battle) && (["바위", "땅"].includes(pokemon?.type1) || ["바위", "땅"].includes(pokemon?.type2)) && (statKey === "def" || statKey === "cdef")) {
+  if (hasTeamAug("giantSoldierOfStone") && (["바위", "땅"].includes(pokemon?.type1) || ["바위", "땅"].includes(pokemon?.type2)) && (statKey === "def" || statKey === "cdef")) {
     val += 200;
     logText += ` + 200 (암석거인)`;
   }
@@ -368,25 +369,25 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
   }
 
   // 영웅의 메아리: 아군 모든 포켓몬의 공격과 특공 40% 상승
-  if (pokemon?.hasAugmentOnTeam?.("echoOfHero", battle) && (statKey === "atk" || statKey === "catk")) {
+  if (hasTeamAug("echoOfHero") && (statKey === "atk" || statKey === "catk")) {
     val = Math.round(val * 1.4);
     logText += " * 1.4 (영웅의 메아리)";
   }
 
   // 메이플 용사: 파티 전원의 모든 능력치 15% 증가
-  if (pokemon?.hasAugmentOnTeam?.("mapleWarrior", battle)) {
+  if (hasTeamAug("mapleWarrior")) {
     val = Math.round(val * 1.15);
     logText += " * 1.15 (메이플 용사)";
   }
 
   // 천년 방패: 모든 아군 포켓몬의 방어와 특수방어 2배
-  if (pokemon?.hasAugmentOnTeam?.("millenniumShield", battle) && (statKey === "def" || statKey === "cdef")) {
+  if (hasTeamAug("millenniumShield") && (statKey === "def" || statKey === "cdef")) {
     val = Math.round(val * 2);
     logText += " * 2 (천년방패)";
   }
 
   // 파워 본드: 모든 아군 강철 포켓몬의 공격과 특공 2배, 방어와 특수방어 절반
-  if (pokemon?.hasAugmentOnTeam?.("powerBond", battle) && (pokemon?.type1 === "강철" || pokemon?.type2 === "강철")) {
+  if (hasTeamAug("powerBond") && (pokemon?.type1 === "강철" || pokemon?.type2 === "강철")) {
     if (statKey === "atk" || statKey === "catk") {
       val = Math.round(val * 2);
       logText += " * 2 (파워 본드)";
