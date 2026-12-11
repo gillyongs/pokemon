@@ -10,6 +10,9 @@ import { getAugmentedStat, getHighestStatInfo } from "../../../calc/getStat";
 import { getMultiplier } from "../../../calc/rankStat";
 import { isPhysicalPokemon, isSpecialPokemon, isTankPokemon } from "../util/augmentUtils";
 
+// 스탯 치환 증강 4종 중 이미 보유 중인 항목이 없는지 확인
+const canPickStatSwapAugment = (pokemon) => !STAT_SWAP_AUGMENT_IDS.some((id) => pokemon.hasAugment?.(id));
+
 export const STAT_SWAP_AUGMENTS = [
   {
     id: "swordAndShield",
@@ -63,9 +66,6 @@ export const STAT_SWAP_AUGMENTS = [
 
 // rules에서 참조
 export const STAT_SWAP_AUGMENT_IDS = ["swordAndShield", "specialSwordAndShield", "ksante", "hhgghgg"];
-
-// 스탯 치환 증강 4종 중 이미 보유 중인 항목이 없는지 확인
-const canPickStatSwapAugment = (pokemon) => !STAT_SWAP_AUGMENT_IDS.some((id) => pokemon.hasAugment?.(id));
 
 // 두 스탯 간 비율 차이가 지정 배수(기본 1.5배) 이상인지 확인
 const hasStatRatioDiff = (pokemon, statKey1, statKey2, ratio = 1.5, battle = null) => {

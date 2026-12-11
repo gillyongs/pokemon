@@ -1,4 +1,5 @@
 import { isAttackSkill } from "../../Skill/Skill";
+import skillList from "../../Skill/skillList";
 
 const SKILL_SLOTS = [1, 2, 3, 4];
 
@@ -49,6 +50,25 @@ export const PokemonSkillAccess = {
       this.pp[numSlot] = newSkill.pp;
     }
     return true;
+  },
+
+  // 기술명으로 skillList에서 검색해 특정 슬롯(1~4) 기술 교체 및 PP 초기화
+  replaceSkill(slot, newSkillName, overrides = null) {
+    if (!this.skill || !newSkillName) return null;
+    const baseSkill = skillList.search(newSkillName);
+    if (!baseSkill) return null;
+    const nextSkill = {
+      ...baseSkill,
+      ...(overrides || {}),
+      skillNumber: Number(slot),
+    };
+    if (!this.setSkill(slot, nextSkill, { resetPp: true })) return null;
+    return this.skill[Number(slot)];
+  },
+
+  // 민첩한몸놀림, 선택과집중 등으로 강화된 기술 여부
+  isEnhancedSkill(augId, field, skill) {
+    return Boolean(skill?.name && this.hasAugment(augId) && this[field] === skill.name);
   },
 };
 

@@ -1081,7 +1081,7 @@ export const SYNERGY_AUGMENTS = [
     },
     // getStat.js에 구현
   },
-  // [기술교체 증강 -> skillChangeAugments.js] gworenda (궈렌다!!!!!)
+  // [1회용 강화 기술 -> special/onceSpecialAttack.js] gworenda (궈렌다!!!!!)
   // =================================================================================================================================
 
   {
@@ -1120,7 +1120,7 @@ export const SYNERGY_AUGMENTS = [
     isEligible: (pokemon) => canInflictPoison(pokemon),
     // ailment.js, getStat.js, speedCheck.js에 구현
   },
-  // [기술교체 증강 -> skillChangeAugments.js] mancheonhwau (만천화우)
+  // [1회용 강화 기술 -> special/onceSpecialAttack.js] mancheonhwau (만천화우)
   // ====================================================================================================================================
 
   {
@@ -1175,7 +1175,7 @@ export const SYNERGY_AUGMENTS = [
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
     // damage.js에 구현
   },
-  // [기술교체 증강 -> skillChangeAugments.js] ryuuYoWagaTekiWoKurae (류요 와가테키오 쿠라에!)
+  // [1회용 강화 기술 -> special/onceSpecialAttack.js] ryuuYoWagaTekiWoKurae (류요 와가테키오 쿠라에!)
   // =========================================================================================================================================
 
   {

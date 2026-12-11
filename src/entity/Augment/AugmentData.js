@@ -10,6 +10,7 @@ import { SKILL_CHANGE_AUGMENTS } from "./list/skillChangeAugments";
 import { SMASH_DOWN_AUGMENTS, SMASH_DOWN_UPGRADE_CHAIN, getNextSmashDownUpgradeAugment } from "./special/smashDown";
 import { STAT_SWAP_AUGMENTS } from "./special/statSwap";
 import { SWORD_ENHANCE_AUGMENTS } from "./special/swordEnhance";
+import { ONCE_SPECIAL_ATTACK_AUGMENTS, ONCE_SPECIAL_ATTACK_SKILL_MAP, isOnceSpecialAttackAugment, getOnceSpecialAttackSkillName } from "./special/onceSpecialAttack";
 import { POKEMON_SKILL_AUGMENTS, POKEMON_ABIL_AUGMENTS, POKEMON_AUGMENTS } from "./list/pokemonAugments";
 import { SYNERGY_AUGMENTS } from "./list/synergyAugments";
 import { NORMAL_AUGMENTS } from "./list/normalAugments";
@@ -17,8 +18,9 @@ import { NORMAL_AUGMENTS } from "./list/normalAugments";
 export { hasPokemonName } from "./util/augmentUtils";
 export { hasGamblingAddict };
 
-export { SKILL_RENAME_ORIGIN_MAP, resolveCurrentSkillName, renamePokemonSkill, isNimbleSkill, isChoiceAndFocusSkill, isZeroSumBuffSkill, isZeroSumNerfSkill, hasAnvilStats, getAnvilStatsStatusDesc, getArcaneSwordFullName, hasArcaneShadeSword, getArcaneSwordData, getRevolutionSuccessProbability, rollRevolutionResult, ONCE_UPGRADE_SKILL_MAP, isOnceUpgradeAugment, getOnceUpgradeSkillName, getChangeSkillCandidates } from "./specialMechanics";
+export { SKILL_RENAME_ORIGIN_MAP, resolveCurrentSkillName, renamePokemonSkill, hasAnvilStats, getAnvilStatsStatusDesc, getArcaneSwordFullName, hasArcaneShadeSword, getArcaneSwordData, getRevolutionSuccessProbability, rollRevolutionResult, getChangeSkillCandidates } from "./specialMechanics";
 export { SMASH_DOWN_UPGRADE_CHAIN, getNextSmashDownUpgradeAugment };
+export { ONCE_SPECIAL_ATTACK_SKILL_MAP, isOnceSpecialAttackAugment, getOnceSpecialAttackSkillName };
 
 export { getSynergyThreshold, AUGMENT_SYNERGY_MAP, SYNERGY_STACK_FIELDS, extractSynergyStacks, restoreSynergyStacks, hasAnySynergyStack, hasSynergyStackOptions, getSynergiesForAugment, isSynergyComponentAugment, isCrossSynergyAugment, getAugmentSynergyInfo, syncPokemonSynergies } from "./util/synergy";
 
@@ -63,6 +65,6 @@ const tagCategories = (list, categories) =>
   });
 
 // 모든 증강들을 모아 registry에 등록한다 (순환참조방지)
-export const AUGMENT_LIST = [...SYNERGY_AUGMENTS, ...NORMAL_AUGMENTS, ...STAT_SWAP_AUGMENTS, ...SWORD_ENHANCE_AUGMENTS, ...tagCategories(SKILL_CHANGE_AUGMENTS, ["skill"]), ...tagCategories(SMASH_DOWN_AUGMENTS, ["skill"]), ...tagCategories(POKEMON_SKILL_AUGMENTS, ["skill"]), ...POKEMON_ABIL_AUGMENTS, ...POKEMON_AUGMENTS, ...REPLACEMENT_AUGMENTS, ...THREE_BEARS_AUGMENTS, ...tagCategories(BATTLE_AUGMENTS, ["battle"]), ...tagCategories(GAMBLE_AUGMENTS, ["battle", "gamble"]), ...GAMBLE_EFFECT_AUGMENTS, ...tagCategories(ITEM_AUGMENTS, ["item"]), ...tagCategories(SHOP_AUGMENTS, ["shop"])].map(normalizeAugment);
+export const AUGMENT_LIST = [...SYNERGY_AUGMENTS, ...NORMAL_AUGMENTS, ...STAT_SWAP_AUGMENTS, ...SWORD_ENHANCE_AUGMENTS, ...tagCategories(SKILL_CHANGE_AUGMENTS, ["skill"]), ...tagCategories(ONCE_SPECIAL_ATTACK_AUGMENTS, ["skill"]), ...tagCategories(SMASH_DOWN_AUGMENTS, ["skill"]), ...tagCategories(POKEMON_SKILL_AUGMENTS, ["skill"]), ...POKEMON_ABIL_AUGMENTS, ...POKEMON_AUGMENTS, ...REPLACEMENT_AUGMENTS, ...THREE_BEARS_AUGMENTS, ...tagCategories(BATTLE_AUGMENTS, ["battle"]), ...tagCategories(GAMBLE_AUGMENTS, ["battle", "gamble"]), ...GAMBLE_EFFECT_AUGMENTS, ...tagCategories(ITEM_AUGMENTS, ["item"]), ...tagCategories(SHOP_AUGMENTS, ["shop"])].map(normalizeAugment);
 
 initAugmentRegistry(AUGMENT_LIST);

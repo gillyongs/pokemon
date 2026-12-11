@@ -2,7 +2,6 @@ import { useRef } from "react";
 import styled from "styled-components";
 import { getTypeEffectText } from "../../../../calc/typeEffectCalculate";
 import { skillTypeCalculate } from "../../../../calc/skillTypeCalculate";
-import { isNimbleSkill, isChoiceAndFocusSkill, isZeroSumBuffSkill, isZeroSumNerfSkill } from "../../../../entity/Augment/AugmentData";
 import { getSkillUnusableReason } from "../../../../service/skillCheck/skillDisableCheck";
 import { AugmentIcon } from "../../augment/AugmentIcon";
 import { isEligibleSkillForZCrystal, buildZMoveFromSkill } from "../../../../entity/Skill/ZMove";
@@ -268,7 +267,7 @@ export const getSkillEnhanceBadges = (pokemon, skill) => {
   const badges = [];
 
   // 1. 민첩한 몸놀림 (우선도 +1)
-  if (skill.nimbleMoves || isNimbleSkill(pokemon, skill)) {
+  if (skill.nimbleMoves || pokemon.isEnhancedSkill?.("nimbleMoves", "nimbleSkillName", skill)) {
     badges.push({
       id: "nimbleMoves",
       title: "민첩한 몸놀림 (우선도 +1)",
@@ -277,7 +276,7 @@ export const getSkillEnhanceBadges = (pokemon, skill) => {
   }
 
   // 2. 선택과 집중 (위력 2배)
-  if (isChoiceAndFocusSkill(pokemon, skill)) {
+  if (pokemon.isEnhancedSkill?.("choiceAndFocus", "choiceAndFocusSkillName", skill)) {
     badges.push({
       id: "choiceAndFocus",
       title: "선택과 집중 (위력 2배)",
@@ -286,13 +285,13 @@ export const getSkillEnhanceBadges = (pokemon, skill) => {
   }
 
   // 3. 제로섬게임 (강화: 위력 2배 (초록 +), 실패: 위력 0.5배 (빨간 -))
-  if (isZeroSumBuffSkill(pokemon, skill)) {
+  if (pokemon.isEnhancedSkill?.("zeroSumGame", "zeroSumBuffSkillName", skill)) {
     badges.push({
       id: "zeroSumGame_buff",
       title: "제로섬게임 (위력 2배)",
       render: () => <AugmentIcon key="zeroSumGame_buff" id="zeroSumGame" size={19} sign="+" />,
     });
-  } else if (isZeroSumNerfSkill(pokemon, skill)) {
+  } else if (pokemon.isEnhancedSkill?.("zeroSumGame", "zeroSumNerfSkillName", skill)) {
     badges.push({
       id: "zeroSumGame_nerf",
       title: "제로섬게임 (위력 0.5배)",

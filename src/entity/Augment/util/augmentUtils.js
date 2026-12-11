@@ -1,3 +1,5 @@
+import { josa } from "josa";
+
 // 포켓몬 이름 확인
 export const hasPokemonName = (pokemon, keyword) => Boolean(pokemon && keyword && pokemon.name.includes(keyword));
 
@@ -94,6 +96,63 @@ export const canInflictPoison = (pokemon) => {
     return true;
   }
   return pokemon.getSkills().some((sk) => sk.name === "독압정" || (Array.isArray(sk.skillEffectList) && sk.skillEffectList.some((eff) => eff.name === "독" || eff.name === "맹독")));
+};
+
+// ===========================================================================================
+// 기술 교체 증강 공통 생성 함수
+// skillChangeAugments, pokemonAugments, special/smashDown에서 공용 사용
+export const createSkillChangeAugment = ({ id, name, skillName, desc, cost = 0, weight = 100, defaultSlot = 4, extraEffectDesc = null, isEligible = null, beforeReplace = null, afterReplace = null, statusModalText = null, ...rest }) => {
+  const replaceSuffix = extraEffectDesc ? `\n${extraEffectDesc}` : "";
+  return {
+    id,
+    name,
+    desc,
+    replaceSkillName: skillName,
+    screenText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`[증강] ${names} ${prevSkillName}#{을} ${skillName}#{와} 교체했다!`);
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      if (extraEffectDesc) {
+        return josa(`${prevSkillName}#{을} ${skillName}#{와} 교체했습니다.${replaceSuffix}`);
+      }
+      return josa(`${names} ${prevSkillName}#{을} ${skillName}#{와} 교체했다!`);
+    },
+    statusModalText:
+      statusModalText ||
+      function (pokemon, battle, options) {
+        const prevSkillName = options?.replacedSkillName || this?.replacedSkillName;
+        if (prevSkillName) {
+          return josa(`${prevSkillName}#{을} ${skillName}#{와} 교체했습니다.${replaceSuffix}`);
+        }
+        return this.desc;
+      },
+    cost,
+    weight,
+    ...(isEligible ? { isEligible } : {}),
+    onApply: function (pokemon, battle, options) {
+      if (typeof beforeReplace === "function") {
+        beforeReplace.call(this, pokemon, battle, options);
+      }
+      if (!pokemon?.skill) return;
+      const slot = Number(options?.replaceSlot || options?.chosenSlot || this?.replacedSlot) || defaultSlot;
+      const prevSkill = pokemon.skill[slot];
+      const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
+
+      this.replacedSlot = slot;
+      this.replacedSkillName = prevSkillName;
+
+      pokemon.replaceSkill(slot, skillName);
+
+      if (typeof afterReplace === "function") {
+        afterReplace.call(this, pokemon, battle, options, slot, prevSkillName);
+      }
+    },
+    ...rest,
+  };
 };
 
 // =============================================================

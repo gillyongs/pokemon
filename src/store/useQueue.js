@@ -106,6 +106,21 @@ export function useQueue() {
         if (curBattle.roundGimmickAugments) {
           nextItemBattle.roundGimmickAugments = { ...curBattle.roundGimmickAugments };
         }
+        if (curBattle.bag) {
+          nextItemBattle.bag = { ...curBattle.bag };
+        }
+        if (typeof curBattle.money === "number") {
+          nextItemBattle.money = curBattle.money;
+        }
+        if (curBattle.field) {
+          nextItemBattle.field = cloneWithMethods(curBattle.field);
+        }
+        if (curBattle.system) {
+          nextItemBattle.system = cloneWithMethods(curBattle.system);
+        }
+        if (curBattle.rejectedAugmentCounts) {
+          nextItemBattle.rejectedAugmentCounts = { ...curBattle.rejectedAugmentCounts };
+        }
         const sourcePlayerTeam = [curBattle.player, curBattle.playerBench1, curBattle.playerBench2];
         const targetPlayerTeam = [nextItemBattle.player, nextItemBattle.playerBench1, nextItemBattle.playerBench2];
         sourcePlayerTeam.forEach((sPoke, pIdx) => {

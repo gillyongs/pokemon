@@ -817,14 +817,12 @@ export const damageCalculate = (battle, num, ai) => {
   }
 
   // 제로섬게임: 랜덤한 기술 하나의 위력이 2배, 다른 기술 하나의 위력이 0.5배
-  if (attackPokemon?.hasAugment?.("zeroSumGame")) {
-    if (skill.name === attackPokemon.zeroSumBuffSkillName) {
-      damage *= 2;
-      attackPokemon.log.damage1 += ` * 2 (제로섬게임+)`;
-    } else if (skill.name === attackPokemon.zeroSumNerfSkillName) {
-      damage *= 0.5;
-      attackPokemon.log.damage1 += ` * 0.5 (제로섬게임-)`;
-    }
+  if (attackPokemon?.isEnhancedSkill?.("zeroSumGame", "zeroSumBuffSkillName", skill)) {
+    damage *= 2;
+    attackPokemon.log.damage1 += ` * 2 (제로섬게임+)`;
+  } else if (attackPokemon?.isEnhancedSkill?.("zeroSumGame", "zeroSumNerfSkillName", skill)) {
+    damage *= 0.5;
+    attackPokemon.log.damage1 += ` * 0.5 (제로섬게임-)`;
   }
 
   // 한놈만: 맨 처음 공격한 상대에게 2배, 그 외 상대에겐 0.8배

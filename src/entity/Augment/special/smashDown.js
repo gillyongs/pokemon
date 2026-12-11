@@ -1,6 +1,5 @@
 import { josa } from "josa";
-import { isPhysicalPokemon } from "../util/augmentUtils";
-import { createSkillChangeAugment } from "../specialMechanics";
+import { isPhysicalPokemon, createSkillChangeAugment } from "../util/augmentUtils";
 
 // 6단계 강화 체인
 export const SMASH_DOWN_UPGRADE_CHAIN = [

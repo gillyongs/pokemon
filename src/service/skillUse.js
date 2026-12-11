@@ -276,10 +276,10 @@ export const skillUse = (bt, enqueue) => {
         const prevPp = skill.prevPpSnapshot;
         atk.pp[skillNumber] = typeof prevPp === "number" ? Math.min(restoredSkill.pp, prevPp) : restoredSkill.pp;
       }
-      const targetAugId = skill.onceUpgradeAugmentId || "tigerSlash";
+      const targetAugId = skill.onceSpecialAttackAugmentId || "tigerSlash";
       const augOnPoke = atk.augments?.find((a) => a && a.id === targetAugId);
       if (augOnPoke) {
-        augOnPoke.onceUpgradeUsed = true;
+        augOnPoke.onceSpecialAttackUsed = true;
         augOnPoke.tigerSlashUsed = true;
         augOnPoke.noCarryover = true;
       }

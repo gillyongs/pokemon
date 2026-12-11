@@ -4,8 +4,8 @@ import { josa } from "josa";
 import { createMaxMoveAugments } from "../../Skill/DymaxMove";
 import { createZMoveAugments } from "../../Skill/ZMove";
 import { withGimmickEligibility } from "../augmentGimmick";
-import { isSpecialPokemon } from "../util/augmentUtils";
-import { renamePokemonSkill, replacePokemonSkillSlot, createSkillChangeAugment, createOnceUpgradeAugment } from "../specialMechanics";
+import { isSpecialPokemon, createSkillChangeAugment } from "../util/augmentUtils";
+import { renamePokemonSkill } from "../specialMechanics";
 
 export const SKILL_CHANGE_AUGMENTS = [
   // 전용 ui 존재 ==============================================================================
@@ -46,7 +46,7 @@ export const SKILL_CHANGE_AUGMENTS = [
       this.replacedSlot = slot;
       this.replacedSkillName = prevSkillName;
       this.selectedSkillName = selectedSkillName;
-      replacePokemonSkillSlot(pokemon, slot, selectedSkillName);
+      pokemon.replaceSkill(slot, selectedSkillName);
     },
   },
 
@@ -92,7 +92,7 @@ export const SKILL_CHANGE_AUGMENTS = [
       this.replacedSlot = slot;
       this.selectedType = chosenType;
       this.replacedSkillName = prevSkillName;
-      replacePokemonSkillSlot(pokemon, slot, "잠재파워", { type: chosenType });
+      pokemon.replaceSkill(slot, "잠재파워", { type: chosenType });
     },
   },
 
@@ -114,17 +114,6 @@ export const SKILL_CHANGE_AUGMENTS = [
     desc: "기술 중 하나를 타임룰렛과 교체합니다. 타임룰렛 사용 시 필드의 두 포켓몬 중 하나가 기절합니다.",
     cost: 5,
     isEligible: (pokemon) => !pokemon.hasSkill("타임룰렛"),
-  }),
-
-  createOnceUpgradeAugment({
-    id: "ryuuYoWagaTekiWoKurae",
-    name: "류요 와가테키오 쿠라에!",
-    skillName: "용의일격",
-    type: "드래곤",
-    category: "buf",
-    cost: 7,
-    skillDesc: "상대 필드에 용의 영혼을 소환하여 11턴 동안 66의 고정 데미지를 입힌다.",
-    isEligible: () => true,
   }),
 
   // =================================================================================
@@ -158,24 +147,6 @@ export const SKILL_CHANGE_AUGMENTS = [
     extraEffectDesc: "불꽃타입 펀치 기술이 적을 2번 연속 공격합니다.",
     cost: 3,
   }),
-
-  // ====================================================================================================
-  // 단발 화력 기술
-  createOnceUpgradeAugment({ id: "tigerSlash", skillName: "초절맹호살격난참", type: "격투", category: "atk", cost: 3 }),
-  createOnceUpgradeAugment({ id: "dragonSnivel", skillName: "용의콧물", type: "드래곤", category: "catk", cost: 3 }),
-  createOnceUpgradeAugment({ id: "heavenAndEarth", skillName: "천상천하유아독존", type: "비행", category: "catk", cost: 3 }),
-  createOnceUpgradeAugment({ id: "unlimitedVoid", skillName: "무량공처", type: "에스퍼", category: "catk", cost: 3 }),
-  createOnceUpgradeAugment({ id: "hinokamiKagura", skillName: "히노카미카구라", type: "불꽃", category: "atk", cost: 3 }),
-  createOnceUpgradeAugment({ id: "thunderBagua", skillName: "뇌명팔괘", type: "드래곤", category: "atk", cost: 3 }),
-  createOnceUpgradeAugment({ id: "worldCuttingSlash", skillName: "세계를가르는참격", type: "격투", category: "catk", cost: 3 }),
-  createOnceUpgradeAugment({ id: "domainExpansion", skillName: "영역전개", type: "에스퍼", category: "atk", cost: 3 }),
-  createOnceUpgradeAugment({ id: "honoikazuchi", name: "화뢰신", skillName: "화뢰신", type: "전기", category: "atk", cost: 3 }),
-  createOnceUpgradeAugment({ id: "chaosThunderSword", skillName: "카오스번개검", type: "전기", category: "catk", cost: 3 }),
-  createOnceUpgradeAugment({ id: "justiceRainsFromAbove", name: "하늘에서 정의가 빗발친다!", skillName: "포화", type: "불꽃", category: "catk", cost: 3 }),
-
-  // 연속기
-  createOnceUpgradeAugment({ id: "mancheonhwau", skillName: "만천화우", type: "독", category: "all", cost: 3, isEligible: () => true }),
-  createOnceUpgradeAugment({ id: "gworenda", name: "궈렌다!!!!!", skillName: "궈렌다", type: "강철", category: "all", cost: 5, isEligible: () => true }),
 
   // 다이기술
   ...withGimmickEligibility(createMaxMoveAugments(renamePokemonSkill)),
