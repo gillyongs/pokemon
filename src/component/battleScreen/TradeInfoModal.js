@@ -7,7 +7,7 @@ import { TYPE_COLORS } from "../../entity/TypeData";
 import { abilObject } from "../../entity/Ability";
 import { itemText, getItemDesc } from "../../entity/Item";
 import { isOnlyPrioritySkillText } from "../customScreen/sampleInfo/SkillSearchModal";
-import { isNormalAugment, getMaxAugmentSlots } from "../../entity/Augment/AugmentData";
+import { getNormalAugmentCount, getMaxAugmentSlots } from "../../entity/Augment/AugmentData";
 import AugmentStatusModal from "./augment/AugmentStatusModal";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../util/useKeyboardLayer";
 
@@ -217,7 +217,7 @@ const TradeInfoModal = ({ pokemon, pokemonList = [], battle, onClose }) => {
   if (hpRatio <= 0.25) hpColor = "#ef4444";
   else if (hpRatio <= 0.5) hpColor = "#facc15";
 
-  const normalAugmentCount = (currentPoke?.augments || []).filter((a) => isNormalAugment(a)).length;
+  const normalAugmentCount = getNormalAugmentCount(currentPoke);
 
   const handleAbilClick = () => {
     const abilName = currentPoke.abil?.name || currentPoke.abil || "없음";

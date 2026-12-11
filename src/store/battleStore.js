@@ -4,7 +4,7 @@ import { defaultOption } from "../config/defaultOption";
 import { setSelectedNpcAct } from "../config/testMode";
 import { consoleLog } from "../util/consoleLog";
 import { rollTeamAugments } from "../entity/Augment/util/augmentRoll";
-import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentSelDesc, isBuffAugment, isCurseAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isNormalAugment, stripEmoji, isReplacementAugment } from "../entity/Augment/AugmentData";
+import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentSelDesc, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isReplacementAugment, extractSynergyStacks, restoreSynergyStacks, hasAnySynergyStack } from "../entity/Augment/AugmentData";
 import { generatePokemonInstance } from "../entity/Pokemon/PokemonInstance";
 import { switchNpcAuto } from "../service/switch";
 import { speedCheck } from "../calc/speedCheck";
@@ -199,24 +199,7 @@ export const useBattleStore = createStore((set, get) => ({
         const targetIdx = p?.originalIndex ?? idx;
         if (p && Array.isArray(carriedAugments[targetIdx])) {
           carriedAugments[targetIdx].forEach((savedAug) => {
-            if (savedAug?.dragonKillCount !== undefined) {
-              p.dragonKillCount = Math.max(Number(p.dragonKillCount || 0), Number(savedAug.dragonKillCount || 0));
-            }
-            if (savedAug?.mejaiStack !== undefined) {
-              p.mejaiStack = Math.max(Number(p.mejaiStack || 0), Number(savedAug.mejaiStack || 0));
-            }
-            if (savedAug?.practiceCritStack !== undefined) {
-              p.practiceCritStack = Math.max(Number(p.practiceCritStack || 0), Number(savedAug.practiceCritStack || 0));
-            }
-            if (savedAug?.giantBonusHp !== undefined) {
-              p.giantBonusHp = Math.max(Number(p.giantBonusHp || 0), Number(savedAug.giantBonusHp || 0));
-            }
-            if (savedAug?.airmanRemainCount !== undefined) {
-              p.airmanRemainCount = Number(savedAug.airmanRemainCount);
-            }
-            if (savedAug?.justEasyCount !== undefined) {
-              p.justEasyCount = Math.max(Number(p.justEasyCount || 0), Number(savedAug.justEasyCount || 0));
-            }
+            restoreSynergyStacks(p, savedAug);
             if (savedAug?.smashDownStage !== undefined) {
               p.smashDownStage = Math.max(Number(p.smashDownStage || 0), Number(savedAug.smashDownStage || 0));
             }
@@ -257,7 +240,7 @@ export const useBattleStore = createStore((set, get) => ({
               if (savedAug?.isStackMeta || savedAug?.id === "__synergy_stacks__") return;
               const augId = typeof savedAug === "string" ? savedAug : savedAug?.id;
               const fullAug = AUGMENT_LIST.find((a) => a.id === augId);
-              if (fullAug && isSynergyAugment(fullAug)) {
+              if (fullAug && getAugmentType(fullAug) === AUGMENT_TYPE.SYNERGY) {
                 if (savedAug?.isForced && isBufPass) {
                   p.applyAugment(fullAug, nextBattle, {
                     replaceSlot: savedAug?.replacedSlot,
@@ -284,12 +267,7 @@ export const useBattleStore = createStore((set, get) => ({
                     choiceAndFocusSkillName: savedAug?.choiceAndFocusSkillName,
                     zeroSumBuffSkillName: savedAug?.zeroSumBuffSkillName,
                     zeroSumNerfSkillName: savedAug?.zeroSumNerfSkillName,
-                    dragonKillCount: savedAug?.dragonKillCount ?? p.dragonKillCount,
-                    mejaiStack: savedAug?.mejaiStack ?? p.mejaiStack,
-                    practiceCritStack: savedAug?.practiceCritStack ?? p.practiceCritStack,
-                    giantBonusHp: savedAug?.giantBonusHp ?? p.giantBonusHp,
-                    airmanRemainCount: savedAug?.airmanRemainCount ?? p.airmanRemainCount,
-                    justEasyCount: savedAug?.justEasyCount ?? p.justEasyCount,
+                    ...extractSynergyStacks(savedAug, p, { withDefaults: false }),
                     soulDiceStats: savedAug?.soulDiceStats,
                     kingStatBonus: savedAug?.kingStatBonus,
                     kingCost: savedAug?.cost,
@@ -300,7 +278,8 @@ export const useBattleStore = createStore((set, get) => ({
                 }
                 return;
               }
-              const isBufOrCurse = fullAug ? Boolean(isBuffAugment(fullAug) || isCurseAugment(fullAug)) : Boolean(savedAug?.buf || savedAug?.curse);
+              const fullAugType = fullAug ? getAugmentType(fullAug) : null;
+              const isBufOrCurse = fullAug ? fullAugType === AUGMENT_TYPE.BUFF || fullAugType === AUGMENT_TYPE.CURSE : Boolean(savedAug?.buf || savedAug?.curse);
               if (fullAug && isBufOrCurse === isBufPass) {
                 const isDynamicNamedAug = fullAug.id === "arcaneShadeSword" || fullAug.id === "swordEnhance";
                 const augToApply = isDynamicNamedAug && savedAug?.name ? { ...fullAug, name: savedAug.name } : fullAug;
@@ -329,12 +308,7 @@ export const useBattleStore = createStore((set, get) => ({
                   choiceAndFocusSkillName: savedAug?.choiceAndFocusSkillName,
                   zeroSumBuffSkillName: savedAug?.zeroSumBuffSkillName,
                   zeroSumNerfSkillName: savedAug?.zeroSumNerfSkillName,
-                  dragonKillCount: savedAug?.dragonKillCount ?? p.dragonKillCount,
-                  mejaiStack: savedAug?.mejaiStack ?? p.mejaiStack,
-                  practiceCritStack: savedAug?.practiceCritStack ?? p.practiceCritStack,
-                  giantBonusHp: savedAug?.giantBonusHp ?? p.giantBonusHp,
-                  airmanRemainCount: savedAug?.airmanRemainCount ?? p.airmanRemainCount,
-                  justEasyCount: savedAug?.justEasyCount ?? p.justEasyCount,
+                  ...extractSynergyStacks(savedAug, p, { withDefaults: false }),
                   smashDownStage: savedAug?.smashDownStage ?? p.smashDownStage,
                   soulDiceStats: savedAug?.soulDiceStats,
                   kingStatBonus: savedAug?.kingStatBonus,
@@ -679,7 +653,7 @@ export const useBattleStore = createStore((set, get) => ({
 
     synergyBuffIds.forEach((buffId) => {
       const buffAug = AUGMENT_LIST.find((a) => a.id === buffId || a.name === buffId);
-      const buffName = stripEmoji(buffAug?.shortName || buffAug?.name || buffId);
+      const buffName = (buffAug?.shortName || buffAug?.name || buffId).trim();
       if (!hadSynergyBefore[buffId] && target.hasAugment?.(buffId) && selectedAugment.id !== buffId) {
         const synergyText = `[시너지 ${buffName}] 3개의 증강이 공명하여 "${buffName}" 시너지가 활성화되었다!`;
         collectEnqueue(curBattle, synergyText, `bs_synergy_gain_${buffId}`, {
@@ -829,9 +803,10 @@ export const useBattleStore = createStore((set, get) => ({
     const isReplacement = isReplacementAugment(selectedAugment);
     const logTargetName = isReplacement ? prevPokeName : target.name;
 
-    const isSelectedCurse = Boolean(appliedAug.curse || isCurseAugment(appliedAug));
-    const isSelectedSynergy = Boolean(appliedAug.synergy || isSynergyAugment(appliedAug));
-    const isSelectedBuf = Boolean((appliedAug.buf || isBuffAugment(appliedAug)) && !isSelectedCurse && !isSelectedSynergy);
+    const appliedType = getAugmentType(appliedAug);
+    const isSelectedCurse = appliedType === AUGMENT_TYPE.CURSE;
+    const isSelectedSynergy = appliedType === AUGMENT_TYPE.SYNERGY;
+    const isSelectedBuf = appliedType === AUGMENT_TYPE.BUFF;
     const augmentData = {
       targetName: logTargetName,
       augment: {
@@ -988,7 +963,7 @@ export const useBattleStore = createStore((set, get) => ({
     const { mayhemMode = gameOption.mayhemMode } = locationState || {};
     const isMayhem = mayhemMode !== undefined ? mayhemMode : gameOption.mayhemMode;
     const currentBattle = get().battleLive || get().battle;
-    const teamHasSelectableAugments = [currentBattle?.player, currentBattle?.playerBench1, currentBattle?.playerBench2].some((p) => (p?.augments || []).some((a) => isNormalAugment(a)));
+    const teamHasSelectableAugments = [currentBattle?.player, currentBattle?.playerBench1, currentBattle?.playerBench2].some((p) => (p?.augments || []).some((a) => getAugmentType(a) === AUGMENT_TYPE.NORMAL));
 
     if (isMayhem && teamHasSelectableAugments) {
       set({ isAugmentCarryModalOpen: true });
@@ -1031,9 +1006,11 @@ export const useBattleStore = createStore((set, get) => ({
       const pIdx = p.originalIndex ?? idx;
       if (!effectiveCarriedMap[pIdx]) effectiveCarriedMap[pIdx] = [];
       (p.augments || []).forEach((aug) => {
-        const isPermBuf = isPermanentBuff(aug);
-        const isPermCurse = isPermanentCurse(aug);
-        const isSyn = isSynergyAugment(aug);
+        const augType = getAugmentType(aug);
+        const isPerm = isPermanentAugment(aug);
+        const isPermBuf = augType === AUGMENT_TYPE.BUFF && isPerm;
+        const isPermCurse = augType === AUGMENT_TYPE.CURSE && isPerm;
+        const isSyn = augType === AUGMENT_TYPE.SYNERGY;
         if (aug.noCarryover) return;
         if ((isPermBuf || isPermCurse || isSyn) && !effectiveCarriedMap[pIdx].some((a) => (a.id || a) === aug.id)) {
           const isArcaneSword = aug.id === "arcaneShadeSword";
@@ -1046,12 +1023,7 @@ export const useBattleStore = createStore((set, get) => ({
             curse: isPermCurse,
             synergy: isSyn,
             isForced: Boolean(aug.isForced),
-            dragonKillCount: aug.dragonKillCount ?? p.dragonKillCount ?? 0,
-            mejaiStack: aug.mejaiStack ?? p.mejaiStack ?? 0,
-            practiceCritStack: aug.practiceCritStack ?? p.practiceCritStack ?? 0,
-            giantBonusHp: aug.giantBonusHp ?? p.giantBonusHp ?? 0,
-            airmanRemainCount: aug.airmanRemainCount ?? p.airmanRemainCount ?? 20,
-            justEasyCount: aug.justEasyCount ?? p.justEasyCount ?? 0,
+            ...extractSynergyStacks(aug, p),
             smashDownStage: aug.smashDownStage ?? p.smashDownStage ?? 0,
             ...(isArcaneSword
               ? {
@@ -1072,16 +1044,11 @@ export const useBattleStore = createStore((set, get) => ({
       });
       // 비활성화 상태여도 누적 스택이 있다면 보존
       const hasAnvil = p.anvilStats && Object.values(p.anvilStats).some((v) => Number(v) > 0);
-      if ((p.dragonKillCount || p.mejaiStack || p.practiceCritStack || p.giantBonusHp || (p.airmanRemainCount !== undefined && p.airmanRemainCount !== 20) || p.justEasyCount) && !effectiveCarriedMap[pIdx].some((a) => a.synergy || isSynergyAugment(a))) {
+      if (hasAnySynergyStack(p) && !effectiveCarriedMap[pIdx].some((a) => a.synergy || getAugmentType(a) === AUGMENT_TYPE.SYNERGY)) {
         effectiveCarriedMap[pIdx].push({
           id: "__synergy_stacks__",
           isStackMeta: true,
-          dragonKillCount: p.dragonKillCount || 0,
-          mejaiStack: p.mejaiStack || 0,
-          practiceCritStack: p.practiceCritStack || 0,
-          giantBonusHp: p.giantBonusHp || 0,
-          airmanRemainCount: p.airmanRemainCount ?? 20,
-          justEasyCount: p.justEasyCount || 0,
+          ...extractSynergyStacks(p),
           anvilStats: p.anvilStats ? { ...p.anvilStats } : undefined,
         });
       }
@@ -1103,7 +1070,7 @@ export const useBattleStore = createStore((set, get) => ({
           id: augId,
           name: isArcaneSword ? aug.arcaneSwordName || aug.name : isSwordEnhance ? aug.swordName || aug.name : aug.name,
           buf: Boolean(aug.buf),
-          permanent: Boolean(aug.permanent || isPermanentBuff(aug) || isPermanentCurse(aug)),
+          permanent: Boolean(aug.permanent || isPermanentAugment(aug)),
           curse: Boolean(aug.curse),
           synergy: Boolean(aug.synergy),
           isForced: Boolean(aug.isForced),
@@ -1134,12 +1101,7 @@ export const useBattleStore = createStore((set, get) => ({
           choiceAndFocusSkillName: aug.choiceAndFocusSkillName,
           zeroSumBuffSkillName: aug.zeroSumBuffSkillName,
           zeroSumNerfSkillName: aug.zeroSumNerfSkillName,
-          dragonKillCount: aug.dragonKillCount,
-          mejaiStack: aug.mejaiStack,
-          practiceCritStack: aug.practiceCritStack,
-          giantBonusHp: aug.giantBonusHp,
-          airmanRemainCount: aug.airmanRemainCount,
-          justEasyCount: aug.justEasyCount,
+          ...extractSynergyStacks(aug, null, { withDefaults: false }),
           smashDownStage: aug.smashDownStage,
           anvilStats: aug.anvilStats ? { ...aug.anvilStats } : undefined,
           soulDiceStats: aug.soulDiceStats ? { ...aug.soulDiceStats } : undefined,

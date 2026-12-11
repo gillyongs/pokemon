@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import styled from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
-import { getAugmentDesc, isPermanentBuff } from "../../../entity/Augment/AugmentData";
+import { getAugmentDesc, AUGMENT_TYPE, getAugmentType, isPermanentAugment } from "../../../entity/Augment/AugmentData";
 import { AUGMENT_LIST } from "../../../entity/Augment/AugmentData";
 import AugmentPokemonPreviewModal from "./AugmentPokemonPreviewModal";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
@@ -138,16 +138,16 @@ const AugmentGrantPreviewModal = ({ augmentId, grantInfo, pokemon, battle, onClo
             <EffectSection>
               {hasCandidates && (
                 <EffectSectionTitle>
-                  {grantItems.every((item) => Boolean(item.buf) || isPermanentBuff(item))
+                  {grantItems.every((item) => getAugmentType(item) === AUGMENT_TYPE.BUFF)
                     ? "추가 획득 버프"
-                    : grantItems.every((item) => !item.buf && !isPermanentBuff(item))
+                    : grantItems.every((item) => getAugmentType(item) !== AUGMENT_TYPE.BUFF)
                       ? "추가 획득 증강"
                       : "추가 획득 보상"}
                 </EffectSectionTitle>
               )}
               <AugList>
                 {grantItems.map((item, idx) => {
-                  const isBuff = Boolean(item.buf);
+                  const isBuff = getAugmentType(item) === AUGMENT_TYPE.BUFF;
                   const descText = getAugmentDesc(item, pokemon, battle);
                   return (
                     <AugCard key={item.id || idx} $isBuff={isBuff}>
@@ -158,7 +158,7 @@ const AugmentGrantPreviewModal = ({ augmentId, grantInfo, pokemon, battle, onClo
                       <AugMeta>
                         <AugNameRow>
                           <AugName>{item.name}</AugName>
-                          <CategoryBadge $isBuff={isBuff}>{isPermanentBuff(item) ? "영구 버프" : isBuff ? "버프" : "증강"}</CategoryBadge>
+                          <CategoryBadge $isBuff={isBuff}>{isBuff && isPermanentAugment(item) ? "영구 버프" : isBuff ? "버프" : "증강"}</CategoryBadge>
                         </AugNameRow>
                         <AugDesc>{descText}</AugDesc>
                       </AugMeta>

@@ -1,6 +1,6 @@
-import { AUGMENT_SYNERGY_MAP, isSynergyAugment, hasSynergyStackOptions, syncPokemonSynergies } from "../../Augment/util/synergy";
+import { hasSynergyStackOptions, syncPokemonSynergies } from "../../Augment/util/synergy";
 import { findAugmentById } from "../../Augment/util/augmentRegistry";
-import { isCurseAugment, isBuffAugment, isNormalAugment, getMaxAugmentSlots } from "../../Augment/augmentRules";
+import { AUGMENT_TYPE, getAugmentType, getMaxAugmentSlots, getNormalAugmentCount } from "../../Augment/augmentRules";
 
 export const PokemonAugment = {
   // 특정 증강을 지니고 있는지 체크
@@ -25,25 +25,25 @@ export const PokemonAugment = {
     const augObj = typeof augment === "object" ? { ...(fullAug || {}), ...augment } : { ...(fullAug || {}), id: augment };
     const isInstant = augObj.cost === "-";
 
-    if (fullAug?.curse || augObj.curse || isCurseAugment(augObj)) {
+    const augType = getAugmentType(augObj);
+    if (augType === AUGMENT_TYPE.CURSE) {
       augObj.curse = true;
       delete augObj.buf;
       delete augObj.synergy;
-    } else if (fullAug?.synergy || augObj.synergy || isSynergyAugment(augObj) || AUGMENT_SYNERGY_MAP?.[augId]) {
+    } else if (augType === AUGMENT_TYPE.SYNERGY) {
       augObj.synergy = true;
       augObj.isForced = true; // 직접 선택되거나 적용된 시너지는 조건 없이 무조건 활성화
       delete augObj.buf;
       delete augObj.curse;
-    } else if (fullAug?.buf || augObj.buf || isBuffAugment(augObj)) {
+    } else if (augType === AUGMENT_TYPE.BUFF) {
       augObj.buf = true;
       delete augObj.curse;
       delete augObj.synergy;
     }
 
     // 일반 증강만 최대 슬롯 제한 적용 (버프, 저주, 시너지는 슬롯 제한 없음)
-    if (isNormalAugment(augObj)) {
-      const normalCount = this.augments.filter((a) => isNormalAugment(a)).length;
-      if (normalCount >= getMaxAugmentSlots(this, battle) && !isInstant) return false;
+    if (augType === AUGMENT_TYPE.NORMAL) {
+      if (getNormalAugmentCount(this) >= getMaxAugmentSlots(this, battle) && !isInstant) return false;
     }
     if (!isInstant && this.hasAugment(augId)) {
       if ((augObj.buf || augObj.synergy) && hasSynergyStackOptions(options)) {

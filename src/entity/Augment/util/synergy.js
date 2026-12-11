@@ -105,15 +105,12 @@ export const getSynergiesForAugment = (augId) => {
   return synergies;
 };
 
-// 활성화된 시너지 본체 증강 여부 판별
-// 사용처: augmentRules, augmentText, PokemonAugment, battleStore, AugmentSelectModal, AugmentStatusModal, AugmentCarryoverModal, LogModal
-export const isSynergyAugment = (augment) => {
+// 내부 헬퍼: 시너지 본체 증강 여부 (구성품/교차 판별에서 본체 제외용)
+const isSynergyBody = (augment) => {
   if (!augment) return false;
   if (typeof augment === "object" && augment.synergy) return true;
   const id = typeof augment === "string" ? augment : augment.id;
-  if (id && Boolean(AUGMENT_SYNERGY_MAP[id])) return true;
-  const found = findAugmentById(id);
-  return Boolean(found?.synergy || (id && Boolean(AUGMENT_SYNERGY_MAP[id])));
+  return Boolean(id && AUGMENT_SYNERGY_MAP[id]);
 };
 
 // 시너지를 구성하는 부품 증강 여부 판별 (본체 제외)
@@ -122,7 +119,7 @@ export const isSynergyComponentAugment = (augment) => {
   if (!augment) return false;
   const id = typeof augment === "string" ? augment : augment.id;
   if (!id) return false;
-  if (isSynergyAugment(augment)) return false;
+  if (isSynergyBody(augment)) return false;
   for (const requiredIds of Object.values(AUGMENT_SYNERGY_MAP)) {
     if (Array.isArray(requiredIds) && requiredIds.includes(id)) return true;
   }
@@ -132,7 +129,7 @@ export const isSynergyComponentAugment = (augment) => {
 // 2개 이상의 시너지에 동시에 속하는 교차 시너지 부품 여부 판별
 // 사용처: augmentRules
 export const isCrossSynergyAugment = (augId) => {
-  if (!augId || isSynergyAugment(augId)) return false;
+  if (!augId || isSynergyBody(augId)) return false;
   return getSynergiesForAugment(augId).length >= 2;
 };
 

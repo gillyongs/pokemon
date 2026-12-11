@@ -12,20 +12,20 @@ import { POKEMON_SKILL_AUGMENTS, POKEMON_ABIL_AUGMENTS, POKEMON_AUGMENTS } from 
 import { SYNERGY_AUGMENTS } from "./list/synergyAugments";
 import { NORMAL_AUGMENTS } from "./list/normalAugments";
 
-export { hasPokemonName, hasGamblingAddict, GAMBLE_BONUS_AUGMENT_IDS, isBattlePlayerActive, stripEmoji, isAttackSkill, hasAttackSkill, getAttackSkills } from "./augmentHelpers";
+export { hasPokemonName, hasGamblingAddict, GAMBLE_BONUS_AUGMENT_IDS, isBattlePlayerActive, isAttackSkill, hasAttackSkill, getAttackSkills } from "./augmentHelpers";
 
 export { SKILL_RENAME_ORIGIN_MAP, resolveCurrentSkillName, renamePokemonSkill, isNimbleSkill, isChoiceAndFocusSkill, isZeroSumBuffSkill, isZeroSumNerfSkill, hasAnvilStats, getAnvilStatsStatusDesc, getArcaneSwordFullName, hasArcaneShadeSword, getArcaneSwordData, getRevolutionSuccessProbability, rollRevolutionResult, ONCE_UPGRADE_SKILL_MAP, isOnceUpgradeAugment, getOnceUpgradeSkillName, getChangeSkillCandidates } from "./specialMechanics";
 export { SMASH_DOWN_UPGRADE_CHAIN, getNextSmashDownUpgradeAugment };
 
-export { getSynergyThreshold, AUGMENT_SYNERGY_MAP, getSynergiesForAugment } from "./augmentSynergyData";
+export { getSynergyThreshold, AUGMENT_SYNERGY_MAP, SYNERGY_STACK_FIELDS, extractSynergyStacks, restoreSynergyStacks, hasAnySynergyStack, hasSynergyStackOptions, getSynergiesForAugment, isSynergyComponentAugment, isCrossSynergyAugment, getAugmentSynergyInfo, syncPokemonSynergies } from "./util/synergy";
 
 export { BEAR_POKEMON_NAMES, BEAR_DEX_NOS };
 
 export { getGimmickFamily, isGimmickAugment, getPokemonGimmickFamilies, hasPokemonAnyGimmick, getTeamBlockedGimmickFamilies, isGimmickAugmentBlocked } from "./augmentGimmick";
 
-export { isSynergyAugment, isSynergyComponentAugment, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isNormalAugment, TOP_RIGHT_BADGE_STYLES, isReplacementAugment, isSkillAugment, isGambleAugment, isBattleAugment, isItemAugment, isShopAugment, getAugmentTopRightBadge, DIFFICULTY_BASE_AUGMENT_SLOTS, getMaxAugmentSlots, getNormalAugmentCount, isAugmentSlotsFull, isCrossSynergyAugment, getBlockedAugmentIdsForPokemon, getAugmentSynergyInfo } from "./augmentRules";
+export { AUGMENT_TYPE, getAugmentType, isPermanentAugment, TOP_RIGHT_BADGE_STYLES, isReplacementAugment, isSkillAugment, isGambleAugment, isBattleAugment, isItemAugment, isShopAugment, getAugmentTopRightBadge, DIFFICULTY_BASE_AUGMENT_SLOTS, getMaxAugmentSlots, getNormalAugmentCount, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon } from "./augmentRules";
 
-export { getAugmentSelDesc, getAugmentDisplayName, getAugmentStatusName, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentDesc } from "./augmentText";
+export { getAugmentSelDesc, getAugmentDisplayName, getAugmentStatusName, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentDesc } from "./util/augmentText";
 
 const THREE_BEARS_AUGMENTS = createThreeBearsAugments(createReplacementAugment, pickUniqueReplacementCandidate);
 

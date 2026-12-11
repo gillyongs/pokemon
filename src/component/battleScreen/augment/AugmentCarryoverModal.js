@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
-import { getAugmentStatusModalText, isPermanentBuff, isPermanentCurse, isNormalAugment, isSynergyAugment } from "../../../entity/Augment/AugmentData";
+import { getAugmentStatusModalText, AUGMENT_TYPE, getAugmentType, isPermanentAugment, extractSynergyStacks, hasAnySynergyStack } from "../../../entity/Augment/AugmentData";
 import { testmode } from "../../../config/testMode";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
@@ -26,7 +26,7 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
   const allOwnedAugments = [];
   teamMembers.forEach(({ poke, index }) => {
     (poke.augments || []).forEach((aug, augIdx) => {
-      if (!isNormalAugment(aug)) return;
+      if (getAugmentType(aug) !== AUGMENT_TYPE.NORMAL) return;
       allOwnedAugments.push({
         pokeIndex: index,
         pokemon: poke,
@@ -79,9 +79,11 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
     // 영구 버프/저주/시너지 및 스택은 무조건 같이 넘어감
     teamMembers.forEach(({ poke, index }) => {
       (poke.augments || []).forEach((aug) => {
-        const isPermBuf = isPermanentBuff(aug);
-        const isPermCurse = isPermanentCurse(aug);
-        const isSyn = isSynergyAugment(aug);
+        const augType = getAugmentType(aug);
+        const isPerm = isPermanentAugment(aug);
+        const isPermBuf = augType === AUGMENT_TYPE.BUFF && isPerm;
+        const isPermCurse = augType === AUGMENT_TYPE.CURSE && isPerm;
+        const isSyn = augType === AUGMENT_TYPE.SYNERGY;
         if (aug.noCarryover) return;
         if (isPermBuf || isPermCurse || isSyn) {
           const isArcaneSword = aug.id === "arcaneShadeSword";
@@ -94,12 +96,7 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
             curse: isPermCurse,
             synergy: isSyn,
             isForced: Boolean(aug.isForced),
-            dragonKillCount: aug.dragonKillCount ?? poke.dragonKillCount ?? 0,
-            mejaiStack: aug.mejaiStack ?? poke.mejaiStack ?? 0,
-            practiceCritStack: aug.practiceCritStack ?? poke.practiceCritStack ?? 0,
-            giantBonusHp: aug.giantBonusHp ?? poke.giantBonusHp ?? 0,
-            airmanRemainCount: aug.airmanRemainCount ?? poke.airmanRemainCount ?? 20,
-            justEasyCount: aug.justEasyCount ?? poke.justEasyCount ?? 0,
+            ...extractSynergyStacks(aug, poke),
             smashDownStage: aug.smashDownStage ?? poke.smashDownStage ?? 0,
             anvilStats: poke.anvilStats ? { ...poke.anvilStats } : undefined,
             ...(isArcaneSword
@@ -121,16 +118,11 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
       });
       // 비활성화 상태여도 누적 스택이 남아있다면 메타데이터로 다음 라운드에 전달
       const hasAnvil = poke.anvilStats && Object.values(poke.anvilStats).some((v) => Number(v) > 0);
-      if ((poke.dragonKillCount || poke.mejaiStack || poke.practiceCritStack || poke.giantBonusHp || (poke.airmanRemainCount !== undefined && poke.airmanRemainCount !== 20) || poke.justEasyCount) && !carriedMap[index].some((a) => a.synergy || isSynergyAugment(a))) {
+      if (hasAnySynergyStack(poke) && !carriedMap[index].some((a) => a.synergy || getAugmentType(a) === AUGMENT_TYPE.SYNERGY)) {
         carriedMap[index].push({
           id: "__synergy_stacks__",
           isStackMeta: true,
-          dragonKillCount: poke.dragonKillCount || 0,
-          mejaiStack: poke.mejaiStack || 0,
-          practiceCritStack: poke.practiceCritStack || 0,
-          giantBonusHp: poke.giantBonusHp || 0,
-          airmanRemainCount: poke.airmanRemainCount ?? 20,
-          justEasyCount: poke.justEasyCount || 0,
+          ...extractSynergyStacks(poke),
           anvilStats: poke.anvilStats ? { ...poke.anvilStats } : undefined,
         });
       }

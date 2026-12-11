@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
-import { AUGMENT_LIST, getAugmentSelDesc, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isSynergyComponentAugment, isNormalAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isItemAugment, isShopAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon } from "../../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, getAugmentSelDesc, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isSynergyComponentAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isItemAugment, isShopAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, getNormalAugmentCount, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon } from "../../../entity/Augment/AugmentData";
 import { isMaxMoveAugment } from "../../../entity/Skill/DymaxMove";
 import { isZMoveAugment } from "../../../entity/Skill/ZMove";
 import { rollTeamAugments, getAugmentWeight, getAugmentProbabilityMap } from "../../../entity/Augment/util/augmentRoll";
@@ -171,10 +171,9 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     (aug, pokemon) => {
       if (!pokemon) return false;
       if (isTitanSelection) return true;
-      const isSpecialAug = isBuffAugment(aug) || isCurseAugment(aug) || isSynergyAugment(aug);
+      const isSpecialAug = getAugmentType(aug) !== AUGMENT_TYPE.NORMAL;
       const isInstant = aug.cost === "-";
-      const normalAugs = (pokemon.augments || []).filter((a) => isNormalAugment(a));
-      if (normalAugs.length >= getMaxAugmentSlots(pokemon, battle) && !isInstant && !isSpecialAug) {
+      if (isAugmentSlotsFull(pokemon, battle) && !isInstant && !isSpecialAug) {
         return false;
       }
       if (pokemon.hasAugment?.(aug.id)) {
@@ -210,13 +209,14 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
           return;
         }
       }
+      const isSynOrComp = getAugmentType(aug) === AUGMENT_TYPE.SYNERGY || isSynergyComponentAugment(aug);
       if (categoryFilter === "replacement" && !isReplacementAugment(aug)) return;
-      if (categoryFilter === "synergy" && !isSynergyAugment(aug) && !isSynergyComponentAugment(aug)) return;
+      if (categoryFilter === "synergy" && !isSynOrComp) return;
       if (categoryFilter === "skill" && !isSkillAugment(aug)) return;
       if (categoryFilter === "battle" && !isBattleAugment(aug)) return;
       if (categoryFilter === "item" && !isItemAugment(aug)) return;
       if (categoryFilter === "shop" && !isShopAugment(aug)) return;
-      if (categoryFilter === "etc" && (isReplacementAugment(aug) || isSynergyAugment(aug) || isSynergyComponentAugment(aug) || isSkillAugment(aug) || isBattleAugment(aug) || isItemAugment(aug) || isShopAugment(aug))) return;
+      if (categoryFilter === "etc" && (isReplacementAugment(aug) || isSynOrComp || isSkillAugment(aug) || isBattleAugment(aug) || isItemAugment(aug) || isShopAugment(aug))) return;
 
       if (checkEligibility(aug, activePokemon)) {
         eligible.push(aug);
@@ -1023,7 +1023,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                   <EntryContainer>
                     {resolvedTeam.map((poke, idx) => {
                       const isSelected = activePokemon === poke || activePokemon?.id === poke.id;
-                      const count = (poke.augments || []).filter((a) => isNormalAugment(a)).length;
+                      const count = getNormalAugmentCount(poke);
                       const maxSlots = getMaxAugmentSlots(poke, battle);
                       const pokeId = poke.uniqueKey;
                       return (
@@ -1078,9 +1078,10 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                       <>
                         {allEligible.map((aug, index) => {
                           const isCardSelected = selectedAugment?.id === aug.id;
-                          const isCurse = isCurseAugment(aug);
-                          const isSynergy = isSynergyAugment(aug);
-                          const isBuff = isBuffAugment(aug);
+                          const augType = getAugmentType(aug);
+                          const isCurse = augType === AUGMENT_TYPE.CURSE;
+                          const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
+                          const isBuff = augType === AUGMENT_TYPE.BUFF;
                           const topRightBadge = getAugmentTopRightBadge(aug);
                           const previewSample = getPreviewSample(aug.id);
                           const synergyData = getAugmentSynergyInfo(aug.id);
@@ -1100,7 +1101,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                               <CardContent>
                                 <CardTitleRow>
                                   <CardTitle $nameLength={aug.name?.length || 0}>{aug.name}</CardTitle>
-                                  {isCurse ? <CurseBadge>{isPermanentCurse(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentBuff(aug) ? "영구 버프" : "버프"}</BuffBadge> : null}
+                                  {isCurse ? <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentAugment(aug) ? "영구 버프" : "버프"}</BuffBadge> : null}
                                 </CardTitleRow>
                                 <CardDescription>{getAugmentSelDesc(aug, activePokemon, battle)}</CardDescription>
                               </CardContent>
@@ -1131,9 +1132,10 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                               <span>선택 불가 증강 ({allIneligible.length})</span>
                             </IneligibleDivider>
                             {allIneligible.map((aug, index) => {
-                              const isCurse = isCurseAugment(aug);
-                              const isSynergy = isSynergyAugment(aug);
-                              const isBuff = isBuffAugment(aug);
+                              const augType = getAugmentType(aug);
+                              const isCurse = augType === AUGMENT_TYPE.CURSE;
+                              const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
+                              const isBuff = augType === AUGMENT_TYPE.BUFF;
                               const topRightBadge = getAugmentTopRightBadge(aug);
                               return (
                                 <AugmentCard key={`ineligible-${aug.id || index}`} $isPeek={isPeekMode} $disabled={true} $isBuff={isBuff} $isCurse={isCurse} $isSynergy={isSynergy} onClick={(e) => e.stopPropagation()} title="이 포켓몬은 해당 증강의 선택 조건을 만족하지 않거나 이미 보유 중입니다.">
@@ -1148,7 +1150,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                                   <CardContent>
                                     <CardTitleRow>
                                       <CardTitle $nameLength={aug.name?.length || 0}>{aug.name}</CardTitle>
-                                      {isCurse ? <CurseBadge>{isPermanentCurse(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentBuff(aug) ? "영구 버프" : "버프"}</BuffBadge> : null}
+                                      {isCurse ? <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentAugment(aug) ? "영구 버프" : "버프"}</BuffBadge> : null}
                                       <IneligibleBadge>선택 불가</IneligibleBadge>
                                     </CardTitleRow>
                                     <CardDescription>{getAugmentSelDesc(aug, activePokemon, battle)}</CardDescription>
@@ -1165,9 +1167,10 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                   ) : (
                     currentChoices.map((aug, index) => {
                       const isCardSelected = selectedAugment?.id === aug.id;
-                      const isCurse = isCurseAugment(aug);
-                      const isSynergy = isSynergyAugment(aug);
-                      const isBuff = isBuffAugment(aug);
+                      const augType = getAugmentType(aug);
+                      const isCurse = augType === AUGMENT_TYPE.CURSE;
+                      const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
+                      const isBuff = augType === AUGMENT_TYPE.BUFF;
                       const topRightBadge = getAugmentTopRightBadge(aug);
                       const previewSample = getPreviewSample(aug.id);
                       const synergyData = getAugmentSynergyInfo(aug.id);
@@ -1187,7 +1190,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                           <CardContent>
                             <CardTitleRow>
                               <CardTitle $nameLength={aug.name?.length || 0}>{aug.name}</CardTitle>
-                              {isCurse ? <CurseBadge>{isPermanentCurse(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentBuff(aug) ? "영구 버프" : "버프"}</BuffBadge> : null}
+                              {isCurse ? <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentAugment(aug) ? "영구 버프" : "버프"}</BuffBadge> : null}
                             </CardTitleRow>
                             <CardDescription>{getAugmentSelDesc(aug, activePokemon, battle)}</CardDescription>
                           </CardContent>

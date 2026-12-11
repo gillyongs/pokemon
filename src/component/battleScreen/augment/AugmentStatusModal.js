@@ -8,7 +8,7 @@ import AugmentPokemonPreviewModal from "./AugmentPokemonPreviewModal";
 import AugmentSynergyPreviewModal from "./AugmentSynergyPreviewModal";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
 import TradeInfoModal from "../TradeInfoModal";
-import { getAugmentStatusName, getAugmentStatusModalText, isBuffAugment, isCurseAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isNormalAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, hasAnvilStats, getAnvilStatsStatusDesc, getMaxAugmentSlots } from "../../../entity/Augment/AugmentData";
+import { getAugmentStatusName, getAugmentStatusModalText, AUGMENT_TYPE, getAugmentType, isPermanentAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, hasAnvilStats, getAnvilStatsStatusDesc, getMaxAugmentSlots, getNormalAugmentCount } from "../../../entity/Augment/AugmentData";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
 const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose }) => {
@@ -46,15 +46,15 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
       cost: "-",
     });
   }
+  const TYPE_SORT_ORDER = {
+    [AUGMENT_TYPE.NORMAL]: 0,
+    [AUGMENT_TYPE.SYNERGY]: 1,
+    [AUGMENT_TYPE.BUFF]: 2,
+    [AUGMENT_TYPE.CURSE]: 3,
+  };
   const sortedAugments = [...currentAugments].sort((a, b) => {
-    const getCategoryOrder = (aug) => {
-      if (isCurseAugment(aug)) return 3;
-      if (isBuffAugment(aug)) return 2;
-      if (isSynergyAugment(aug)) return 1;
-      return 0;
-    };
-    const catA = getCategoryOrder(a);
-    const catB = getCategoryOrder(b);
+    const catA = TYPE_SORT_ORDER[getAugmentType(a)] ?? 0;
+    const catB = TYPE_SORT_ORDER[getAugmentType(b)] ?? 0;
     if (catA !== catB) return catA - catB;
 
     const orderA = a.acquiredOrder ?? currentAugments.indexOf(a);
@@ -172,7 +172,7 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
             {resolvedTeam.map((poke, idx) => {
               const isSelected = activePokemon === poke || (activePokemon?.sampleName || activePokemon?.id) === (poke.sampleName || poke.id);
               const pokeId = poke.uniqueKey;
-              const count = (poke.augments || []).filter((a) => isNormalAugment(a)).length;
+              const count = getNormalAugmentCount(poke);
               const maxSlots = getMaxAugmentSlots(poke, battle);
               return (
                 <EntryCard
@@ -221,9 +221,10 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
           ) : (
             sortedAugments.map((aug, index) => {
               const isCardSelected = selectedAugId === aug.id;
-              const isCurse = isCurseAugment(aug);
-              const isSynergy = isSynergyAugment(aug);
-              const isBuff = isBuffAugment(aug);
+              const augType = getAugmentType(aug);
+              const isCurse = augType === AUGMENT_TYPE.CURSE;
+              const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
+              const isBuff = augType === AUGMENT_TYPE.BUFF;
               const topRightBadge = getAugmentTopRightBadge(aug, { includeSynergyComponent: false });
               const sampleKey = AUGMENT_POKEMON_PREVIEW_MAP[aug.id];
               const previewSample = sampleKey ? sampleList.getDataBySampleName(sampleKey) : null;
@@ -243,7 +244,7 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
                   <CardContent>
                     <CardTitleRow>
                       <CardTitle>{getAugmentStatusName(aug, activePokemon, battle)}</CardTitle>
-                      {isCurse ? <CurseBadge>{isPermanentCurse(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentBuff(aug) ? "영구 버프" : "버프"}</BuffBadge> : null}
+                      {isCurse ? <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentAugment(aug) ? "영구 버프" : "버프"}</BuffBadge> : null}
                     </CardTitleRow>
                     <CardDescription>{getAugmentStatusModalText(aug, activePokemon, battle, { showCurrentStats: true })}</CardDescription>
                   </CardContent>

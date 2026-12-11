@@ -9,7 +9,7 @@ import { getMultiplier } from "../../../../calc/rankStat";
 import { getTypeEffectText } from "../../../../calc/typeEffectCalculate";
 import { skillTypeCalculate } from "../../../../calc/skillTypeCalculate";
 import { abilObject } from "../../../../entity/Ability";
-import { isNormalAugment, getMaxAugmentSlots } from "../../../../entity/Augment/AugmentData";
+import { getNormalAugmentCount, getMaxAugmentSlots } from "../../../../entity/Augment/AugmentData";
 import { itemText, getItemDesc } from "../../../../entity/Item";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
@@ -137,7 +137,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
   const pokemon = battle[currentKey] || battle.player;
   const clickCountRef = useRef(0);
   const isMayhem = Boolean(battle?.isMayhem);
-  const augmentCount = (pokemon?.augments || []).filter((a) => isNormalAugment(a)).length;
+  const augmentCount = getNormalAugmentCount(pokemon);
   const showFocus = useKeyboardFocus();
   const [focusBtn, setFocusBtn] = useState("back"); // "back" | "prevPoke" | "nextPoke" | "status" | "abil" | "item" | "stat" | "augment" | "skill0".."skill3"
 

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import styled from "styled-components";
 import { isLegendary } from "../../calc/randomTeam";
 import TradeInfoModal from "./TradeInfoModal";
-import { isNormalAugment } from "../../entity/Augment/AugmentData";
+import { AUGMENT_TYPE, getAugmentType } from "../../entity/Augment/AugmentData";
 import { AugmentIcon } from "./augment/AugmentIcon";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../util/useKeyboardLayer";
 
@@ -208,7 +208,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
             {playerTeamFixed.map((p, idx) => {
               const isPureLoveLocked = checkIsPureLoveLocked(p);
               const isDisabled = isPureLoveLocked || (selectedNpcPoke ? !canTrade(p, selectedNpcPoke) : false);
-              const pokeAugments = (p?.augments || []).filter(isNormalAugment);
+              const pokeAugments = (p?.augments || []).filter((a) => getAugmentType(a) === AUGMENT_TYPE.NORMAL);
               return (
                 <TradeCard
                   key={idx}
@@ -264,7 +264,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
             <h3 style={{ textAlign: "center", color: "#ff5252", margin: "5px 0" }}>상대 엔트리</h3>
             {npcTeamFixed.map((p, idx) => {
               const isDisabled = selectedPlayerPoke ? !canTrade(selectedPlayerPoke, p) : false;
-              const pokeAugments = (p?.augments || []).filter(isNormalAugment);
+              const pokeAugments = (p?.augments || []).filter((a) => getAugmentType(a) === AUGMENT_TYPE.NORMAL);
               return (
                 <TradeCard
                   key={idx}

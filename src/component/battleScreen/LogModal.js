@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import styled from "styled-components";
 import { AugmentIcon } from "./augment/AugmentIcon";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../util/useKeyboardLayer";
-import { getAugmentDisplayName, isBuffAugment, isCurseAugment, isSynergyAugment, isSynergyComponentAugment } from "../../entity/Augment/AugmentData";
+import { getAugmentDisplayName, AUGMENT_TYPE, getAugmentType, isSynergyComponentAugment } from "../../entity/Augment/AugmentData";
 
 const ModalBackground = styled.div`
   position: fixed;
@@ -368,9 +368,10 @@ export default function LogModal({ log, onClose }) {
                 const targetName = item.augmentData.targetName;
                 const augment = item.augmentData.augment || item.augmentData || {};
                 const augId = augment.id;
-                const isCurse = isCurseAugment(augment);
-                const isSynergy = isSynergyAugment(augment);
-                const isBuff = isBuffAugment(augment);
+                const augType = getAugmentType(augment);
+                const isCurse = augType === AUGMENT_TYPE.CURSE;
+                const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
+                const isBuff = augType === AUGMENT_TYPE.BUFF;
                 const isSynergyComponent = isSynergyComponentAugment(augment);
                 const augCost = augment.cost;
                 const augName = getAugmentDisplayName(augment, isCurse ? "디버프" : isSynergy ? "시너지" : isBuff ? "버프" : "증강");
