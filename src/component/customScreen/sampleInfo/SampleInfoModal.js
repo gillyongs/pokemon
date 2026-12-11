@@ -132,7 +132,6 @@ const SampleInfoModal = ({ pokemon, onClose, onAdd, isFull, submitText = "팀에
     item: selectedItem === "없음" ? "" : selectedItem,
     abil: { name: selectedAbil },
     hasAugment: () => false,
-    hasAugmentOnTeam: () => false,
   };
 
   const longPressRef = useRef({ timer: null, triggered: false, startX: 0, startY: 0 });

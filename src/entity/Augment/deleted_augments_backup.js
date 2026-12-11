@@ -2,7 +2,7 @@
 import { josa } from "josa";
 import { getReplacementAugmentWeight, hasPokemonName, isHpAtLeast, hasPokemonOnTeam } from "./augmentHelpers";
 import { replacePokemon } from "./teamBuffSync";
-import { findAugmentById } from "./augmentRegistry";
+import { findAugmentById } from "./util/augmentRegistry";
 
 // 삭제된 증강 목록
 export const deleted_augment = [

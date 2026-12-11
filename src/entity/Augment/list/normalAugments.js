@@ -15,7 +15,7 @@ import { josa } from "josa";
 import { getHighestStatInfo } from "../../../calc/getStat";
 import { isDynamaxAble } from "../../Skill/DymaxMove";
 import { isTeraAble } from "../../Skill/Terastal";
-import { findAugmentById } from "../augmentRegistry";
+import { findAugmentById } from "../util/augmentRegistry";
 import { isAugmentSlotsFull } from "../augmentRules";
 import { isGimmickAugmentBlocked } from "../augmentGimmick";
 import { hasPokemonName, getPokemonSkills, hasAttackSkill, getAttackSkills, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, canPickStatSwapAugment, hasStatRatioDiff, getStatCompareDesc, canInflictBurn } from "../augmentHelpers";

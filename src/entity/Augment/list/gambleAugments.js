@@ -2,7 +2,7 @@
 //  필드 위 포켓몬에게만 등장
 import { josa } from "josa";
 import { STAT_LABELS } from "../../../calc/getStat";
-import { findAugmentById } from "../augmentRegistry";
+import { findAugmentById } from "../util/augmentRegistry";
 import { hasGamblingAddict } from "../augmentHelpers";
 
 export const GAMBLE_AUGMENTS = [

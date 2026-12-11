@@ -15,7 +15,7 @@ import { getAugmentedStat } from "../../../calc/getStat";
 import { getMultiplier } from "../../../calc/rankStat";
 import { Skill } from "../../Skill/Skill";
 import { rollSoulDiceStats } from "../../../component/battleScreen/augment/select/AugmentSoulDiceView";
-import { findAugmentById } from "../augmentRegistry";
+import { findAugmentById } from "../util/augmentRegistry";
 import { hasPokemonName, hasSkill, hasAttackSkill, getAttackSkills, isTankPokemon, isSpecialPokemon, canPickStatSwapAugment, hasStatRatioDiff, getStatCompareDesc, getTypeDefenseAugmentWeight, canInflictBurn, canInflictPoison } from "../augmentHelpers";
 import { resolveCurrentSkillName, getRevolutionSuccessProbability } from "../specialMechanics";
 

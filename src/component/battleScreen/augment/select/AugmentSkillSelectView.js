@@ -6,7 +6,6 @@ import { getTypeEffectText } from "../../../../calc/typeEffectCalculate";
 import { isAttackSkill } from "../../../../entity/Skill/Skill";
 import { getMaxMoveConfig, isEligibleBaseSkillForMaxMove, buildMaxMoveFromSkill } from "../../../../entity/Skill/DymaxMove";
 import { getZMoveConfig, isEligibleBaseSkillForZMove, buildZMoveFromSkill } from "../../../../entity/Skill/ZMove";
-import { getOnceUpgradeSkillName } from "../../../../entity/Augment/AugmentData";
 import skillList from "../../../../entity/Skill/skillList";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, CloseButton, ButtonGroup, ActionButton } from "./selectStyles";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
@@ -58,30 +57,8 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
       const base = skillList.search("테라버스트");
       return base ? { ...base, type: selectedType || "노말" } : null;
     }
-    if (skillSelectAug?.id === "sanctuary") {
-      return skillList.search("생츄어리");
-    }
-    if (skillSelectAug?.id === "timeWizard") {
-      return skillList.search("타임룰렛");
-    }
-    if (skillSelectAug?.id === "becomeFirePunch" || skillSelectAug?.id === "iWillBecomeFirePunch" || skillSelectAug?.id === "firePunchThreeTimes") {
-      return skillList.search("파이어펀치");
-    }
-    if (skillSelectAug?.id === "smashDown") {
-      return skillList.search("내려찍기");
-    }
-    const onceUpgradeSkillName = getOnceUpgradeSkillName(skillSelectAug?.id);
-    if (onceUpgradeSkillName) {
-      return skillList.search(onceUpgradeSkillName);
-    }
-    if (skillSelectAug?.id === "giveMeKnockOff") {
-      return skillList.search("탁쳐서떨구기");
-    }
-    if (skillSelectAug?.id === "nameIsSalamence") {
-      return skillList.search("지진");
-    }
-    if (skillSelectAug?.id === "danceOfGarchomp") {
-      return skillList.search("용의춤");
+    if (skillSelectAug?.replaceSkillName) {
+      return skillList.search(skillSelectAug.replaceSkillName);
     }
     if (skillSelectAug?.id === "changeSkill" && selectedChangeSkillName) {
       return skillList.search(selectedChangeSkillName);

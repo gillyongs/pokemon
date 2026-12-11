@@ -88,13 +88,36 @@ class Battle {
     return benches.length > 0 && benches.every((p) => p.faint || p.hp <= 0);
   }
 
+  // 진영("player" | "npc") 또는 포켓몬 인스턴스로 해당 팀 멤버 배열 반환
+  getTeam(sideOrPokemon) {
+    if (sideOrPokemon === "npc" || sideOrPokemon?.team === "npc") {
+      return [this.npc, this.npcBench1, this.npcBench2].filter(Boolean);
+    }
+    if (sideOrPokemon === "player" || sideOrPokemon?.team === "player") {
+      return [this.player, this.playerBench1, this.playerBench2].filter(Boolean);
+    }
+    const playerTeam = [this.player, this.playerBench1, this.playerBench2].filter(Boolean);
+    if (playerTeam.includes(sideOrPokemon)) return playerTeam;
+    const npcTeam = [this.npc, this.npcBench1, this.npcBench2].filter(Boolean);
+    if (npcTeam.includes(sideOrPokemon)) return npcTeam;
+    return [];
+  }
+
+  // 해당 진영("player" | "npc") 또는 포켓몬이 속한 팀에 특정 증강 보유 여부
+  hasAugmentOnTeam(sideOrPokemon, nameOrId) {
+    if (typeof sideOrPokemon === "object" && sideOrPokemon?.hasAugment?.(nameOrId)) {
+      return true;
+    }
+    return this.getTeam(sideOrPokemon).some((p) => p.hasAugment?.(nameOrId));
+  }
+
   // 해당 진영("player" | "npc")의 남은 생존 포켓몬 수가 상대보다 적은지 여부
   hasFewerPokemonThanOpponent(side) {
     if (side !== "npc" && side !== "player") return false;
-    const mySide = side === "npc" ? [this.npc, this.npcBench1, this.npcBench2] : [this.player, this.playerBench1, this.playerBench2];
-    const oppSide = side === "npc" ? [this.player, this.playerBench1, this.playerBench2] : [this.npc, this.npcBench1, this.npcBench2];
-    const myCount = mySide.filter(Boolean).filter((p) => !p.faint && p.hp > 0).length;
-    const oppCount = oppSide.filter(Boolean).filter((p) => !p.faint && p.hp > 0).length;
+    const mySide = this.getTeam(side);
+    const oppSide = this.getTeam(side === "npc" ? "player" : "npc");
+    const myCount = mySide.filter((p) => !p.faint && p.hp > 0).length;
+    const oppCount = oppSide.filter((p) => !p.faint && p.hp > 0).length;
     return myCount < oppCount;
   }
 }

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
-import { AUGMENT_LIST, getAugmentSelDesc, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isSynergyComponentAugment, isNormalAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isItemAugment, isShopAugment, isOnceUpgradeAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, REPLACEMENT_AUGMENT_IDS } from "../../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, getAugmentSelDesc, isCurseAugment, isBuffAugment, isPermanentBuff, isPermanentCurse, isSynergyAugment, isSynergyComponentAugment, isNormalAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isItemAugment, isShopAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon } from "../../../entity/Augment/AugmentData";
 import { isMaxMoveAugment } from "../../../entity/Skill/DymaxMove";
 import { isZMoveAugment } from "../../../entity/Skill/ZMove";
 import { rollTeamAugments, getAugmentWeight, getAugmentProbabilityMap } from "../../../calc/augmentRoll";
@@ -48,7 +48,7 @@ const TEST_FILTER_CYCLE = [
   { key: "etc", label: "필터: etc", variant: "yellow" },
 ];
 
-const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, initialTarget = null, battle = null, onSelect, onClose, isTestMode: propTestMode = null, isTitanSelection = false, isBattleStartAugment = false }) => {
+const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon = null, initialTarget = null, battle = null, onSelect, onClose, isTestMode: propTestMode = null, isTitanSelection = false, isBattleStartAugment = false }) => {
   const [isTestMode, setIsTestMode] = useState(() => {
     if (typeof propTestMode === "boolean") return propTestMode;
     if (typeof window !== "undefined" && typeof window.testmode === "boolean") return window.testmode;
@@ -202,7 +202,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
     if (!cleanSearch && !categoryFilter) {
       return { allEligible: eligible, allIneligible: ineligible };
     }
-    const showAll = !cleanSearch || cleanSearch === "ㅇ";
+    const showAll = !cleanSearch || cleanSearch === "a";
     AUGMENT_LIST.forEach((aug) => {
       if (!showAll) {
         const cleanName = (aug.name || "").replace(/\s+/g, "").toLowerCase();
@@ -234,18 +234,31 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
     return [AUGMENT_LIST.find((a) => a.id === "fastStarter"), AUGMENT_LIST.find((a) => a.id === "hugePower"), AUGMENT_LIST.find((a) => a.id === "randomAbility")].filter(Boolean);
   }, []);
 
-  const [choicesMap] = useState(() => {
+  const [choicesMap, setChoicesMap] = useState(() => {
     if (isTitanSelection) {
       const activeKey = getPokeKey(activePokemon, 0);
       return { [activeKey]: titanFixedChoices };
     }
+    if (initialChoicesMap && Object.keys(initialChoicesMap).length > 0) {
+      return initialChoicesMap;
+    }
     return rollTeamAugments(resolvedTeam, battle, { isBattleStartAugment });
   });
+
+  const handleRerollChoices = (e) => {
+    e?.stopPropagation();
+    if (!isTestMode || isTitanSelection) return;
+    setChoicesMap(rollTeamAugments(resolvedTeam, battle, { isBattleStartAugment }));
+    setSelectedAugment(null);
+    setPreviewInfo(null);
+    setSynergyPreviewInfo(null);
+    setGrantPreviewInfo(null);
+  };
 
   const activeKey = getPokeKey(activePokemon, 0);
 
   const currentChoices = useMemo(() => {
-    const rawChoices = isTitanSelection ? titanFixedChoices : choicesMap && choicesMap[activeKey] && choicesMap[activeKey].length > 0 ? choicesMap[activeKey] : augments && augments.length > 0 ? augments : [];
+    const rawChoices = isTitanSelection ? titanFixedChoices : choicesMap?.[activeKey] || [];
     let list = rawChoices;
     if (isAugmentSlotsFull(activePokemon, battle) && list.length > 0) {
       const anvilIdx = list.findIndex((a) => a.id === "anvilStat");
@@ -265,7 +278,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       }
     }
     return list;
-  }, [isTitanSelection, titanFixedChoices, choicesMap, activeKey, augments, activePokemon, battle]);
+  }, [isTitanSelection, titanFixedChoices, choicesMap, activeKey, activePokemon, battle]);
 
   const handleTogglePeek = (e) => {
     e.stopPropagation();
@@ -360,7 +373,7 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
       setAllSkillSelectAug(targetAug);
       return;
     }
-    if ((targetAug.id === "danceOfGarchomp" || targetAug.id === "nameIsSalamence" || targetAug.id === "giveMeKnockOff" || targetAug.id === "choiceAndFocus" || targetAug.id === "sanctuary" || targetAug.id === "timeWizard" || targetAug.id === "becomeFirePunch" || targetAug.id === "iWillBecomeFirePunch" || targetAug.id === "firePunchThreeTimes" || targetAug.id === "smashDown" || isOnceUpgradeAugment(targetAug.id) || isMaxMoveAugment(targetAug.id) || isZMoveAugment(targetAug.id)) && activePokemon?.skill) {
+    if ((Boolean(targetAug.replaceSkillName) || targetAug.id === "choiceAndFocus" || isMaxMoveAugment(targetAug.id) || isZMoveAugment(targetAug.id)) && activePokemon?.skill) {
       setSkillSelectAug(targetAug);
       return;
     }
@@ -455,10 +468,9 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
     emitSelect(targetAug, { targetPokemon: activePokemon });
   };
 
-  const replacementPoolCount = Math.max(1, allEligible.filter((aug) => aug && REPLACEMENT_AUGMENT_IDS.includes(aug.id)).length);
   const formatAugmentWeight = (aug) => {
     if (!aug || aug.weight === "-" || aug.isRandom === false) return "-";
-    const w = getAugmentWeight(aug, activePokemon, battle, replacementPoolCount);
+    const w = getAugmentWeight(aug, activePokemon, battle);
     return Number.isInteger(w) ? String(w) : w.toFixed(1).replace(/\.0$/, "");
   };
 
@@ -958,19 +970,26 @@ const AugmentSelectModal = ({ team = [], augments = [], targetPokemon = null, in
                     <TitleGroup>
                       <Title>{isTitanSelection ? "전설의 거인: 특성 증강 선택" : "증강 선택"}</Title>
                       {isTestMode && !isTitanSelection && (
-                        <AllListButton
-                          type="button"
-                          $active={showAllList}
-                          style={{ outline: showFocus && keyboardFocusZone === "allList" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setShowAllList((prev) => !prev);
-                            setSelectedAugment(null);
-                          }}
-                          title={showAllList ? "3개 추첨 모드로 전환" : "모든 증강 목록 보기 (글자순)"}
-                        >
-                          {showAllList ? "추첨 목록" : "증강 목록"}
-                        </AllListButton>
+                        <>
+                          <AllListButton
+                            type="button"
+                            $active={showAllList}
+                            style={{ outline: showFocus && keyboardFocusZone === "allList" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setShowAllList((prev) => !prev);
+                              setSelectedAugment(null);
+                            }}
+                            title={showAllList ? "3개 추첨 모드로 전환" : "모든 증강 목록 보기 (글자순)"}
+                          >
+                            {showAllList ? "추첨 목록" : "증강 목록"}
+                          </AllListButton>
+                          {!showAllList && (
+                            <AllListButton type="button" onClick={handleRerollChoices} title="테스트 모드: 팀 증강 추첨 다시 돌리기">
+                              리롤
+                            </AllListButton>
+                          )}
+                        </>
                       )}
                     </TitleGroup>
                     <HeaderRightGroup>

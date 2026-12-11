@@ -7,7 +7,7 @@
 import { josa } from "josa";
 import sampleList from "../../Pokemon/pokemonSampleList";
 import { generatePokemonInstance } from "../../Pokemon/PokemonInstance";
-import { findAugmentById } from "../augmentRegistry";
+import { findAugmentById } from "../util/augmentRegistry";
 import { isSynergyAugmentId } from "../augmentSynergyData";
 import { getScoutCandidatePool } from "../scoutCandidates";
 import { hasPokemonOnTeam, resolveTeamMembers } from "../augmentHelpers";
