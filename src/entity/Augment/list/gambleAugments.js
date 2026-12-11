@@ -1,9 +1,9 @@
-// '도박 중독' 시너지를 보유한 경우 도박 증강 1개가 확정 등장
-//  필드 위 포켓몬에게만 등장
 import { josa } from "josa";
 import { STAT_LABELS } from "../../../calc/getStat";
 import { findAugmentById } from "../util/augmentRegistry";
-import { hasGamblingAddict } from "../augmentHelpers";
+
+// '도박 중독' 시너지를 보유한 경우 도박 증강 1개가 확정 등장
+export const hasGamblingAddict = (pokemon) => Boolean(pokemon?.hasAugment?.("gamblingAddict"));
 
 export const GAMBLE_AUGMENTS = [
   {

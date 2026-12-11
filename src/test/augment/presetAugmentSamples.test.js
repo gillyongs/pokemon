@@ -3,7 +3,7 @@ import PokemonData from "../../entity/Pokemon/PokemonData";
 import { getSkillListForPokemon } from "../../entity/Skill/PokemonSkillList";
 import { useBattleStore } from "../../store/battleStore";
 import { damageCalculate } from "../../calc/damageCalculate";
-import { AUGMENT_LIST, getAugmentDesc, isNormalAugment } from "../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, getAugmentDesc, getNormalAugmentCount } from "../../entity/Augment/AugmentData";
 
 const createMockQueue = () => {
   const entries = [];
@@ -61,7 +61,7 @@ test("initBattleRound applies preset augments and synergies when mayhemMode is t
 
   // 레지기가스: 샘플 기본 특성이 패스트스타트이며 일반 증강 슬롯은 비어 있음
   expect(battle.player.abil.name).toBe("패스트스타트");
-  expect((battle.player.augments || []).filter((a) => isNormalAugment(a))).toHaveLength(0);
+  expect(getNormalAugmentCount(battle.player)).toBe(0);
   expect(queue.entries.some((e) => e.id === "bs_start_augment")).toBe(true);
 
   // 켄타로스 (1세대): 전용 증강 3종 + 시너지 + 눈보라 강화

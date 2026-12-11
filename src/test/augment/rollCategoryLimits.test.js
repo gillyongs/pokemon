@@ -10,8 +10,9 @@ import {
   isItemAugment,
   isShopAugment,
   isGimmickAugment,
-  isPermanentBuff,
-  isPermanentCurse,
+  AUGMENT_TYPE,
+  getAugmentType,
+  isPermanentAugment,
 } from "../../entity/Augment/AugmentData";
 import { rollTeamAugments } from "../../entity/Augment/util/augmentRoll";
 
@@ -125,8 +126,10 @@ describe("augment roll synergy and category limits", () => {
     const highRiskHighReturn = AUGMENT_LIST.find((a) => a.id === "highRiskHighReturn");
     expect(isBattleAugment(highRiskHighReturn)).toBe(true);
     expect(isGambleAugment(highRiskHighReturn)).toBe(true);
-    expect(isPermanentBuff("highRiskBuff")).toBe(true);
-    expect(isPermanentCurse("highRiskCurse")).toBe(true);
+    expect(getAugmentType("highRiskBuff")).toBe(AUGMENT_TYPE.BUFF);
+    expect(isPermanentAugment("highRiskBuff")).toBe(true);
+    expect(getAugmentType("highRiskCurse")).toBe(AUGMENT_TYPE.CURSE);
+    expect(isPermanentAugment("highRiskCurse")).toBe(true);
 
     // Give gamblingAddict to p1 (active) only
     p1.applyAugment(AUGMENT_LIST.find((a) => a.id === "gamblingAddict"), battle);

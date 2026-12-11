@@ -5,14 +5,15 @@ import { BATTLE_AUGMENTS } from "./list/battleAugments";
 import { ITEM_AUGMENTS, SHOP_AUGMENTS } from "./list/itemShopAugments";
 import { REPLACEMENT_AUGMENTS, createReplacementAugment, pickUniqueReplacementCandidate } from "./list/replacementAugments";
 import { BEAR_POKEMON_NAMES, BEAR_DEX_NOS, createThreeBearsAugments } from "./special/threeBears";
-import { GAMBLE_AUGMENTS, GAMBLE_EFFECT_AUGMENTS } from "./list/gambleAugments";
+import { GAMBLE_AUGMENTS, GAMBLE_EFFECT_AUGMENTS, hasGamblingAddict } from "./list/gambleAugments";
 import { SKILL_CHANGE_AUGMENTS } from "./list/skillChangeAugments";
 import { SMASH_DOWN_AUGMENTS, SMASH_DOWN_UPGRADE_CHAIN, getNextSmashDownUpgradeAugment } from "./special/smashDown";
 import { POKEMON_SKILL_AUGMENTS, POKEMON_ABIL_AUGMENTS, POKEMON_AUGMENTS } from "./list/pokemonAugments";
 import { SYNERGY_AUGMENTS } from "./list/synergyAugments";
 import { NORMAL_AUGMENTS } from "./list/normalAugments";
 
-export { hasPokemonName, hasGamblingAddict, GAMBLE_BONUS_AUGMENT_IDS, isBattlePlayerActive, isAttackSkill, hasAttackSkill, getAttackSkills } from "./augmentHelpers";
+export { hasPokemonName, isAttackSkill, hasAttackSkill, getAttackSkills } from "./augmentHelpers";
+export { hasGamblingAddict };
 
 export { SKILL_RENAME_ORIGIN_MAP, resolveCurrentSkillName, renamePokemonSkill, isNimbleSkill, isChoiceAndFocusSkill, isZeroSumBuffSkill, isZeroSumNerfSkill, hasAnvilStats, getAnvilStatsStatusDesc, getArcaneSwordFullName, hasArcaneShadeSword, getArcaneSwordData, getRevolutionSuccessProbability, rollRevolutionResult, ONCE_UPGRADE_SKILL_MAP, isOnceUpgradeAugment, getOnceUpgradeSkillName, getChangeSkillCandidates } from "./specialMechanics";
 export { SMASH_DOWN_UPGRADE_CHAIN, getNextSmashDownUpgradeAugment };
@@ -37,13 +38,16 @@ export const MUTUALLY_EXCLUSIVE_MAP = buildMutuallyExclusiveMap(REPLACEMENT_AUGM
 
 const DEFAULT_AUGMENT_WEIGHT = 100;
 
-// weight 미지정 증강 기본값(100) 적용 + 카테고리 자동 태깅 및 배틀 증강 일괄 활성화 조건 래핑
+// 필드 위 포켓몬에게만 등장하는 증강 분류
+const ACTIVE_ONLY_CATEGORIES = ["battle", "gamble", "item", "shop"];
+
+// weight 미지정 증강 기본값(100) 적용 + 카테고리 자동 태깅 및 필드 전용 증강(battle/gamble/item/shop) 일괄 활성화 조건 래핑
 const normalizeAugment = (aug) => (aug && aug.weight === undefined ? { ...aug, weight: DEFAULT_AUGMENT_WEIGHT } : aug);
 
 const tagCategories = (list, categories) =>
   list.map((aug) => {
     const tagged = { ...aug, categories };
-    if (!categories.includes("battle")) {
+    if (!categories.some((c) => ACTIVE_ONLY_CATEGORIES.includes(c))) {
       return tagged;
     }
     const origIsEligible = aug.isEligible;

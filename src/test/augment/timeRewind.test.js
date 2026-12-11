@@ -1,5 +1,5 @@
 import { createBattle } from "../../entity/Battle";
-import { AUGMENT_LIST, getAugmentTopRightBadge, isSynergyAugment } from "../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, getAugmentTopRightBadge, AUGMENT_TYPE, getAugmentType } from "../../entity/Augment/AugmentData";
 import { attackDamage } from "../../service/damage/damage";
 import { turnEnd } from "../../service/turnEnd";
 import { damageCalculate } from "../../calc/damageCalculate";
@@ -20,7 +20,7 @@ describe("timeRewind (시간역행 synergy)", () => {
     expect(p.agument.timeRewindUsed).toBe(false);
 
     const syn = findAugment("timeRewind");
-    expect(isSynergyAugment(syn)).toBe(true);
+    expect(getAugmentType(syn)).toBe(AUGMENT_TYPE.SYNERGY);
     expect(getAugmentTopRightBadge(syn)).toEqual({ label: "시너지", variant: "yellow" });
     expect(getAugmentTopRightBadge(findAugment("swiftStrike"))).toEqual({ label: "시너지", variant: "blue" });
     expect(getAugmentTopRightBadge(findAugment("oneShotIsEnough"))).toEqual({ label: "시너지", variant: "blue" });

@@ -9,7 +9,6 @@
  */
 import { josa } from "josa";
 import { addBagItem, getBagItemCount, GEM_BAG_ITEM_IDS } from "../../BagItem";
-import { isBattlePlayerActive } from "../augmentHelpers";
 
 const createBagItemAugment = ({ id, name, itemId, itemDesc, count = 1, weight }) => {
   const acquireText = josa(`${name}#{을} ${count}개`);
@@ -22,7 +21,6 @@ const createBagItemAugment = ({ id, name, itemId, itemDesc, count = 1, weight })
     cost: "-",
     noCarryover: true,
     ...(weight !== undefined ? { weight } : {}),
-    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
     onApply: (pokemon, battle) => {
       addBagItem(battle, itemId, count);
     },
@@ -71,7 +69,6 @@ export const ITEM_AUGMENTS = [
     logModalText: () => "모든 타입의 주얼을 1개씩 획득했다!",
     cost: "-",
     noCarryover: true,
-    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
     onApply: (pokemon, battle) => {
       GEM_BAG_ITEM_IDS.forEach((gemId) => {
         addBagItem(battle, gemId, 1);
@@ -111,7 +108,6 @@ const createShopAugment = ({ id, name, merchantName, desc, selDescBody = desc })
     cost: "-",
     noCarryover: true,
     weight: getShopAugmentWeight,
-    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
     onApply: applyShopTransaction,
   };
 };

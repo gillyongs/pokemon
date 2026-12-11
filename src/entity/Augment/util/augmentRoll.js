@@ -1,4 +1,36 @@
-import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, GAMBLE_BONUS_AUGMENT_IDS, hasGamblingAddict, MUTUALLY_EXCLUSIVE_MAP, isNormalAugment, isSynergyComponentAugment, getSynergiesForAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isGambleAugment, isItemAugment, isShopAugment, isGimmickAugment, getSynergyThreshold, getNextSmashDownUpgradeAugment, getBlockedAugmentIdsForPokemon, isAugmentSlotsFull } from "../AugmentData";
+/**
+ * 증강 추첨 로직
+ *
+ * 1. rollTeamAugments 에서 증강 추첨 시작
+ *
+ * 2. 후보 풀 필터링 ( getAvailableAugmentsForPokemon )
+ *    - 증강 슬롯이 가득 찬 경우 -> 즉발 증강만 허용
+ *    - isRandom이 false면 추첨에 나오지 않게 막아둔 것이므로 등장하지 않는다
+ *
+ * 3. 선택지 슬롯 채우기 순서 (buildRolledChoices)
+ *    (1) 최우선 고정 증강: 내려찍기 후속 강화
+ *    (2) 슬롯 만석 -> 모루 능력치 한 칸 고정
+ *        else -> 시너지 등장 보정
+ *          - 시너지 증강을 1개 보유 시 50%, 2개 이상 보유 시 30% 확률로 해당 시너지의 미보유 증강 등장
+ *          - 중복 시너지거나 서로 다른 시너지 증강을 지닌경우 합집합으로 적용
+ *    (3) 도박 중독(gamblingAddict) 보유 포켓몬: 도박 전용 증강(isGambleAugment) 중 가중치 추첨 1장 보장
+ *    (4) 남은 슬롯: 가중치 비례 랜덤 추첨 (unused 우선 -> 부족 시 already에서 추가)
+ *
+ * 4. 제약 조건 (createRollConstraintTracker)
+ *    - 상호 배타 증강(MUTUALLY_EXCLUSIVE_MAP) 제외
+ *    - 증강 분류 별 최대 1장: 교체 / 기술 / 배틀 / 도박 / 기믹 / (아이템 + 상점 합산)
+ *                          시너지는 최대 2개 가능
+ *
+ * 5. 가중치 계산: getAugmentWeight
+ *    - 기본 가중치 100 (함수형 weight/getWeight 지원)
+ *    - 이전 추첨에서 선택되지 않은 증강은 횟수(battle.rejectedAugmentCounts)당 절반씩 감소
+ *
+ * 6. 최종 정렬: finalizeRolledChoices
+ *    - 선택된 목록을 셔플한 뒤 priorityTop을 선두에 배치
+ *    - 슬롯 만석(isFull)인 경우 anvilStat(모루 능력치)이 항상 0번(최상단)에 오도록 고정
+ */
+
+import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, hasGamblingAddict, MUTUALLY_EXCLUSIVE_MAP, AUGMENT_TYPE, getAugmentType, isSynergyComponentAugment, getSynergiesForAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isGambleAugment, isItemAugment, isShopAugment, isGimmickAugment, getSynergyThreshold, getNextSmashDownUpgradeAugment, getBlockedAugmentIdsForPokemon, isAugmentSlotsFull } from "../AugmentData";
 
 // 증강 추첨
 // battleStore에서 호출. testMode면 selectModal 쪽에서도 씀
@@ -71,9 +103,9 @@ function buildRolledChoices({ pokemon, count = 3, battle = null, team = null, op
     }
   }
 
-  if (selected.length < count && hasGamblingAddict(pokemon) && !selected.some((a) => GAMBLE_BONUS_AUGMENT_IDS.includes(a.id))) {
-    const gambleUnused = unused.filter((a) => GAMBLE_BONUS_AUGMENT_IDS.includes(a.id));
-    const gambleAlready = already.filter((a) => GAMBLE_BONUS_AUGMENT_IDS.includes(a.id));
+  if (selected.length < count && hasGamblingAddict(pokemon) && !selected.some((a) => isGambleAugment(a))) {
+    const gambleUnused = unused.filter((a) => isGambleAugment(a));
+    const gambleAlready = already.filter((a) => isGambleAugment(a));
     if (gambleUnused.length > 0) {
       const gIdx = pickWeightedIndex(gambleUnused, pokemon, weightContext);
       pickAugment(gambleUnused[gIdx === -1 ? 0 : gIdx], true);
@@ -163,7 +195,7 @@ function createRollConstraintTracker() {
 // 랜덤 추첨 풀에 포함 가능한 증강 타입 여부 판정
 const isRollableAugmentType = (aug) => {
   if (!aug) return false;
-  if (isNormalAugment(aug)) return true;
+  if (getAugmentType(aug) === AUGMENT_TYPE.NORMAL) return true;
   return Boolean(aug.buf && aug.cost === "-" && aug.weight !== "-" && aug.isRandom !== false);
 };
 
@@ -294,7 +326,7 @@ function getAvailableAugmentsForPokemon(pokemon, isFull, battle, team, options) 
 // 슬롯이 가득 찬 경우까지 고려해 최상단 확정 증강 적용 여부 결정
 function resolvePriorityTopAugment(pokemon, isFull) {
   const priorityTopRaw = getPriorityTopAugment(pokemon);
-  return priorityTopRaw && (!isFull || priorityTopRaw.cost === "-" || !isNormalAugment(priorityTopRaw)) ? priorityTopRaw : null;
+  return priorityTopRaw && (!isFull || priorityTopRaw.cost === "-" || getAugmentType(priorityTopRaw) !== AUGMENT_TYPE.NORMAL) ? priorityTopRaw : null;
 }
 
 // 추첨된 선택지 셔플 후 최상단 고정 증강(priorityTop / 모루 능력치) 배치
@@ -392,7 +424,7 @@ export function getAugmentProbabilityMap(pokemon, battle = null, team = null, op
   let gambleTotalWeight = 0;
   if (hasGamble) {
     pool.forEach((aug, idx) => {
-      if (GAMBLE_BONUS_AUGMENT_IDS.includes(aug.id)) {
+      if (isGambleAugment(aug)) {
         gambleTotalWeight += weights[idx];
       }
     });
@@ -408,7 +440,7 @@ export function getAugmentProbabilityMap(pokemon, battle = null, team = null, op
   pool.forEach((aug, idx) => {
     if (!aug?.id || probMap[aug.id] !== undefined) return;
     const w = weights[idx];
-    const isGambleAug = hasGambleSlot && GAMBLE_BONUS_AUGMENT_IDS.includes(aug.id);
+    const isGambleAug = hasGambleSlot && isGambleAugment(aug);
 
     const calcForNormalSlots = (slotsAvailable) => {
       if (slotsAvailable <= 0) return 0;

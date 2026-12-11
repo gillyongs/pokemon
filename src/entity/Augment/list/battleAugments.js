@@ -5,7 +5,7 @@ import { applyDynamax, isDynamaxAble } from "../../Skill/DymaxMove";
 import { isTeraAble, applyTerastal } from "../../Skill/Terastal";
 import { getUsdKrwRate } from "../../../util/exchangeRate";
 import { isGimmickAugmentBlocked } from "../augmentGimmick";
-import { isBattlePlayerActive, getFaintedPlayerCount, hasSkill, isPhysicalPokemon } from "../augmentHelpers";
+import { getFaintedPlayerCount, hasSkill, isPhysicalPokemon } from "../augmentHelpers";
 
 export const BATTLE_AUGMENTS = [
   {
@@ -19,7 +19,6 @@ export const BATTLE_AUGMENTS = [
     cost: "-",
     weight: 50,
     isEligible: (pokemon, battle) => {
-      if (!isBattlePlayerActive(pokemon, battle)) return false;
       const teamSide = pokemon?.team || "player";
       if (battle?.field?.[teamSide]?.tailwind) return false;
       if (hasSkill(pokemon, "순풍")) return false;
@@ -42,7 +41,6 @@ export const BATTLE_AUGMENTS = [
     cost: "-",
     weight: 70,
     isEligible: (pokemon, battle) => {
-      if (!isBattlePlayerActive(pokemon, battle)) return false;
       const teamSide = pokemon?.team || "player";
       const oppSide = teamSide === "player" ? "npc" : "player";
       const opponent = battle?.[oppSide];
@@ -76,7 +74,6 @@ export const BATTLE_AUGMENTS = [
     cost: "-",
     weight: 70,
     isEligible: (pokemon, battle) => {
-      if (!isBattlePlayerActive(pokemon, battle)) return false;
       const teamSide = pokemon?.team || "player";
       const oppSide = teamSide === "player" ? "npc" : "player";
       if (battle?.field?.[oppSide]?.sRock) return false;
@@ -105,7 +102,6 @@ export const BATTLE_AUGMENTS = [
     cost: "-",
     weight: 70,
     isEligible: (pokemon, battle) => {
-      if (!isBattlePlayerActive(pokemon, battle)) return false;
       const teamSide = pokemon?.team || "player";
       const oppSide = teamSide === "player" ? "npc" : "player";
       const b = battle || (typeof window !== "undefined" && window.__battle) || null;
@@ -206,7 +202,6 @@ export const BATTLE_AUGMENTS = [
     },
     cost: "-",
     noCarryover: true,
-    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
     onApply: function (pokemon, battle, options) {
       const amount = getUsdKrwRate();
       this.gainedMoney = amount;
@@ -234,7 +229,6 @@ export const BATTLE_AUGMENTS = [
     },
     cost: "-",
     noCarryover: true,
-    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle),
     onApply: function (pokemon, battle, options) {
       const amount = getUsdKrwRate() * 4;
       this.gainedMoney = amount;
@@ -256,7 +250,7 @@ export const BATTLE_AUGMENTS = [
     },
     cost: "-",
     weight: (pokemon, battle) => 70 * getFaintedPlayerCount(battle),
-    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle) && getFaintedPlayerCount(battle) > 0,
+    isEligible: (pokemon, battle) => getFaintedPlayerCount(battle) > 0,
     onApply: function (pokemon, battle, options) {
       [battle?.player, battle?.playerBench1, battle?.playerBench2].filter((ally) => ally && (ally.faint || ally.hp <= 0)).forEach((ally) => ally.handleResurrection(battle, 1, options?.enqueue, options));
     },
@@ -275,7 +269,7 @@ export const BATTLE_AUGMENTS = [
     },
     cost: "-",
     noCarryover: true,
-    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle) && getFaintedPlayerCount(battle) > 0,
+    isEligible: (pokemon, battle) => getFaintedPlayerCount(battle) > 0,
     onApply: function (pokemon, battle, options) {
       const ally = options?.targetPokemon || [battle?.player, battle?.playerBench1, battle?.playerBench2].find((p) => p && (p.faint || p.hp <= 0));
       if (ally && (ally.faint || ally.hp <= 0)) {
@@ -293,7 +287,7 @@ export const BATTLE_AUGMENTS = [
     cost: "-",
     buf: true,
     noCarryover: true,
-    isEligible: (pokemon, battle) => isBattlePlayerActive(pokemon, battle) && !(pokemon.tempStatus?.nanoEnhancerTurns > 0) && !pokemon.hasAugment?.("youArePoweredUp"),
+    isEligible: (pokemon) => !(pokemon.tempStatus?.nanoEnhancerTurns > 0) && !pokemon.hasAugment?.("youArePoweredUp"),
     onApply: function (pokemon, battle) {
       if (!pokemon || !battle || pokemon.faint || pokemon.hp <= 0) return;
       pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 250);
@@ -315,7 +309,6 @@ export const BATTLE_AUGMENTS = [
     buf: true,
     noCarryover: true,
     isEligible: (pokemon, battle) => {
-      if (!isBattlePlayerActive(pokemon, battle)) return false;
       const isNano = (p) => Boolean(p?.tempStatus?.nanoEnhancerTurns > 0 || p?.hasAugment?.("youArePoweredUp"));
       if (isNano(pokemon)) return false;
       const team = [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
@@ -362,7 +355,6 @@ export const BATTLE_AUGMENTS = [
     cost: "-",
     weight: 30,
     isEligible: (pokemon, battle) => {
-      if (!isBattlePlayerActive(pokemon, battle)) return false;
       if (!battle.npc || battle.npc.faint || battle.npc.hp <= 0) return false;
       if (battle.hasAugmentOnTeam?.(pokemon, "butItRefused")) return false;
       return true;
@@ -397,7 +389,6 @@ export const BATTLE_AUGMENTS = [
     },
     cost: "-",
     isEligible: (pokemon, battle, team) => {
-      if (!isBattlePlayerActive(pokemon, battle)) return false;
       if (!isDynamaxAble(pokemon, battle)) return false;
       if (isGimmickAugmentBlocked(pokemon, "dynamax", battle, team)) return false;
       return true;
@@ -433,7 +424,6 @@ export const BATTLE_AUGMENTS = [
     },
     cost: "-",
     isEligible: (pokemon, battle, team) => {
-      if (!isBattlePlayerActive(pokemon, battle)) return false;
       if (!isTeraAble(pokemon, battle)) return false;
       if (isGimmickAugmentBlocked(pokemon, "terastal", battle, team)) return false;
       return true;

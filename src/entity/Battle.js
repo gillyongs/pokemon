@@ -111,6 +111,11 @@ class Battle {
     return this.getTeam(sideOrPokemon).some((p) => p.hasAugment?.(nameOrId));
   }
 
+  // 해당 진영("player" | "npc")의 기절한 포켓몬 수 반환
+  getFaintedCount(side = "player") {
+    return this.getTeam(side).filter((p) => p.faint || p.hp <= 0).length;
+  }
+
   // 해당 진영("player" | "npc")의 남은 생존 포켓몬 수가 상대보다 적은지 여부
   hasFewerPokemonThanOpponent(side) {
     if (side !== "npc" && side !== "player") return false;
