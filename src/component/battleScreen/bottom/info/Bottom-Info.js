@@ -3,6 +3,7 @@ import React, { useRef, useState, useEffect } from "react";
 import styled from "styled-components";
 import TextBox from "../common/TextBox";
 import { TYPE_COLORS } from "../../../../entity/TypeData";
+import { getSkillDisplayName } from "../../../../entity/Skill/Skill";
 import { isOnlyPrioritySkillText } from "../../../customScreen/sampleInfo/SkillSearchModal";
 import { getAugmentedStat } from "../../../../calc/getStat";
 import { getMultiplier } from "../../../../calc/rankStat";
@@ -387,7 +388,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
     if (!skill) return;
     const isOnlyPriority = isOnlyPrioritySkillText(skill.text);
     const desc = isOnlyPriority || !skill.text ? "설명이 없습니다." : skill.text;
-    setText(`[${skill.name}] ${desc}`);
+    setText(`[${getSkillDisplayName(skill)}] ${desc}`);
   };
 
   return (
@@ -496,7 +497,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
                 <SkillRowButton key={skillNumber} style={{ outline: showFocus && focusBtn === `skill${idx}` ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={(e) => handleSkillClick(e, skill)}>
                   <SkillTypeImg src={`/pokemon/img/type/${displayType}.svg`} alt={displayType} />
                   <SkillMainInfo>
-                    <SkillNameText>{skill.name}</SkillNameText>
+                    <SkillNameText>{getSkillDisplayName(skill)}</SkillNameText>
                   </SkillMainInfo>
                   <SkillMetaBox>
                     <SkillEffectText>{effectText || ""}</SkillEffectText>

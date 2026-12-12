@@ -15,7 +15,7 @@ import { isDynamaxAble } from "../../Skill/DymaxMove";
 import { isTeraAble } from "../../Skill/Terastal";
 import { findAugmentById } from "../util/augmentRegistry";
 import { isGimmickAugmentBlocked } from "../augmentGimmick";
-import { hasPokemonName, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, canInflictBurn, resolveCurrentSkillName } from "../util/augmentUtils";
+import { hasPokemonName, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, canInflictBurn } from "../util/augmentUtils";
 
 export const NORMAL_AUGMENTS = [
   {
@@ -104,8 +104,7 @@ export const NORMAL_AUGMENTS = [
     },
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
-      const rawChosenSkillName = options?.chosenSkillName || options?.choiceAndFocusSkillName || options?.replacedSkillName;
-      const chosenSkillName = resolveCurrentSkillName(pokemon, rawChosenSkillName);
+      const chosenSkillName = options?.chosenSkillName || options?.choiceAndFocusSkillName || options?.replacedSkillName;
       let slot = Number(options?.chosenSlot || options?.replaceSlot);
       if (!slot && chosenSkillName) {
         slot = [1, 2, 3, 4].find((s) => pokemon.skill[s]?.name === chosenSkillName);
@@ -158,8 +157,8 @@ export const NORMAL_AUGMENTS = [
     },
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
-      let buffSkillName = resolveCurrentSkillName(pokemon, options?.zeroSumBuffSkillName);
-      let nerfSkillName = resolveCurrentSkillName(pokemon, options?.zeroSumNerfSkillName);
+      let buffSkillName = options?.zeroSumBuffSkillName;
+      let nerfSkillName = options?.zeroSumNerfSkillName;
 
       if (!buffSkillName || !nerfSkillName) {
         const attackSkills = pokemon.getAttackSkills();

@@ -17,7 +17,7 @@ import { POKEMON_SKILL_AUGMENTS, POKEMON_ABIL_AUGMENTS, POKEMON_AUGMENTS } from 
 import { SYNERGY_AUGMENTS, getRevolutionSuccessProbability, rollRevolutionResult } from "./list/synergyAugments";
 import { NORMAL_AUGMENTS } from "./list/normalAugments";
 
-export { hasPokemonName, SKILL_RENAME_ORIGIN_MAP, resolveCurrentSkillName, renamePokemonSkill } from "./util/augmentUtils";
+export { hasPokemonName } from "./util/augmentUtils";
 export { hasGamblingAddict };
 export { getRevolutionSuccessProbability, rollRevolutionResult };
 export { SMASH_DOWN_UPGRADE_CHAIN, getNextSmashDownUpgradeAugment };

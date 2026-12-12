@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { josa } from "josa";
 import { skillTypeCalculate } from "../../../../calc/skillTypeCalculate";
 import { getTypeEffectText } from "../../../../calc/typeEffectCalculate";
-import { isAttackSkill } from "../../../../entity/Skill/Skill";
+import { isAttackSkill, getSkillDisplayName } from "../../../../entity/Skill/Skill";
 import { getMaxMoveConfig, isEligibleBaseSkillForMaxMove, buildMaxMoveFromSkill } from "../../../../entity/Skill/DymaxMove";
 import { getZMoveConfig, isEligibleBaseSkillForZMove, buildZMoveFromSkill } from "../../../../entity/Skill/ZMove";
 import skillList from "../../../../entity/Skill/skillList";
@@ -178,7 +178,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
           const slot = availableSlots[focusState.idx];
           const sk = slot ? activePokemon?.skill?.[slot] : null;
           if (sk) {
-            setPreviewSkill({ name: sk.name, text: sk.text || sk.originText || "" });
+            setPreviewSkill({ name: getSkillDisplayName(sk), text: sk.text || sk.originText || "" });
             const isChoiceAndFocus = skillSelectAug?.id === "choiceAndFocus";
             const isFirePunchAppend = skillSelectAug?.id === "becomeFirePunch" || skillSelectAug?.id === "iWillBecomeFirePunch" || skillSelectAug?.id === "firePunchThreeTimes";
             const isAttack = isAttackSkill(sk);
@@ -291,7 +291,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
                       if (setIsPeekMode) setIsPeekMode(false);
                       return;
                     }
-                    setPreviewSkill({ name: sk.name, text: sk.text || sk.originText || "" });
+                    setPreviewSkill({ name: getSkillDisplayName(sk), text: sk.text || sk.originText || "" });
                     if (isDisabled) return;
                     setSelectedSlot(slot);
                   }}
@@ -304,8 +304,8 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
                         e.currentTarget.style.display = "none";
                       }}
                     />
-                    <SkillName $len={sk.name?.length || 0} title={sk.name}>
-                      {sk.name}
+                    <SkillName $len={getSkillDisplayName(sk).length} title={getSkillDisplayName(sk)}>
+                      {getSkillDisplayName(sk)}
                     </SkillName>
                   </SkillTopRow>
                 </SkillCard>

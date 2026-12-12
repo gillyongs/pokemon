@@ -2,6 +2,7 @@ import { applyAilment } from "./ailment";
 import { random } from "../util/randomCheck";
 import { typeCheckOnBattle } from "../calc/typeEffectCalculate";
 import { josa } from "josa";
+import { getSkillDisplayName } from "../entity/Skill/Skill";
 
 export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = false) => {
   // 피격시 마다 발동되는 특성, 아이템, 부가효과 모음
@@ -126,7 +127,7 @@ export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = fa
         atkPokemon.auto = null;
         atkPokemon.autoSN = null;
       }
-      enqueue(battle, `[특성 저주받은바디] ${atkPokemon.name}의 ${josa(`${useSkill.name}#{가}`)} 봉인되었다!`, "hit_cursed_body");
+      enqueue(battle, `[특성 저주받은바디] ${atkPokemon.name}의 ${josa(`${getSkillDisplayName(useSkill)}#{가}`)} 봉인되었다!`, "hit_cursed_body");
     }
   }
 

@@ -169,7 +169,7 @@ const calculateZMovePower = (baseSkill) => {
 
 // Z기술 증강 목록 생성
 // 사용처: AugmentData.js
-export const createZMoveAugments = (renamePokemonSkill) =>
+export const createZMoveAugments = () =>
   Object.values(Z_MOVE_AUGMENT_CONFIGS).map((config) => ({
     id: config.augmentId,
     name: config.moveName,
@@ -211,9 +211,6 @@ export const createZMoveAugments = (renamePokemonSkill) =>
       const rawPrevName = (targetPrevName && targetPrevName !== config.moveName ? targetPrevName : null) || prevSkill?.baseSkillSnapshot?.name || (prevSkill?.originalName && prevSkill.originalName !== config.moveName ? prevSkill.originalName : null) || (prevSkill?.name && prevSkill.name !== config.moveName ? prevSkill.name : null) || "기존 기술";
 
       const zMoveSkill = buildZMoveFromSkill(prevSkill, config, slot);
-      if (prevSkill?.name && prevSkill.name !== config.moveName && typeof renamePokemonSkill === "function") {
-        renamePokemonSkill(pokemon, prevSkill.name, config.moveName);
-      }
 
       this.replacedSlot = slot;
       this.replacedSkillName = rawPrevName;

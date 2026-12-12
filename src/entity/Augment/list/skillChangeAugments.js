@@ -4,7 +4,7 @@ import { josa } from "josa";
 import { createMaxMoveAugments } from "../../Skill/DymaxMove";
 import { createZMoveAugments } from "../../Skill/ZMove";
 import { withGimmickEligibility } from "../augmentGimmick";
-import { isSpecialPokemon, createSkillChangeAugment, renamePokemonSkill } from "../util/augmentUtils";
+import { isSpecialPokemon, createSkillChangeAugment } from "../util/augmentUtils";
 
 export const SKILL_CHANGE_AUGMENTS = [
   // 전용 ui 존재 ==============================================================================
@@ -148,8 +148,8 @@ export const SKILL_CHANGE_AUGMENTS = [
   }),
 
   // 다이기술
-  ...withGimmickEligibility(createMaxMoveAugments(renamePokemonSkill)),
+  ...withGimmickEligibility(createMaxMoveAugments()),
 
   // z기술
-  ...withGimmickEligibility(createZMoveAugments(renamePokemonSkill)),
+  ...withGimmickEligibility(createZMoveAugments()),
 ];

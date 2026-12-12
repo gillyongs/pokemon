@@ -16,7 +16,7 @@ import { getMultiplier } from "../../../calc/rankStat";
 import { Skill } from "../../Skill/Skill";
 import { rollSoulDiceStats } from "../../../component/battleScreen/augment/select/AugmentSoulDiceView";
 import { findAugmentById } from "../util/augmentRegistry";
-import { hasPokemonName, isTankPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison, resolveCurrentSkillName } from "../util/augmentUtils";
+import { hasPokemonName, isTankPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison } from "../util/augmentUtils";
 
 export const SYNERGY_AUGMENTS = [
   // ===========================================================================================================================
@@ -380,7 +380,7 @@ export const SYNERGY_AUGMENTS = [
       const validSlots = [1, 2, 3, 4].filter((slot) => pokemon.skill[slot]);
       if (validSlots.length === 0) return;
 
-      const skillName = resolveCurrentSkillName(pokemon, options?.nimbleSkillName);
+      const skillName = options?.nimbleSkillName;
       let targetSkill = null;
       if (skillName) {
         const foundSlot = validSlots.find((s) => pokemon.skill[s]?.name === skillName);

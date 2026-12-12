@@ -3,7 +3,7 @@ import { hasMegaCapability, isZCrystalItem, isTeraOrbItem, hasGimmickItem } from
 
 // 다이맥스 기술 (EX: 다이번) 증강 관련 ==============================================================
 // 다이맥스 기술 증강 목록 생성
-export const createMaxMoveAugments = (renamePokemonSkill) =>
+export const createMaxMoveAugments = () =>
   Object.values(MAX_MOVE_AUGMENT_CONFIGS).map((config) => ({
     id: config.augmentId,
     name: config.moveName,
@@ -45,9 +45,6 @@ export const createMaxMoveAugments = (renamePokemonSkill) =>
       const rawPrevName = (targetPrevName && targetPrevName !== config.moveName ? targetPrevName : null) || prevSkill?.baseSkillSnapshot?.name || (prevSkill?.originalName && prevSkill.originalName !== config.moveName ? prevSkill.originalName : null) || (prevSkill?.name && prevSkill.name !== config.moveName ? prevSkill.name : null) || "기존 기술";
 
       const maxMoveSkill = buildMaxMoveFromSkill(prevSkill, config, slot);
-      if (prevSkill?.name && prevSkill.name !== config.moveName && typeof renamePokemonSkill === "function") {
-        renamePokemonSkill(pokemon, prevSkill.name, config.moveName);
-      }
 
       this.replacedSlot = slot;
       this.replacedSkillName = rawPrevName;

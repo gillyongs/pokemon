@@ -1,4 +1,5 @@
 import { josa } from "josa";
+import { getSkillDisplayName } from "../../entity/Skill/Skill";
 
 // SkillButton.js에서 사용
 export const getSkillUnusableReason = (pokemon, skillIndex) => {
@@ -68,29 +69,31 @@ export const checkSkillDisabled = (bt, enqueue, atkPokemon = null, skillObj = nu
 
   const isDynamax = atk.tempStatus?.dynamax > 0;
 
+  const skillLabel = getSkillDisplayName(skill);
+
   // 상대 선도발을 맞고 변화기를 쓴 경우 (다이윌 제외)
   if (atk.tempStatus?.taunt !== null) {
     if ((skill.stype === "buf" || skill.stype === "natk") && !skill.feature?.maxGuard) {
-      enqueue(bt, atk.names("는") + " 도발당한 상태라서 " + josa(`${skill.name}#{를} `) + "쓸 수 없다!", "chk_taunt_block");
+      enqueue(bt, atk.names("는") + " 도발당한 상태라서 " + josa(`${skillLabel}#{를} `) + "쓸 수 없다!", "chk_taunt_block");
       return false;
     }
   }
 
   // 상대 선 지옥찌르기를 맞은 턴에 소리 기술을 쓴 경우
   if (skill.feature?.sound && atk.tempStatus?.noSound) {
-    enqueue(bt, atk.names("는") + " 소리 기술이 금지당해 " + josa(`${skill.name}#{를} `) + "쓸 수 없다!", "chk_nosound_block");
+    enqueue(bt, atk.names("는") + " 소리 기술이 금지당해 " + josa(`${skillLabel}#{를} `) + "쓸 수 없다!", "chk_nosound_block");
     return false;
   }
 
   // 선 회복봉인기술을 맞고 회복 기술을 쓴 경우
   if (skill.feature?.heal && atk.tempStatus?.healBlock) {
-    enqueue(bt, atk.names("는") + " 회복 봉인 효과로 " + josa(`${skill.name}#{를} `) + "쓸 수 없다!", "chk_heal_block");
+    enqueue(bt, atk.names("는") + " 회복 봉인 효과로 " + josa(`${skillLabel}#{를} `) + "쓸 수 없다!", "chk_heal_block");
     return false;
   }
 
   // 사슬묶기로 봉인된 기술을 쓴 경우 (다이맥스 중에는 무시)
   if (!isDynamax && atk.tempStatus?.disable && atk.tempStatus.disable === skill.name) {
-    enqueue(bt, atk.names("는") + " 기술이 봉인되어 있어서 " + josa(`${skill.name}#{를} `) + "쓸 수 없다!", "chk_disable_block");
+    enqueue(bt, atk.names("는") + " 기술이 봉인되어 있어서 " + josa(`${skillLabel}#{를} `) + "쓸 수 없다!", "chk_disable_block");
     return false;
   }
 

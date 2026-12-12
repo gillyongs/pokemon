@@ -104,3 +104,8 @@ export function isAttackSkill(skill) {
   const isPowerValid = skill.power === "*" || (skill.power !== "-" && typeof skill.power === "number" && !isNaN(skill.power));
   return isTypeValid && isPowerValid;
 }
+
+// 화면 표시용 기술명 반환 (displayName 우선, 없으면 원본 name)
+export function getSkillDisplayName(skill) {
+  return skill?.displayName || skill?.name || "";
+}

@@ -7,6 +7,7 @@ import { AugmentIcon } from "../../augment/AugmentIcon";
 import { isEligibleSkillForZCrystal, buildZMoveFromSkill } from "../../../../entity/Skill/ZMove";
 import { buildMaxMoveFromSkill, buildMaxGuardFromSkill, getMaxMoveConfigByType } from "../../../../entity/Skill/DymaxMove";
 import { TYPE_COLORS } from "../../../../entity/TypeData";
+import { getSkillDisplayName } from "../../../../entity/Skill/Skill";
 
 const SkillButton = ({ battle, skillNumber, queueObject, setText, battleStartBySkillButton, zMoveActive = false, zCrystal = null, teraActive = false, teraType = null, dynamaxActive = false, megaSkinType = null, isFocused = false }) => {
   let pp = battle.player.pp[skillNumber];
@@ -126,8 +127,8 @@ const SkillButton = ({ battle, skillNumber, queueObject, setText, battleStartByS
         handleSkillClick(skillNumber);
       }}
     >
-      <ICON src={`/pokemon/img/type/${shownDisplayType}.svg`} alt={shownSkill.name} />
-      <NAME skname={shownSkill.name}>{shownSkill.name}</NAME>
+      <ICON src={`/pokemon/img/type/${shownDisplayType}.svg`} alt={getSkillDisplayName(shownSkill)} />
+      <NAME skname={getSkillDisplayName(shownSkill)}>{getSkillDisplayName(shownSkill)}</NAME>
       {enhanceBadges.length > 0 && (
         <ENHANCE_BADGES_ROW>
           {enhanceBadges.map((badge) => (

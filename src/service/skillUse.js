@@ -8,6 +8,7 @@ import { skillTypeCalculate } from "../calc/skillTypeCalculate";
 import { criticalCalculate } from "../calc/criticalCalculate";
 import { applyAilment } from "./ailment";
 import { josa } from "josa";
+import { getSkillDisplayName } from "../entity/Skill/Skill";
 
 export const skillUse = (bt, enqueue) => {
   const skillNumber = bt.turn.atkSN;
@@ -67,7 +68,7 @@ export const skillUse = (bt, enqueue) => {
     }
 
     // 스킬 사용 텍스트
-    const skillUseText = atk.name + "의 " + skill.name + "!";
+    const skillUseText = atk.name + "의 " + getSkillDisplayName(skill) + "!";
     enqueue(bt, skillUseText, "use_skill");
 
     // 킬가르도 배틀스위치
@@ -126,7 +127,7 @@ export const skillUse = (bt, enqueue) => {
 
     if ((skillType === "atk" || skillType === "catk") && skill.type === "노말" && atk.item === "노말주얼") {
       normalGemUsed = true;
-      enqueue(bt, `노말주얼은 ${skill.name}의 위력을 강하게 했다!`, "use_normal_gem");
+      enqueue(bt, `노말주얼은 ${getSkillDisplayName(skill)}의 위력을 강하게 했다!`, "use_normal_gem");
     }
 
     if (skillType === "atk" || skillType === "catk") {

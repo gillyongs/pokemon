@@ -1,6 +1,6 @@
 // 특정 포켓몬 전용 증강
 import { josa } from "josa";
-import { hasPokemonName, hasCurrentAndOriginalAbil, createSkillChangeAugment, renamePokemonSkill } from "../util/augmentUtils";
+import { hasPokemonName, hasCurrentAndOriginalAbil, createSkillChangeAugment } from "../util/augmentUtils";
 
 export const POKEMON_SKILL_AUGMENTS = [
   createSkillChangeAugment({
@@ -39,10 +39,13 @@ export const POKEMON_SKILL_AUGMENTS = [
     cost: 1,
     weight: 200,
     shiftUp: true,
-    imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
-    isEligible: (pokemon) => pokemon.hasSkill("해수스파우팅") || pokemon.hasSkill("바지락조개"),
+    imageOptions: { shiftUp: true, offsetY: -10, scale: 1.1 },
+    isEligible: (pokemon) => pokemon.hasSkill("해수스파우팅"),
     onApply: function (pokemon) {
-      renamePokemonSkill(pokemon, "해수스파우팅", "바지락조개");
+      const slot = pokemon.findSkillSlot("해수스파우팅");
+      if (slot) {
+        pokemon.skill[slot] = { ...pokemon.skill[slot], displayName: "바지락조개" };
+      }
     },
     // damageCalculate.js에 구현
   },

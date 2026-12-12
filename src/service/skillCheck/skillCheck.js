@@ -4,6 +4,7 @@ import { confuseDamage } from "../damage/confuseDamage";
 import { getAccuracy } from "../../calc/accuracyCalculate";
 import { checkSkillDisabled } from "./skillDisableCheck";
 import { getSkillFailResult } from "./skillFailCheck";
+import { getSkillDisplayName } from "../../entity/Skill/Skill";
 
 export const beforeSkillCheck = (bt, enqueue) => {
   // 스킬명이 뜨기 전에 처리하는 트리거
@@ -289,7 +290,7 @@ const activateDoubleUpChance = (bt, enqueue, atk, def, skill) => {
   if (def?.turn?.protect) {
     def.turn.protect = null;
   }
-  const skillName = skill?.name || atk.turn?.useSkill?.name || "기술";
+  const skillName = getSkillDisplayName(skill || atk.turn?.useSkill) || "기술";
   enqueue(bt, `[증강 더블 업 찬스!] ${atk.name}의 ${skillName}!`, "chk_double_up_chance", {
     triggerSide: atk.team || bt.turn?.atk,
     triggerPokemon: atk,

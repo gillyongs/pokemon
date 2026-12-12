@@ -4,6 +4,7 @@ import { skillTypeCalculate } from "../../calc/skillTypeCalculate";
 import { getAugmentedStat } from "../../calc/getStat";
 import { getMultiplier } from "../../calc/rankStat";
 import { TYPE_COLORS } from "../../entity/TypeData";
+import { getSkillDisplayName } from "../../entity/Skill/Skill";
 import { abilObject } from "../../entity/Ability";
 import { itemText, getItemDesc } from "../../entity/Item";
 import { isOnlyPrioritySkillText } from "../customScreen/sampleInfo/SkillSearchModal";
@@ -239,7 +240,7 @@ const TradeInfoModal = ({ pokemon, pokemonList = [], battle, onClose }) => {
     if (!skill) return;
     const isOnlyPriority = isOnlyPrioritySkillText(skill.text);
     const desc = isOnlyPriority || !skill.text ? "설명이 없습니다." : skill.text;
-    setInfoText(`[${skill.name}] ${desc}`);
+    setInfoText(`[${getSkillDisplayName(skill)}] ${desc}`);
   };
 
   const handleStatusClick = () => {
@@ -369,9 +370,9 @@ const TradeInfoModal = ({ pokemon, pokemonList = [], battle, onClose }) => {
 
               return (
                 <SkillRowButton key={skillNumber} onClick={() => handleSkillClick(skill)}>
-                  <SkillTypeImg src={`/pokemon/img/type/${displayType}.svg`} alt={skill.name} />
+                  <SkillTypeImg src={`/pokemon/img/type/${displayType}.svg`} alt={getSkillDisplayName(skill)} />
                   <SkillMainInfo>
-                    <SkillNameText>{skill.name}</SkillNameText>
+                    <SkillNameText>{getSkillDisplayName(skill)}</SkillNameText>
                   </SkillMainInfo>
                 </SkillRowButton>
               );
