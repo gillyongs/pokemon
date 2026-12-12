@@ -984,6 +984,12 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage2 += " * 2 (타오르는 천 개의 태양)";
   }
 
+  // [증강] 태양불꽃방패: 화상 상태인 상대에게 받는 데미지 50% 감소
+  if (defensePokemon?.hasAugment?.("sunfireAegis") && Boolean(attackPokemon?.ailment?.burn)) {
+    damage *= 0.5;
+    attackPokemon.log.damage2 += " * 0.5 (태양불꽃방패)";
+  }
+
   // [증강] 쉬었다 때리기: 이전 턴 공격하지 않았을 경우 데미지 2배
   if (attackPokemon.hasAugment("restAndStrike") && attackPokemon.tempStatus.restAndStrikeReady) {
     damage *= 2;

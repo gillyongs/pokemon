@@ -171,9 +171,6 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
         val += 17;
         logText += ` + 17 (화염의 카타나)`;
       }
-    } else if (augId === "sunfireCape" && (pokemon?.type1 === "불꽃" || pokemon?.type2 === "불꽃") && (statKey === "def" || statKey === "cdef")) {
-      val += 70;
-      logText += ` + 70 (태양불꽃망토)`;
     } else if (augId === "temmieArmor") {
       if (statKey === "def" || statKey === "cdef") {
         val += 200;

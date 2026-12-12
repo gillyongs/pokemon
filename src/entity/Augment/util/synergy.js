@@ -14,7 +14,7 @@ export const AUGMENT_SYNERGY_MAP = {
   mejaisSoulstealer: ["rabadonsDeathcap", "voidStaff", "ludensEcho"],
   practiceMakesCritical: ["infinityEdge", "bladeOfTheRuinedKing", "collector"],
   gamblingAddict: ["lifeIsOneShot", "allOrNothing", "revolution", "timeWizard"],
-  giantAbsorption: ["thornmail", "warmogsArmor", "sunfireAegis", "spiritVisage", "sunfireCape"],
+  giantAbsorption: ["thornmail", "warmogsArmor", "spiritVisage", "sunfireCape"],
   lostTechnologyCritical: ["specialSwordAndShield", "lostTechnologyBlizzard", "lostTechnologyPsychic", "lostTechnologyHyperBeam"],
   symphonyFor100Metronomes: ["metronome", "doubleMetronome", "tripleMetronome"],
   airmanGaTaosenai: ["mandoocornEndure", "butItRefused", "nothingHappened"],

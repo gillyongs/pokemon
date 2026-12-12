@@ -60,16 +60,16 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "thornmail",
     name: "가시갑옷",
-    desc: "적에게 공격을 받을 때 상대방에게 최대 HP의 1/8 데미지를 입힙니다.",
-    cost: 1,
+    desc: "적에게 공격을 받을 때 상대방에게 최대 HP의 1/6 데미지를 입힙니다.",
+    cost: 2,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 200 : 30),
     // onHit.js에 구현
   },
   {
     id: "warmogsArmor",
     name: "워모그의 갑옷",
-    desc: "매 턴 최대 HP의 3%만큼 회복합니다.\n데미지를 입지 않은 경우 2배로 회복합니다.",
-    cost: 1,
+    desc: "매 턴 최대 HP의 5%만큼 회복합니다.\n데미지를 입지 않은 경우 2배로 회복합니다.",
+    cost: 2,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 200 : 30),
     // turnEnd.js에 구현
   },
@@ -77,7 +77,7 @@ export const SYNERGY_AUGMENTS = [
     id: "spiritVisage",
     name: "정령의 형상",
     desc: "해당 포켓몬이 받는 모든 회복 효과가 50% 증가합니다.",
-    cost: 3,
+    cost: 2,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 200 : 30),
     // PokemonRecover.js에 구현
   },
@@ -85,17 +85,17 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "sunfireCape",
     name: "태양불꽃망토",
-    desc: "피격 시 30% 확률로 적에게 화상을 입힙니다. 불꽃타입 포켓몬일 경우 방어와 특수방어가 추가로 70 증가합니다.",
-    cost: 1,
-    // getStat.js, onHit.js에 구현
+    desc: "피격 시 30% 확률로 적에게 화상을 입힙니다. 매 턴 내 최대 HP의 10%만큼 상대에게 데미지를 입힙니다.",
+    cost: 2,
+    // onHit.js, turnEnd.js에 구현
   },
   {
     id: "sunfireAegis",
     name: "태양불꽃방패",
-    desc: "매 턴 내 최대 HP의 10%만큼 상대에게 데미지를 입힙니다.",
+    desc: "피격 시 30% 확률로 적에게 화상을 입힙니다.\n화상을 입은 상대에게 받는 데미지가 50% 감소합니다.",
     cost: 1,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 200 : 30),
-    // turnEnd.js에 구현
+    // onHit.js, damageCalculate.js에 구현
   },
   // ====================================================
   // [태양 만세]

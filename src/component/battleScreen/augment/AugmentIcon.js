@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useId } from "react";
+import { IMAGE_AUGMENT_ICONS } from "./augmentImageIcons";
 import styled from "styled-components";
 import { getMaxMoveConfig } from "../../../entity/Skill/DymaxMove";
 import { getZMoveConfig } from "../../../entity/Skill/ZMove";
@@ -111,14 +112,19 @@ const ICON_ALIAS_MAP = {
 };
 
 export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = null, shiftUp = false, offsetY = null, offsetX = null, scale = null, imageOptions = null, sign = null, noGlow = false }) => {
+  const uid = useId();
+  const lwClipId = `lwClip-${uid}`;
   const id = ICON_ALIAS_MAP[rawId] || rawId;
   if (id === "nanoEnhancer") {
     return (
-      <IconFrame $size={size} $noGlow={true}>
-        <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
-          <image href="/pokemon/img/augment/nanoEnhancer.png" x="-24" y="-24" width="108" height="108" preserveAspectRatio="xMidYMid meet" />
-        </svg>
-      </IconFrame>
+      <HtmlRawFrame $size={size}>
+        <HtmlImg
+          src="/pokemon/img/augment/nanoEnhancer.png"
+          alt=""
+          draggable={false}
+          style={{ width: "168%", height: "168%", objectFit: "contain" }}
+        />
+      </HtmlRawFrame>
     );
   }
 
@@ -131,140 +137,29 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
       bagMerchantTicket: "/pokemon/img/item/bag/떠돌이상인호출권.png",
     };
     const strokeColor = id === "bagFullRestore" ? "#4ade80" : id === "bagMerchantTicket" ? "#38bdf8" : "#facc15";
-    return (
-      <IconFrame $size={size} $noGlow={noGlow}>
-        <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
-          <rect x="4" y="4" width="56" height="56" rx="12" fill="#1e293b" stroke={strokeColor} strokeWidth="2.5" />
-          <image href={bagImgMap[id]} x="8" y="8" width="48" height="48" preserveAspectRatio="xMidYMid meet" />
-        </svg>
-      </IconFrame>
-    );
-  }
-
-  if (id === "monsterReborn") {
-    return (
-      <IconFrame $size={size} $noGlow={noGlow}>
-        <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <clipPath id="monsterRebornClip">
-              <circle cx="32" cy="32" r="29" />
-            </clipPath>
-          </defs>
-          <image href="/pokemon/img/augment/monsterReborn.jpg" x="3" y="3" width="58" height="58" preserveAspectRatio="xMidYMid slice" clipPath="url(#monsterRebornClip)" />
-          <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="2.5" />
-        </svg>
-      </IconFrame>
-    );
-  }
-
-  if (id === "woooRiceRiceRice") {
-    return (
-      <IconFrame $size={size} $noGlow={noGlow}>
-        <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <clipPath id="woooRiceClip">
-              <rect x="3" y="3" width="58" height="58" rx="12" />
-            </clipPath>
-          </defs>
-          <image href="/pokemon/img/augment/woooRiceRiceRice.jpg" x="3" y="3" width="58" height="58" preserveAspectRatio="xMidYMid slice" clipPath="url(#woooRiceClip)" />
-          <rect x="3" y="3" width="58" height="58" rx="12" fill="none" stroke="#facc15" strokeWidth="2.5" />
-        </svg>
-      </IconFrame>
-    );
-  }
-
-  if (id === "oneDollar") {
-    return (
-      <IconFrame $size={size} $noGlow={noGlow}>
-        <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <clipPath id="oneDollarClip">
-              <circle cx="32" cy="32" r="29" />
-            </clipPath>
-          </defs>
-          <image href="/pokemon/img/augment/oneDollar.png" x="3" y="3" width="58" height="58" preserveAspectRatio="xMidYMid slice" clipPath="url(#oneDollarClip)" />
-          <circle cx="32" cy="32" r="29.5" fill="none" stroke="#4ade80" strokeWidth="2.5" />
-        </svg>
-      </IconFrame>
-    );
-  }
-
-  if (id === "fourDollars") {
-    return (
-      <IconFrame $size={size} $noGlow={noGlow}>
-        <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <clipPath id="fourDollarsClip">
-              <circle cx="32" cy="32" r="29" />
-            </clipPath>
-          </defs>
-          <image href="/pokemon/img/augment/fourDollars.png" x="3" y="3" width="58" height="58" preserveAspectRatio="xMidYMid slice" clipPath="url(#fourDollarsClip)" />
-          <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="2.5" />
-        </svg>
-      </IconFrame>
-    );
+    return renderHtmlImageIcon({
+      size,
+      noGlow,
+      src: bagImgMap[id],
+      bg: "#1e293b",
+      border: strokeColor,
+      borderWidth: 1.8,
+      shape: "rounded",
+      radius: "20%",
+      fit: "contain",
+      padPct: 10,
+    });
   }
 
   if (id === "gemGacha") {
     return (
-      <IconFrame $size={size} $noGlow={noGlow}>
-        <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
-          <circle cx="32" cy="32" r="29" fill="#0f172a" stroke="#f472b6" strokeWidth="2.5" />
-          <image href="/pokemon/img/item/gem/불꽃주얼.webp" x="18" y="8" width="28" height="28" preserveAspectRatio="xMidYMid meet" />
-          <image href="/pokemon/img/item/gem/물주얼.webp" x="8" y="27" width="28" height="28" preserveAspectRatio="xMidYMid meet" />
-          <image href="/pokemon/img/item/gem/전기주얼.webp" x="28" y="27" width="28" height="28" preserveAspectRatio="xMidYMid meet" />
-        </svg>
-      </IconFrame>
-    );
-  }
-
-  if (id === "wanderingMerchant" || id === "gemShop" || id === "potionShop") {
-    const merchantImg =
-      id === "gemShop"
-        ? "/pokemon/img/augment/gemShop.jpg?v=2"
-        : id === "potionShop"
-          ? "/pokemon/img/augment/potionShop.jpg"
-          : "/pokemon/img/augment/wanderingMerchant.jpg";
-    const clipId = `${id}Clip`;
-    return (
-      <IconFrame $size={size} $noGlow={noGlow}>
-        <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <clipPath id={clipId}>
-              <circle cx="32" cy="32" r="29" />
-            </clipPath>
-          </defs>
-          <circle cx="32" cy="32" r="29" fill="#14243b" />
-          <image href={merchantImg} x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clipId})`} />
-          <circle cx="53" cy="49" r="3" fill="#14243b" clipPath={`url(#${clipId})`} />
-          <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="2.5" />
-        </svg>
-      </IconFrame>
-    );
-  }
-
-  if (id === "rainbowAllOutAttack") {
-    return (
-      <IconFrame $size={size} $noGlow={noGlow}>
-        <svg viewBox="0 0 64 64" width={size} height={size} xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <clipPath id="rainbowAllOutClip">
-              <circle cx="32" cy="32" r="29" />
-            </clipPath>
-            <linearGradient id="rainbowRingGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#ef4444" />
-              <stop offset="25%" stopColor="#eab308" />
-              <stop offset="50%" stopColor="#22c55e" />
-              <stop offset="75%" stopColor="#38bdf8" />
-              <stop offset="100%" stopColor="#e879f9" />
-            </linearGradient>
-          </defs>
-          <circle cx="32" cy="32" r="29" fill="#13233e" />
-          <image href="/pokemon/img/augment/rainbowAllOutAttack.jpg?v=2" x="5" y="1" width="54" height="54" preserveAspectRatio="xMidYMid slice" clipPath="url(#rainbowAllOutClip)" />
-          <circle cx="52" cy="48" r="3.5" fill="#13233e" clipPath="url(#rainbowAllOutClip)" />
-          <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#rainbowRingGrad)" strokeWidth="2.5" />
-        </svg>
-      </IconFrame>
+      <HtmlCircleOuter $size={size} $border="#f472b6" $borderWidth={1.8} $noGlow={noGlow}>
+        <HtmlCircleInner $bg="#0f172a">
+          <HtmlImg src="/pokemon/img/item/gem/불꽃주얼.webp" alt="" draggable={false} style={{ position: "absolute", left: "26.67%", top: "10%", width: "46.67%", height: "46.67%", objectFit: "contain" }} />
+          <HtmlImg src="/pokemon/img/item/gem/물주얼.webp" alt="" draggable={false} style={{ position: "absolute", left: "10%", top: "41.67%", width: "46.67%", height: "46.67%", objectFit: "contain" }} />
+          <HtmlImg src="/pokemon/img/item/gem/전기주얼.webp" alt="" draggable={false} style={{ position: "absolute", left: "43.33%", top: "41.67%", width: "46.67%", height: "46.67%", objectFit: "contain" }} />
+        </HtmlCircleInner>
+      </HtmlCircleOuter>
     );
   }
 
@@ -279,112 +174,109 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
 
   if (pokeId) {
     return (
-      <IconFrame $size={size} $noGlow={noGlow}>
-        <DedicatedFrame $size={size}>
-          <DedicatedBg />
-          <DedicatedImg
-            src={`/pokemon/img/pokemon/${pokeId}.webp`}
-            alt="전용 증강"
-            $offsetX={finalOffsetX}
-            $offsetY={finalOffsetY}
-            $scale={finalScale}
-            onError={(e) => {
-              if (!e.currentTarget.src.endsWith(`/img/pokemon/${pokeId}.webp`)) {
-                e.currentTarget.src = `/img/pokemon/${pokeId}.webp`;
-              } else {
-                e.currentTarget.style.display = "none";
-              }
-            }}
-          />
-          <DedicatedRing />
-        </DedicatedFrame>
-      </IconFrame>
+      <DedicatedFrame $size={size}>
+        <DedicatedBg />
+        <DedicatedImg
+          src={`/pokemon/img/pokemon/${pokeId}.webp`}
+          alt="전용 증강"
+          $offsetX={finalOffsetX}
+          $offsetY={finalOffsetY}
+          $scale={finalScale}
+          onError={(e) => {
+            if (!e.currentTarget.src.endsWith(`/img/pokemon/${pokeId}.webp`)) {
+              e.currentTarget.src = `/img/pokemon/${pokeId}.webp`;
+            } else {
+              e.currentTarget.style.display = "none";
+            }
+          }}
+        />
+        <DedicatedRing />
+      </DedicatedFrame>
     );
+  }
+
+  if (id === "zeroSumGame") {
+    return renderHtmlImageIcon({
+      size,
+      noGlow,
+      src: "/pokemon/img/augment/zeroSumGame.png",
+      bg: "#0f172a",
+      border: "linear-gradient(135deg, #c084fc 0%, #8b5cf6 50%, #4c1d95 100%)",
+      overlay:
+        sign === "+" || sign === "up" ? (
+          <ZeroSumSignOverlay $color="#22c55e">+</ZeroSumSignOverlay>
+        ) : sign === "-" || sign === "down" ? (
+          <ZeroSumSignOverlay $color="#ef4444">−</ZeroSumSignOverlay>
+        ) : null,
+    });
+  }
+
+  if (SMASH_DOWN_STAGE_IDS.includes(id)) {
+    const stage = Math.max(0, Math.min(SMASH_DOWN_STAGE_IDS.length - 1, Number(pokemon?.smashDownStage || 0)));
+    const smashImgId = id === "smashDown" ? SMASH_DOWN_STAGE_IDS[stage] : id;
+    return renderHtmlImageIcon({
+      size,
+      noGlow,
+      src: `/pokemon/img/augment/${smashImgId}.png`,
+      bg: "#172436",
+      border: "#fb923c",
+    });
+  }
+
+  const imageConfig = IMAGE_AUGMENT_ICONS[id];
+  if (imageConfig) {
+    return renderHtmlImageIcon({ size, noGlow, ...imageConfig });
   }
 
   if (id === "terastalOrb" || id === "dynamaxBand") {
     const isOrb = id === "terastalOrb";
     const itemName = isOrb ? "테라스탈오브" : "다이버섯";
-    return (
-      <IconFrame $size={size} $noGlow={noGlow}>
-        <svg viewBox="0 0 64 64" width={size} height={size} fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <clipPath id={`gimmickItemClip-${id}`}>
-              <circle cx="32" cy="32" r="29" />
-            </clipPath>
-            <linearGradient id={`gimmickItemRing-${id}`} x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor={isOrb ? "#22d3ee" : "#e11d48"} />
-              <stop offset="50%" stopColor={isOrb ? "#a855f7" : "#f43f5e"} />
-              <stop offset="100%" stopColor={isOrb ? "#64ffda" : "#fb7185"} />
-            </linearGradient>
-          </defs>
-          <g clipPath={`url(#gimmickItemClip-${id})`}>
-            <circle cx="32" cy="32" r="29" fill={isOrb ? "#0f172a" : "#180a14"} />
-            <image href={getItemImageSrc(itemName)} x="9" y="9" width="46" height="46" preserveAspectRatio="xMidYMid meet" />
-          </g>
-          <circle cx="32" cy="32" r="29.5" fill="none" stroke={`url(#gimmickItemRing-${id})`} strokeWidth="2.2" />
-        </svg>
-      </IconFrame>
-    );
+    return renderHtmlImageIcon({
+      size,
+      noGlow,
+      src: getItemImageSrc(itemName),
+      bg: isOrb ? "#0f172a" : "#180a14",
+      border: isOrb ? "linear-gradient(45deg, #22d3ee 0%, #a855f7 50%, #64ffda 100%)" : "linear-gradient(45deg, #e11d48 0%, #f43f5e 50%, #fb7185 100%)",
+      borderWidth: 1.8,
+      fit: "contain",
+      padPct: 12,
+    });
   }
 
   const zMoveConfig = getZMoveConfig(id);
   if (zMoveConfig) {
-    return (
-      <IconFrame $size={size} $noGlow={noGlow}>
-        <svg viewBox="0 0 64 64" width={size} height={size} fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <clipPath id={`zTypeClip-${id}`}>
-              <circle cx="32" cy="32" r="29" />
-            </clipPath>
-            <linearGradient id={`zRing-${id}`} x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#f59e0b" />
-              <stop offset="50%" stopColor="#ef4444" />
-              <stop offset="100%" stopColor="#fde047" />
-            </linearGradient>
-          </defs>
-          <g clipPath={`url(#zTypeClip-${id})`}>
-            <circle cx="32" cy="32" r="29" fill={MAX_MOVE_TYPE_BACKGROUND[zMoveConfig.type] || "#0f172a"} />
-            <image href={getItemImageSrc(`${zMoveConfig.type}Z`)} x="9" y="9" width="46" height="46" preserveAspectRatio="xMidYMid meet" />
-          </g>
-          <circle cx="32" cy="32" r="29.5" fill="none" stroke={`url(#zRing-${id})`} strokeWidth="2.2" />
-        </svg>
-      </IconFrame>
-    );
+    return renderHtmlImageIcon({
+      size,
+      noGlow,
+      src: getItemImageSrc(`${zMoveConfig.type}Z`),
+      bg: MAX_MOVE_TYPE_BACKGROUND[zMoveConfig.type] || "#0f172a",
+      border: "linear-gradient(45deg, #f59e0b 0%, #ef4444 50%, #fde047 100%)",
+      borderWidth: 1.8,
+      fit: "contain",
+      padPct: 12,
+    });
   }
 
   const maxMoveConfig = getMaxMoveConfig(id);
   if (maxMoveConfig) {
     if (maxMoveConfig.hasCustomIcon) {
-      return (
-        <IconFrame $size={size} $noGlow={noGlow}>
-          <svg viewBox="0 0 64 64" width={size} height={size} fill="none" xmlns="http://www.w3.org/2000/svg" style={{ overflow: "visible" }}>
-            <image href={`/pokemon/img/augment/${id}.png`} x="-2" y="-2" width="68" height="68" />
-          </svg>
-        </IconFrame>
-      );
+      return renderHtmlImageIcon({
+        size,
+        noGlow,
+        src: `/pokemon/img/augment/${id}.png`,
+        shape: "raw",
+      });
     }
-    return (
-      <IconFrame $size={size} $noGlow={noGlow}>
-        <svg viewBox="0 0 64 64" width={size} height={size} fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <clipPath id={`maxTypeClip-${id}`}>
-              <circle cx="32" cy="32" r="29" />
-            </clipPath>
-            <linearGradient id={`maxRing-${id}`} x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#64ffda" />
-              <stop offset="50%" stopColor="#38bdf8" />
-              <stop offset="100%" stopColor="#22d3ee" />
-            </linearGradient>
-          </defs>
-          <g clipPath={`url(#maxTypeClip-${id})`}>
-            <circle cx="32" cy="32" r="29" fill={MAX_MOVE_TYPE_BACKGROUND[maxMoveConfig.type] || "#0f172a"} />
-            <image href={`/pokemon/img/type/${maxMoveConfig.type}.svg`} x="10" y="10" width="44" height="44" preserveAspectRatio="xMidYMid meet" />
-          </g>
-          <circle cx="32" cy="32" r="29.5" fill="none" stroke={`url(#maxRing-${id})`} strokeWidth="1.6" strokeOpacity="0.85" />
-        </svg>
-      </IconFrame>
-    );
+    return renderHtmlImageIcon({
+      size,
+      noGlow,
+      src: `/pokemon/img/type/${maxMoveConfig.type}.svg`,
+      bg: MAX_MOVE_TYPE_BACKGROUND[maxMoveConfig.type] || "#0f172a",
+      border: "linear-gradient(45deg, #64ffda 0%, #38bdf8 50%, #22d3ee 100%)",
+      borderWidth: 1.5,
+      fit: "contain",
+      padPct: 15,
+    });
   }
 
   return (
@@ -984,7 +876,7 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           </linearGradient>
 
           {/* 최후의 전사 (녹색 마력 섬광 & 번개 대검) 전용 그라데이션 및 필터 */}
-          <clipPath id="lwClip">
+          <clipPath id={lwClipId}>
             <circle cx="32" cy="32" r="30" />
           </clipPath>
           <radialGradient id="lwBgGrad" cx="35%" cy="35%" r="70%">
@@ -1363,47 +1255,8 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
         </defs>
 
         {/* 베이스 배경 원 */}
-        {id !== "infinityEdge" && id !== "rabadonsDeathcap" && id !== "voidStaff" && id !== "ludensEcho" && id !== "collector" && id !== "practiceMakesCritical" && id !== "thornmail" && id !== "bladeOfTheRuinedKing" && id !== "sunfireAegis" && id !== "warmogsArmor" && id !== "giantAbsorption" && id !== "mejaisSoulstealer" && id !== "lastWarrior" && id !== "lastSamurai" && id !== "lastManStanding" && id !== "wujuStyle" && id !== "soulMinion" && id !== "sacrificeGod" && id !== "highRiskCurse" && id !== "swordAndShield" && id !== "threeBearsHouse" && id !== "threeBears" && id !== "oneBear" && id !== "twoBears" && id !== "threeBearsBuff" && id !== "axeOfDespair" && id !== "powerOfKing" && id !== "revolution" && id !== "threeThousandYears" && id !== "rush" && id !== "growUp" && id !== "spiritVisage" && id !== "geniusOfTransformation" && id !== "butItRefused" && id !== "arcaneShadeSword" && id !== "greatTuskSoul" && id !== "starforce" && id !== "cleanSlateScroll" && id !== "cube" && id !== "choiceAndFocus" && id !== "zeroSumGame" && id !== "furubeYurayura" && id !== "allInDefense" && id !== "limiterRemoval" && id !== "rudePureLove" && id !== "jinanSangae" && id !== "dragonSlayer" && id !== "dragonKiller" && id !== "dragonHunter" && id !== "dragonDie" && id !== "believeInMyself" && id !== "pokemonQuiz" && id !== "pokemonQuizExpert" && id !== "luckyRecovery" && id !== "rampagingPower" && id !== "armorBreak" && id !== "hyperBody" && id !== "haste" && id !== "sharpEyes" && id !== "mapleWarrior" && id !== "powerStrike" && id !== "dragonRoar" && id !== "berserk" && id !== "ironWall" && id !== "sanctuary" && id !== "symphonyFor100Metronomes" && id !== "nothingHappened" && id !== "airmanGaTaosenai" && id !== "flamingKatana" && id !== "aThousandBlazingSuns" && id !== "sunfireCape" && id !== "superheatedGladius" && id !== "sunBreathing" && id !== "praiseTheSun" && id !== "restAndStrike" && id !== "readyToDie" && id !== "brionac" && id !== "gungnir" && id !== "trishula" && id !== "scout" && id !== "nigerundayo" && id !== "dynamax" && id !== "childrenOfDarkness" && id !== "strongestAttackFirst" && id !== "annoyingDog" && !["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3", "somehowWorkOut"].includes(id) && id !== "temmieArmor" && id !== "easyToDodge" && id !== "easyToBlock" && id !== "easyToSeeThrough" && id !== "justEasy" && id !== "dragonSnivel" && id !== "heavenAndEarth" && id !== "unlimitedVoid" && id !== "hinokamiKagura" && id !== "thunderBagua" && id !== "worldCuttingSlash" && id !== "domainExpansion" && id !== "honoikazuchi" && id !== "chaosThunderSword" && id !== "mancheonhwau" && id !== "gworenda" && id !== "mandokbulchim" && id !== "muhyeongjidok" && id !== "mandoksingun" && id !== "godok" && id !== "youArePoweredUp" && !SMASH_DOWN_STAGE_IDS.includes(id) && <circle cx="32" cy="32" r="30" fill="url(#bgGlow)" stroke="url(#prismRing)" strokeWidth="1.5" strokeOpacity="0.7" />}
-        {id !== "infinityEdge" && id !== "rabadonsDeathcap" && id !== "voidStaff" && id !== "ludensEcho" && id !== "collector" && id !== "practiceMakesCritical" && id !== "thornmail" && id !== "bladeOfTheRuinedKing" && id !== "sunfireAegis" && id !== "warmogsArmor" && id !== "giantAbsorption" && id !== "mejaisSoulstealer" && id !== "lastWarrior" && id !== "lastSamurai" && id !== "lastManStanding" && id !== "wujuStyle" && id !== "soulMinion" && id !== "sacrificeGod" && id !== "highRiskCurse" && id !== "swordAndShield" && id !== "threeBearsHouse" && id !== "threeBears" && id !== "oneBear" && id !== "twoBears" && id !== "threeBearsBuff" && id !== "axeOfDespair" && id !== "powerOfKing" && id !== "revolution" && id !== "threeThousandYears" && id !== "rush" && id !== "growUp" && id !== "spiritVisage" && id !== "geniusOfTransformation" && id !== "butItRefused" && id !== "arcaneShadeSword" && id !== "greatTuskSoul" && id !== "starforce" && id !== "cleanSlateScroll" && id !== "cube" && id !== "choiceAndFocus" && id !== "zeroSumGame" && id !== "furubeYurayura" && id !== "allInDefense" && id !== "limiterRemoval" && id !== "rudePureLove" && id !== "jinanSangae" && id !== "dragonSlayer" && id !== "dragonKiller" && id !== "dragonHunter" && id !== "dragonDie" && id !== "believeInMyself" && id !== "pokemonQuiz" && id !== "pokemonQuizExpert" && id !== "luckyRecovery" && id !== "rampagingPower" && id !== "armorBreak" && id !== "hyperBody" && id !== "haste" && id !== "sharpEyes" && id !== "mapleWarrior" && id !== "powerStrike" && id !== "dragonRoar" && id !== "berserk" && id !== "ironWall" && id !== "sanctuary" && id !== "tigerSlash" && id !== "doubleUpChance" && id !== "symphonyFor100Metronomes" && id !== "nothingHappened" && id !== "airmanGaTaosenai" && id !== "flamingKatana" && id !== "aThousandBlazingSuns" && id !== "sunfireCape" && id !== "superheatedGladius" && id !== "sunBreathing" && id !== "praiseTheSun" && id !== "restAndStrike" && id !== "readyToDie" && id !== "brionac" && id !== "gungnir" && id !== "trishula" && id !== "scout" && id !== "nigerundayo" && id !== "dynamax" && id !== "childrenOfDarkness" && id !== "strongestAttackFirst" && id !== "annoyingDog" && !["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3", "somehowWorkOut"].includes(id) && id !== "temmieArmor" && id !== "easyToDodge" && id !== "easyToBlock" && id !== "easyToSeeThrough" && id !== "justEasy" && id !== "dragonSnivel" && id !== "heavenAndEarth" && id !== "unlimitedVoid" && id !== "hinokamiKagura" && id !== "thunderBagua" && id !== "worldCuttingSlash" && id !== "domainExpansion" && id !== "honoikazuchi" && id !== "chaosThunderSword" && id !== "mancheonhwau" && id !== "gworenda" && id !== "mandokbulchim" && id !== "muhyeongjidok" && id !== "mandoksingun" && id !== "godok" && id !== "youArePoweredUp" && !SMASH_DOWN_STAGE_IDS.includes(id) && <circle cx="32" cy="32" r="30" fill="url(#bgGlow)" stroke="url(#prismRing)" strokeWidth="1.5" strokeOpacity="0.7" />}
-        {id !== "infinityEdge" && id !== "rabadonsDeathcap" && id !== "voidStaff" && id !== "ludensEcho" && id !== "collector" && id !== "practiceMakesCritical" && id !== "thornmail" && id !== "bladeOfTheRuinedKing" && id !== "sunfireAegis" && id !== "warmogsArmor" && id !== "giantAbsorption" && id !== "mejaisSoulstealer" && id !== "lastWarrior" && id !== "lastSamurai" && id !== "lastManStanding" && id !== "wujuStyle" && id !== "soulMinion" && id !== "sacrificeGod" && id !== "highRiskCurse" && id !== "swordAndShield" && id !== "threeBearsHouse" && id !== "threeBears" && id !== "oneBear" && id !== "twoBears" && id !== "threeBearsBuff" && id !== "axeOfDespair" && id !== "powerOfKing" && id !== "revolution" && id !== "threeThousandYears" && id !== "rush" && id !== "growUp" && id !== "spiritVisage" && id !== "geniusOfTransformation" && id !== "butItRefused" && id !== "arcaneShadeSword" && id !== "greatTuskSoul" && id !== "starforce" && id !== "cleanSlateScroll" && id !== "cube" && id !== "choiceAndFocus" && id !== "zeroSumGame" && id !== "furubeYurayura" && id !== "allInDefense" && id !== "limiterRemoval" && id !== "rudePureLove" && id !== "jinanSangae" && id !== "dragonSlayer" && id !== "dragonKiller" && id !== "dragonHunter" && id !== "dragonDie" && id !== "believeInMyself" && id !== "pokemonQuiz" && id !== "pokemonQuizExpert" && id !== "luckyRecovery" && id !== "rampagingPower" && id !== "armorBreak" && id !== "hyperBody" && id !== "haste" && id !== "sharpEyes" && id !== "mapleWarrior" && id !== "powerStrike" && id !== "dragonRoar" && id !== "berserk" && id !== "ironWall" && id !== "sanctuary" && id !== "symphonyFor100Metronomes" && id !== "nothingHappened" && id !== "airmanGaTaosenai" && id !== "flamingKatana" && id !== "aThousandBlazingSuns" && id !== "sunfireCape" && id !== "superheatedGladius" && id !== "sunBreathing" && id !== "praiseTheSun" && id !== "restAndStrike" && id !== "readyToDie" && id !== "brionac" && id !== "gungnir" && id !== "trishula" && id !== "scout" && id !== "nigerundayo" && id !== "dynamax" && id !== "childrenOfDarkness" && id !== "strongestAttackFirst" && id !== "annoyingDog" && !["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3", "somehowWorkOut"].includes(id) && id !== "temmieArmor" && id !== "easyToDodge" && id !== "easyToBlock" && id !== "easyToSeeThrough" && id !== "justEasy" && id !== "dragonSnivel" && id !== "heavenAndEarth" && id !== "unlimitedVoid" && id !== "hinokamiKagura" && id !== "thunderBagua" && id !== "worldCuttingSlash" && id !== "domainExpansion" && id !== "honoikazuchi" && id !== "chaosThunderSword" && id !== "mancheonhwau" && id !== "gworenda" && id !== "mandokbulchim" && id !== "muhyeongjidok" && id !== "mandoksingun" && id !== "godok" && id !== "youArePoweredUp" && id !== "justiceRainsFromAbove" && id !== "powerBond" && id !== "futureFusion" && id !== "cyberneticFusionSupport" && id !== "finalFusion" && id !== "soundBarrier" && id !== "letsPlayProperly" && id !== "oneShotIsEnough" && id !== "swiftStrike" && id !== "ryuuYoWagaTekiWoKurae" && id !== "timeRewind" && !SMASH_DOWN_STAGE_IDS.includes(id) && <circle cx="32" cy="32" r="30" fill="url(#bgGlow)" stroke="url(#prismRing)" strokeWidth="1.5" strokeOpacity="0.7" />}
         {id !== "infinityEdge" && id !== "rabadonsDeathcap" && id !== "voidStaff" && id !== "ludensEcho" && id !== "collector" && id !== "practiceMakesCritical" && id !== "thornmail" && id !== "bladeOfTheRuinedKing" && id !== "sunfireAegis" && id !== "warmogsArmor" && id !== "giantAbsorption" && id !== "mejaisSoulstealer" && id !== "lastWarrior" && id !== "lastSamurai" && id !== "lastManStanding" && id !== "wujuStyle" && id !== "soulMinion" && id !== "sacrificeGod" && id !== "highRiskCurse" && id !== "swordAndShield" && id !== "threeBearsHouse" && id !== "threeBears" && id !== "oneBear" && id !== "twoBears" && id !== "threeBearsBuff" && id !== "axeOfDespair" && id !== "powerOfKing" && id !== "revolution" && id !== "threeThousandYears" && id !== "rush" && id !== "growUp" && id !== "spiritVisage" && id !== "geniusOfTransformation" && id !== "butItRefused" && id !== "arcaneShadeSword" && id !== "greatTuskSoul" && id !== "starforce" && id !== "cleanSlateScroll" && id !== "cube" && id !== "choiceAndFocus" && id !== "zeroSumGame" && id !== "furubeYurayura" && id !== "allInDefense" && id !== "limiterRemoval" && id !== "rudePureLove" && id !== "jinanSangae" && id !== "dragonSlayer" && id !== "dragonKiller" && id !== "dragonHunter" && id !== "dragonDie" && id !== "believeInMyself" && id !== "pokemonQuiz" && id !== "pokemonQuizExpert" && id !== "luckyRecovery" && id !== "rampagingPower" && id !== "armorBreak" && id !== "hyperBody" && id !== "haste" && id !== "sharpEyes" && id !== "mapleWarrior" && id !== "powerStrike" && id !== "dragonRoar" && id !== "berserk" && id !== "ironWall" && id !== "sanctuary" && id !== "tigerSlash" && id !== "doubleUpChance" && id !== "symphonyFor100Metronomes" && id !== "nothingHappened" && id !== "airmanGaTaosenai" && id !== "flamingKatana" && id !== "aThousandBlazingSuns" && id !== "sunfireCape" && id !== "superheatedGladius" && id !== "sunBreathing" && id !== "praiseTheSun" && id !== "restAndStrike" && id !== "readyToDie" && id !== "brionac" && id !== "gungnir" && id !== "trishula" && id !== "scout" && id !== "nigerundayo" && id !== "dynamax" && id !== "childrenOfDarkness" && id !== "strongestAttackFirst" && id !== "annoyingDog" && !["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3", "somehowWorkOut"].includes(id) && id !== "temmieArmor" && id !== "easyToDodge" && id !== "easyToBlock" && id !== "easyToSeeThrough" && id !== "justEasy" && id !== "dragonSnivel" && id !== "heavenAndEarth" && id !== "unlimitedVoid" && id !== "hinokamiKagura" && id !== "thunderBagua" && id !== "worldCuttingSlash" && id !== "domainExpansion" && id !== "honoikazuchi" && id !== "chaosThunderSword" && id !== "mancheonhwau" && id !== "gworenda" && id !== "mandokbulchim" && id !== "muhyeongjidok" && id !== "mandoksingun" && id !== "godok" && id !== "youArePoweredUp" && id !== "justiceRainsFromAbove" && id !== "powerBond" && id !== "futureFusion" && id !== "cyberneticFusionSupport" && id !== "finalFusion" && id !== "soundBarrier" && id !== "letsPlayProperly" && id !== "oneShotIsEnough" && id !== "swiftStrike" && id !== "ryuuYoWagaTekiWoKurae" && id !== "timeRewind" && !SMASH_DOWN_STAGE_IDS.includes(id) && <circle cx="32" cy="32" r="30" fill="url(#bgGlow)" stroke="url(#prismRing)" strokeWidth="1.5" strokeOpacity="0.7" />}
         {id === "highRiskCurse" && <circle cx="32" cy="32" r="30" fill="url(#banDarkBg)" stroke="url(#banRedGrad)" strokeWidth="1.6" strokeOpacity="0.9" />}
-
-        {/* 최후의 전사 (원본 일러스트 이미지 + 원형 클리핑 & 라임-에메랄드 링 테두리) */}
-        {id === "lastWarrior" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/lastWarrior.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#lwRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bef264" strokeWidth="0.5" strokeOpacity="0.4" />
-          </g>
-        )}
-
-        {/* 라스트 사무라이 (원본 일러스트 이미지 + 원형 클리핑 & 라임-에메랄드 링 테두리) */}
-        {id === "lastSamurai" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/lastSamurai.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#lwRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bef264" strokeWidth="0.5" strokeOpacity="0.4" />
-          </g>
-        )}
-
-        {/* 라스트 맨 스탠딩 (원본 일러스트 이미지 + 원형 클리핑 & 라임-에메랄드 링 테두리) */}
-        {id === "lastManStanding" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/lastManStanding.png?v=2" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#lwRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bef264" strokeWidth="0.5" strokeOpacity="0.4" />
-          </g>
-        )}
-
-        {/* 우주류 검술 (원본 일러스트 이미지 + 원형 클리핑 & 라임-그린-시안 링 테두리) */}
-        {id === "wujuStyle" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/wujuStyle.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#wsBorderGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#67e8f9" strokeWidth="0.5" strokeOpacity="0.4" />
-          </g>
-        )}
 
         {/* 진화의 휘석 */}
         {id === "eviolite" && (
@@ -1568,246 +1421,6 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           </g>
         )}
 
-        {/* 드래곤 슬레이어 (성기사와 용 일러스트 이미지 + 원형 클리핑 & 골드-퍼플 링) */}
-        {id === "dragonSlayer" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/dragonSlayer.png?v=3" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#zeroSumRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#facc15" strokeWidth="0.5" strokeOpacity="0.5" />
-          </g>
-        )}
-
-        {/* 용살자 (그린 드래곤과 대검 일러스트 이미지 + 원형 클리핑 & 골드-퍼플 링) */}
-        {id === "dragonKiller" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/dragonKiller.png?v=2" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#zeroSumRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#facc15" strokeWidth="0.5" strokeOpacity="0.5" />
-          </g>
-        )}
-
-        {/* 용 사냥꾼 (선회하는 용 일러스트 이미지 + 원형 클리핑 & 골드-퍼플 링) */}
-        {id === "dragonHunter" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/dragonHunter.png?v=2" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#zeroSumRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#facc15" strokeWidth="0.5" strokeOpacity="0.5" />
-          </g>
-        )}
-
-        {/* 용용 죽겠지 (비상하는 그린 드래곤과 대검 일러스트 이미지 + 원형 클리핑 & 골드-퍼플 링) */}
-        {id === "dragonDie" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/dragonDie.png?v=3" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#zeroSumRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#facc15" strokeWidth="0.5" strokeOpacity="0.5" />
-          </g>
-        )}
-
-        {/* 나를 믿는 내가 최강이다! */}
-        {id === "believeInMyself" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/believeInMyself.png?v=3" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#banRedGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#ef4444" strokeWidth="0.5" strokeOpacity="0.5" />
-          </g>
-        )}
-
-        {/* 포잘알 퀴즈 / 포잘알 */}
-        {(id === "pokemonQuiz" || id === "pokemonQuizExpert") && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/pokemonQuiz.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#zeroSumRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#facc15" strokeWidth="0.5" strokeOpacity="0.5" />
-          </g>
-        )}
-
-        {/* 운 좋은 회복 (클로버/하트 일러스트 이미지 + 원형 클리핑 & 에메랄드-라임 링) */}
-        {id === "luckyRecovery" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/luckyRecovery.png?v=3" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#lwRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bef264" strokeWidth="0.5" strokeOpacity="0.4" />
-          </g>
-        )}
-
-        {/* 생츄어리 (골든 홀리 해머 일러스트 이미지 + 원형 클리핑 & 골드 링 테두리) */}
-        {id === "sanctuary" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/sanctuary.png?v=6" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#armorBreakRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fef08a" strokeWidth="0.5" strokeOpacity="0.4" />
-          </g>
-        )}
-
-        {/* 니게룽다요 */}
-        {id === "nigerundayo" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/nigerundayo.jpg?v=1" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-          </g>
-        )}
-
-        {/* 다이맥스 (검은 배경 원 + 다이맥스 심볼 + 레드 링) */}
-        {id === "dynamax" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#000000" />
-            <image href="/pokemon/img/augment/dynamax.png" x="10" y="10" width="44" height="44" preserveAspectRatio="xMidYMid meet" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ff1e56" strokeWidth="1.8" />
-          </g>
-        )}
-
-        {/* 초절맹호살격난참 (원본 일러스트 이미지 + 원형 클리핑 & 시안 링 테두리) */}
-        {id === "tigerSlash" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/tigerSlash.jpg" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#67e8f9" strokeWidth="0.5" strokeOpacity="0.5" />
-          </g>
-        )}
-
-        {/* 더블 업 찬스! (원본 일러스트 이미지 + 원형 클리핑 & 골드 링 테두리) */}
-        {id === "doubleUpChance" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/doubleUpChance.jpg" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#armorBreakRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fef08a" strokeWidth="0.5" strokeOpacity="0.5" />
-          </g>
-        )}
-
-        {/* 폭주하는 힘 (원본 일러스트 + 원형 클리핑 & 크림슨-레드 링 테두리) */}
-        {id === "rampagingPower" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/rampagingPower.png?v=3" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#banRedGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#ef4444" strokeWidth="0.5" strokeOpacity="0.5" />
-          </g>
-        )}
-
-        {/* 방어구 부수기 (원본 일러스트 + 원형 클리핑 & 골드/오렌지 링 테두리) */}
-        {id === "armorBreak" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/armorBreak.png?v=2" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#armorBreakRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fef08a" strokeWidth="0.5" strokeOpacity="0.4" />
-          </g>
-        )}
-
-        {/* 하이퍼바디 (메이플스토리 하이퍼바디 사각 스킬 아이콘) */}
-        {id === "hyperBody" && (
-          <g>
-            <clipPath id="hyperBodySquareClip">
-              <rect x="2" y="2" width="60" height="60" rx="6" ry="6" />
-            </clipPath>
-            <image href="/pokemon/img/augment/hyperBody.png?v=4" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid slice" clipPath="url(#hyperBodySquareClip)" />
-          </g>
-        )}
-
-        {/* 헤이스트 (메이플스토리 헤이스트 사각 스킬 아이콘) */}
-        {id === "haste" && (
-          <g>
-            <clipPath id="hasteSquareClip">
-              <rect x="2" y="2" width="60" height="60" rx="6" ry="6" />
-            </clipPath>
-            <image href="/pokemon/img/augment/haste.png?v=3" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid slice" clipPath="url(#hasteSquareClip)" />
-          </g>
-        )}
-
-        {id === "brionac" && (
-          <g>
-            <clipPath id="brionacSquareClip">
-              <rect x="2" y="2" width="60" height="60" rx="6" ry="6" />
-            </clipPath>
-            <image href="/pokemon/img/augment/brionac.png" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid slice" clipPath="url(#brionacSquareClip)" />
-          </g>
-        )}
-
-        {id === "gungnir" && (
-          <g>
-            <clipPath id="gungnirSquareClip">
-              <rect x="2" y="2" width="60" height="60" rx="6" ry="6" />
-            </clipPath>
-            <image href="/pokemon/img/augment/gungnir.png" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid slice" clipPath="url(#gungnirSquareClip)" />
-          </g>
-        )}
-
-        {id === "trishula" && (
-          <g>
-            <clipPath id="trishulaSquareClip">
-              <rect x="2" y="2" width="60" height="60" rx="6" ry="6" />
-            </clipPath>
-            <image href="/pokemon/img/augment/trishula.png" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid slice" clipPath="url(#trishulaSquareClip)" />
-          </g>
-        )}
-
-        {id === "readyToDie" && (
-          <g>
-            <clipPath id="readyToDieSquareClip">
-              <rect x="2" y="2" width="60" height="60" rx="6" ry="6" />
-            </clipPath>
-            <image href="/pokemon/img/augment/readyToDie.png" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid slice" clipPath="url(#readyToDieSquareClip)" />
-          </g>
-        )}
-
-        {/* 샤프아이즈 (메이플스토리 샤프아이즈 사각 스킬 아이콘) */}
-        {id === "sharpEyes" && (
-          <g>
-            <clipPath id="sharpEyesSquareClip">
-              <rect x="2" y="2" width="60" height="60" rx="6" ry="6" />
-            </clipPath>
-            <image href="/pokemon/img/augment/sharpEyes.png?v=3" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid slice" clipPath="url(#sharpEyesSquareClip)" />
-          </g>
-        )}
-
-        {/* 메이플 용사 (메이플스토리 메이플 용사 사각 스킬 아이콘) */}
-        {id === "mapleWarrior" && (
-          <g>
-            <clipPath id="mapleWarriorSquareClip">
-              <rect x="2" y="2" width="60" height="60" rx="6" ry="6" />
-            </clipPath>
-            <image href="/pokemon/img/augment/mapleWarrior.png?v=3" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid slice" clipPath="url(#mapleWarriorSquareClip)" />
-          </g>
-        )}
-
-        {/* 파워 스트라이크 (메이플스토리 파워 스트라이크 사각 스킬 아이콘) */}
-        {id === "powerStrike" && (
-          <g>
-            <clipPath id="powerStrikeSquareClip">
-              <rect x="2" y="2" width="60" height="60" rx="6" ry="6" />
-            </clipPath>
-            <image href="/pokemon/img/augment/powerStrike.png?v=3" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid slice" clipPath="url(#powerStrikeSquareClip)" />
-          </g>
-        )}
-
-        {/* 드래곤 로어 (메이플스토리 드래곤 로어 사각 스킬 아이콘) */}
-        {id === "dragonRoar" && (
-          <g>
-            <clipPath id="dragonRoarSquareClip">
-              <rect x="2" y="2" width="60" height="60" rx="6" ry="6" />
-            </clipPath>
-            <image href="/pokemon/img/augment/dragonRoar.png?v=3" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid slice" clipPath="url(#dragonRoarSquareClip)" />
-          </g>
-        )}
-
-        {/* 버서크 (메이플스토리 버서크 사각 스킬 아이콘) */}
-        {id === "berserk" && (
-          <g>
-            <clipPath id="berserkSquareClip">
-              <rect x="2" y="2" width="60" height="60" rx="6" ry="6" />
-            </clipPath>
-            <image href="/pokemon/img/augment/berserk.png?v=4" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid slice" clipPath="url(#berserkSquareClip)" />
-          </g>
-        )}
-
-        {/* 아이언 월 (메이플스토리 아이언 월 사각 스킬 아이콘) */}
-        {id === "ironWall" && (
-          <g>
-            <clipPath id="ironWallSquareClip">
-              <rect x="2" y="2" width="60" height="60" rx="6" ry="6" />
-            </clipPath>
-            <image href="/pokemon/img/augment/ironWall.png?v=1" x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid slice" clipPath="url(#ironWallSquareClip)" />
-          </g>
-        )}
         {/* 1. 억까 방지 (정밀 조준경 + 필중 화살 + 스파클) */}
         {id === "noUnfairMiss" && (
           <g filter="url(#glow)">
@@ -1851,36 +1464,6 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
             <path d="M 50 14 Q 50 17 53 17 Q 50 17 50 20 Q 50 17 47 17 Q 50 17 50 14 Z" fill="#fef08a" />
             <path d="M 13 16 Q 13 18.5 15.5 18.5 Q 13 18.5 13 21 Q 13 18.5 10.5 18.5 Q 13 18.5 13 16 Z" fill="#67e8f9" />
             <circle cx="32" cy="12" r="1.2" fill="#ffffff" />
-          </g>
-        )}
-
-        {/* 모 아니면 도 */}
-        {id === "allOrNothing" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/allOrNothing.png" x="-5" y="-5" width="74" height="74" preserveAspectRatio="xMidYMid slice" />
-          </g>
-        )}
-
-        {/* 인생은 한방 */}
-        {id === "lifeIsOneShot" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/lifeIsOneShot.png" x="-5" y="-5" width="74" height="74" preserveAspectRatio="xMidYMid slice" />
-          </g>
-        )}
-
-        {/* 특성 야바위 */}
-        {id === "randomAbility" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/randomAbility.png" x="-5" y="-5" width="74" height="74" preserveAspectRatio="xMidYMid slice" />
-          </g>
-        )}
-
-        {/* 도박 중독 */}
-        {id === "gamblingAddict" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/gamblingAddict.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#prismRing)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#60a5fa" strokeWidth="0.5" strokeOpacity="0.75" />
           </g>
         )}
 
@@ -2013,15 +1596,6 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           </g>
         )}
 
-        {/* 끈적끈적네트 (블루/아이스 거미줄 일러스트 + 원형 클리핑 & 시안/블루 링) */}
-        {id === "stickyWeb" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/stickyWeb.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#stickyWebRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#7dd3fc" strokeWidth="0.5" strokeOpacity="0.75" />
-          </g>
-        )}
-
         {/* 포켓몬과 결혼한 사람이 있었다 (황금 웨딩 링과 빛나는 루비 하트 & 다이아몬드 스파클) */}
         {id === "marriedPokemon" && (
           <g filter="url(#glow)" transform="translate(0, 4.5)">
@@ -2056,7 +1630,7 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
         {/* 변환자재 (에이스번, 마스카나, 개굴닌자 가로 3분할 원형 아이콘) */}
         {id === "geniusOfTransformation" && (
           <g>
-            <g clipPath="url(#lwClip)">
+            <g clipPath={`url(#${lwClipId})`}>
               {/* 좌측 1/3: 에이스번 */}
               <g clipPath="url(#geniusLeftClip)">
                 <rect x="0" y="0" width="21.5" height="64" fill="#3c1419" />
@@ -2078,15 +1652,6 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
             </g>
             <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#prismRing)" strokeWidth="1.8" />
             <circle cx="32" cy="32" r="28.2" fill="none" stroke="#60a5fa" strokeWidth="0.5" strokeOpacity="0.75" />
-          </g>
-        )}
-
-        {/* 스카우트 */}
-        {id === "scout" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/scout.png" x="-5" y="-5" width="74" height="74" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#lwRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bef264" strokeWidth="0.5" strokeOpacity="0.4" />
           </g>
         )}
 
@@ -4247,17 +3812,6 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           </g>
         )}
 
-        {/* 24. 몰락한 왕의 검 */}
-        {id === "bladeOfTheRuinedKing" && <image href="/pokemon/img/augment/bladeOfTheRuinedKing.png" x="-2" y="-2" width="68" height="68" />}
-
-        {id === "restAndStrike" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/restAndStrike.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#hasteRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
         {/* 천하장사 (Huge Power: 주황색 근육 벌크업 실루엣 & 오렌지 발광) */}
         {id === "hugePower" && (
           <g filter="url(#hugePowerGlow)">
@@ -4309,79 +3863,6 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           </g>
         )}
 
-        {/* 선택과 집중 (타겟 & 체크마크 일러스트 이미지 + 원형 클리핑 & 퍼플 링) */}
-        {id === "choiceAndFocus" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/choiceAndFocus.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#choiceFocusRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#d8b4fe" strokeWidth="0.5" strokeOpacity="0.5" />
-          </g>
-        )}
-
-        {/* 제로섬게임 (저울 일러스트 이미지 + 원형 클리핑 & 퍼플 링 + 강화(초록 +)/하락(빨간 -) 오버레이) */}
-        {id === "zeroSumGame" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/zeroSumGame.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#zeroSumRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#d8b4fe" strokeWidth="0.5" strokeOpacity="0.5" />
-            {(sign === "+" || sign === "up") && (
-              <g style={{ filter: "drop-shadow(0 0 3px rgba(34, 197, 94, 0.95))" }}>
-                {/* 검은 외곽선으로 골드 저울 및 배경과의 대비 확보 */}
-                <line x1="32" y1="19" x2="32" y2="45" stroke="#000000" strokeWidth="9" strokeLinecap="round" />
-                <line x1="19" y1="32" x2="45" y2="32" stroke="#000000" strokeWidth="9" strokeLinecap="round" />
-                {/* 짧고 두꺼운 초록색 + 바 */}
-                <line x1="32" y1="19" x2="32" y2="45" stroke="#22c55e" strokeWidth="5.6" strokeLinecap="round" />
-                <line x1="19" y1="32" x2="45" y2="32" stroke="#22c55e" strokeWidth="5.6" strokeLinecap="round" />
-              </g>
-            )}
-            {(sign === "-" || sign === "down") && (
-              <g style={{ filter: "drop-shadow(0 0 3px rgba(239, 68, 68, 0.95))" }}>
-                {/* 검은 외곽선 */}
-                <line x1="19" y1="32" x2="45" y2="32" stroke="#000000" strokeWidth="9" strokeLinecap="round" />
-                {/* 짧고 두꺼운 빨간색 - 바 */}
-                <line x1="19" y1="32" x2="45" y2="32" stroke="#ef4444" strokeWidth="5.6" strokeLinecap="round" />
-              </g>
-            )}
-          </g>
-        )}
-
-        {/* 후루베 유라유라 */}
-        {id === "furubeYurayura" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#071326" />
-            <image href="/pokemon/img/augment/furubeYurayura.jpg" xlinkHref="/pokemon/img/augment/furubeYurayura.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 아픈 건 싫으니까 방어력에 올인하려고 합니다. (방패 일러스트 이미지 + 원형 클리핑 & 퍼플 링) */}
-        {id === "allInDefense" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/allInDefense.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#zeroSumRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#d8b4fe" strokeWidth="0.5" strokeOpacity="0.5" />
-          </g>
-        )}
-
-        {/* 리미터 해제 (계기판 일러스트 이미지 + 원형 클리핑 & 퍼플 링) */}
-        {id === "limiterRemoval" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/limiterRemoval.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#zeroSumRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#d8b4fe" strokeWidth="0.5" strokeOpacity="0.5" />
-          </g>
-        )}
-
-        {/* 무례하긴, 순애야. / 진안상애 (유저 커스텀 일러스트 + 원형 클리핑 & 하늘색 링) */}
-        {(id === "rudePureLove" || id === "jinanSangae") && (
-          <g clipPath="url(#lwClip)">
-            <image href={`/pokemon/img/augment/${id === "jinanSangae" ? "jinanSangae" : "rudePureLove"}.png?v=4`} x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#pureLoveCyanRingGrad)" strokeWidth="2" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.6" strokeOpacity="0.85" />
-          </g>
-        )}
-
         {/* 27. 회복 (3개의 초록 십자가 & 치유 오라 & 스파클) */}
         {id === "recovery" && (
           <g filter="url(#recoveryGlow)">
@@ -4410,93 +3891,6 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
             <circle cx="28" cy="14" r="1.1" fill="#ecfdf5" opacity="0.85" />
             <circle cx="16" cy="48" r="1" fill="#86efac" opacity="0.75" />
             <circle cx="53" cy="48" r="1.2" fill="#6ee7b7" opacity="0.8" />
-          </g>
-        )}
-
-        {/* 25. 태양불꽃방패 */}
-        {id === "sunfireAegis" && <image href="/pokemon/img/augment/sunfireAegis.png" x="-2" y="-2" width="68" height="68" />}
-
-        {/* 워모그의 갑옷 */}
-        {id === "warmogsArmor" && <image href="/pokemon/img/augment/warmogsArmor.png" x="-2" y="-2" width="68" height="68" />}
-
-        {/* 정령의 형상 */}
-        {id === "spiritVisage" && <image href="/pokemon/img/augment/spiritVisage.png" x="-2" y="-2" width="68" height="68" />}
-
-        {/* 거인의 흡수 */}
-        {id === "giantAbsorption" && <image href="/pokemon/img/augment/giantAbsorption.png" x="-2" y="-2" width="68" height="68" />}
-
-        {/* 메자이의 영혼약탈자 */}
-        {id === "mejaisSoulstealer" && <image href="/pokemon/img/augment/mejaisSoulstealer.png" x="-2" y="-2" width="68" height="68" />}
-
-        {/* 루덴의 메아리 */}
-        {id === "ludensEcho" && <image href="/pokemon/img/augment/ludensEcho.png" x="-2" y="-2" width="68" height="68" />}
-
-        {/* 징수의 총 */}
-        {id === "collector" && <image href="/pokemon/img/augment/collector.png" x="-2" y="-2" width="68" height="68" />}
-
-        {/* 연습이 치명타를 낳는다 */}
-        {id === "practiceMakesCritical" && <image href="/pokemon/img/augment/practiceMakesCritical.png" x="-2" y="-2" width="68" height="68" />}
-
-        {/* 데몬의 도끼 (일러스트 이미지 + 원형 클리핑 & 룬 테두리 링) */}
-        {id === "axeOfDespair" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/axeOfDespair.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#prismRing)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#64ffda" strokeWidth="0.5" strokeOpacity="0.75" />
-          </g>
-        )}
-
-        {/* 그 힘이야말로 왕인 까닭이다 (일러스트 이미지 + 원형 클리핑 & 링) */}
-        {id === "powerOfKing" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/powerOfKing.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#prismRing)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#60a5fa" strokeWidth="0.5" strokeOpacity="0.75" />
-          </g>
-        )}
-
-        {/* 실패하면 반역 성공하면 혁명 아닙니까? */}
-        {id === "revolution" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/revolution.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#prismRing)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#60a5fa" strokeWidth="0.5" strokeOpacity="0.75" />
-          </g>
-        )}
-
-        {/* 3000년 만이구나... (AZ 일러스트 이미지 + 원형 클리핑 & 링) */}
-        {id === "threeThousandYears" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/threeThousandYears.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#prismRing)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#60a5fa" strokeWidth="0.5" strokeOpacity="0.75" />
-          </g>
-        )}
-
-        {/* 돌진 (멧돼지 일러스트 이미지 + 원형 클리핑 & 링) */}
-        {id === "rush" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/rush.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#prismRing)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#60a5fa" strokeWidth="0.5" strokeOpacity="0.75" />
-          </g>
-        )}
-
-        {/* 커져라! (일러스트 이미지 + 원형 클리핑 & 링) */}
-        {id === "growUp" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/growUp.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#prismRing)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#22c55e" strokeWidth="0.5" strokeOpacity="0.75" />
-          </g>
-        )}
-
-        {/* 아케인셰이드 투핸드소드 (일러스트 이미지 + 원형 클리핑 & 보라색 테두리) */}
-        {id === "arcaneShadeSword" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/arcaneShadeSword.png?v=3" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#zeroSumRingGrad)" strokeWidth="2" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#d8b4fe" strokeWidth="0.6" strokeOpacity="0.85" />
           </g>
         )}
 
@@ -4542,191 +3936,6 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
             {/* 외곽선 골든 링 */}
             <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#starforceRing)" strokeWidth="1.8" />
             <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fde047" strokeWidth="0.6" strokeOpacity="0.8" />
-          </g>
-        )}
-
-        {/* 위대한 엄니의 소울 (소울 일러스트 이미지 + 원형 클리핑 & 마젠타 링) */}
-        {id === "greatTuskSoul" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/greatTuskSoul.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#prismRing)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#f43f5e" strokeWidth="0.5" strokeOpacity="0.8" />
-          </g>
-        )}
-
-        {/* 큐브 (레드 큐브 일러스트 + 원형 클리핑 & 루비 링) */}
-        {id === "cube" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/cube.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#e11d48" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fb7185" strokeWidth="0.5" strokeOpacity="0.8" />
-          </g>
-        )}
-
-        {/* 순백의 주문서 (일러스트 이미지 + 원형 클리핑 & 골드 링) */}
-        {id === "cleanSlateScroll" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/cleanSlateScroll.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#prismRing)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fbbf24" strokeWidth="0.5" strokeOpacity="0.8" />
-          </g>
-        )}
-
-        {/* 하지만 버텨냈다. (붉은 픽셀 하트 + 원형 클리핑 & 레드 링) */}
-        {id === "butItRefused" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/butItRefused.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ef4444" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fca5a5" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 아무일도 없었다...! (조로 일러스트 이미지 + 원형 클리핑 & 블루 링) */}
-        {id === "nothingHappened" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/nothingHappened.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 에어맨이 쓰러지지 않아 (록맨 픽셀 일러스트 + 원형 클리핑 & 블루/시안 링) */}
-        {id === "airmanGaTaosenai" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/airmanGaTaosenai.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#0284c7" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#38bdf8" strokeWidth="0.5" strokeOpacity="0.8" />
-          </g>
-        )}
-
-        {/* 함께 폭사하자 (일러스트 이미지 + 원형 클리핑 & 퍼플 링) */}
-        {id === "letsExplodeTogether" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/letsExplodeTogether.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#8b5cf6" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#c084fc" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 한놈만 (일러스트 이미지 + 원형 클리핑 & 레드 링) */}
-        {id === "focusOne" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0f172a" />
-            <image href="/pokemon/img/augment/focusOne.png?v=4" xlinkHref="/pokemon/img/augment/focusOne.png?v=4" x="-1" y="-1" width="66" height="66" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ef4444" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#f87171" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 치명적인 일격 (일러스트 이미지 + 원형 클리핑 & 레드 링) */}
-        {id === "fatalStrike" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0f172a" />
-            <image href="/pokemon/img/augment/fatalStrike.png" xlinkHref="/pokemon/img/augment/fatalStrike.png" x="-1" y="-1" width="66" height="66" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ef4444" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#f87171" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 홀리엘프의 축복 (일러스트 이미지 + 원형 클리핑 & 블루 링) */}
-        {id === "holyElfBlessing" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0f172a" />
-            <image href="/pokemon/img/augment/holyElfBlessing.png" xlinkHref="/pokemon/img/augment/holyElfBlessing.png" x="-1" y="-1" width="66" height="66" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 물의 조종자 (일러스트 이미지 + 원형 클리핑 & 블루 링) */}
-        {id === "waterOmotics" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0f172a" />
-            <image href="/pokemon/img/augment/waterOmotics.png" xlinkHref="/pokemon/img/augment/waterOmotics.png" x="-1" y="-1" width="66" height="66" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 암석거인 (일러스트 이미지 + 원형 클리핑 & 블루 링) */}
-        {id === "giantSoldierOfStone" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0f172a" />
-            <image href="/pokemon/img/augment/giantSoldierOfStone.png" xlinkHref="/pokemon/img/augment/giantSoldierOfStone.png" x="-6" y="-6" width="76" height="76" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 천년 방패 (일러스트 이미지 + 원형 클리핑 & 블루 링) */}
-        {id === "millenniumShield" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0f172a" />
-            <image href="/pokemon/img/augment/millenniumShield.png" xlinkHref="/pokemon/img/augment/millenniumShield.png" x="-7" y="-7" width="78" height="78" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 사라만도라 (일러스트 이미지 + 원형 클리핑 & 레드 링) */}
-        {id === "salamandra" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0f172a" />
-            <image href="/pokemon/img/augment/salamandra.png" xlinkHref="/pokemon/img/augment/salamandra.png" x="-18" y="-17" width="100" height="100" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ef4444" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#f87171" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 화염의 카타나 */}
-        {id === "flamingKatana" && <image href="/pokemon/img/augment/flamingKatana.png" x="-2" y="-2" width="68" height="68" />}
-
-        {/* 타오르는 천 개의 태양 */}
-        {id === "aThousandBlazingSuns" && <image href="/pokemon/img/augment/aThousandBlazingSuns.png" x="-2" y="-2" width="68" height="68" />}
-
-        {/* 태양불꽃망토 */}
-        {id === "sunfireCape" && <image href="/pokemon/img/augment/sunfireCape.png" x="-2" y="-2" width="68" height="68" />}
-
-        {/* 초고열 글라디우스 */}
-        {id === "superheatedGladius" && <image href="/pokemon/img/augment/superheatedGladius.png" x="-2" y="-2" width="68" height="68" />}
-
-        {/* 뒷일은 부탁합니다 */}
-        {id === "afterYou" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#102442" />
-            <image href="/pokemon/img/augment/afterYou.png" xlinkHref="/pokemon/img/augment/afterYou.png" x="-1" y="-1" width="66" height="66" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#93c5fd" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#dbeafe" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 빙결용윤 에크하자르 */}
-        {id === "ekzahar" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#081b32" />
-            <image href="/pokemon/img/augment/ekzahar.png" xlinkHref="/pokemon/img/augment/ekzahar.png" x="-1" y="-1" width="66" height="66" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#22d3ee" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#a5f3fc" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 태양의 호흡 (일러스트 이미지 + 원형 클리핑 & 레드 링) */}
-        {id === "sunBreathing" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#1e0202" />
-            <image href="/pokemon/img/augment/sunBreathing.png" xlinkHref="/pokemon/img/augment/sunBreathing.png" x="-1" y="-1" width="66" height="66" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ef4444" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#f87171" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 태양 만세 (일러스트 이미지 + 원형 클리핑 & 블루 링) */}
-        {id === "praiseTheSun" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0f1e32" />
-            <image href="/pokemon/img/augment/praiseTheSun.png" xlinkHref="/pokemon/img/augment/praiseTheSun.png" x="-6" y="-4" width="76" height="76" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
           </g>
         )}
 
@@ -4996,14 +4205,6 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
             <path d="M 48 16 Q 48 19 51 19 Q 48 19 48 22 Q 48 19 45 19 Q 48 19 48 16 Z" fill="#fef08a" />
             <circle cx="49" cy="48" r="1.3" fill="#ffffff" opacity="0.85" />
             <circle cx="14" cy="48" r="1.2" fill="#fde047" opacity="0.8" />
-          </g>
-        )}
-
-        {id === "heroesNeverDie" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/heroesNeverDie.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#fef08a" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#ffffff" strokeWidth="0.5" strokeOpacity="0.65" />
           </g>
         )}
 
@@ -5299,24 +4500,6 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           </g>
         )}
 
-        {/* 위협 (사자 일러스트 + 아이스 블루 링) */}
-        {id === "intimidate" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/intimidate.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#intimidateRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#93c5fd" strokeWidth="0.5" strokeOpacity="0.75" />
-          </g>
-        )}
-
-        {/* 곰은 사람을 찢어 (유저 커스텀 일러스트 + 원형 클리핑 & 아이스 블루 링) */}
-        {id === "threeBears" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/threeBears.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#threeBearsRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.75" />
-          </g>
-        )}
-
         {/* 곰 한마리 버프 (발자국 1개 + 브론즈/앰버 링) */}
         {id === "oneBear" && (
           <g>
@@ -5368,638 +4551,6 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           </g>
         )}
 
-        {/* 곰 세마리가 한 집에 있어 (유저 커스텀 일러스트 + 원형 클리핑 & 아이스 블루 링) */}
-        {id === "threeBearsHouse" && (
-          <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/threeBearsHouse.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#threeBearsHouseRingGrad)" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.75" />
-          </g>
-        )}
-
-        {/* 어둠의 자식들 (원형 클리핑 일러스트 + 딥 블루 링) */}
-        {id === "childrenOfDarkness" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0f223d" />
-            <image href="/pokemon/img/augment/childrenOfDarkness.png" xlinkHref="/pokemon/img/augment/childrenOfDarkness.png" x="-1" y="-1" width="66" height="66" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 왜 다들 처음부터 강한 공격을 하지 않는지 모르겠다니까. */}
-        {id === "strongestAttackFirst" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#17253d" />
-            <image href="/pokemon/img/augment/strongestAttackFirst.png" xlinkHref="/pokemon/img/augment/strongestAttackFirst.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 짜증나는 개 */}
-        {id === "annoyingDog" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#000000" />
-            <image href="/pokemon/img/augment/annoyingDog.png" xlinkHref="/pokemon/img/augment/annoyingDog.png" x="3" y="3" width="58" height="58" preserveAspectRatio="xMidYMid meet" style={{ imageRendering: "pixelated" }} />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#e2e8f0" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#ffffff" strokeWidth="0.5" strokeOpacity="0.5" />
-          </g>
-        )}
-
-        {/* 먼가 작고 귀여운 녀석 (3종) & 시너지 어떻게든 되어라! */}
-        {["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3", "somehowWorkOut"].includes(id) &&
-          (() => {
-            const palette = {
-              smallCuteCreature: { bg: "#fff5f7", ring: "#f9a8d4", inner: "#fbcfe8" },
-              smallCuteCreature2: { bg: "#f0f9ff", ring: "#7dd3fc", inner: "#bae6fd" },
-              smallCuteCreature3: { bg: "#fefce8", ring: "#fde047", inner: "#fef08a" },
-              somehowWorkOut: { bg: "#ffffff", ring: "#38bdf8", inner: "#bae6fd" },
-            }[id];
-            return (
-              <g clipPath="url(#lwClip)">
-                <circle cx="32" cy="32" r="30" fill={palette.bg} />
-                <image href={`/pokemon/img/augment/${id}.png`} xlinkHref={`/pokemon/img/augment/${id}.png`} x="2" y="2" width="60" height="60" preserveAspectRatio="xMidYMid meet" />
-                <circle cx="32" cy="32" r="29.5" fill="none" stroke={palette.ring} strokeWidth="1.8" />
-                <circle cx="32" cy="32" r="28.2" fill="none" stroke={palette.inner} strokeWidth="0.5" strokeOpacity="0.8" />
-              </g>
-            );
-          })()}
-
-        {/* 테미 갑빠옷!!! */}
-        {id === "temmieArmor" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#08152c" />
-            <image href="/pokemon/img/augment/temmieArmor.png" xlinkHref="/pokemon/img/augment/temmieArmor.png" x="7" y="7" width="50" height="50" preserveAspectRatio="xMidYMid meet" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#7dd3fc" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#e0f2fe" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 잘 보고 피하면 쉬움 */}
-        {id === "easyToDodge" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#14243b" />
-            <image href="/pokemon/img/augment/easyToDodge.png" xlinkHref="/pokemon/img/augment/easyToDodge.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 잘 보고 막으면 쉬움 */}
-        {id === "easyToBlock" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#14243b" />
-            <image href="/pokemon/img/augment/easyToBlock.png" xlinkHref="/pokemon/img/augment/easyToBlock.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 잘 보고 간파하면 쉬움 */}
-        {id === "easyToSeeThrough" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#14243b" />
-            <image href="/pokemon/img/augment/easyToSeeThrough.png" xlinkHref="/pokemon/img/augment/easyToSeeThrough.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 그냥 쉬움 */}
-        {id === "justEasy" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#14243b" />
-            <image href="/pokemon/img/augment/justEasy.png" xlinkHref="/pokemon/img/augment/justEasy.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#f87171" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fecaca" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 용의 콧물 */}
-        {id === "dragonSnivel" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0d1b2a" />
-            <image href="/pokemon/img/augment/dragonSnivel.png" xlinkHref="/pokemon/img/augment/dragonSnivel.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 천상천하유아독존 */}
-        {id === "heavenAndEarth" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0d1b2a" />
-            <image href="/pokemon/img/augment/heavenAndEarth.png" xlinkHref="/pokemon/img/augment/heavenAndEarth.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 무량공처 */}
-        {id === "unlimitedVoid" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0d1b2a" />
-            <image href="/pokemon/img/augment/unlimitedVoid.png" xlinkHref="/pokemon/img/augment/unlimitedVoid.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 히노카미카구라 */}
-        {id === "hinokamiKagura" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#1b1426" />
-            <image href="/pokemon/img/augment/hinokamiKagura.png" xlinkHref="/pokemon/img/augment/hinokamiKagura.png" x="-5" y="-5" width="74" height="74" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#f87171" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fecaca" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 뇌명팔괘 */}
-        {id === "thunderBagua" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0d1b2a" />
-            <image href="/pokemon/img/augment/thunderBagua.png" xlinkHref="/pokemon/img/augment/thunderBagua.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 세계를가르는참격 */}
-        {id === "worldCuttingSlash" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0d1b2a" />
-            <image href="/pokemon/img/augment/worldCuttingSlash.png" xlinkHref="/pokemon/img/augment/worldCuttingSlash.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 영역전개 */}
-        {id === "domainExpansion" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0e1b2e" />
-            <image href="/pokemon/img/augment/domainExpansion.png" xlinkHref="/pokemon/img/augment/domainExpansion.png" x="-1" y="2" width="60" height="60" preserveAspectRatio="xMidYMid meet" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 번개의 호흡 제7형 화뢰신 */}
-        {id === "honoikazuchi" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#141923" />
-            <image href="/pokemon/img/augment/honoikazuchi.png" xlinkHref="/pokemon/img/augment/honoikazuchi.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#facc15" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fef08a" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 카오스번개검 */}
-        {id === "chaosThunderSword" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#071326" />
-            <image href="/pokemon/img/augment/chaosThunderSword.jpg" xlinkHref="/pokemon/img/augment/chaosThunderSword.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 만천화우 */}
-        {id === "mancheonhwau" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#13251e" />
-            <image href="/pokemon/img/augment/mancheonhwau.png" xlinkHref="/pokemon/img/augment/mancheonhwau.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#34d399" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#a7f3d0" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 궈렌다!!!!! */}
-        {id === "gworenda" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#1e3a5f" />
-            <image href="/pokemon/img/augment/gworenda.png" xlinkHref="/pokemon/img/augment/gworenda.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#60a5fa" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bfdbfe" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 만독불침 */}
-        {id === "mandokbulchim" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0f172a" />
-            <image href="/pokemon/img/augment/mandokbulchim.png" xlinkHref="/pokemon/img/augment/mandokbulchim.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#93c5fd" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#e0f2fe" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 무형지독 */}
-        {id === "muhyeongjidok" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#18122b" />
-            <image href="/pokemon/img/augment/muhyeongjidok.png" xlinkHref="/pokemon/img/augment/muhyeongjidok.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#a855f7" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#e9d5ff" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 만독신군 */}
-        {id === "mandoksingun" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#13251e" />
-            <image href="/pokemon/img/augment/mandoksingun.png" xlinkHref="/pokemon/img/augment/mandoksingun.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#34d399" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#a7f3d0" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 고독 */}
-        {id === "godok" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0f2137" />
-            <image href="/pokemon/img/augment/godok.png" xlinkHref="/pokemon/img/augment/godok.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#60a5fa" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bfdbfe" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 넌 강해졌다 돌격해! */}
-        {id === "youArePoweredUp" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#141e33" />
-            <image href="/pokemon/img/augment/youArePoweredUp.png" xlinkHref="/pokemon/img/augment/youArePoweredUp.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 하늘에서 정의가 빗발친다! */}
-        {id === "justiceRainsFromAbove" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#1b1426" />
-            <image href="/pokemon/img/augment/justiceRainsFromAbove.png" xlinkHref="/pokemon/img/augment/justiceRainsFromAbove.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#f87171" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fecaca" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 파워 본드 */}
-        {id === "powerBond" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#161426" />
-            <image href="/pokemon/img/augment/powerBond.png" xlinkHref="/pokemon/img/augment/powerBond.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#a855f7" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#e9d5ff" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 미래융합－퓨처 퓨전 */}
-        {id === "futureFusion" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#161426" />
-            <image href="/pokemon/img/augment/futureFusion.png" xlinkHref="/pokemon/img/augment/futureFusion.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#a855f7" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#e9d5ff" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 사이버네틱 퓨전 서포트 */}
-        {id === "cyberneticFusionSupport" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#161426" />
-            <image href="/pokemon/img/augment/cyberneticFusionSupport.png" xlinkHref="/pokemon/img/augment/cyberneticFusionSupport.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#a855f7" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#e9d5ff" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 결전융합-파이널 퓨전 */}
-        {id === "finalFusion" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#132238" />
-            <image href="/pokemon/img/augment/finalFusion.png" xlinkHref="/pokemon/img/augment/finalFusion.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 비트에 몸을 맡겨라! / 제대로 놀아보자! */}
-        {(id === "soundBarrier" || id === "letsPlayProperly") && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#14532d" />
-            <image href="/pokemon/img/augment/soundBarrier.png" xlinkHref="/pokemon/img/augment/soundBarrier.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#4ade80" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bbf7d0" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 한 방이면 충분해 */}
-        {id === "oneShotIsEnough" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#14243b" />
-            <image href="/pokemon/img/augment/oneShotIsEnough.png?v=3" xlinkHref="/pokemon/img/augment/oneShotIsEnough.png?v=3" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 질풍참 */}
-        {id === "swiftStrike" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0f1d2e" />
-            <image href="/pokemon/img/augment/swiftStrike.png" xlinkHref="/pokemon/img/augment/swiftStrike.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#4ade80" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bbf7d0" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 류요 와가테키오 쿠라에! */}
-        {id === "ryuuYoWagaTekiWoKurae" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#14243b" />
-            <image href="/pokemon/img/augment/ryuuYoWagaTekiWoKurae.png" xlinkHref="/pokemon/img/augment/ryuuYoWagaTekiWoKurae.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 시간역행 */}
-        {id === "timeRewind" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#14243b" />
-            <image href="/pokemon/img/augment/timeRewind.png" xlinkHref="/pokemon/img/augment/timeRewind.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 시간의 마술사 */}
-        {id === "timeWizard" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#14243b" />
-            <image href="/pokemon/img/augment/timeWizard.jpg" xlinkHref="/pokemon/img/augment/timeWizard.jpg" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 반전술식 */}
-        {id === "reverseCursedTechnique" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0c1729" />
-            <image href="/pokemon/img/augment/reverseCursedTechnique.jpg?v=2" xlinkHref="/pokemon/img/augment/reverseCursedTechnique.jpg?v=2" x="-1" y="-1" width="66" height="66" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 무위전변 */}
-        {id === "idleTransfiguration" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#071326" />
-            <image href="/pokemon/img/augment/idleTransfiguration.jpg" xlinkHref="/pokemon/img/augment/idleTransfiguration.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 만일 날 방해한다면 하늘이라도 부수어버릴 것이다! */}
-        {id === "breakTheSky" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#071326" />
-            <image href="/pokemon/img/augment/breakTheSky.jpg" xlinkHref="/pokemon/img/augment/breakTheSky.jpg" x="0" y="0" width="80" height="80" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 파천신공 */}
-        {id === "pacheonSingong" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#16253b" />
-            <image href="/pokemon/img/augment/pacheonSingong.jpg" xlinkHref="/pokemon/img/augment/pacheonSingong.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 역천개명 */}
-        {id === "yeokcheonGaemyeong" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#071326" />
-            <image href="/pokemon/img/augment/yeokcheonGaemyeong.jpg" xlinkHref="/pokemon/img/augment/yeokcheonGaemyeong.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 천마강림 */}
-        {id === "heavenlyDemonDescent" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#1a0a10" />
-            <image href="/pokemon/img/augment/heavenlyDemonDescent.jpg" xlinkHref="/pokemon/img/augment/heavenlyDemonDescent.jpg" x="-20" y="-4" width="104" height="104" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ef4444" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fca5a5" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 피니투라 페투치아 */}
-        {id === "finituraFettuccia" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#14182b" />
-            <image href="/pokemon/img/augment/finituraFettuccia.jpg?v=3" xlinkHref="/pokemon/img/augment/finituraFettuccia.jpg?v=3" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#f472b6" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fbcfe8" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 천마 데스빔 */}
-        {id === "cheonmaDeathBeam" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#1a0a10" />
-            <image href="/pokemon/img/augment/cheonmaDeathBeam.jpg" xlinkHref="/pokemon/img/augment/cheonmaDeathBeam.jpg" x="-5" y="-5" width="74" height="74" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ef4444" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fca5a5" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 천마 펀치 */}
-        {id === "cheonmaPunch" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#1a0a10" />
-            <image href="/pokemon/img/augment/cheonmaPunch.jpg" xlinkHref="/pokemon/img/augment/cheonmaPunch.jpg" x="-5" y="-5" width="74" height="74" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ef4444" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fca5a5" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 천마 신공 */}
-        {id === "cheonmaSingong" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#1a0a10" />
-            <image href="/pokemon/img/augment/cheonmaSingong.jpg" xlinkHref="/pokemon/img/augment/cheonmaSingong.jpg" x="-5" y="-5" width="74" height="74" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ef4444" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fca5a5" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 천마 군림보 */}
-        {id === "cheonmaGunrimbo" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#1a0a10" />
-            <image href="/pokemon/img/augment/cheonmaGunrimbo.jpg" xlinkHref="/pokemon/img/augment/cheonmaGunrimbo.jpg" x="-5" y="-5" width="74" height="74" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ef4444" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fca5a5" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 내가 하늘에 서겠다. */}
-        {id === "standOnTheSky" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#071326" />
-            <image href="/pokemon/img/augment/standOnTheSky.jpg" xlinkHref="/pokemon/img/augment/standOnTheSky.jpg" x="0" y="0" width="72" height="72" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 백족사복 */}
-        {id === "centipedeDance" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#1b0e2e" />
-            <image href="/pokemon/img/augment/centipedeDance.jpg" xlinkHref="/pokemon/img/augment/centipedeDance.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#a855f7" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#e9d5ff" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 썰렁포 */}
-        {id === "cocytusBreath" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#071326" />
-            <image href="/pokemon/img/augment/cocytusBreath.jpg" xlinkHref="/pokemon/img/augment/cocytusBreath.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 바지락조개 */}
-        {id === "manilaClam" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#071326" />
-            <image href="/pokemon/img/augment/manilaClam.jpg?v=2" xlinkHref="/pokemon/img/augment/manilaClam.jpg?v=2" x="-4" y="-4" width="72" height="72" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 이젠 가망이 없어... */}
-        {id === "noHopeLeft" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#071a38" />
-            <image href="/pokemon/img/augment/noHopeLeft.jpg" xlinkHref="/pokemon/img/augment/noHopeLeft.jpg" x="-6" y="-6" width="76" height="76" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 벽력일섬 */}
-        {id === "thunderclapAndFlash" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#1c1208" />
-            <image href="/pokemon/img/augment/thunderclapAndFlash.jpg" xlinkHref="/pokemon/img/augment/thunderclapAndFlash.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#facc15" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fef08a" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 벽력일섬「육연」 */}
-        {id === "thunderclapAndFlashSixfold" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0b1020" />
-            <image href="/pokemon/img/augment/thunderclapAndFlashSixfold.jpg" xlinkHref="/pokemon/img/augment/thunderclapAndFlashSixfold.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#facc15" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fef08a" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 벽력일섬「신속」 */}
-        {id === "thunderclapAndFlashGodspeed" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#071326" />
-            <image href="/pokemon/img/augment/thunderclapAndFlashGodspeed.jpg" xlinkHref="/pokemon/img/augment/thunderclapAndFlashGodspeed.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 번개의 호흡 */}
-        {id === "thunderBreathing" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#071326" />
-            <image href="/pokemon/img/augment/thunderBreathing.jpg" xlinkHref="/pokemon/img/augment/thunderBreathing.jpg" x="-4" y="-4" width="72" height="72" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#facc15" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fef08a" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* "파이어 펀치가 되어줘" */}
-        {id === "becomeFirePunch" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#14243b" />
-            <image href="/pokemon/img/augment/becomeFirePunch.jpg" xlinkHref="/pokemon/img/augment/becomeFirePunch.jpg" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* "내가 파이어펀치가 될게" */}
-        {id === "iWillBecomeFirePunch" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#0f213d" />
-            <image href="/pokemon/img/augment/iWillBecomeFirePunch.jpg?v=2" xlinkHref="/pokemon/img/augment/iWillBecomeFirePunch.jpg?v=2" x="-24" y="-3" width="88" height="88" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* "파이어 펀치!" "파이어 펀치!" */}
-        {id === "firePunchThreeTimes" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#14243b" />
-            <image href="/pokemon/img/augment/firePunchThreeTimes.jpg?v=2" xlinkHref="/pokemon/img/augment/firePunchThreeTimes.jpg?v=2" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* "파이어 펀치 그는 신이야!" */}
-        {id === "firePunchHeIsGod" && (
-          <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#14243b" />
-            <image href="/pokemon/img/augment/firePunchHeIsGod.jpg" xlinkHref="/pokemon/img/augment/firePunchHeIsGod.jpg" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
-          </g>
-        )}
-
-        {/* 내려찍기 7단계 체인 */}
-        {SMASH_DOWN_STAGE_IDS.includes(id) &&
-          (() => {
-            const stage = Math.max(0, Math.min(SMASH_DOWN_STAGE_IDS.length - 1, Number(pokemon?.smashDownStage || 0)));
-            const smashImgId = id === "smashDown" ? SMASH_DOWN_STAGE_IDS[stage] : id;
-            return (
-              <g clipPath="url(#lwClip)">
-                <circle cx="32" cy="32" r="30" fill="#172436" />
-                <image href={`/pokemon/img/augment/${smashImgId}.png`} xlinkHref={`/pokemon/img/augment/${smashImgId}.png`} x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-                <circle cx="32" cy="32" r="29.5" fill="none" stroke="#fb923c" strokeWidth="1.8" />
-                <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fed7aa" strokeWidth="0.5" strokeOpacity="0.65" />
-              </g>
-            );
-          })()}
       </svg>
     </IconFrame>
   );
@@ -6067,4 +4618,200 @@ const DedicatedRing = styled.div`
   border: 1px dashed rgba(254, 240, 138, 0.6);
   pointer-events: none;
   z-index: 2;
+`;
+
+
+const renderHtmlImageIcon = ({
+  size,
+  noGlow = false,
+  src,
+  bg = "#0f172a",
+  border = null,
+  borderWidth = null,
+  x = 1,
+  y = 1,
+  w = 62,
+  h = 62,
+  fit = "cover",
+  shape = "circle",
+  radius = "12%",
+  padPct = 0,
+  watermarkCover = null,
+  overlay = null,
+}) => {
+  if (shape === "raw") {
+    return (
+      <HtmlRawFrame $size={size}>
+        <HtmlImg src={src} alt="" draggable={false} style={{ width: "106%", height: "106%", objectFit: "contain" }} />
+      </HtmlRawFrame>
+    );
+  }
+
+  // PC 1x DPR에서 서브픽셀 테두리 비대칭/깨짐 방지를 위해 정수 픽셀 두께 사용
+  const defaultBorderWidth = typeof size === "number" && size <= 24 ? 1 : 2;
+  const resolvedBorderWidth = borderWidth !== null ? Math.max(1, Math.round(borderWidth)) : defaultBorderWidth;
+  const resolvedCircleBorder = border || "#38bdf8";
+
+  const isDefaultFullBleed = padPct === 0 && ((x === 1 && y === 1 && w === 62 && h === 62) || (x === 3 && y === 3 && w === 58 && h === 58));
+  const imgStyle = padPct > 0
+    ? {
+        position: "absolute",
+        inset: `${padPct}%`,
+        width: `${100 - padPct * 2}%`,
+        height: `${100 - padPct * 2}%`,
+        objectFit: fit,
+      }
+    : isDefaultFullBleed
+      ? {
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: fit,
+        }
+      : {
+          position: "absolute",
+          left: `${((x - 2) / 60) * 100}%`,
+          top: `${((y - 2) / 60) * 100}%`,
+          width: `${(w / 60) * 100}%`,
+          height: `${(h / 60) * 100}%`,
+          objectFit: fit,
+        };
+
+  const innerContent = (
+    <>
+      <HtmlImg src={src} alt="" draggable={false} style={imgStyle} />
+      {watermarkCover && (
+        <WatermarkPatch
+          style={{
+            background: watermarkCover.color,
+            left: `${((watermarkCover.cx - watermarkCover.r - 2) / 60) * 100}%`,
+            top: `${((watermarkCover.cy - watermarkCover.r - 2) / 60) * 100}%`,
+            width: `${((watermarkCover.r * 2) / 60) * 100}%`,
+            height: `${((watermarkCover.r * 2) / 60) * 100}%`,
+          }}
+        />
+      )}
+      {overlay}
+    </>
+  );
+
+  if (shape === "rounded") {
+    if (border) {
+      return (
+        <HtmlRoundedOuter $size={size} $border={border} $borderWidth={resolvedBorderWidth} $radius={radius} $noGlow={noGlow}>
+          <HtmlRoundedInner $bg={bg} $radius={radius}>
+            {innerContent}
+          </HtmlRoundedInner>
+        </HtmlRoundedOuter>
+      );
+    }
+    return (
+      <HtmlRoundedPlain $size={size} $radius={radius} $noGlow={noGlow}>
+        {innerContent}
+      </HtmlRoundedPlain>
+    );
+  }
+
+  return (
+    <HtmlCircleOuter $size={size} $border={resolvedCircleBorder} $borderWidth={resolvedBorderWidth} $noGlow={noGlow}>
+      <HtmlCircleInner $bg={bg}>{innerContent}</HtmlCircleInner>
+    </HtmlCircleOuter>
+  );
+};
+
+const HtmlCircleOuter = styled.div`
+  width: ${(props) => (typeof props.$size === "number" ? `${props.$size}px` : props.$size)};
+  height: ${(props) => (typeof props.$size === "number" ? `${props.$size}px` : props.$size)};
+  border-radius: 50%;
+  padding: ${(props) => props.$borderWidth || 1.6}px;
+  background: ${(props) => props.$border || "#38bdf8"};
+  box-sizing: border-box;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: ${(props) => (props.$noGlow ? "none" : "0 0 6px rgba(100, 255, 218, 0.3)")};
+`;
+
+const HtmlCircleInner = styled.div`
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: ${(props) => props.$bg || "#0f172a"};
+`;
+
+const HtmlRoundedOuter = styled.div`
+  width: ${(props) => (typeof props.$size === "number" ? `${props.$size}px` : props.$size)};
+  height: ${(props) => (typeof props.$size === "number" ? `${props.$size}px` : props.$size)};
+  border-radius: ${(props) => props.$radius || "16%"};
+  padding: ${(props) => props.$borderWidth || 1.6}px;
+  background: ${(props) => props.$border || "#38bdf8"};
+  box-sizing: border-box;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: ${(props) => (props.$noGlow ? "none" : "0 0 6px rgba(100, 255, 218, 0.3)")};
+`;
+
+const HtmlRoundedInner = styled.div`
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(${(props) => props.$radius || "16%"} - 2px);
+  overflow: hidden;
+  background: ${(props) => props.$bg || "#0f172a"};
+`;
+
+const HtmlRoundedPlain = styled.div`
+  position: relative;
+  width: ${(props) => (typeof props.$size === "number" ? `${props.$size}px` : props.$size)};
+  height: ${(props) => (typeof props.$size === "number" ? `${props.$size}px` : props.$size)};
+  border-radius: ${(props) => props.$radius || "12%"};
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: ${(props) => (props.$noGlow ? "none" : "0 0 6px rgba(100, 255, 218, 0.3)")};
+`;
+
+const HtmlRawFrame = styled.div`
+  width: ${(props) => (typeof props.$size === "number" ? `${props.$size}px` : props.$size)};
+  height: ${(props) => (typeof props.$size === "number" ? `${props.$size}px` : props.$size)};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: visible;
+`;
+
+const HtmlImg = styled.img`
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+`;
+
+const WatermarkPatch = styled.span`
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+`;
+
+const ZeroSumSignOverlay = styled.span`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  color: ${(props) => props.$color};
+  -webkit-text-stroke: 2px #000000;
+  paint-order: stroke fill;
+  text-shadow: 0 0 4px ${(props) => props.$color};
+  pointer-events: none;
 `;

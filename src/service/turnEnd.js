@@ -118,8 +118,8 @@ export const turnEnd = (battle, enqueue) => {
   });
 
   // [증강] 태양불꽃방패 (매 턴 내 HP의 10%만큼 상대에게 데미지)
-  applySunfireAegis(battle, enqueue, fastUser);
-  applySunfireAegis(battle, enqueue, slowUser);
+  applySunfireCape(battle, enqueue, fastUser);
+  applySunfireCape(battle, enqueue, slowUser);
 
   // [증강] 거인의 흡수 (매 턴 상대에게 내 최대 HP의 3% 데미지 + 해당 수치의 절반만큼 추가 HP 획득, 회복 X)
   applyGiantAbsorption(battle, enqueue, fastUser);
@@ -322,17 +322,17 @@ export const turnEnd = (battle, enqueue) => {
   battle.resetBattleTurn();
 };
 
-function applySunfireAegis(battle, enqueue, user) {
+function applySunfireCape(battle, enqueue, user) {
   const p = battle[user];
   if (!p || p.faint) return;
-  if (!p.hasAugment?.("sunfireAegis")) return;
+  if (!p.hasAugment?.("sunfireCape")) return;
 
   const opponentSide = user === "player" ? "npc" : "player";
   const opponent = battle[opponentSide];
   if (!opponent || opponent.faint) return;
 
   const damage = Math.max(1, Math.floor(p.maxHp * 0.1));
-  const text = `[증강 태양불꽃방패] ${opponent.names("는")} 불사르기 데미지를 입었다!`;
+  const text = `[증강 태양불꽃망토] ${opponent.names("는")} 불사르기 데미지를 입었다!`;
   opponent.getDamage(battle, enqueue, damage, text);
 }
 
@@ -386,7 +386,7 @@ function applyWarmogsArmor(battle, enqueue, user) {
   if (!p.hasAugment?.("warmogsArmor")) return;
 
   const undamaged = !p.turn?.damagedThisTurn;
-  const ratio = undamaged ? 0.06 : 0.03;
+  const ratio = undamaged ? 0.1 : 0.05;
   const heal = Math.max(1, Math.floor(maxHp * ratio));
   const text = undamaged ? `[증강 워모그의 갑옷] ${p.names("는")} 체력을 크게 회복했다!` : `[증강 워모그의 갑옷] ${p.names("는")} 체력을 조금 회복했다!`;
   p.recover(battle, heal, enqueue, text);
