@@ -364,8 +364,9 @@ function applyGiantAbsorption(battle, enqueue, user) {
   const damage = Math.max(1, Math.floor(p.maxHp * 0.03));
   const gain = Math.max(1, Math.floor(damage / 2));
 
-  // 체력 최대치(giantBonusHp)만 늘리고 현재 HP는 회복하지 않음 (텍스트 enqueue 스냅샷에 즉시 반영되도록 데미지 전 처리)
+  // 최대 HP(giantBonusHp) 증가 및 증가한 최대 HP만큼 현재 HP 회복 (텍스트 enqueue 스냅샷에 즉시 반영되도록 데미지 전 처리)
   if (gain > 0) {
+    const prevMaxHp = p.maxHp;
     const giantAug = p.augments?.find((a) => a.id === "giantAbsorption");
     const nextBonus = Number(p.giantBonusHp ?? giantAug?.giantBonusHp ?? 0) + gain;
     p.giantBonusHp = nextBonus;
@@ -373,6 +374,8 @@ function applyGiantAbsorption(battle, enqueue, user) {
     if (giantAug) {
       giantAug.giantBonusHp = nextBonus;
     }
+    const maxHpGain = Math.max(gain, p.maxHp - prevMaxHp);
+    p.hp = Math.min(p.maxHp, p.hp + maxHpGain);
   }
 
   const text = `[증강 거인의흡수] ${p.names("는")} ${opponent.name}의 체력을 흡수했다!`;

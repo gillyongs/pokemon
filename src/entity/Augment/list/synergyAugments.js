@@ -85,15 +85,15 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "sunfireCape",
     name: "태양불꽃망토",
-    desc: "피격 시 30% 확률로 적에게 화상을 입힙니다. 매 턴 내 최대 HP의 10%만큼 상대에게 데미지를 입힙니다.",
+    desc: "피격 시 50% 확률로 적에게 화상을 입힙니다. 매 턴 내 최대 HP의 10%만큼 상대에게 데미지를 입힙니다.",
     cost: 2,
     // onHit.js, turnEnd.js에 구현
   },
   {
     id: "sunfireAegis",
     name: "태양불꽃방패",
-    desc: "피격 시 30% 확률로 적에게 화상을 입힙니다.\n화상을 입은 상대에게 받는 데미지가 50% 감소합니다.",
-    cost: 1,
+    desc: "피격 시 50% 확률로 적에게 화상을 입힙니다.\n화상을 입은 상대에게 받는 데미지가 50% 감소합니다.",
+    cost: 2,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 200 : 30),
     // onHit.js, damageCalculate.js에 구현
   },
@@ -106,11 +106,17 @@ export const SYNERGY_AUGMENTS = [
     synergy: true,
     isRandom: false,
     weight: "-",
+    onApply: function (pokemon) {
+      if (pokemon && !pokemon._praiseTheSunHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
+        pokemon._praiseTheSunHpApplied = true;
+        pokemon.hp = Math.min(pokemon.maxHp, Math.round(pokemon.hp * 1.5));
+      }
+    },
     // hpCalculate.js, turnEnd.js에 구현
   },
   {
     id: "sunBreathing",
-    name: "태양의 호흡",
+    name: "히노카미카구라",
     desc: "상대에게 중첩하여 화상을 걸 수 있습니다.\n화상은 중첩될수록 데미지가 강해지며\n추가로 적에게 치유 감소 효과를 부여합니다.",
     cost: 1,
     unlockCondition: "상대에게 화상을 걸 수 있을 경우 등장",
@@ -259,6 +265,21 @@ export const SYNERGY_AUGMENTS = [
     name: "아이언 월",
     desc: "배틀이 시작할 때 해당 포켓몬의 최대 HP가 100% 증가하는 버프를 겁니다. (현재 HP는 유지됩니다.)",
     cost: 2,
+    onApply: function (pokemon, battle) {
+      const buffAug = findAugmentById("ironWallBuff");
+      if (buffAug) {
+        pokemon?.applyAugment?.(buffAug, battle);
+      }
+    },
+  },
+  {
+    id: "ironWallBuff",
+    name: "아이언 월",
+    desc: "최대 HP가 100% 증가합니다.",
+    buf: true,
+    isRandom: false,
+    weight: "-",
+    // hpCalculate.js에 구현
   },
   {
     id: "dragonRoar",

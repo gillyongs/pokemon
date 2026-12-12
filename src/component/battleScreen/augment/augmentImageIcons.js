@@ -438,13 +438,13 @@ export const IMAGE_AUGMENT_ICONS = {
     "h": 66
   },
   "sunBreathing": {
-    "src": "/pokemon/img/augment/sunBreathing.png",
+    "src": "/pokemon/img/augment/sunBreathing.jpg",
     "bg": "#1e0202",
     "border": "#ef4444",
-    "x": -1,
-    "y": -1,
-    "w": 66,
-    "h": 66
+    "x": -10,
+    "y": -10,
+    "w": 84,
+    "h": 84
   },
   "praiseTheSun": {
     "src": "/pokemon/img/augment/praiseTheSun.png",

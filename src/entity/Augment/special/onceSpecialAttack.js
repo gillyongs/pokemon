@@ -74,7 +74,7 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   // 단발 화력 기술 (기본 코스트 2)
   createOnceSpecialAttackAugment({ id: "tigerSlash", name: "초절맹호살격난참", type: "격투", category: "all" }),
   createOnceSpecialAttackAugment({ id: "unlimitedVoid", name: "무량공처", type: "에스퍼", category: "all" }),
-  createOnceSpecialAttackAugment({ id: "hinokamiKagura", name: "히노카미카구라", type: "불꽃", category: "all" }),
+  // createOnceSpecialAttackAugment({ id: "hinokamiKagura", name: "히노카미카구라", type: "불꽃", category: "all" }),
   createOnceSpecialAttackAugment({ id: "thunderBagua", name: "뇌명팔괘", type: "드래곤", category: "all" }),
   createOnceSpecialAttackAugment({ id: "worldCuttingSlash", name: "세계를가르는참격", type: "노말", category: "all" }),
   createOnceSpecialAttackAugment({ id: "idleTransfiguration", name: "무위전변", type: "고스트", category: "all" }),

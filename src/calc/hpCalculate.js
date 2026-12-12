@@ -24,7 +24,7 @@ export const hpCalculate = (pokemon) => {
 
   // 곱적용/합적용 증강 =============================================================
   // 아이언 월: 해당 포켓몬의 최대 HP가 100% 증가 (2배)
-  if (hasAugmentId(pokemon, "ironWall")) {
+  if (hasAugmentId(pokemon, "ironWallBuff")) {
     hp = Math.round(hp * 2.0);
     logText += ` * 2.0 (아이언 월)`;
   }

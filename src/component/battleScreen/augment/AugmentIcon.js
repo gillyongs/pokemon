@@ -106,6 +106,7 @@ const DEDICATED_AUGMENT_IMAGE_OPTIONS = {
 
 const ICON_ALIAS_MAP = {
   ampItUp: "letsPlayProperly",
+  ironWallBuff: "ironWall",
   sharpEyesBuff: "sharpEyes",
   hasteBuff: "haste",
   hyperBodyBuff: "hyperBody",
