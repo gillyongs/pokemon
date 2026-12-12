@@ -4347,12 +4347,13 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           </g>
         )}
 
-        {/* 후루베 유라유라 (마허라 법진 일러스트 + 원형 클리핑 & 슬레이트/다크 링 테두리) */}
+        {/* 후루베 유라유라 */}
         {id === "furubeYurayura" && (
           <g clipPath="url(#lwClip)">
-            <image href="/pokemon/img/augment/furubeYurayura.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#64748b" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#e2e8f0" strokeWidth="0.5" strokeOpacity="0.5" />
+            <circle cx="32" cy="32" r="30" fill="#071326" />
+            <image href="/pokemon/img/augment/furubeYurayura.jpg" xlinkHref="/pokemon/img/augment/furubeYurayura.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
           </g>
         )}
 
