@@ -5757,6 +5757,16 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           </g>
         )}
 
+        {/* 무위전변 */}
+        {id === "idleTransfiguration" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#071326" />
+            <image href="/pokemon/img/augment/idleTransfiguration.jpg" xlinkHref="/pokemon/img/augment/idleTransfiguration.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
         {/* "파이어 펀치가 되어줘" */}
         {id === "becomeFirePunch" && (
           <g clipPath="url(#lwClip)">

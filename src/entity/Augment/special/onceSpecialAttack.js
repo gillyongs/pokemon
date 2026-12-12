@@ -82,6 +82,7 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   createOnceSpecialAttackAugment({ id: "thunderBagua", skillName: "뇌명팔괘", type: "드래곤", category: "atk", cost: 3 }),
   createOnceSpecialAttackAugment({ id: "worldCuttingSlash", skillName: "세계를가르는참격", type: "격투", category: "catk", cost: 3 }),
   createOnceSpecialAttackAugment({ id: "domainExpansion", skillName: "영역전개", type: "에스퍼", category: "atk", cost: 3 }),
+  createOnceSpecialAttackAugment({ id: "idleTransfiguration", skillName: "무위전변", type: "고스트", category: "atk", cost: 3 }),
   createOnceSpecialAttackAugment({ id: "honoikazuchi", name: "화뢰신", skillName: "화뢰신", type: "전기", category: "atk", cost: 3 }),
   createOnceSpecialAttackAugment({ id: "chaosThunderSword", skillName: "카오스번개검", type: "전기", category: "catk", cost: 3 }),
   createOnceSpecialAttackAugment({ id: "justiceRainsFromAbove", name: "하늘에서 정의가 빗발친다!", skillName: "포화", type: "불꽃", category: "catk", cost: 3 }),
