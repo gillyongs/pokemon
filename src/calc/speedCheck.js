@@ -203,6 +203,11 @@ export const priCalculate = (battle, pokemon, skill) => {
     prior += 1;
   }
 
+  // 벽력일섬「신속」: 전기 타입 베기 기술의 우선도 +1
+  if (skill.feature?.slice && pokeObj?.hasAugment?.("thunderclapAndFlashGodspeed") && skillType === "전기") {
+    prior += 1;
+  }
+
   // 민첩한 몸놀림: 증강 보유 중이고 강화 대상으로 선택된 기술과 일치할 때 우선도 +1
   if (pokeObj?.isEnhancedSkill?.("nimbleMoves", "nimbleSkillName", skill)) {
     prior += 1;

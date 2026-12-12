@@ -142,7 +142,7 @@ const calculateZMovePower = (baseSkill) => {
   const src = baseSkill.baseSkillSnapshot || baseSkill;
 
   if (src.feature?.oneShot) return 180;
-  if (src.power === "*" || src.power === "-" || src.feature?.serial === "twoFive" || src.feature?.serial === "triple" || src.feature?.serial === "suru" || src.feature?.serial === "five") {
+  if (src.power === "*" || src.power === "-" || src.feature?.serial === "twoFive" || src.feature?.serial === "triple" || src.feature?.serial === "suru" || src.feature?.serial === "five" || src.feature?.serial === "six") {
     return 160;
   }
 

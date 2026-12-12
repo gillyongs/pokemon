@@ -568,11 +568,6 @@ export const NORMAL_AUGMENTS = [
   {
     id: "terastalOrb",
     name: "테라스탈오브",
-    statusName: function (pokemon, battle) {
-      const side = pokemon?.team === "npc" ? "npc" : "player";
-      const used = Boolean(pokemon?.isTera || battle?.system?.teraUsed?.[side]);
-      return `${this.name} (${used ? "사용됨" : "사용 가능"})`;
-    },
     desc: "해당 포켓몬의 지닌 물건을 테라스탈오브와 교체합니다. 원하는 타입으로 테라스탈 할 수 있습니다.",
     screenText: function (target, prevPokeName, options) {
       return josa(`[증강] ${target.names("는")} 지닌 물건을 테라스탈오브와 교체했다!`);
@@ -618,11 +613,6 @@ export const NORMAL_AUGMENTS = [
   {
     id: "dynamaxBand",
     name: "다이버섯",
-    statusName: function (pokemon, battle) {
-      const side = pokemon?.team === "npc" ? "npc" : "player";
-      const used = Boolean(pokemon?.tempStatus?.dynamax > 0 || battle?.system?.dynamaxUsed?.[side]);
-      return `${this.name} (${used ? "사용됨" : "사용 가능"})`;
-    },
     desc: "해당 포켓몬의 지닌 물건을 다이버섯과 교체합니다.\n배틀 중 한번 다이맥스 할 수 있습니다.",
     screenText: function (target) {
       const names = target?.names ? target.names("는") : "포켓몬은";

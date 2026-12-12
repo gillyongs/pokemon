@@ -102,7 +102,7 @@ export const SKILL_CHANGE_AUGMENTS = [
     name: "생츄어리",
     skillName: "생츄어리",
     desc: "기술 중 하나를 생츄어리와 교체합니다. 생츄어리는 적의 체력을 1로 만들지만 다음턴 움직일 수 없습니다.",
-    cost: 0,
+    cost: 1,
     isEligible: (pokemon) => !pokemon.hasSkill("생츄어리"),
   }),
 
@@ -111,7 +111,7 @@ export const SKILL_CHANGE_AUGMENTS = [
     name: "시간의 마술사",
     skillName: "타임룰렛",
     desc: "기술 중 하나를 타임룰렛과 교체합니다. 타임룰렛 사용 시 필드의 두 포켓몬 중 하나가 기절합니다.",
-    cost: 3,
+    cost: 2,
     isEligible: (pokemon) => !pokemon.hasSkill("타임룰렛"),
   }),
 
@@ -120,9 +120,62 @@ export const SKILL_CHANGE_AUGMENTS = [
     name: "반전술식",
     skillName: "반전술식",
     desc: "기술 중 하나를 반전술식과 교체합니다.\n체력을 반전시켜 최대 HP에서 현재 HP를 뺀 수치가 됩니다. 현재 체력이 절반 이상이면 실패합니다.",
-    cost: 2,
+    cost: 1,
     isEligible: (pokemon) => !pokemon.hasSkill("반전술식"),
   }),
+
+  // =================================================================================
+  // 번개의 호흡 시너지
+  createSkillChangeAugment({
+    id: "thunderclapAndFlash",
+    name: "벽력일섬",
+    skillName: "벽력일섬",
+    desc: "기술 중 하나를 벽력일섬과 교체합니다.\n위력 100의 전기 타입 공격기이며, 공격과 특수공격 중 높은 쪽을 사용합니다.",
+    cost: 1,
+    isEligible: (pokemon) => !pokemon.hasSkill("벽력일섬"),
+  }),
+
+  {
+    id: "thunderclapAndFlashSixfold",
+    name: "벽력일섬 「육연」",
+    unlockCondition: "벽력일섬 보유 시 등장",
+    desc: "벽력일섬이 강화되어 적을 6번 연속 공격합니다.\n한번 사용 후 원래 상태로 되돌아갑니다.",
+    screenText: function (target) {
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return `[증강] ${names} 벽력일섬을 벽력일섬「육연」으로 강화했다!`;
+    },
+    logModalText: function (target) {
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return `${names} 벽력일섬을 벽력일섬「육연」으로 강화했다!`;
+    },
+    cost: 2,
+    isEligible: (pokemon) => {
+      const slot = pokemon?.findSkillSlot?.("벽력일섬");
+      return Boolean(slot && pokemon?.canApplyOnceSpecialAttack?.(slot));
+    },
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon?.skill || options?.onceSpecialAttackUsed || this?.onceSpecialAttackUsed) return;
+      const slot = Number(options?.replaceSlot || this?.replacedSlot) || pokemon.findSkillSlot?.("벽력일섬");
+      if (!slot) return;
+      const prevSkill = pokemon.skill[slot];
+      if (!prevSkill || prevSkill.name !== "벽력일섬" || !pokemon.canApplyOnceSpecialAttack?.(slot)) return;
+      const prevPp = pokemon.pp?.[slot];
+
+      this.replacedSlot = slot;
+      this.replacedSkillName = prevSkill.name;
+      const augOnPoke = pokemon.augments?.find((a) => a && a.id === "thunderclapAndFlashSixfold");
+      if (augOnPoke) {
+        augOnPoke.replacedSlot = slot;
+        augOnPoke.replacedSkillName = prevSkill.name;
+      }
+
+      pokemon.replaceSkill(slot, "벽력일섬「육연」", {
+        onceSpecialAttackAugmentId: "thunderclapAndFlashSixfold",
+        baseSkillSnapshot: { ...prevSkill },
+        prevPpSnapshot: typeof prevPp === "number" ? prevPp : prevSkill.pp,
+      });
+    },
+  },
 
   // =================================================================================
   // 천마 군림보 시너지
@@ -131,7 +184,7 @@ export const SKILL_CHANGE_AUGMENTS = [
     name: "천마 펀치",
     skillName: "천마펀치",
     desc: "기술 중 하나를 천마펀치와 교체합니다.\n위력 100의 악 타입 공격기이며, 공격과 특수공격 중 높은 쪽을 사용합니다.",
-    cost: 2,
+    cost: 1,
     isEligible: (pokemon) => !pokemon.hasSkill("천마펀치"),
   }),
 

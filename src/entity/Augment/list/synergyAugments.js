@@ -1238,6 +1238,28 @@ export const SYNERGY_AUGMENTS = [
   },
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] chaosThunderSword, manilaClam, cocytusBreath, dragonSnivel
   // ============================================================================
+
+  {
+    id: "thunderBreathing",
+    name: "번개의 호흡",
+    desc: "전기타입 베기 기술의 위력이 1.5배 증가합니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // damageCalculate.js에 구현
+  },
+  {
+    id: "thunderclapAndFlashGodspeed",
+    name: "벽력일섬 「신속」",
+    desc: "전기타입 베기 기술의 우선도가 1 증가합니다.",
+    cost: 3,
+    unlockCondition: "벽력일섬 보유 시 등장",
+    isEligible: (pokemon) => Boolean(pokemon?.hasSkill?.("벽력일섬")),
+    // speedCheck.js(priCalculate)에 구현
+  },
+  // [기술교체 증강 -> skillChangeAugments.js] thunderclapAndFlash, thunderclapAndFlashSixfold
+  // [1회용 강화 기술 -> special/onceSpecialAttack.js] honoikazuchi (화뢰신)
+  // ============================================================================
 ];
 
 // 하이퍼바디, 샤프아이즈, 헤이스트

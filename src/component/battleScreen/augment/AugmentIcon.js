@@ -5906,6 +5906,46 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           </g>
         )}
 
+        {/* 벽력일섬 */}
+        {id === "thunderclapAndFlash" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#1c1208" />
+            <image href="/pokemon/img/augment/thunderclapAndFlash.jpg" xlinkHref="/pokemon/img/augment/thunderclapAndFlash.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#facc15" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fef08a" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* 벽력일섬「육연」 */}
+        {id === "thunderclapAndFlashSixfold" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#0b1020" />
+            <image href="/pokemon/img/augment/thunderclapAndFlashSixfold.jpg" xlinkHref="/pokemon/img/augment/thunderclapAndFlashSixfold.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#facc15" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fef08a" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* 벽력일섬「신속」 */}
+        {id === "thunderclapAndFlashGodspeed" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#071326" />
+            <image href="/pokemon/img/augment/thunderclapAndFlashGodspeed.jpg" xlinkHref="/pokemon/img/augment/thunderclapAndFlashGodspeed.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* 번개의 호흡 */}
+        {id === "thunderBreathing" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#071326" />
+            <image href="/pokemon/img/augment/thunderBreathing.jpg" xlinkHref="/pokemon/img/augment/thunderBreathing.jpg" x="-4" y="-4" width="72" height="72" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#facc15" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fef08a" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
         {/* "파이어 펀치가 되어줘" */}
         {id === "becomeFirePunch" && (
           <g clipPath="url(#lwClip)">

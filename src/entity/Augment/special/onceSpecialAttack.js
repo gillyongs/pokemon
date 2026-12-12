@@ -17,11 +17,6 @@ const createOnceSpecialAttackAugment = ({ id, name, skillName, type, category = 
     name,
     replaceSkillName: resolvedSkillName,
     ...(resolvedUnlockCondition ? { unlockCondition: resolvedUnlockCondition } : {}),
-    statusName: function (pokemon) {
-      const augOnPoke = pokemon?.augments?.find((a) => a && a.id === id);
-      const used = Boolean(this?.onceSpecialAttackUsed || this?.tigerSlashUsed || augOnPoke?.onceSpecialAttackUsed || augOnPoke?.tigerSlashUsed);
-      return `${this.name} (${used ? "사용됨" : "사용 가능"})`;
-    },
     desc: desc || `해당 포켓몬의 기술 중 하나를 강력한 ${type}타입 ${categoryKor}와 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다.${skillDescSuffix}`,
     screenText: function (target, prevPokeName, options) {
       const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";

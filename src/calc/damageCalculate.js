@@ -801,6 +801,12 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 2 (천마 신공)";
   }
 
+  // 번개의 호흡: 전기 타입 베기 기술 위력 1.5배
+  if (attackPokemon?.hasAugment?.("thunderBreathing") && (skill.stype === "atk" || skill.stype === "catk") && skill.feature?.slice && skill.type === "전기") {
+    damage *= 1.5;
+    attackPokemon.log.damage1 += " * 1.5 (번개의 호흡)";
+  }
+
   // 하이리스크 하이리턴 (버프: 3배, 저주: 0.5배)
   if (attackPokemon?.hasAugment?.("highRiskBuff")) {
     damage *= 3;
@@ -1156,6 +1162,7 @@ const powerCalculate = (battle, skill, num, ai) => {
     if (skill.name === "트리플악셀") return 94;
     if (skill.feature?.serial === "suru") return skill.power * 3;
     if (skill.feature?.serial === "five") return skill.power * 5;
+    if (skill.feature?.serial === "six") return skill.power * 6;
     if (skill.feature?.serial === "double") return skill.power * 2;
 
     if (skill.feature?.serial === "twoFive") {

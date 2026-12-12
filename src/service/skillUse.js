@@ -189,6 +189,9 @@ export const skillUse = (bt, enqueue) => {
         } else if (serialType === "five") {
           // 5회 고정 연속기 (궈렌다 등)
           num = 5;
+        } else if (serialType === "six") {
+          // 6회 고정 연속기 (벽력일섬「육연」 등)
+          num = 6;
         } else if (serialType === "double") {
           num = 2;
         } else if (serialType === "triple") {

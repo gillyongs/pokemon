@@ -287,7 +287,7 @@ const calculateMaxMovePower = (baseSkill, isLowPowerTable = false) => {
   const src = baseSkill.baseSkillSnapshot || baseSkill;
 
   // 위력 비고정("*", "-"), 일격기, 또는 2~5타/3타 연속기는 원작 기준 130 (격투/독은 100)
-  if (src.power === "*" || src.power === "-" || src.feature?.oneShot || src.feature?.serial === "twoFive" || src.feature?.serial === "triple" || src.feature?.serial === "suru" || src.feature?.serial === "five") {
+  if (src.power === "*" || src.power === "-" || src.feature?.oneShot || src.feature?.serial === "twoFive" || src.feature?.serial === "triple" || src.feature?.serial === "suru" || src.feature?.serial === "five" || src.feature?.serial === "six") {
     return isLowPowerTable ? 100 : 130;
   }
 
