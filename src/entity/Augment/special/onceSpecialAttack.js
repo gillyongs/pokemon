@@ -78,31 +78,25 @@ const createOnceSpecialAttackAugment = ({ id, name, skillName, type, category = 
 export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   // 단발 화력 기술 (기본 코스트 2)
   createOnceSpecialAttackAugment({ id: "tigerSlash", name: "초절맹호살격난참", type: "격투", category: "all" }),
-  createOnceSpecialAttackAugment({ id: "dragonSnivel", name: "용의콧물", type: "물", category: "all" }),
   createOnceSpecialAttackAugment({ id: "unlimitedVoid", name: "무량공처", type: "에스퍼", category: "all" }),
   createOnceSpecialAttackAugment({ id: "hinokamiKagura", name: "히노카미카구라", type: "불꽃", category: "all" }),
   createOnceSpecialAttackAugment({ id: "thunderBagua", name: "뇌명팔괘", type: "드래곤", category: "all" }),
-  createOnceSpecialAttackAugment({ id: "worldCuttingSlash", name: "세계를가르는참격", type: "비행", category: "all" }),
-  createOnceSpecialAttackAugment({ id: "domainExpansion", name: "영역전개", type: "노말", category: "all" }),
+  createOnceSpecialAttackAugment({ id: "worldCuttingSlash", name: "세계를가르는참격", type: "노말", category: "all" }),
   createOnceSpecialAttackAugment({ id: "idleTransfiguration", name: "무위전변", type: "고스트", category: "all" }),
   createOnceSpecialAttackAugment({ id: "honoikazuchi", name: "화뢰신", type: "전기", category: "all" }),
-  createOnceSpecialAttackAugment({ id: "chaosThunderSword", name: "카오스번개검", type: "바위", category: "all" }),
   createOnceSpecialAttackAugment({ id: "finituraFettuccia", name: "피니투라 페투치아", type: "페어리", category: "all" }),
-
-  // 단발 화력 기술 (시너지 소속)
-  createOnceSpecialAttackAugment({
-    id: "heavenAndEarth",
-    name: "천상천하 유아독존",
-    type: "얼음",
-    category: "all",
-    isEligible: () => true,
-  }),
+  createOnceSpecialAttackAugment({ id: "centipedeDance", name: "백족사복", type: "벌레", category: "all" }),
+  createOnceSpecialAttackAugment({ id: "heavenAndEarth", name: "천상천하 유아독존", type: "비행", category: "all" }),
   createOnceSpecialAttackAugment({ id: "cheonmaDeathBeam", name: "천마 데스빔", type: "악", category: "all" }),
+  createOnceSpecialAttackAugment({ id: "dragonSnivel", name: "용의콧물", type: "드래곤", category: "all" }),
+  createOnceSpecialAttackAugment({ id: "cocytusBreath", name: "썰렁포", type: "얼음", category: "all" }),
+  createOnceSpecialAttackAugment({ id: "manilaClam", name: "바지락조개", type: "물", category: "all" }),
 
   // 연속기
   createOnceSpecialAttackAugment({ id: "justiceRainsFromAbove", name: "하늘에서 정의가 빗발친다!", skillName: "포화", type: "불꽃", category: "all", cost: 3 }),
   createOnceSpecialAttackAugment({ id: "mancheonhwau", name: "만천화우", type: "독", category: "all", cost: 3, isEligible: () => true }),
   createOnceSpecialAttackAugment({ id: "gworenda", name: "궈렌다!!!!", skillName: "에볼루션리절트버스트", type: "강철", category: "all", cost: 3, isEligible: () => true }),
+  createOnceSpecialAttackAugment({ id: "chaosThunderSword", name: "카오스번개검", type: "전기", category: "all", cost: 3 }),
 
   // 변화기 (시너지 소속)
   createOnceSpecialAttackAugment({

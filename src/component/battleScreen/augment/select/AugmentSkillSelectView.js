@@ -208,7 +208,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
         }
       }
     },
-    true
+    true,
   );
 
   return (

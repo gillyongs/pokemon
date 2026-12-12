@@ -28,6 +28,7 @@ export const AUGMENT_SYNERGY_MAP = {
   mandoksingun: ["mancheonhwau", "mandokbulchim", "muhyeongjidok", "godok"],
   timeRewind: ["swiftStrike", "oneShotIsEnough", "ryuuYoWagaTekiWoKurae"],
   firePunchHeIsGod: ["becomeFirePunch", "iWillBecomeFirePunch", "firePunchThreeTimes"],
+  noHopeLeft: ["chaosThunderSword", "manilaClam", "cocytusBreath", "dragonSnivel"],
 };
 
 // 시너지별 활성화 조건값 (기본 3)

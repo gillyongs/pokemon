@@ -132,7 +132,7 @@ export const catkSkills = [
   new Skill("천마펀치", "악", 100, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, punch: true, adaptiveAtk: true, onlyAugment: true }),
 
  // 1회성 강화기
-  new Skill("천상천하유아독존", "얼음", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
+  new Skill("천상천하유아독존", "비행", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
   new Skill("무량공처", "에스퍼", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
   new Skill("초절맹호살격난참", "격투", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, once: true, adaptiveAtk: true }),
   new Skill("히노카미카구라", "불꽃", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, once: true, adaptiveAtk: true }),
@@ -140,13 +140,15 @@ export const catkSkills = [
   new Skill("천마데스빔", "악", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
   new Skill("무위전변", "고스트", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
   new Skill("피니투라페투치아", "페어리", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
-  new Skill("영역전개", "노말", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
-  new Skill("용의콧물", "물", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
-  new Skill("세계를가르는참격", "비행", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { slice: true, once: true, adaptiveAtk: true }),
-  new Skill("카오스번개검", "바위", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { slice: true, once: true, adaptiveAtk: true }),
+  new Skill("용의콧물", "드래곤", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
+  new Skill("세계를가르는참격", "노말", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { slice: true, once: true, adaptiveAtk: true }),
   new Skill("뇌명팔괘", "드래곤", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
+  new Skill("백족사복", "벌레", 300, "-", 1, 1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 상대를 반드시 독 상태로 만든다. (우선도 +1)", [{ name: "독", probability: 100 }], { touch: true, once: true, adaptiveAtk: true }),
+  new Skill("썰렁포", "얼음", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
+  new Skill("바지락조개", "물", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
   // 연속기
   new Skill("만천화우", "독", 50, "-", 1, 0, "catk", "5회 연속으로 상대를 공격하며 반드시 맹독 상태로 만든다. 공격과 특수공격 중 높은 쪽을 사용한다.", [{ name: "맹독", probability: 100 }], { serial: "five", once: true, adaptiveAtk: true }),
   new Skill("에볼루션리절트버스트", "강철", 50, "-", 1, 0, "catk", "5회 연속으로 강철의 폭격을 쏟아 붓는다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
   new Skill("포화", "불꽃", 50, "-", 1, 0, "catk", "5회 연속으로 미사일을 퍼부어 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
+  new Skill("카오스번개검", "전기", 50, "-", 1, 0, "catk", "5회 연속으로 혼돈의 전격을 휘둘러 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { slice: true, serial: "five", once: true, adaptiveAtk: true }),
 ];

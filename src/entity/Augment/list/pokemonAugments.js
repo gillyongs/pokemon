@@ -32,23 +32,6 @@ export const POKEMON_SKILL_AUGMENTS = [
     weight: 300,
     isEligible: (pokemon) => (hasPokemonName(pokemon, "절각참") || hasPokemonName(pokemon, "대도각참")) && !pokemon.hasSkill("탁쳐서떨구기"),
   }),
-  {
-    id: "manilaClam",
-    name: "바지락조개",
-    desc: "해수스파우팅의 위력이 100 이하로 떨어지지 않습니다.",
-    cost: 1,
-    weight: 200,
-    shiftUp: true,
-    imageOptions: { shiftUp: true, offsetY: -10, scale: 1.1 },
-    isEligible: (pokemon) => pokemon.hasSkill("해수스파우팅"),
-    onApply: function (pokemon) {
-      const slot = pokemon.findSkillSlot("해수스파우팅");
-      if (slot) {
-        pokemon.skill[slot] = { ...pokemon.skill[slot], displayName: "바지락조개" };
-      }
-    },
-    // damageCalculate.js에 구현
-  },
 ];
 
 export const POKEMON_ABIL_AUGMENTS = [

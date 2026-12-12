@@ -29,7 +29,6 @@ const DEDICATED_AUGMENT_POKEMON = {
   intrepidSword: "0888",
   megaIntrepidSword: "0998-b",
   dauntlessShield: "0889",
-  manilaClam: "0382",
   landClaim: "0479-s",
 };
 
@@ -97,7 +96,6 @@ const DEDICATED_AUGMENT_IMAGE_OPTIONS = {
   dauntlessShield: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
   "0888": { shiftUp: true, offsetY: -3.5, scale: 1.15 },
   "0889": { shiftUp: true, offsetY: -3.5, scale: 1.15 },
-  manilaClam: { shiftUp: true, offsetY: -10, scale: 1.1 },
   "0382": { shiftUp: true, offsetY: -10, scale: 1.1 },
   "0382-m": { shiftUp: true, offsetY: -10, scale: 1.1 },
   giveMeKnockOff: { shiftUp: true, offsetY: -7, scale: 1.35 },
@@ -270,7 +268,7 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
     );
   }
 
-  const pokeId = pokemonId || ((id === "libero" || id === "protean" || id === "intrepidSword" || id === "dauntlessShield" || id === "manilaClam") && (pokemon?.uniqueKey || pokemon?.dexNo) ? pokemon.uniqueKey || pokemon.dexNo : null) || (pokemon?.uniqueKey && (id === "danceOfGarchomp" || id === "nameIsSalamence" || id === "giveMeKnockOff" || id === "harmfulBird" || id === "devilOfGen7") ? pokemon.uniqueKey : null) || DEDICATED_AUGMENT_POKEMON[id] || (id === "giveMeKnockOff" ? "0625" : null);
+  const pokeId = pokemonId || ((id === "libero" || id === "protean" || id === "intrepidSword" || id === "dauntlessShield") && (pokemon?.uniqueKey || pokemon?.dexNo) ? pokemon.uniqueKey || pokemon.dexNo : null) || (pokemon?.uniqueKey && (id === "danceOfGarchomp" || id === "nameIsSalamence" || id === "giveMeKnockOff" || id === "harmfulBird" || id === "devilOfGen7") ? pokemon.uniqueKey : null) || DEDICATED_AUGMENT_POKEMON[id] || (id === "giveMeKnockOff" ? "0625" : null);
 
   const augOptions = imageOptions || DEDICATED_AUGMENT_IMAGE_OPTIONS[id] || (pokeId ? DEDICATED_AUGMENT_IMAGE_OPTIONS[pokeId] : null) || {};
 
@@ -5561,10 +5559,10 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
         {/* 카오스번개검 */}
         {id === "chaosThunderSword" && (
           <g clipPath="url(#lwClip)">
-            <circle cx="32" cy="32" r="30" fill="#1b1426" />
-            <image href="/pokemon/img/augment/chaosThunderSword.png" xlinkHref="/pokemon/img/augment/chaosThunderSword.png" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
-            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#facc15" strokeWidth="1.8" />
-            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fef08a" strokeWidth="0.5" strokeOpacity="0.65" />
+            <circle cx="32" cy="32" r="30" fill="#071326" />
+            <image href="/pokemon/img/augment/chaosThunderSword.jpg" xlinkHref="/pokemon/img/augment/chaosThunderSword.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
           </g>
         )}
 
@@ -5863,6 +5861,46 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           <g clipPath="url(#lwClip)">
             <circle cx="32" cy="32" r="30" fill="#071326" />
             <image href="/pokemon/img/augment/standOnTheSky.jpg" xlinkHref="/pokemon/img/augment/standOnTheSky.jpg" x="0" y="0" width="72" height="72" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* 백족사복 */}
+        {id === "centipedeDance" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#1b0e2e" />
+            <image href="/pokemon/img/augment/centipedeDance.jpg" xlinkHref="/pokemon/img/augment/centipedeDance.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#a855f7" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#e9d5ff" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* 썰렁포 */}
+        {id === "cocytusBreath" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#071326" />
+            <image href="/pokemon/img/augment/cocytusBreath.jpg" xlinkHref="/pokemon/img/augment/cocytusBreath.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* 바지락조개 */}
+        {id === "manilaClam" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#071326" />
+            <image href="/pokemon/img/augment/manilaClam.jpg?v=2" xlinkHref="/pokemon/img/augment/manilaClam.jpg?v=2" x="-4" y="-4" width="72" height="72" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* 이젠 가망이 없어... */}
+        {id === "noHopeLeft" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#071a38" />
+            <image href="/pokemon/img/augment/noHopeLeft.jpg" xlinkHref="/pokemon/img/augment/noHopeLeft.jpg" x="-6" y="-6" width="76" height="76" preserveAspectRatio="xMidYMid slice" />
             <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
             <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
           </g>

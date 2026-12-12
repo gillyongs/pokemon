@@ -49,7 +49,10 @@ export const skillUse = (bt, enqueue) => {
     }
 
     // pp 소모 (발버둥은 PP 무제한, 충전 2턴째 발사 시 중복 차감 방지)
-    if (!atk.charge && skill.name !== "발버둥") {
+    // [시너지: 이젠 가망이 없어...] 최대 PP가 1인 공격 기술은 PP를 소모하지 않음
+    const isAttackSkill = skillType === "atk" || skillType === "catk";
+    const skipPpConsume = atk.hasAugment?.("noHopeLeft") && isAttackSkill && skill?.pp === 1;
+    if (!atk.charge && skill.name !== "발버둥" && !skipPpConsume) {
       atk.pp[skillNumber] -= 1;
       if (def.abil?.name === "프레셔" && atk.pp[skillNumber] > 0) {
         atk.pp[skillNumber] -= 1;
@@ -269,8 +272,9 @@ export const skillUse = (bt, enqueue) => {
       applyAfterSkillEffects(bt, enqueue);
     }
 
-    // 1회용 강화 기술 사용 후 원래 기술로 복구 (초절맹호살격난참, 용의 콧물 등)
-    if (skillAttempted && skill?.feature?.once && skill?.baseSkillSnapshot && atk?.skill?.[skillNumber]) {
+    // 1회용 강화 기술 사용 후 PP가 0 이하가 되면 원래 기술로 복구 (초절맹호살격난참, 용의 콧물 등)
+    const remainingPp = atk?.pp?.[skillNumber];
+    if (skillAttempted && skill?.feature?.once && skill?.baseSkillSnapshot && atk?.skill?.[skillNumber] && typeof remainingPp === "number" && remainingPp <= 0) {
       const restoredSkill = { ...skill.baseSkillSnapshot, skillNumber, onceSpecialAttackConsumed: true };
       atk.skill[skillNumber] = restoredSkill;
       if (atk.pp) {

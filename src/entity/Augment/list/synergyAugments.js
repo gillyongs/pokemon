@@ -1226,6 +1226,18 @@ export const SYNERGY_AUGMENTS = [
   },
   // [기술교체 증강 -> skillChangeAugments.js] becomeFirePunch, iWillBecomeFirePunch, firePunchThreeTimes
   // ============================================================================
+
+  {
+    id: "noHopeLeft",
+    name: "이젠 가망이 없어...",
+    desc: "최대 PP가 1인 공격 기술이 PP를 소모하지 않습니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // skillUse.js에 구현
+  },
+  // [1회용 강화 기술 -> special/onceSpecialAttack.js] chaosThunderSword, manilaClam, cocytusBreath, dragonSnivel
+  // ============================================================================
 ];
 
 // 하이퍼바디, 샤프아이즈, 헤이스트
