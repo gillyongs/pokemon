@@ -9,6 +9,7 @@ import { criticalCalculate } from "../calc/criticalCalculate";
 import { applyAilment } from "./ailment";
 import { josa } from "josa";
 import { getSkillDisplayName, advanceSunBreathingSkill } from "../entity/Skill/Skill";
+import { addSunThirteenthStack, resetSunThirteenthStack } from "../entity/Augment/util/synergy";
 
 export const skillUse = (bt, enqueue) => {
   const skillNumber = bt.turn.atkSN;
@@ -42,6 +43,12 @@ export const skillUse = (bt, enqueue) => {
     }
 
     skillAttempted = true;
+
+    // [시너지: 해의 호흡 제13형] 불꽃타입 베기 기술 외의 기술 사용 시 스택 초기화
+    const isFireSliceSkill = Boolean(skill?.feature?.slice && calculatedType === "불꽃");
+    if (!isFireSliceSkill) {
+      resetSunThirteenthStack(atk);
+    }
 
     // 다른 기술 사용 시 이전 연속 사용 스택 초기화
     if (atk.tempStatus.sameSkillName !== skill.name) {
@@ -273,6 +280,11 @@ export const skillUse = (bt, enqueue) => {
     // (정상 명중 시에는 applySkillEffects 내부에서 순서대로 이미 실행됨)
     if (atk.turn.skillLaunched && !effectsApplied && !atk.faint) {
       applyAfterSkillEffects(bt, enqueue);
+    }
+
+    // [시너지: 해의 호흡 제13형] 불꽃타입 베기 기술 사용 시 스택 +1
+    if (skillAttempted && skill?.feature?.slice && calculatedType === "불꽃") {
+      addSunThirteenthStack(atk, 1);
     }
 
     // 해의 호흡(원무): 사용할 때마다 stack +1 및 다음 형 이름으로 순환

@@ -1281,6 +1281,48 @@ export const SYNERGY_AUGMENTS = [
   // [기술교체 증강 -> skillChangeAugments.js] thunderclapAndFlash, thunderclapAndFlashSixfold
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] honoikazuchi (화뢰신)
   // ============================================================================
+
+  {
+    id: "sunBreathingThirteenthForm",
+    name: "해의 호흡 제13형",
+    desc: "불꽃타입 베기 기술을 사용하거나 적에게 화상을 입힐 때마다 불꽃타입 베기 기술의 위력이 5% 증가합니다.\n그 외의 기술을 사용 시 초기화됩니다.",
+    statusModalText: function (pokemon) {
+      const stack = Number(pokemon?.sunThirteenthStack ?? this?.sunThirteenthStack ?? 0);
+      return `${this.desc}\n(현재 스택: ${stack} / 위력 +${stack * 5}%)`;
+    },
+    getDesc: (pokemon) => {
+      const aug = pokemon?.augments?.find((a) => a.id === "sunBreathingThirteenthForm");
+      const stack = Number(pokemon?.sunThirteenthStack ?? aug?.sunThirteenthStack ?? 0);
+      return `불꽃타입 베기 기술을 사용하거나 적에게 화상을 입힐 때마다 불꽃타입 베기 기술의 위력이 5% 증가합니다.\n그 외의 기술을 사용 시 초기화됩니다.\n(현재 스택: ${stack} / 위력 +${stack * 5}%)`;
+    },
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    onApply: function (pokemon, battle, options) {
+      const stack = Number(options?.sunThirteenthStack ?? pokemon?.sunThirteenthStack ?? this.sunThirteenthStack ?? 0);
+      if (pokemon) {
+        pokemon.sunThirteenthStack = stack;
+      }
+      this.sunThirteenthStack = stack;
+    },
+    // skillUse.js, ailment.js, damageCalculate.js에 구현
+  },
+  {
+    id: "waltzFlash",
+    name: "원무일섬",
+    desc: "불꽃타입 베기 기술을 사용한 턴 스피드가 2배가 됩니다.",
+    cost: 2,
+    unlockCondition: "불꽃타입 베기 기술 보유 시 등장",
+    isEligible: (pokemon) => {
+      const skills = [...(pokemon?.getSkills?.() || []), ...(pokemon?.getBaseSkills?.() || [])];
+      return skills.some((sk) => sk?.feature?.slice && sk?.type === "불꽃");
+    },
+    // speedCheck.js(speedCalculate)에 구현
+  },
+  // [기술교체 증강 -> skillChangeAugments.js] breathingOfTheSun (해의 호흡)
+  // [교차 시너지 부품] sunBreathing (히노카미카구라)
+  // [1회용 강화 기술 -> special/onceSpecialAttack.js] dragonSunHalo (햇무리의용)
+  // ============================================================================
 ];
 
 // 하이퍼바디, 샤프아이즈, 헤이스트

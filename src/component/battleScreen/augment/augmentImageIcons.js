@@ -1021,5 +1021,23 @@ export const IMAGE_AUGMENT_ICONS = {
     "y": -4,
     "w": 72,
     "h": 72
+  },
+  "sunBreathingThirteenthForm": {
+    "src": "/pokemon/img/augment/sunBreathingThirteenthForm.jpg",
+    "bg": "#1e0202",
+    "border": "linear-gradient(135deg, #fde047 0%, #f97316 50%, #dc2626 100%)",
+    "x": -2,
+    "y": -2,
+    "w": 68,
+    "h": 68
+  },
+  "waltzFlash": {
+    "src": "/pokemon/img/augment/waltzFlash.jpg",
+    "bg": "#1c0a04",
+    "border": "linear-gradient(135deg, #fde047 0%, #f97316 50%, #ef4444 100%)",
+    "x": -2,
+    "y": -2,
+    "w": 68,
+    "h": 68
   }
 };

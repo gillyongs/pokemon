@@ -807,6 +807,17 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 1.5 (번개의 호흡)";
   }
 
+  // 해의 호흡 제13형: 스택당 불꽃 타입 베기 기술 위력 +5%
+  if (attackPokemon?.hasAugment?.("sunBreathingThirteenthForm") && (skill.stype === "atk" || skill.stype === "catk") && skill.feature?.slice && skill.type === "불꽃") {
+    const aug = attackPokemon.augments?.find((a) => a && a.id === "sunBreathingThirteenthForm");
+    const stack = Number(attackPokemon.sunThirteenthStack ?? aug?.sunThirteenthStack ?? 0);
+    if (stack > 0) {
+      const mult = 1 + stack * 0.05;
+      damage *= mult;
+      attackPokemon.log.damage1 += ` * ${Number(mult.toFixed(2))} (해의 호흡 제13형 ${stack}스택)`;
+    }
+  }
+
   // 하이리스크 하이리턴 (버프: 3배, 저주: 0.5배)
   if (attackPokemon?.hasAugment?.("highRiskBuff")) {
     damage *= 3;

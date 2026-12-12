@@ -122,6 +122,14 @@ export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = 
       pokemon.log.speedCalc += " * 2 (나를 믿는 내가 최강이다!)";
     }
   }
+  const currentTurnSkill = pokemon?.turn?.useSkill;
+  if (pokemon?.hasAugment?.("waltzFlash") && currentTurnSkill?.feature?.slice) {
+    const turnSkillType = battle ? skillTypeCalculate(battle, currentTurnSkill, pokemon) : currentTurnSkill.type;
+    if (turnSkillType === "불꽃") {
+      speed *= 2;
+      pokemon.log.speedCalc += " * 2 (원무일섬)";
+    }
+  }
   const trishulaFrost = Number(pokemon?.tempStatus?.trishulaFrost || 0);
   if (trishulaFrost > 0) {
     const frostMultiplier = Math.max(0, 1 - trishulaFrost * 0.15);

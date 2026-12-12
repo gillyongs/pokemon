@@ -30,6 +30,7 @@ export const AUGMENT_SYNERGY_MAP = {
   firePunchHeIsGod: ["becomeFirePunch", "iWillBecomeFirePunch", "firePunchThreeTimes"],
   noHopeLeft: ["chaosThunderSword", "manilaClam", "cocytusBreath", "dragonSnivel"],
   thunderBreathing: ["thunderclapAndFlash", "thunderclapAndFlashSixfold", "thunderclapAndFlashGodspeed", "honoikazuchi"],
+  sunBreathingThirteenthForm: ["breathingOfTheSun", "sunBreathing", "dragonSunHalo", "waltzFlash"],
 };
 
 // 시너지별 활성화 조건값 (기본 3)
@@ -55,7 +56,24 @@ export const SYNERGY_STACK_FIELDS = [
   { synergyId: "giantAbsorption", key: "giantBonusHp", defaultValue: 0 },
   { synergyId: "airmanGaTaosenai", key: "airmanRemainCount", defaultValue: 20, restoreMode: "assign" },
   { synergyId: "justEasy", key: "justEasyCount", defaultValue: 0 },
+  { synergyId: "sunBreathingThirteenthForm", key: "sunThirteenthStack", defaultValue: 0 },
 ];
+
+// [시너지: 해의 호흡 제13형] 스택 증감 / 초기화 헬퍼
+export const addSunThirteenthStack = (pokemon, delta = 1) => {
+  if (!pokemon?.hasAugment?.("sunBreathingThirteenthForm") || !delta) return;
+  const aug = pokemon.augments?.find((a) => a && a.id === "sunBreathingThirteenthForm");
+  const nextStack = Math.max(0, Number(pokemon.sunThirteenthStack ?? aug?.sunThirteenthStack ?? 0) + delta);
+  pokemon.sunThirteenthStack = nextStack;
+  if (aug) aug.sunThirteenthStack = nextStack;
+};
+
+export const resetSunThirteenthStack = (pokemon) => {
+  if (!pokemon?.hasAugment?.("sunBreathingThirteenthForm")) return;
+  const aug = pokemon.augments?.find((a) => a && a.id === "sunBreathingThirteenthForm");
+  pokemon.sunThirteenthStack = 0;
+  if (aug) aug.sunThirteenthStack = 0;
+};
 
 // 증강/포켓몬 객체에서 시너지 누적 스택 6종 값 추출
 // 사용처: AugmentCarryoverModal, battleStore

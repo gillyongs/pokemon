@@ -119,6 +119,14 @@ export const PokemonInstanceAccess = {
     this.agument.giantBonusHp = v;
   },
 
+  get sunThirteenthStack() {
+    return this.agument?.sunThirteenthStack ?? 0;
+  },
+  set sunThirteenthStack(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.sunThirteenthStack = v;
+  },
+
   get nimbleSkillName() {
     return this.agument?.nimbleSkillName ?? null;
   },

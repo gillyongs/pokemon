@@ -1,3 +1,5 @@
+import { addSunThirteenthStack } from "../entity/Augment/util/synergy";
+
 export const isAilmentCheck = (pokemon) => {
   const ailmentObj = pokemon.ailment;
   // 상태이상이 하나라도 걸려있으면 true 반환
@@ -160,32 +162,43 @@ export const applyAilment = (ailment, battle, get, enqueue, textOption, attacker
   // 화상: 부가효과(skillEffect.js), 화염구슬(turnEnd/ailmentEvent.js), 초고열 글라디우스(skillUse.js)
   if (ailment === "화상" || ailment === "burn") {
     const prevStack = getBurnStack(pokemon);
+    const atkStr = battle?.turn?.atk;
+    const atkPokemon = attacker || (atkStr ? battle[atkStr] : null);
+    const opponentOfTarget = battle ? (pokemon === battle.player ? battle.npc : pokemon === battle.npc ? battle.player : null) : null;
+    const burnInflicter = attacker || opponentOfTarget || atkPokemon;
+    const isOpponentInflicted = Boolean(burnInflicter && burnInflicter !== pokemon);
+
     if (prevStack >= 1) {
-      const atkStr = battle?.turn?.atk;
-      const atkPokemon = attacker || (atkStr ? battle[atkStr] : null);
-      const opponentOfTarget = battle ? (pokemon === battle.player ? battle.npc : pokemon === battle.npc ? battle.player : null) : null;
-      const burnInflicter = attacker || opponentOfTarget || atkPokemon;
-      const isOpponentInflicted = Boolean(burnInflicter && burnInflicter !== pokemon);
       const hasSunBreathing = isOpponentInflicted && Boolean(burnInflicter.hasAugment?.("sunBreathing"));
       const hasSuperheatedGladius = isOpponentInflicted && Boolean(burnInflicter.hasAugment?.("superheatedGladius"));
 
       const prefixMatch = typeof textOption === "string" ? textOption.match(/^(\[[^\]]+\]\s*)/) : null;
       const prefix = prefixMatch ? prefixMatch[1] : "";
 
+      let burnApplied = false;
       if (hasSunBreathing && prevStack < 13) {
         pokemon.ailment.burn = Math.min(13, prevStack + 1);
         enqueue(battle, `${prefix}${pokemon.name}의 화상이 강해졌다!`, "ail_apply");
+        burnApplied = true;
       }
 
       if (hasSuperheatedGladius && !pokemon.faint) {
         const extraBurnDamage = Math.floor(pokemon.maxHp * 0.1);
         const gladiusText = `${prefix}${pokemon.names("는")} 추가 화상 데미지를 입었다!`;
         pokemon.getDamage(battle, enqueue, extraBurnDamage, gladiusText);
+        burnApplied = true;
+      }
+
+      if (burnApplied && isOpponentInflicted) {
+        addSunThirteenthStack(burnInflicter, 1);
       }
       return;
     } else {
       pokemon.ailment.burn = 1;
       text = textOption || `${pokemon.names("는")} 화상을 입었다!`;
+      if (isOpponentInflicted) {
+        addSunThirteenthStack(burnInflicter, 1);
+      }
     }
   }
 

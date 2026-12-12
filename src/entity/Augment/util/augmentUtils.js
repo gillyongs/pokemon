@@ -79,7 +79,7 @@ export const isPhysicalPokemon = (pokemon) => {
 // 화상 : 할머니의 고추기름, 태양의 호흡
 export const canInflictBurn = (pokemon) => {
   if (pokemon.abil?.name === "불꽃몸") return true;
-  const burnAugments = ["salamandra", "flamingKatana", "sunfireCape", "sunfireAegis", "aThousandBlazingSuns"];
+  const burnAugments = ["salamandra", "flamingKatana", "sunfireCape", "sunfireAegis", "aThousandBlazingSuns", "dragonSunHalo"];
   if (burnAugments.some((augment) => pokemon.hasAugment?.(augment))) {
     return true;
   }
