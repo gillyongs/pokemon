@@ -451,45 +451,65 @@ export const SYNERGY_AUGMENTS = [
       this.dragonKillCount = count;
     },
   },
-  {
+  createTypeSlayerAugment({
     id: "dragonSlayer",
     name: "드래곤 슬레이어",
-    desc: "드래곤 타입인 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승합니다.",
+    targetType: "드래곤",
+    desc: "드래곤 타입 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승합니다.",
     cost: 0,
-    unlockCondition: "드래곤 타입이 아닌 포켓몬에게만 등장",
-    isEligible: (pokemon) => {
-      const t1 = pokemon?.type1;
-      const t2 = pokemon?.type2;
-      return t1 !== "드래곤" && t2 !== "드래곤";
-    },
     // damage.js에 구현
-  },
-  {
+  }),
+  createTypeSlayerAugment({
     id: "dragonHunter",
     name: "용 사냥꾼",
+    targetType: "드래곤",
     desc: "드래곤 타입을 상대로 모든 능력치가 2배 증가합니다.",
     cost: 1,
-    unlockCondition: "드래곤 타입이 아닌 포켓몬에게만 등장",
-    isEligible: (pokemon) => {
-      const t1 = pokemon?.type1;
-      const t2 = pokemon?.type2;
-      return t1 !== "드래곤" && t2 !== "드래곤";
-    },
     // speedCheck.js(speedCalculate), damageCalculate.js에 구현
-  },
-  {
+  }),
+  createTypeSlayerAugment({
     id: "dragonKiller",
     name: "용살자",
-    desc: "드래곤 타입인 포켓몬에게 2배 데미지를 입힙니다.",
+    targetType: "드래곤",
+    desc: "드래곤 타입 포켓몬에게 2배 데미지를 입힙니다.",
     cost: 0,
-    unlockCondition: "드래곤 타입이 아닌 포켓몬에게만 등장",
-    isEligible: (pokemon) => {
-      const t1 = pokemon?.type1;
-      const t2 = pokemon?.type2;
-      return t1 !== "드래곤" && t2 !== "드래곤";
-    },
     // damageCalculate.js에 구현
+  }),
+  // =============================================================================================================================
+  {
+    id: "breakTheSky",
+    name: "만일 날 방해한다면 하늘이라도 부수어버릴 것이다!",
+    desc: "전기, 바위, 얼음 타입 기술을 무효로 받습니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // typeEffectCalculate.js, skillFailCheck.js에 구현
   },
+  createTypeSlayerAugment({
+    id: "pacheonSingong",
+    name: "파천신공",
+    targetType: "비행",
+    desc: "비행 타입을 상대로 모든 능력치가 2배 증가합니다.",
+    cost: 1,
+    // speedCheck.js(speedCalculate), damageCalculate.js에 구현
+  }),
+  createTypeSlayerAugment({
+    id: "yeokcheonGaemyeong",
+    name: "역천개명",
+    targetType: "비행",
+    desc: "비행 타입 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승합니다.",
+    cost: 0,
+    // damage.js에 구현
+  }),
+  createTypeSlayerAugment({
+    id: "heavenlyDemonDescent",
+    name: "천마강림",
+    targetType: "비행",
+    desc: "비행 타입 포켓몬에게 2배 데미지를 입힙니다.\n추가로 악 타입 기술의 위력이 1.5배 증가합니다.",
+    cost: 1,
+    // damageCalculate.js에 구현
+  }),
+  // [1회용 강화 기술 -> special/onceSpecialAttack.js] heavenAndEarth (천상천하유아독존)
   // =============================================================================================================================
 
   {
@@ -1189,6 +1209,19 @@ export const SYNERGY_AUGMENTS = [
   // [기술교체 증강 -> skillChangeAugments.js] becomeFirePunch, iWillBecomeFirePunch, firePunchThreeTimes
   // ============================================================================
 ];
+
+// 특정 타입 저격 증강 공통 생성기 (해당 타입이 아닌 포켓몬에게만 등장)
+function createTypeSlayerAugment({ id, name, targetType, desc, cost = 0, ...rest }) {
+  return {
+    id,
+    name,
+    desc,
+    cost,
+    unlockCondition: `${targetType} 타입이 아닌 포켓몬에게만 등장`,
+    isEligible: (pokemon) => pokemon?.type1 !== targetType && pokemon?.type2 !== targetType,
+    ...rest,
+  };
+}
 
 // 하이퍼바디, 샤프아이즈, 헤이스트
 function applyPartyBuff(pokemon, battle, buffId) {

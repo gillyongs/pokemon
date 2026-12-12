@@ -5768,6 +5768,46 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           </g>
         )}
 
+        {/* 만일 날 방해한다면 하늘이라도 부수어버릴 것이다! */}
+        {id === "breakTheSky" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#071326" />
+            <image href="/pokemon/img/augment/breakTheSky.jpg" xlinkHref="/pokemon/img/augment/breakTheSky.jpg" x="0" y="0" width="80" height="80" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* 파천신공 */}
+        {id === "pacheonSingong" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#16253b" />
+            <image href="/pokemon/img/augment/pacheonSingong.jpg" xlinkHref="/pokemon/img/augment/pacheonSingong.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* 역천개명 */}
+        {id === "yeokcheonGaemyeong" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#071326" />
+            <image href="/pokemon/img/augment/yeokcheonGaemyeong.jpg" xlinkHref="/pokemon/img/augment/yeokcheonGaemyeong.jpg" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* 천마강림 */}
+        {id === "heavenlyDemonDescent" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#1a0a10" />
+            <image href="/pokemon/img/augment/heavenlyDemonDescent.jpg" xlinkHref="/pokemon/img/augment/heavenlyDemonDescent.jpg" x="-20" y="-4" width="104" height="104" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ef4444" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fca5a5" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
         {/* "파이어 펀치가 되어줘" */}
         {id === "becomeFirePunch" && (
           <g clipPath="url(#lwClip)">

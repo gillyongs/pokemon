@@ -342,6 +342,12 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
       atkPokemon.rankUp(battle, enqueue, "all", 1, "[증강 드래곤 슬레이어]");
     }
 
+    // 역천개명 증강: 비행 타입 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승
+    const isDefFlying = defPokemon.type1 === "비행" || defPokemon.type2 === "비행";
+    if (atkPokemon.hasAugment?.("yeokcheonGaemyeong") && isDefFlying && !atkPokemon.faint) {
+      atkPokemon.rankUp(battle, enqueue, "all", 1, "[증강 역천개명]");
+    }
+
     // 폭주하는 힘 증강: 적을 쓰러뜨렸을 경우 다음 턴까지 모든 능력치가 1.5배 증가
     if (atkPokemon.hasAugment?.("rampagingPower") && !atkPokemon.faint) {
       atkPokemon.tempStatus.rampagingPower = 2;

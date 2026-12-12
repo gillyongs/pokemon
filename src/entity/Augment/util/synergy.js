@@ -8,6 +8,7 @@ export const AUGMENT_SYNERGY_MAP = {
   mapleWarrior: ["sharpEyes", "haste", "hyperBody"],
   echoOfHero: ["threeSnails", "nimbleMoves", "recovery", "soulDice"],
   dragonDie: ["dragonSlayer", "dragonHunter", "dragonKiller"],
+  breakTheSky: ["pacheonSingong", "yeokcheonGaemyeong", "heavenAndEarth", "heavenlyDemonDescent"],
   wujuStyle: ["lastManStanding", "lastSamurai", "lastWarrior"],
   mejaisSoulstealer: ["rabadonsDeathcap", "voidStaff", "ludensEcho"],
   practiceMakesCritical: ["infinityEdge", "bladeOfTheRuinedKing", "collector"],

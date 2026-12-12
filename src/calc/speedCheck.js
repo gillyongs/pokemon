@@ -84,11 +84,15 @@ export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = 
     speed *= 0.5;
     pokemon.log.speedCalc += " * 0.5 (슬로스타트)";
   }
-  if (battle && pokemon?.hasAugment?.("dragonHunter")) {
+  if (battle) {
     const opponent = pokemon.team === "player" ? battle.npc : pokemon.team === "npc" ? battle.player : battle.player === pokemon ? battle.npc : battle.player;
-    if (opponent && (opponent.type1 === "드래곤" || opponent.type2 === "드래곤")) {
+    if (opponent && pokemon?.hasAugment?.("dragonHunter") && (opponent.type1 === "드래곤" || opponent.type2 === "드래곤")) {
       speed *= 2;
       pokemon.log.speedCalc += " * 2 (용 사냥꾼)";
+    }
+    if (opponent && pokemon?.hasAugment?.("pacheonSingong") && (opponent.type1 === "비행" || opponent.type2 === "비행")) {
+      speed *= 2;
+      pokemon.log.speedCalc += " * 2 (파천신공)";
     }
   }
   if (pokemon?.hasAugment?.("dragonDie")) {

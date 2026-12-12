@@ -55,6 +55,9 @@ const calculateTypeMultiplier = ({ skillType, t1, t2 = null, skillName = null, a
   // [증강: 이 공격 무효일세]
   if (hasNullifyAugment(def, skillType)) return 0;
 
+  // [시너지: 만일 날 방해한다면 하늘이라도 부수어버릴 것이다!] 전기·바위·얼음 타입 기술 무효
+  if (def?.hasAugment?.("breakTheSky") && ["전기", "바위", "얼음"].includes(skillType)) return 0;
+
   // 배틀 전용 숨겨진 방어 판정 (부유, 풍선 등 - UI에서는 스포일러 방지를 위해 미반영)
   if (includeDefHidden && skillType === "땅" && def?.isFlying?.(battle, true)) {
     return 0;

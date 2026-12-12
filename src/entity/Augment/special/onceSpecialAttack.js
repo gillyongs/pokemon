@@ -76,7 +76,6 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   // 단발 화력 기술
   createOnceSpecialAttackAugment({ id: "tigerSlash", skillName: "초절맹호살격난참", type: "격투", category: "atk", cost: 3 }),
   createOnceSpecialAttackAugment({ id: "dragonSnivel", skillName: "용의콧물", type: "드래곤", category: "catk", cost: 3 }),
-  createOnceSpecialAttackAugment({ id: "heavenAndEarth", skillName: "천상천하유아독존", type: "비행", category: "catk", cost: 3 }),
   createOnceSpecialAttackAugment({ id: "unlimitedVoid", skillName: "무량공처", type: "에스퍼", category: "catk", cost: 3 }),
   createOnceSpecialAttackAugment({ id: "hinokamiKagura", skillName: "히노카미카구라", type: "불꽃", category: "atk", cost: 3 }),
   createOnceSpecialAttackAugment({ id: "thunderBagua", skillName: "뇌명팔괘", type: "드래곤", category: "atk", cost: 3 }),
@@ -86,6 +85,17 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   createOnceSpecialAttackAugment({ id: "honoikazuchi", name: "화뢰신", skillName: "화뢰신", type: "전기", category: "atk", cost: 3 }),
   createOnceSpecialAttackAugment({ id: "chaosThunderSword", skillName: "카오스번개검", type: "전기", category: "catk", cost: 3 }),
   createOnceSpecialAttackAugment({ id: "justiceRainsFromAbove", name: "하늘에서 정의가 빗발친다!", skillName: "포화", type: "불꽃", category: "catk", cost: 3 }),
+
+  // 단발 화력 기술 (시너지 소속)
+  createOnceSpecialAttackAugment({
+    id: "heavenAndEarth",
+    name: "천상천하 유아독존",
+    skillName: "천상천하유아독존",
+    type: "얼음",
+    category: "all",
+    cost: 3,
+    isEligible: () => true,
+  }),
 
   // 연속기 (시너지 소속)
   createOnceSpecialAttackAugment({ id: "mancheonhwau", skillName: "만천화우", type: "독", category: "all", cost: 3, isEligible: () => true }),

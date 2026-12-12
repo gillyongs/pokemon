@@ -372,11 +372,22 @@ export const damageCalculate = (battle, num, ai) => {
     atkStat *= 2;
     atkStr += " * 2 (용 사냥꾼)";
   }
-
   const isAtkDragon = attackPokemon?.type1 === "드래곤" || attackPokemon?.type2 === "드래곤";
   if (defensePokemon?.hasAugment?.("dragonHunter") && isAtkDragon) {
     defStat *= 2;
     defStr += " * 2 (용 사냥꾼)";
+  }
+
+  // 파천신공: 비행 타입을 상대로 모든 능력치가 2배 증가
+  const isDefFlying = defensePokemon?.type1 === "비행" || defensePokemon?.type2 === "비행";
+  if (attackPokemon?.hasAugment?.("pacheonSingong") && isDefFlying) {
+    atkStat *= 2;
+    atkStr += " * 2 (파천신공)";
+  }
+  const isAtkFlying = attackPokemon?.type1 === "비행" || attackPokemon?.type2 === "비행";
+  if (defensePokemon?.hasAugment?.("pacheonSingong") && isAtkFlying) {
+    defStat *= 2;
+    defStr += " * 2 (파천신공)";
   }
 
   // 용용 죽겠지: 드래곤 타입 포켓몬을 2마리 쓰러뜨릴 때마다 모든 능력치가 0.1배 상승
@@ -782,6 +793,18 @@ export const damageCalculate = (battle, num, ai) => {
   if (attackPokemon?.hasAugment?.("dragonKiller") && isDefDragon && (skill.stype === "atk" || skill.stype === "catk")) {
     damage *= 2;
     attackPokemon.log.damage1 += " * 2 (용살자)";
+  }
+
+  // 천마강림: 비행 타입에게 2배 데미지 + 악 타입 기술 위력 1.5배
+  if (attackPokemon?.hasAugment?.("heavenlyDemonDescent") && (skill.stype === "atk" || skill.stype === "catk")) {
+    if (isDefFlying) {
+      damage *= 2;
+      attackPokemon.log.damage1 += " * 2 (천마강림)";
+    }
+    if (skill.type === "악") {
+      damage *= 1.5;
+      attackPokemon.log.damage1 += " * 1.5 (천마강림 악)";
+    }
   }
 
   // 하이리스크 하이리턴 (버프: 3배, 저주: 0.5배)

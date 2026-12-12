@@ -9,6 +9,7 @@ const SELF_NAMED_AUGMENT_IDS = [
   "recovery",
   "limiterRemoval",
   "dragonSlayer",
+  "yeokcheonGaemyeong",
   "rampagingPower",
   "nothingHappened",
   "butItRefused",
