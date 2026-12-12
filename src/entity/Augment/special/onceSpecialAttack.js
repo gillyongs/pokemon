@@ -76,7 +76,7 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   // 단발 화력 기술 (기본 코스트 2)
   createOnceSpecialAttackAugment({ id: "tigerSlash", name: "초절맹호살격난참", type: "격투", category: "all" }),
   createOnceSpecialAttackAugment({ id: "unlimitedVoid", name: "무량공처", type: "에스퍼", category: "all" }),
-  createOnceSpecialAttackAugment({ id: "worldCuttingSlash", name: "세계를가르는참격", type: "노말", category: "all" }),
+  createOnceSpecialAttackAugment({ id: "galaxyImpact", name: "갤럭시임팩트", type: "노말", category: "all" }),
   createOnceSpecialAttackAugment({ id: "idleTransfiguration", name: "무위전변", type: "고스트", category: "all" }),
   createOnceSpecialAttackAugment({ id: "honoikazuchi", name: "화뢰신", type: "전기", category: "all", desc: "해당 포켓몬의 기술 중 하나를 강력한 전기타입 베기 기술과 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다." }),
   createOnceSpecialAttackAugment({ id: "finituraFettuccia", name: "피니투라 페투치아", type: "페어리", category: "all" }),
@@ -99,6 +99,7 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   createOnceSpecialAttackAugment({ id: "gworenda", name: "궈렌다!!!!", skillName: "에볼루션리절트버스트", type: "강철", category: "all", cost: 3, isEligible: () => true }),
   createOnceSpecialAttackAugment({ id: "chaosThunderSword", name: "카오스번개검", type: "전기", category: "all", cost: 3 }),
   createOnceSpecialAttackAugment({ id: "meteor", name: "메테오", type: "바위", category: "all", cost: 3 }),
+  createOnceSpecialAttackAugment({ id: "worldCuttingSlash", name: "용린(龍鱗), 반발(反発), 한 쌍의 유성", skillName: "세계를가르는참격", type: "노말", category: "all", cost: 3 }),
 
   // 특수 효과 1회용 공격기 (원 히트 원더 제외)
   createOnceSpecialAttackAugment({

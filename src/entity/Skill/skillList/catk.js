@@ -143,7 +143,7 @@ export const catkSkills = [
   new Skill("무위전변", "고스트", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
   new Skill("피니투라페투치아", "페어리", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
   new Skill("용의콧물", "드래곤", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
-  new Skill("세계를가르는참격", "노말", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { slice: true, once: true, adaptiveAtk: true }),
+  new Skill("갤럭시임팩트", "노말", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { punch: true, once: true, adaptiveAtk: true }),
   new Skill("백족사복", "벌레", 300, "-", 1, 1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 상대를 반드시 독 상태로 만든다. (우선도 +1)", [{ name: "독", probability: 100 }], { touch: true, once: true, adaptiveAtk: true }),
   new Skill("썰렁포", "얼음", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
   new Skill("바지락조개", "물", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
@@ -159,6 +159,7 @@ export const catkSkills = [
   new Skill("포화", "불꽃", 50, "-", 1, 0, "catk", "5회 연속으로 미사일을 퍼부어 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
   new Skill("카오스번개검", "전기", 50, "-", 1, 0, "catk", "5회 연속으로 혼돈의 전격을 휘둘러 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
   new Skill("메테오", "바위", 50, "-", 1, 0, "catk", "5회 연속으로 운석을 떨어뜨려 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
+  new Skill("세계를가르는참격", "노말", 50, "-", 1, 0, "catk", "5회 연속으로 공간을 베어내 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { slice: true, serial: "five", once: true, adaptiveAtk: true }),
   new Skill("멈출수없는힘", "바위", 150, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 상대를 반드시 풀죽게 만든다.", [{ name: "풀죽음", probability: 100 }], { touch: true, once: true, adaptiveAtk: true }),
   new Skill("벽력일섬「육연」", "전기", 100, "-", 1, 0, "catk", "6회 연속으로 번개 같은 일섬을 가해 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, serial: "six", once: true, adaptiveAtk: true, onlyAugment: true }),
 ];

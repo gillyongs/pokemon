@@ -4637,13 +4637,14 @@ const renderHtmlImageIcon = ({
   shape = "circle",
   radius = "12%",
   padPct = 0,
+  rawScale = "106%",
   watermarkCover = null,
   overlay = null,
 }) => {
   if (shape === "raw") {
     return (
       <HtmlRawFrame $size={size}>
-        <HtmlImg src={src} alt="" draggable={false} style={{ width: "106%", height: "106%", objectFit: "contain" }} />
+        <HtmlImg src={src} alt="" draggable={false} style={{ width: rawScale, height: rawScale, objectFit: "contain" }} />
       </HtmlRawFrame>
     );
   }
