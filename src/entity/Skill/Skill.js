@@ -109,3 +109,32 @@ export function isAttackSkill(skill) {
 export function getSkillDisplayName(skill) {
   return skill?.displayName || skill?.name || "";
 }
+
+// 해의 호흡(원무) 사용 시 순환하는 형 이름 목록
+export const SUN_BREATHING_FORMS = [
+  "원무",
+  "푸른비단하늘",
+  "열일홍경",
+  "작골염양",
+  "양화돌",
+  "사양전신",
+  "비륜양염",
+  "휘휘은광",
+  "화차",
+  "환일홍",
+  "염무",
+];
+
+// 해의 호흡(원무) 사용 후 stack +1 및 다음 형 displayName 갱신
+export function advanceSunBreathingSkill(skill) {
+  if (!skill || skill.name !== "원무") return skill;
+  const nextStack = Number(skill.stack || 0) + 1;
+  const nextName = SUN_BREATHING_FORMS[nextStack % SUN_BREATHING_FORMS.length];
+  const nextPower = (Number(skill.power) || 100) + nextStack * 10;
+  return {
+    ...skill,
+    stack: nextStack,
+    displayName: nextName,
+    text: `위력 ${nextPower} / 명중 ${skill.accur} / 특수${skill.originText ? ` / ${skill.originText}` : ""}`,
+  };
+}

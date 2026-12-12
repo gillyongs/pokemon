@@ -8,7 +8,7 @@ import { skillTypeCalculate } from "../calc/skillTypeCalculate";
 import { criticalCalculate } from "../calc/criticalCalculate";
 import { applyAilment } from "./ailment";
 import { josa } from "josa";
-import { getSkillDisplayName } from "../entity/Skill/Skill";
+import { getSkillDisplayName, advanceSunBreathingSkill } from "../entity/Skill/Skill";
 
 export const skillUse = (bt, enqueue) => {
   const skillNumber = bt.turn.atkSN;
@@ -273,6 +273,11 @@ export const skillUse = (bt, enqueue) => {
     // (정상 명중 시에는 applySkillEffects 내부에서 순서대로 이미 실행됨)
     if (atk.turn.skillLaunched && !effectsApplied && !atk.faint) {
       applyAfterSkillEffects(bt, enqueue);
+    }
+
+    // 해의 호흡(원무): 사용할 때마다 stack +1 및 다음 형 이름으로 순환
+    if (skillAttempted && skill?.name === "원무" && atk?.skill?.[skillNumber]?.name === "원무") {
+      atk.skill[skillNumber] = advanceSunBreathingSkill(atk.skill[skillNumber]);
     }
 
     // 1회용 강화 기술 사용 후 PP가 0 이하가 되면 원래 기술로 복구 (초절맹호살격난참, 용의 콧물 등)

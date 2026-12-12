@@ -1003,5 +1003,23 @@ export const IMAGE_AUGMENT_ICONS = {
       "cy": 48,
       "r": 3.5
     }
+  },
+  "dragonSunHalo": {
+    "src": "/pokemon/img/augment/dragonSunHalo.jpg",
+    "bg": "#1e0202",
+    "border": "#ef4444",
+    "x": -2,
+    "y": -2,
+    "w": 68,
+    "h": 68
+  },
+  "breathingOfTheSun": {
+    "src": "/pokemon/img/augment/breathingOfTheSun.jpg",
+    "bg": "#1e0202",
+    "border": "#ef4444",
+    "x": -4,
+    "y": -4,
+    "w": 72,
+    "h": 72
   }
 };

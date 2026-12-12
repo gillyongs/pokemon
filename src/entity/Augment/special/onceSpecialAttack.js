@@ -78,7 +78,7 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   createOnceSpecialAttackAugment({ id: "thunderBagua", name: "뇌명팔괘", type: "드래곤", category: "all" }),
   createOnceSpecialAttackAugment({ id: "worldCuttingSlash", name: "세계를가르는참격", type: "노말", category: "all" }),
   createOnceSpecialAttackAugment({ id: "idleTransfiguration", name: "무위전변", type: "고스트", category: "all" }),
-  createOnceSpecialAttackAugment({ id: "honoikazuchi", name: "화뢰신", type: "전기", category: "all" }),
+  createOnceSpecialAttackAugment({ id: "honoikazuchi", name: "화뢰신", type: "전기", category: "all", desc: "해당 포켓몬의 기술 중 하나를 강력한 전기타입 베기 기술과 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다." }),
   createOnceSpecialAttackAugment({ id: "finituraFettuccia", name: "피니투라 페투치아", type: "페어리", category: "all" }),
   createOnceSpecialAttackAugment({ id: "centipedeDance", name: "백족사복", type: "벌레", category: "all" }),
   createOnceSpecialAttackAugment({ id: "heavenAndEarth", name: "천상천하 유아독존", type: "비행", category: "all" }),
@@ -88,7 +88,8 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   createOnceSpecialAttackAugment({ id: "manilaClam", name: "바지락조개", type: "물", category: "all" }),
 
   // 연속기
-  createOnceSpecialAttackAugment({ id: "justiceRainsFromAbove", name: "하늘에서 정의가 빗발친다!", skillName: "포화", type: "불꽃", category: "all", cost: 3 }),
+  // createOnceSpecialAttackAugment({ id: "justiceRainsFromAbove", name: "하늘에서 정의가 빗발친다!", skillName: "포화", type: "불꽃", category: "all", cost: 3 }),
+  createOnceSpecialAttackAugment({ id: "dragonSunHalo", name: "햇무리의용", type: "불꽃", category: "all", cost: 3, desc: "해당 포켓몬의 기술 중 하나를 강력한 불꽃타입 베기 기술과 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다." }),
   createOnceSpecialAttackAugment({ id: "mancheonhwau", name: "만천화우", type: "독", category: "all", cost: 3, isEligible: () => true }),
   createOnceSpecialAttackAugment({ id: "gworenda", name: "궈렌다!!!!", skillName: "에볼루션리절트버스트", type: "강철", category: "all", cost: 3, isEligible: () => true }),
   createOnceSpecialAttackAugment({ id: "chaosThunderSword", name: "카오스번개검", type: "전기", category: "all", cost: 3 }),

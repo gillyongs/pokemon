@@ -1223,6 +1223,11 @@ const powerCalculate = (battle, skill, num, ai) => {
     const hitCount = atk.tempStatus?.hitCount || 0;
     power = Math.min(350, power + hitCount * 50);
   }
+  if (skill.name === "원무") {
+    // 해의 호흡: 사용할 때마다 위력 +10
+    const stack = Number(skill.stack || 0);
+    power += stack * 10;
+  }
   if (skill.name === "성묘") {
     // 쓰러진 아군 수만큼 위력 +50
     if (battle[battle.turn.atk + "Bench1"].faint) power += 50;

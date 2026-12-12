@@ -124,13 +124,22 @@ export const SKILL_CHANGE_AUGMENTS = [
     isEligible: (pokemon) => !pokemon.hasSkill("반전술식"),
   }),
 
+  createSkillChangeAugment({
+    id: "breathingOfTheSun",
+    name: "해의 호흡",
+    skillName: "원무",
+    desc: "기술 중 하나를 원무와 교체합니다.\n위력 100의 불꽃 타입 베기 기술이며, 공격과 특수공격 중 높은 쪽을 사용합니다. 기술을 사용할 때마다 위력이 10 증가합니다.",
+    cost: 2,
+    isEligible: (pokemon) => !pokemon.hasSkill("원무"),
+  }),
+
   // =================================================================================
   // 번개의 호흡 시너지
   createSkillChangeAugment({
     id: "thunderclapAndFlash",
     name: "벽력일섬",
     skillName: "벽력일섬",
-    desc: "기술 중 하나를 벽력일섬과 교체합니다.\n위력 100의 전기 타입 공격기이며, 공격과 특수공격 중 높은 쪽을 사용합니다.",
+    desc: "기술 중 하나를 벽력일섬과 교체합니다.\n위력 100의 전기 타입 베기 기술이며, 공격과 특수공격 중 높은 쪽을 사용합니다.",
     cost: 1,
     isEligible: (pokemon) => !pokemon.hasSkill("벽력일섬"),
   }),
