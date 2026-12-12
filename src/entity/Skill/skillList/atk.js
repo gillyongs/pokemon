@@ -222,9 +222,9 @@ export const atkSkills = [
   new Skill("발버둥", "노말", 50, "-", 1, 0, "atk", "사용할 수 있는 기술이 없을 때 온 힘을 다해 공격한다. 자신도 최대 HP의 1/4만큼 반동 데미지를 입는다.", [{ name: "발버둥반동" }], { touch: true }),
 
   // [증강]
-  new Skill("생츄어리", "격투", "-", 100, 5, 0, "atk", "적의 체력을 1로 만들지만 다음 턴 움직일 수 없다.", [{ name: "반동휴식" }], {}),
-  new Skill("파이어펀치", "불꽃", 75, 100, 1, 0, "atk", "10% 확률로 상대를 화상 상태로 만든다. 공격과 특수공격 중 높은 쪽을 사용한다.", [{ name: "화상", probability: 10 }], { touch: true, punch: true, adaptiveAtk: true }),
-  new Skill("내려찍기", "노말", 50, 100, 10, 0, "atk", "상대를 힘껏 내려찍어 공격한다.", [], { touch: true }),
+  new Skill("생츄어리", "격투", "-", 100, 5, 0, "atk", "적의 체력을 1로 만들지만 다음 턴 움직일 수 없다.", [{ name: "반동휴식" }], { onlyAugment: true }),
+  new Skill("파이어펀치", "불꽃", 75, 100, 1, 0, "atk", "10% 확률로 상대를 화상 상태로 만든다. 공격과 특수공격 중 높은 쪽을 사용한다.", [{ name: "화상", probability: 10 }], { touch: true, punch: true, adaptiveAtk: true, onlyAugment: true }),
+  new Skill("내려찍기", "노말", 50, 100, 10, 0, "atk", "상대를 힘껏 내려찍어 공격한다.", [], { touch: true, onlyAugment: true }),
 
   new Skill("초절맹호살격난참", "격투", 250, "-", 1, 0, "atk", "호랑이와 같은 기세로 적은 마구 베어낸다", [], { touch: true, slice: true, once: true }),
   new Skill("히노카미카구라", "불꽃", 250, "-", 1, 0, "atk", "해의 신에 바치는 춤을 추며 상대를 베어낸다.", [], { touch: true, slice: true, once: true }),

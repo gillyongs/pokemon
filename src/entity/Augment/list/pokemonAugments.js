@@ -1,7 +1,6 @@
 // 특정 포켓몬 전용 증강
 import { josa } from "josa";
-import { hasPokemonName, hasCurrentAndOriginalAbil, createSkillChangeAugment } from "../util/augmentUtils";
-import { renamePokemonSkill } from "../specialMechanics";
+import { hasPokemonName, hasCurrentAndOriginalAbil, createSkillChangeAugment, renamePokemonSkill } from "../util/augmentUtils";
 
 export const POKEMON_SKILL_AUGMENTS = [
   createSkillChangeAugment({

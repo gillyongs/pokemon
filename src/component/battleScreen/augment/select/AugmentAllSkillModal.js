@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import styled from "styled-components";
-import { getChangeSkillCandidates } from "../../../../entity/Augment/AugmentData";
+import { getAllSkillSearch } from "../../../../entity/Skill/skillList";
 import { ALL_POKEMON_TYPES as ALL_TYPES, TYPE_COLORS } from "../../../../entity/TypeData";
 import { ButtonGroup as FooterButtonGroup, ActionButton } from "./selectStyles";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
@@ -20,7 +20,7 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
   const [selectedSkillName, setSelectedSkillName] = useState(initialSelectedSkillName);
   const [focusState, setFocusState] = useState({ zone: "list", idx: 0 }); // zone: "list" | "back" | "confirm"
 
-  const candidates = useMemo(() => getChangeSkillCandidates(), []);
+  const candidates = useMemo(() => getAllSkillSearch(), []);
   const equippedNames = useMemo(() => {
     const names = new Set();
     [1, 2, 3, 4].forEach((slot) => {

@@ -1,33 +1,33 @@
 import { createBattle } from "../../entity/Battle";
-import { AUGMENT_LIST, isOnceUpgradeAugment, getOnceUpgradeSkillName } from "../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, isOnceSpecialAttackAugment, getOnceSpecialAttackSkillName } from "../../entity/Augment/AugmentData";
 import { skillUse } from "../../service/skillUse";
 
 test("once-upgrade augments (tigerSlash, dragonSnivel) share common builder and restore original skill after use", () => {
-  expect(isOnceUpgradeAugment("tigerSlash")).toBe(true);
-  expect(isOnceUpgradeAugment("dragonSnivel")).toBe(true);
-  expect(isOnceUpgradeAugment("heavenAndEarth")).toBe(true);
-  expect(isOnceUpgradeAugment("unlimitedVoid")).toBe(true);
-  expect(isOnceUpgradeAugment("hinokamiKagura")).toBe(true);
-  expect(isOnceUpgradeAugment("thunderBagua")).toBe(true);
-  expect(isOnceUpgradeAugment("worldCuttingSlash")).toBe(true);
-  expect(isOnceUpgradeAugment("domainExpansion")).toBe(true);
-  expect(isOnceUpgradeAugment("honoikazuchi")).toBe(true);
-  expect(isOnceUpgradeAugment("chaosThunderSword")).toBe(true);
-  expect(isOnceUpgradeAugment("mancheonhwau")).toBe(true);
-  expect(isOnceUpgradeAugment("gworenda")).toBe(true);
-  expect(isOnceUpgradeAugment("justiceRainsFromAbove")).toBe(true);
-  expect(getOnceUpgradeSkillName("dragonSnivel")).toBe("용의 콧물");
-  expect(getOnceUpgradeSkillName("heavenAndEarth")).toBe("천상천하유아독존");
-  expect(getOnceUpgradeSkillName("unlimitedVoid")).toBe("무량공처");
-  expect(getOnceUpgradeSkillName("hinokamiKagura")).toBe("히노카미카구라");
-  expect(getOnceUpgradeSkillName("thunderBagua")).toBe("뇌명팔괘");
-  expect(getOnceUpgradeSkillName("worldCuttingSlash")).toBe("세계를가르는참격");
-  expect(getOnceUpgradeSkillName("domainExpansion")).toBe("영역전개");
-  expect(getOnceUpgradeSkillName("honoikazuchi")).toBe("화뢰신");
-  expect(getOnceUpgradeSkillName("chaosThunderSword")).toBe("카오스번개검");
-  expect(getOnceUpgradeSkillName("mancheonhwau")).toBe("만천화우");
-  expect(getOnceUpgradeSkillName("gworenda")).toBe("궈렌다");
-  expect(getOnceUpgradeSkillName("justiceRainsFromAbove")).toBe("포화");
+  expect(isOnceSpecialAttackAugment("tigerSlash")).toBe(true);
+  expect(isOnceSpecialAttackAugment("dragonSnivel")).toBe(true);
+  expect(isOnceSpecialAttackAugment("heavenAndEarth")).toBe(true);
+  expect(isOnceSpecialAttackAugment("unlimitedVoid")).toBe(true);
+  expect(isOnceSpecialAttackAugment("hinokamiKagura")).toBe(true);
+  expect(isOnceSpecialAttackAugment("thunderBagua")).toBe(true);
+  expect(isOnceSpecialAttackAugment("worldCuttingSlash")).toBe(true);
+  expect(isOnceSpecialAttackAugment("domainExpansion")).toBe(true);
+  expect(isOnceSpecialAttackAugment("honoikazuchi")).toBe(true);
+  expect(isOnceSpecialAttackAugment("chaosThunderSword")).toBe(true);
+  expect(isOnceSpecialAttackAugment("mancheonhwau")).toBe(true);
+  expect(isOnceSpecialAttackAugment("gworenda")).toBe(true);
+  expect(isOnceSpecialAttackAugment("justiceRainsFromAbove")).toBe(true);
+  expect(getOnceSpecialAttackSkillName("dragonSnivel")).toBe("용의 콧물");
+  expect(getOnceSpecialAttackSkillName("heavenAndEarth")).toBe("천상천하유아독존");
+  expect(getOnceSpecialAttackSkillName("unlimitedVoid")).toBe("무량공처");
+  expect(getOnceSpecialAttackSkillName("hinokamiKagura")).toBe("히노카미카구라");
+  expect(getOnceSpecialAttackSkillName("thunderBagua")).toBe("뇌명팔괘");
+  expect(getOnceSpecialAttackSkillName("worldCuttingSlash")).toBe("세계를가르는참격");
+  expect(getOnceSpecialAttackSkillName("domainExpansion")).toBe("영역전개");
+  expect(getOnceSpecialAttackSkillName("honoikazuchi")).toBe("화뢰신");
+  expect(getOnceSpecialAttackSkillName("chaosThunderSword")).toBe("카오스번개검");
+  expect(getOnceSpecialAttackSkillName("mancheonhwau")).toBe("만천화우");
+  expect(getOnceSpecialAttackSkillName("gworenda")).toBe("궈렌다");
+  expect(getOnceSpecialAttackSkillName("justiceRainsFromAbove")).toBe("포화");
 
   const battle = createBattle(["갸라도스", "팬텀", "럭키"], ["윈디", "파르셀", "나인테일"]);
   const p = battle.player;
@@ -55,7 +55,7 @@ test("once-upgrade augments (tigerSlash, dragonSnivel) share common builder and 
   skillUse(battle, () => {});
   expect(p.skill[1].name).toBe(origName);
   const augObj = p.augments.find((a) => a.id === "tigerSlash");
-  expect(augObj.onceUpgradeUsed).toBe(true);
+  expect(augObj.onceSpecialAttackUsed).toBe(true);
   expect(augObj.noCarryover).toBe(true);
 
   // 물리기/특수기 조건 및 타입별 가중치(80 / 120) 검증

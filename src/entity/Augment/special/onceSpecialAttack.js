@@ -98,7 +98,7 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
     type: "드래곤",
     category: "buf",
     cost: 7,
-    skillDesc: "상대 필드에 용의 영혼을 소환하여 11턴 동안 66의 고정 데미지를 입힌다.",
+    skillDesc: "상대 필드에 용의 영혼을 소환하여 11턴 동안 66의 고정 데미지를 입힙니다.",
     isEligible: () => true,
   }),
 ];

@@ -2,10 +2,10 @@ import { createBattle } from "../../entity/Battle";
 import {
   AUGMENT_LIST,
   getAugmentTopRightBadge,
-  getOnceUpgradeSkillName,
-  isOnceUpgradeAugment,
-  getChangeSkillCandidates,
+  getOnceSpecialAttackSkillName,
+  isOnceSpecialAttackAugment,
 } from "../../entity/Augment/AugmentData";
+import { getAllSkillSearch } from "../../entity/Skill/skillList";
 import { skillUse } from "../../service/skillUse";
 import { turnEnd } from "../../service/turnEnd";
 import { switchPokemon } from "../../service/switch";
@@ -17,12 +17,12 @@ describe("ryuuYoWagaTekiWoKurae (류요 와가테키오 쿠라에! / 용의일�
     expect(aug).toBeDefined();
     expect(aug.name).toBe("류요 와가테키오 쿠라에!");
     expect(aug.cost).toBe(7);
-    expect(isOnceUpgradeAugment("ryuuYoWagaTekiWoKurae")).toBe(true);
-    expect(getOnceUpgradeSkillName("ryuuYoWagaTekiWoKurae")).toBe("용의일격");
+    expect(isOnceSpecialAttackAugment("ryuuYoWagaTekiWoKurae")).toBe(true);
+    expect(getOnceSpecialAttackSkillName("ryuuYoWagaTekiWoKurae")).toBe("용의일격");
     expect(getAugmentTopRightBadge(aug)).toEqual({ label: "시너지", variant: "blue" });
     expect(getAugmentTopRightBadge(aug, { includeSynergyComponent: false })).toEqual({ label: "기술", variant: "orange" });
 
-    const candidateNames = new Set(getChangeSkillCandidates().map((s) => s.name));
+    const candidateNames = new Set(getAllSkillSearch().map((s) => s.name));
     expect(candidateNames.has("용의일격")).toBe(false);
   });
 

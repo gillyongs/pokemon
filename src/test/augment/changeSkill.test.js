@@ -1,5 +1,6 @@
 import { createBattle } from "../../entity/Battle";
-import { AUGMENT_LIST, getChangeSkillCandidates } from "../../entity/Augment/AugmentData";
+import { AUGMENT_LIST } from "../../entity/Augment/AugmentData";
+import { getAllSkillSearch } from "../../entity/Skill/skillList";
 import { useBattleStore } from "../../store/battleStore";
 
 test("changeSkill (cost 3) candidates include atk/catk/natk/buf skills and exclude once/special skills", () => {
@@ -8,7 +9,7 @@ test("changeSkill (cost 3) candidates include atk/catk/natk/buf skills and exclu
   expect(aug.name).toBe("기술 바꾸기");
   expect(aug.cost).toBe(3);
 
-  const candidates = getChangeSkillCandidates();
+  const candidates = getAllSkillSearch();
   const names = new Set(candidates.map((s) => s.name));
 
   // Implemented atk, catk, natk, buf skills included
@@ -24,7 +25,9 @@ test("changeSkill (cost 3) candidates include atk/catk/natk/buf skills and exclu
   expect(names.has("만천화우")).toBe(false);
   expect(names.has("내려찍기")).toBe(false);
   expect(names.has("생츄어리")).toBe(false);
+  expect(names.has("타임룰렛")).toBe(false);
   expect(names.has("발버둥")).toBe(false);
+  expect(names.has("임시스킬")).toBe(false);
   expect(names.has("기습+")).toBe(false);
   expect(names.has("물수리검+")).toBe(false);
 });

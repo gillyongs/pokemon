@@ -16,8 +16,7 @@ import { getMultiplier } from "../../../calc/rankStat";
 import { Skill } from "../../Skill/Skill";
 import { rollSoulDiceStats } from "../../../component/battleScreen/augment/select/AugmentSoulDiceView";
 import { findAugmentById } from "../util/augmentRegistry";
-import { hasPokemonName, isTankPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison } from "../util/augmentUtils";
-import { resolveCurrentSkillName, getRevolutionSuccessProbability } from "../specialMechanics";
+import { hasPokemonName, isTankPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison, resolveCurrentSkillName } from "../util/augmentUtils";
 
 export const SYNERGY_AUGMENTS = [
   // ===========================================================================================================================
@@ -1215,3 +1214,8 @@ function getTypeDefenseAugmentWeight(pokemon, battle, targetTypes) {
   w += otherTypeCount * 50;
   return w;
 }
+
+// 실패하면 반역 성공하면 혁명 아닙니까!
+export const getRevolutionSuccessProbability = (cost) => Math.min(100, Math.max(1, Math.floor(Number(cost) || 1)) * 10);
+
+export const rollRevolutionResult = (probability, roll = Math.random()) => (roll * 100 < probability ? "success" : "failure");
