@@ -5747,6 +5747,16 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           </g>
         )}
 
+        {/* 반전술식 */}
+        {id === "reverseCursedTechnique" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#0c1729" />
+            <image href="/pokemon/img/augment/reverseCursedTechnique.jpg?v=2" xlinkHref="/pokemon/img/augment/reverseCursedTechnique.jpg?v=2" x="-1" y="-1" width="66" height="66" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
         {/* "파이어 펀치가 되어줘" */}
         {id === "becomeFirePunch" && (
           <g clipPath="url(#lwClip)">

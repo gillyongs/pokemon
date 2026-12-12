@@ -462,6 +462,13 @@ function skillEffectSearch(name) {
       const hp = skillUser.maxHp;
       skillUser.recover(battle, Math.floor(hp / 2), enqueue);
     },
+    반전술식: (battle, enqueue) => {
+      const skillUser = battle[battle.turn.atk];
+      const targetHp = skillUser.maxHp - skillUser.hp;
+      const recoverValue = targetHp - skillUser.hp;
+      if (recoverValue <= 0) return;
+      skillUser.recover(battle, recoverValue, enqueue);
+    },
     아침햇살: (battle, enqueue, skillEffect) => {
       const skillUser = battle[battle.turn.atk];
       const hp = skillUser.maxHp;

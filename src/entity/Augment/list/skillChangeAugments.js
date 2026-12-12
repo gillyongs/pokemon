@@ -110,8 +110,17 @@ export const SKILL_CHANGE_AUGMENTS = [
     name: "시간의 마술사",
     skillName: "타임룰렛",
     desc: "기술 중 하나를 타임룰렛과 교체합니다. 타임룰렛 사용 시 필드의 두 포켓몬 중 하나가 기절합니다.",
-    cost: 5,
+    cost: 3,
     isEligible: (pokemon) => !pokemon.hasSkill("타임룰렛"),
+  }),
+
+  createSkillChangeAugment({
+    id: "reverseCursedTechnique",
+    name: "반전술식",
+    skillName: "반전술식",
+    desc: "기술 중 하나를 반전술식과 교체합니다.\n체력을 반전시켜 최대 HP에서 현재 HP를 뺀 수치가 됩니다. 현재 체력이 절반 이상이면 실패합니다.",
+    cost: 2,
+    isEligible: (pokemon) => !pokemon.hasSkill("반전술식"),
   }),
 
   // =================================================================================

@@ -388,6 +388,12 @@ export const getSkillFailResult = (battle, atk, skill, options = {}) => {
     }
   }
 
+  if (skillObj.name === "반전술식") {
+    if (atkPokemon.hp >= atkPokemon.maxHp / 2) {
+      return { text: "하지만 실패했다!", code: "eff_reverse_cursed_fail" };
+    }
+  }
+
   // 순수 회복기 (HP회복, 알낳기, 게으름피우기, 아침햇살, 달빛, 광합성, 날개쉬기)
   const pureHealSkills = ["HP회복", "알낳기", "게으름피우기", "광합성", "아침햇살", "달빛", "날개쉬기", "생명의물방울"];
   if (skillType === "buf" && (pureHealSkills.includes(skillObj.name) || skillObj.skillEffectList?.some((e) => e.name === "회복" || e.name === "아침햇살"))) {

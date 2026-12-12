@@ -26,6 +26,7 @@ test("changeSkill (cost 3) candidates include atk/catk/natk/buf skills and exclu
   expect(names.has("내려찍기")).toBe(false);
   expect(names.has("생츄어리")).toBe(false);
   expect(names.has("타임룰렛")).toBe(false);
+  expect(names.has("반전술식")).toBe(false);
   expect(names.has("발버둥")).toBe(false);
   expect(names.has("임시스킬")).toBe(false);
   expect(names.has("기습+")).toBe(false);
