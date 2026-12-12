@@ -270,7 +270,7 @@ export const getSkillFailResult = (battle, atk, skill, options = {}) => {
   }
 
   // 11. 교대 / 벤치 생존 포켓몬 조건
-  if (skillObj.name === "배턴터치" && !hasAliveBench(battle, atkSide)) {
+  if (skillObj.name === "배턴터치" && (!hasAliveBench(battle, atkSide) || atkPokemon?.hasAugment?.("dieStanding"))) {
     return { text: "하지만 실패했다!", code: "eff_baton_fail" };
   }
   if (skillObj.name === "치유소원" && !hasAliveBench(battle, atkSide)) {

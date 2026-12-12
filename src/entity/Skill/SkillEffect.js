@@ -527,6 +527,7 @@ function skillEffectSearch(name) {
       }
     },
     유턴: (battle, enqueue, skillEffect) => {
+      if (battle[battle.turn.atk]?.hasAugment?.("dieStanding")) return;
       if (battle.turn.atk === "player") {
         // 플레이어가 유턴을 사용한 경우
         const faint1 = battle.playerBench1.faint;
@@ -556,6 +557,7 @@ function skillEffectSearch(name) {
       }
     },
     배턴터치: (battle, enqueue, skillEffect) => {
+      if (battle[battle.turn.atk]?.hasAugment?.("dieStanding")) return;
       if (battle.turn.atk === "player") {
         const faint1 = battle.playerBench1.faint;
         const faint2 = battle.playerBench2.faint;
@@ -698,6 +700,7 @@ function skillEffectSearch(name) {
       const skill = battle[battle.turn.atk]?.turn?.useSkill;
       if (defPokemon.faint) return; // 드래곤테일로 상대를 기절시킨 경우 강제교체 발동하지 않음
       if (defPokemon.tempStatus?.dynamax > 0) return; // 다이맥스 포켓몬은 강제교체 면역
+      if (defPokemon.hasAugment?.("dieStanding")) return; // 엎드려 살지 마라: 교체 불가
       if ((skill?.stype === "atk" || skill?.stype === "catk") && isTargetSubstituteBlocked(battle)) return;
       // 날려버리기, 울부짖기는 대타를 뚫지만 드래곤테일은 뚫지 못한다
 

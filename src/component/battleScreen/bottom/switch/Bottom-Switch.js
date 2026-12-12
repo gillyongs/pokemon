@@ -76,9 +76,8 @@ const BottomSectionSwitch = ({ battle, text, bottom, setBottom, setBench, queueO
   } else if (bottom === "switch") {
     // 행동으로 교체를 고른 경우
     handleSwitch = (index) => {
-      if (battle.player.tempStatus.switchLock !== null || isShadowTagged(battle, "player")) {
-        // 교체불가 상태 (마그마스톰)
-        // 유턴이나 기절로 인한 교체는 가능
+      if (battle.player.tempStatus.switchLock !== null || isShadowTagged(battle, "player") || battle.player.hasAugment?.("dieStanding")) {
+        // 교체불가 상태 (마그마스톰, 그림자밟기, 엎드려 살지 마라)
         setText("교체할 수 없다!");
         return;
       }

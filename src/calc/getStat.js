@@ -258,6 +258,12 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
       logText += " * 1.5 (영혼의 심복)";
     }
 
+    // 엎드려 살지 마라, 일어나 죽는 거다.: 모든 능력치 1.5배
+    if (augId === "dieStanding") {
+      val = Math.round(val * 1.5);
+      logText += " * 1.5 (엎드려 살지 마라, 일어나 죽는 거다.)";
+    }
+
     // 진안상애: 모든 능력치 1.3배
     if (augId === "jinanSangae") {
       val = Math.round(val * 1.3);

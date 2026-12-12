@@ -667,4 +667,11 @@ export const NORMAL_AUGMENTS = [
     },
     // turnEnd.js, getStat.js에 구현
   },
+  {
+    id: "dieStanding",
+    name: "엎드려 살지 마라, 일어나 죽는 거다.",
+    desc: "모든 능력치가 1.5배 증가합니다.\n해당 포켓몬은 교체할 수 없습니다.",
+    cost: 2,
+    // getStat.js, Bottom-Switch.js, npc.js, SkillEffect.js, skillFailCheck.js, battleAugments.js에 구현
+  },
 ];

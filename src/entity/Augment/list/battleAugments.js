@@ -133,7 +133,7 @@ export const BATTLE_AUGMENTS = [
     },
     cost: "-",
     isEligible: (pokemon, battle) => {
-      if (!battle) return false;
+      if (!battle || pokemon?.hasAugment?.("dieStanding")) return false;
       return Boolean((battle.playerBench1 && !battle.playerBench1.faint) || (battle.playerBench2 && !battle.playerBench2.faint));
     },
     onApply: function (pokemon, battle, options) {

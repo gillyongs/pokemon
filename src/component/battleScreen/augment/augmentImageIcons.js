@@ -1079,5 +1079,14 @@ export const IMAGE_AUGMENT_ICONS = {
     "y": -2,
     "w": 68,
     "h": 68
+  },
+  "dieStanding": {
+    "src": "/pokemon/img/augment/dieStanding.jpg",
+    "bg": "#0d0d0d",
+    "border": "#cbd5e1",
+    "x": -4,
+    "y": -4,
+    "w": 72,
+    "h": 72
   }
 };
