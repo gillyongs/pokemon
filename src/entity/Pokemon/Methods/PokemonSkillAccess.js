@@ -5,22 +5,45 @@ const SKILL_SLOTS = [1, 2, 3, 4];
 
 // 포켓몬 기술 슬롯(1~4, 5: 발버둥) 조회·탐색·교체 접근자 모음
 export const PokemonSkillAccess = {
-  // 1~4번 슬롯 기술 배열 반환 (발버둥 제외)
+  // 1회성 고위력기 오버레이가 씌워진 기술 객체인지 판별
+  isOnceOverlaySkill(skill) {
+    return Boolean(skill?.feature?.once && skill?.baseSkillSnapshot);
+  },
+
+  // 1~4번 슬롯 현재 기술 배열 반환 (발버둥 제외)
   getSkills() {
     const skills = this.skill;
     if (!skills) return [];
     return SKILL_SLOTS.map((slot) => skills[slot]).filter((sk) => sk && sk.name !== "발버둥");
   },
 
-  // 특정 슬롯(1~5) 기술 조회
+  // 특정 슬롯(1~5) 현재 기술 조회
   getSkill(slot) {
     return this.skill?.[slot] ?? null;
   },
 
-  // 특정 이름의 기술 보유 여부 (1~4번 슬롯)
+  // 특정 슬롯(1~4) 기저 기술 조회 (1회성 고위력기 오버레이 아래 깔린 원본/영구 기술)
+  getBaseSkill(slot) {
+    const sk = this.getSkill(slot);
+    if (!sk) return null;
+    return this.isOnceOverlaySkill(sk) ? sk.baseSkillSnapshot : sk;
+  },
+
+  // 1~4번 슬롯 기저 기술 배열 반환 (발버둥 제외)
+  getBaseSkills() {
+    if (!this.skill) return [];
+    return SKILL_SLOTS.map((slot) => this.getBaseSkill(slot)).filter((sk) => sk && sk.name !== "발버둥");
+  },
+
+  // 특정 이름의 기술 보유 여부 (현재 슬롯 및 1회성 오버레이 아래 기저 기술 포함)
   hasSkill(skillName) {
     if (!skillName) return false;
-    return this.getSkills().some((sk) => sk.name === skillName);
+    return SKILL_SLOTS.some((slot) => {
+      const sk = this.getSkill(slot);
+      if (!sk || sk.name === "발버둥") return false;
+      if (sk.name === skillName) return true;
+      return this.isOnceOverlaySkill(sk) && sk.baseSkillSnapshot.name === skillName;
+    });
   },
 
   // 조건(기술명 문자열 또는 판별 함수)에 맞는 첫 번째 슬롯 번호(1~4) 반환, 없으면 null
@@ -29,6 +52,39 @@ export const PokemonSkillAccess = {
     if (!skills || !nameOrPredicate) return null;
     const pred = typeof nameOrPredicate === "function" ? nameOrPredicate : (sk) => sk?.name === nameOrPredicate;
     return SKILL_SLOTS.find((slot) => pred(skills[slot], slot)) ?? null;
+  },
+
+  // 기저 기술 기준 슬롯 탐색 (1~4)
+  findBaseSkillSlot(nameOrPredicate) {
+    if (!this.skill || !nameOrPredicate) return null;
+    const pred = typeof nameOrPredicate === "function" ? nameOrPredicate : (sk) => sk?.name === nameOrPredicate;
+    return SKILL_SLOTS.find((slot) => pred(this.getBaseSkill(slot), slot)) ?? null;
+  },
+
+  // 영구 기술 교체 증강으로 덮어씌울 수 있는 슬롯인지 판별 (증강 획득 기술 보호)
+  isReplaceableSlot(slot) {
+    const base = this.getBaseSkill(slot);
+    return Boolean(base && base.name !== "발버둥" && !base.fromAugment);
+  },
+
+  // 영구 기술 교체 증강으로 교체 가능한 기술이 1개 이상 있는지 판별
+  hasReplaceableSkill(predicate = null) {
+    return SKILL_SLOTS.some((slot) => {
+      if (!this.isReplaceableSlot(slot)) return false;
+      const base = this.getBaseSkill(slot);
+      return typeof predicate === "function" ? predicate(base, slot) : true;
+    });
+  },
+
+  // 1회성 고위력기를 적용할 수 있는 슬롯인지 판별 (이미 1회성 강화 중이거나 이미 사용 완료된 슬롯 제외)
+  canApplyOnceSpecialAttack(slot) {
+    const sk = this.getSkill(slot);
+    return Boolean(sk && sk.name !== "발버둥" && !sk.feature?.once && !sk.onceSpecialAttackAugmentId && !sk.onceSpecialAttackConsumed);
+  },
+
+  // 1회성 고위력기를 적용할 수 있는 슬롯이 1개 이상 있는지 판별
+  hasOnceSpecialAttackSlot() {
+    return SKILL_SLOTS.some((slot) => this.canApplyOnceSpecialAttack(slot));
   },
 
   // 공격기(물리/특수) 목록 반환
@@ -64,6 +120,37 @@ export const PokemonSkillAccess = {
     };
     if (!this.setSkill(slot, nextSkill, { resetPp: true })) return null;
     return this.skill[Number(slot)];
+  },
+
+  // 영구 기술 교체 증강 전용: fromAugment: true를 부여하며, 1회성 고위력기 오버레이가 있으면 baseSkillSnapshot만 교체
+  replaceBaseSkill(slot, nextSkillOrName, { overrides = null, resetPp = true } = {}) {
+    const numSlot = Number(slot);
+    if (!this.skill || !SKILL_SLOTS.includes(numSlot) || !nextSkillOrName) return null;
+    const resolvedBase = typeof nextSkillOrName === "string" ? skillList.search(nextSkillOrName) : nextSkillOrName;
+    if (!resolvedBase) return null;
+
+    const nextSkill = {
+      ...resolvedBase,
+      ...(overrides || {}),
+      skillNumber: numSlot,
+      fromAugment: true,
+    };
+
+    const current = this.getSkill(numSlot);
+    if (current?.onceSpecialAttackConsumed) {
+      nextSkill.onceSpecialAttackConsumed = true;
+    }
+    if (this.isOnceOverlaySkill(current)) {
+      this.skill[numSlot] = {
+        ...current,
+        baseSkillSnapshot: nextSkill,
+        prevPpSnapshot: nextSkill.pp,
+      };
+      return nextSkill;
+    }
+
+    if (!this.setSkill(numSlot, nextSkill, { resetPp })) return null;
+    return this.skill[numSlot];
   },
 
   // 민첩한몸놀림, 선택과집중 등으로 강화된 기술 여부

@@ -122,7 +122,7 @@ export const isGimmickAugment = (augmentOrId) => Boolean(getGimmickFamily(augmen
 export const getPokemonGimmickFamilies = (pokemon) => {
   const families = new Set();
   if (!pokemon) return families;
-  const skills = pokemon.getSkills ? pokemon.getSkills() : [1, 2, 3, 4].map((n) => pokemon.skill?.[n]).filter(Boolean);
+  const skills = pokemon.getBaseSkills ? pokemon.getBaseSkills() : pokemon.getSkills ? pokemon.getSkills() : [1, 2, 3, 4].map((n) => pokemon.skill?.[n]).filter(Boolean);
 
   if (hasMegaCapability(pokemon) || pokemon.uniqueKey === "0890-m" || pokemon.isEternamax || pokemon.hasAugment?.("eternamax")) {
     families.add("mega");

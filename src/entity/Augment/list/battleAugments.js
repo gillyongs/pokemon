@@ -435,21 +435,13 @@ export const BATTLE_AUGMENTS = [
 
       if (!options?.skipSkillReplace && options?.replaceSlot && pokemon?.skill) {
         const slot = Number(options.replaceSlot);
-        const prevSkill = pokemon.skill[slot];
+        const prevSkill = pokemon.getBaseSkill ? pokemon.getBaseSkill(slot) : pokemon.skill[slot];
         const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
         const baseTeraBurst = skillList.search("테라버스트");
         if (baseTeraBurst) {
           this.replacedSlot = slot;
           this.replacedSkillName = prevSkillName;
-          const teraBurst = {
-            ...baseTeraBurst,
-            type: chosenType,
-            skillNumber: slot,
-          };
-          pokemon.skill[slot] = teraBurst;
-          if (pokemon.pp) {
-            pokemon.pp[slot] = teraBurst.pp;
-          }
+          pokemon.replaceBaseSkill(slot, baseTeraBurst, { overrides: { type: chosenType }, resetPp: true });
         }
       }
     },

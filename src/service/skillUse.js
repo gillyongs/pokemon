@@ -271,7 +271,7 @@ export const skillUse = (bt, enqueue) => {
 
     // 1회용 강화 기술 사용 후 원래 기술로 복구 (초절맹호살격난참, 용의 콧물 등)
     if (skillAttempted && skill?.feature?.once && skill?.baseSkillSnapshot && atk?.skill?.[skillNumber]) {
-      const restoredSkill = { ...skill.baseSkillSnapshot, skillNumber };
+      const restoredSkill = { ...skill.baseSkillSnapshot, skillNumber, onceSpecialAttackConsumed: true };
       atk.skill[skillNumber] = restoredSkill;
       if (atk.pp) {
         const prevPp = skill.prevPpSnapshot;

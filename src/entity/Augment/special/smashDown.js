@@ -14,15 +14,24 @@ export const SMASH_DOWN_UPGRADE_CHAIN = [
 function applySmashDownPower(pokemon, stage) {
   if (!pokemon?.skill) return;
   const newPower = 50 * Math.pow(2, stage);
+  const upgradeTarget = (sk) => {
+    const originText = sk.originText || "상대를 힘껏 내려찍어 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.";
+    const stypeKor = sk.stype === "catk" ? "특수" : "물리";
+    return {
+      ...sk,
+      power: newPower,
+      text: `위력 ${newPower} / 명중 ${sk.accur} / ${stypeKor}${originText ? ` / ${originText}` : ""}`,
+    };
+  };
   [1, 2, 3, 4].forEach((slot) => {
     const sk = pokemon.skill[slot];
-    if (sk && sk.name === "내려찍기") {
-      const originText = sk.originText || "상대를 힘껏 내려찍어 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.";
-      const stypeKor = sk.stype === "catk" ? "특수" : "물리";
+    if (!sk) return;
+    if (sk.name === "내려찍기") {
+      pokemon.skill[slot] = upgradeTarget(sk);
+    } else if (pokemon.isOnceOverlaySkill?.(sk) && sk.baseSkillSnapshot?.name === "내려찍기") {
       pokemon.skill[slot] = {
         ...sk,
-        power: newPower,
-        text: `위력 ${newPower} / 명중 ${sk.accur} / ${stypeKor}${originText ? ` / ${originText}` : ""}`,
+        baseSkillSnapshot: upgradeTarget(sk.baseSkillSnapshot),
       };
     }
   });

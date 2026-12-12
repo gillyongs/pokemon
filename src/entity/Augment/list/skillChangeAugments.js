@@ -32,11 +32,11 @@ export const SKILL_CHANGE_AUGMENTS = [
       return this.desc;
     },
     cost: 3,
-    isEligible: (pokemon) => [1, 2, 3, 4].some((slot) => Boolean(pokemon?.skill?.[slot])),
+    isEligible: (pokemon) => Boolean(pokemon?.hasReplaceableSkill?.()),
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
       const slot = Number(options?.replaceSlot) || 1;
-      const prevSkill = pokemon.skill[slot];
+      const prevSkill = pokemon.getBaseSkill ? pokemon.getBaseSkill(slot) : pokemon.skill[slot];
       const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
       const selectedSkillName = options?.selectedSkillName;
       if (!selectedSkillName) return;
@@ -44,7 +44,7 @@ export const SKILL_CHANGE_AUGMENTS = [
       this.replacedSlot = slot;
       this.replacedSkillName = prevSkillName;
       this.selectedSkillName = selectedSkillName;
-      pokemon.replaceSkill(slot, selectedSkillName);
+      pokemon.replaceBaseSkill(slot, selectedSkillName);
     },
   },
 
@@ -80,17 +80,18 @@ export const SKILL_CHANGE_AUGMENTS = [
     },
     cost: 0,
     weight: (pokemon) => (isSpecialPokemon(pokemon) ? 100 : 50),
+    isEligible: (pokemon) => Boolean(pokemon?.hasReplaceableSkill?.()),
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
       const slot = Number(options?.replaceSlot) || 4;
       const chosenType = options?.selectedType || "노말";
-      const prevSkill = pokemon.skill[slot];
+      const prevSkill = pokemon.getBaseSkill ? pokemon.getBaseSkill(slot) : pokemon.skill[slot];
       const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
 
       this.replacedSlot = slot;
       this.selectedType = chosenType;
       this.replacedSkillName = prevSkillName;
-      pokemon.replaceSkill(slot, "잠재파워", { type: chosenType });
+      pokemon.replaceBaseSkill(slot, "잠재파워", { overrides: { type: chosenType } });
     },
   },
 

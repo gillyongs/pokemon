@@ -130,20 +130,23 @@ export const createSkillChangeAugment = ({ id, name, skillName, desc, cost = 0, 
       },
     cost,
     weight,
-    ...(isEligible ? { isEligible } : {}),
+    isEligible: (pokemon, battle, team) => {
+      if (!pokemon?.hasReplaceableSkill?.()) return false;
+      return typeof isEligible === "function" ? isEligible(pokemon, battle, team) : true;
+    },
     onApply: function (pokemon, battle, options) {
       if (typeof beforeReplace === "function") {
         beforeReplace.call(this, pokemon, battle, options);
       }
       if (!pokemon?.skill) return;
       const slot = Number(options?.replaceSlot || options?.chosenSlot || this?.replacedSlot) || defaultSlot;
-      const prevSkill = pokemon.skill[slot];
+      const prevSkill = pokemon.getBaseSkill ? pokemon.getBaseSkill(slot) : pokemon.skill[slot];
       const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
 
       this.replacedSlot = slot;
       this.replacedSkillName = prevSkillName;
 
-      pokemon.replaceSkill(slot, skillName);
+      pokemon.replaceBaseSkill(slot, skillName);
 
       if (typeof afterReplace === "function") {
         afterReplace.call(this, pokemon, battle, options, slot, prevSkillName);

@@ -4,6 +4,7 @@ import { josa } from "josa";
 import { skillTypeCalculate } from "../../../../calc/skillTypeCalculate";
 import { getTypeEffectText } from "../../../../calc/typeEffectCalculate";
 import { isAttackSkill, getSkillDisplayName } from "../../../../entity/Skill/Skill";
+import { isOnceSpecialAttackAugment } from "../../../../entity/Augment/AugmentData";
 import { getMaxMoveConfig, isEligibleBaseSkillForMaxMove, buildMaxMoveFromSkill } from "../../../../entity/Skill/DymaxMove";
 import { getZMoveConfig, isEligibleBaseSkillForZMove, buildZMoveFromSkill } from "../../../../entity/Skill/ZMove";
 import skillList from "../../../../entity/Skill/skillList";
@@ -18,7 +19,28 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
   const maxMoveConfig = getMaxMoveConfig(skillSelectAug);
   const zMoveConfig = getZMoveConfig(skillSelectAug);
   const specialMoveConfig = maxMoveConfig || zMoveConfig;
+  const isOnceSpecial = isOnceSpecialAttackAugment(skillSelectAug?.id);
+  const isChoiceAndFocus = skillSelectAug?.id === "choiceAndFocus";
   const isEligibleSpecialBase = (sk) => (maxMoveConfig ? isEligibleBaseSkillForMaxMove(sk, maxMoveConfig) : zMoveConfig ? isEligibleBaseSkillForZMove(sk, zMoveConfig) : false);
+  const getSlotDisplaySkill = (slot) => {
+    if (!slot || !activePokemon) return null;
+    if (isOnceSpecial) return activePokemon.getSkill?.(slot) ?? activePokemon.skill?.[slot] ?? null;
+    return activePokemon.getBaseSkill?.(slot) ?? activePokemon.skill?.[slot] ?? null;
+  };
+  const isSlotDisabled = (slot) => {
+    const sk = getSlotDisplaySkill(slot);
+    if (!sk) return true;
+    if (isOnceSpecial) {
+      return activePokemon?.canApplyOnceSpecialAttack ? !activePokemon.canApplyOnceSpecialAttack(slot) : Boolean(sk.feature?.once || sk.onceSpecialAttackAugmentId || sk.onceSpecialAttackConsumed);
+    }
+    if (isChoiceAndFocus) {
+      return !isAttackSkill(sk);
+    }
+    const replaceable = activePokemon?.isReplaceableSlot ? activePokemon.isReplaceableSlot(slot) : !sk.fromAugment;
+    if (!replaceable) return true;
+    if (specialMoveConfig) return !isEligibleSpecialBase(sk);
+    return false;
+  };
 
   const getSubTitle = () => {
     if (skillSelectAug?.id === "choiceAndFocus") {
@@ -35,7 +57,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
 
   const getIncomingSkill = () => {
     if (specialMoveConfig) {
-      const selectedBase = selectedSlot ? activePokemon?.skill?.[selectedSlot] : null;
+      const selectedBase = selectedSlot ? getSlotDisplaySkill(selectedSlot) : null;
       if (selectedBase && isEligibleSpecialBase(selectedBase)) {
         return maxMoveConfig ? buildMaxMoveFromSkill(selectedBase, maxMoveConfig, selectedSlot) : buildZMoveFromSkill(selectedBase, zMoveConfig, selectedSlot);
       }
@@ -73,7 +95,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
   const handleConfirm = (e) => {
     e?.stopPropagation();
     if (!selectedSlot) return;
-    const prevSkill = activePokemon?.skill?.[selectedSlot];
+    const prevSkill = getSlotDisplaySkill(selectedSlot);
     onSelect(skillSelectAug, {
       chosenSlot: selectedSlot,
       chosenSkillName: prevSkill?.name || "기존 기술",
@@ -176,21 +198,17 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
           handleSkipSkill();
         } else if (focusState.zone === "slots") {
           const slot = availableSlots[focusState.idx];
-          const sk = slot ? activePokemon?.skill?.[slot] : null;
+          const sk = getSlotDisplaySkill(slot);
           if (sk) {
             setPreviewSkill({ name: getSkillDisplayName(sk), text: sk.text || sk.originText || "" });
-            const isChoiceAndFocus = skillSelectAug?.id === "choiceAndFocus";
-            const isFirePunchAppend = skillSelectAug?.id === "becomeFirePunch" || skillSelectAug?.id === "iWillBecomeFirePunch" || skillSelectAug?.id === "firePunchThreeTimes";
-            const isAttack = isAttackSkill(sk);
-            const isDisabled = specialMoveConfig ? !isEligibleSpecialBase(sk) : isFirePunchAppend ? sk.name === "파이어펀치" : isChoiceAndFocus && !isAttack;
-            if (!isDisabled) {
+            if (!isSlotDisabled(slot)) {
               setSelectedSlot(slot);
             }
           }
         }
       }
     },
-    true,
+    true
   );
 
   return (
@@ -267,16 +285,13 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
 
           <SkillGrid>
             {[1, 2, 3, 4].map((slot) => {
-              const sk = activePokemon?.skill?.[slot];
+              const sk = getSlotDisplaySkill(slot);
               if (!sk) return null;
               const slotPos = availableSlots.indexOf(slot);
               const displayType = skillTypeCalculate(battle, sk, activePokemon);
               const isSelected = selectedSlot === slot;
               const isFocused = showFocus && focusState.zone === "slots" && focusState.idx === slotPos;
-              const isChoiceAndFocus = skillSelectAug?.id === "choiceAndFocus";
-              const isFirePunchAppend = skillSelectAug?.id === "becomeFirePunch" || skillSelectAug?.id === "iWillBecomeFirePunch" || skillSelectAug?.id === "firePunchThreeTimes";
-              const isAttack = isAttackSkill(sk);
-              const isDisabled = specialMoveConfig ? !isEligibleSpecialBase(sk) : isFirePunchAppend ? sk.name === "파이어펀치" : isChoiceAndFocus && !isAttack;
+              const isDisabled = isSlotDisabled(slot);
 
               return (
                 <SkillCard

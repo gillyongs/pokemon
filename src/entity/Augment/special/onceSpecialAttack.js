@@ -48,13 +48,13 @@ const createOnceSpecialAttackAugment = ({ id, name, skillName, type, category = 
     },
     isEligible: (pokemon) => {
       const matchesCategory = typeof customIsEligible === "function" ? customIsEligible(pokemon) : category === "all" ? true : category === "atk" ? isPhysicalPokemon(pokemon) : isSpecialPokemon(pokemon);
-      return matchesCategory && !pokemon.hasSkill(resolvedSkillName) && pokemon.getSkills().length > 0;
+      return matchesCategory && !pokemon.hasSkill(resolvedSkillName) && Boolean(pokemon?.hasOnceSpecialAttackSlot?.());
     },
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill || options?.onceSpecialAttackUsed || options?.tigerSlashUsed || this?.onceSpecialAttackUsed || this?.tigerSlashUsed) return;
       const slot = Number(options?.replaceSlot || options?.chosenSlot || this?.replacedSlot) || 4;
       const prevSkill = pokemon.skill[slot];
-      if (!prevSkill) return;
+      if (!prevSkill || !pokemon.canApplyOnceSpecialAttack?.(slot)) return;
       const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
       const prevPp = pokemon.pp?.[slot];
 
