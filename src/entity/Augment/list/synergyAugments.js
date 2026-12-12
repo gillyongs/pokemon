@@ -1285,15 +1285,15 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "sunBreathingThirteenthForm",
     name: "해의 호흡 제13형",
-    desc: "불꽃타입 베기 기술을 사용하거나 적에게 화상을 입힐 때마다 불꽃타입 베기 기술의 위력이 5% 증가합니다.\n그 외의 기술을 사용 시 초기화됩니다.",
+    desc: "불꽃타입 베기 기술을 사용하거나 적에게 화상을 입힐 때마다 불꽃타입 베기 기술의 위력이 10% 증가합니다.\n그 외의 기술을 사용 시 초기화됩니다.",
     statusModalText: function (pokemon) {
       const stack = Number(pokemon?.sunThirteenthStack ?? this?.sunThirteenthStack ?? 0);
-      return `${this.desc}\n(현재 스택: ${stack} / 위력 +${stack * 5}%)`;
+      return `${this.desc}\n(현재 스택: ${stack} / 위력 +${stack * 10}%)`;
     },
     getDesc: (pokemon) => {
       const aug = pokemon?.augments?.find((a) => a.id === "sunBreathingThirteenthForm");
       const stack = Number(pokemon?.sunThirteenthStack ?? aug?.sunThirteenthStack ?? 0);
-      return `불꽃타입 베기 기술을 사용하거나 적에게 화상을 입힐 때마다 불꽃타입 베기 기술의 위력이 5% 증가합니다.\n그 외의 기술을 사용 시 초기화됩니다.\n(현재 스택: ${stack} / 위력 +${stack * 5}%)`;
+      return `불꽃타입 베기 기술을 사용하거나 적에게 화상을 입힐 때마다 불꽃타입 베기 기술의 위력이 10% 증가합니다.\n그 외의 기술을 사용 시 초기화됩니다.\n(현재 스택: ${stack} / 위력 +${stack * 10}%)`;
     },
     synergy: true,
     isRandom: false,

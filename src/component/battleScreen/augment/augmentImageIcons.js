@@ -593,11 +593,6 @@ export const IMAGE_AUGMENT_ICONS = {
     "w": 74,
     "h": 74
   },
-  "thunderBagua": {
-    "src": "/pokemon/img/augment/thunderBagua.png",
-    "bg": "#0d1b2a",
-    "border": "#38bdf8"
-  },
   "worldCuttingSlash": {
     "src": "/pokemon/img/augment/worldCuttingSlash.png",
     "bg": "#0d1b2a",
@@ -1035,6 +1030,51 @@ export const IMAGE_AUGMENT_ICONS = {
     "src": "/pokemon/img/augment/waltzFlash.jpg",
     "bg": "#1c0a04",
     "border": "linear-gradient(135deg, #fde047 0%, #f97316 50%, #ef4444 100%)",
+    "x": -2,
+    "y": -2,
+    "w": 68,
+    "h": 68
+  },
+  "tengaiShinsei": {
+    "src": "/pokemon/img/augment/tengaiShinsei.jpg?v=2",
+    "bg": "#1c1914",
+    "border": "#bfb889",
+    "x": -2,
+    "y": -2,
+    "w": 68,
+    "h": 68
+  },
+  "maehwaManrihyang": {
+    "src": "/pokemon/img/augment/maehwaManrihyang.jpg",
+    "bg": "#0a1024",
+    "border": "#f472b6",
+    "x": -4,
+    "y": -4,
+    "w": 72,
+    "h": 72
+  },
+  "greatEarthquake": {
+    "src": "/pokemon/img/augment/greatEarthquake.jpg",
+    "bg": "#1c1108",
+    "border": "#d97706",
+    "x": -4,
+    "y": -4,
+    "w": 72,
+    "h": 72
+  },
+  "gigaDrillBreak": {
+    "src": "/pokemon/img/augment/gigaDrillBreak.jpg",
+    "bg": "#0f172a",
+    "border": "linear-gradient(135deg, #fde047 0%, #94a3b8 50%, #38bdf8 100%)",
+    "x": -4,
+    "y": -4,
+    "w": 72,
+    "h": 72
+  },
+  "venomDemon": {
+    "src": "/pokemon/img/augment/venomDemon.jpg",
+    "bg": "#230719",
+    "border": "linear-gradient(135deg, #f43f5e 0%, #9333ea 100%)",
     "x": -2,
     "y": -2,
     "w": 68,

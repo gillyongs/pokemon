@@ -10,7 +10,7 @@ import { SKILL_CHANGE_AUGMENTS } from "./list/skillChangeAugments";
 import { SMASH_DOWN_AUGMENTS, SMASH_DOWN_UPGRADE_CHAIN, getNextSmashDownUpgradeAugment } from "./special/smashDown";
 import { STAT_SWAP_AUGMENTS } from "./special/statSwap";
 import { SWORD_ENHANCE_AUGMENTS } from "./special/swordEnhance";
-import { ONCE_SPECIAL_ATTACK_AUGMENTS, ONCE_SPECIAL_ATTACK_SKILL_MAP, isOnceSpecialAttackAugment, getOnceSpecialAttackSkillName } from "./special/onceSpecialAttack";
+import { ONCE_SPECIAL_ATTACK_AUGMENTS, ONCE_SPECIAL_ATTACK_SKILL_MAP, isOnceSpecialAttackAugment, getOnceSpecialAttackSkillName, getSingleOnceSpecialAttackSkills } from "./special/onceSpecialAttack";
 import { ARCANE_SWORD_AUGMENTS, getArcaneSwordFullName, hasArcaneShadeSword, getArcaneSwordData } from "./special/arcaneSword";
 import { ANVIL_STAT_AUGMENTS, hasAnvilStats, getAnvilStatsStatusDesc } from "./special/anvilStat";
 import { POKEMON_SKILL_AUGMENTS, POKEMON_ABIL_AUGMENTS, POKEMON_AUGMENTS } from "./list/pokemonAugments";
@@ -21,7 +21,7 @@ export { hasPokemonName } from "./util/augmentUtils";
 export { hasGamblingAddict };
 export { getRevolutionSuccessProbability, rollRevolutionResult };
 export { SMASH_DOWN_UPGRADE_CHAIN, getNextSmashDownUpgradeAugment };
-export { ONCE_SPECIAL_ATTACK_SKILL_MAP, isOnceSpecialAttackAugment, getOnceSpecialAttackSkillName };
+export { ONCE_SPECIAL_ATTACK_SKILL_MAP, isOnceSpecialAttackAugment, getOnceSpecialAttackSkillName, getSingleOnceSpecialAttackSkills };
 export { getArcaneSwordFullName, hasArcaneShadeSword, getArcaneSwordData };
 export { hasAnvilStats, getAnvilStatsStatusDesc };
 

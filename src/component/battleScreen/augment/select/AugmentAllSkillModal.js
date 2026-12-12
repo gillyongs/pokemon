@@ -9,7 +9,7 @@ const CATEGORIES = ["전체", "물리", "특수", "변화"];
 const STYPE_LABEL = { atk: "물리", catk: "특수", natk: "변화", buf: "변화" };
 const getNumericPower = (power) => (typeof power === "number" && Number.isFinite(power) ? power : 0);
 
-const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, onConfirm, onClose }) => {
+const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, candidates: customCandidates = null, title = "기술 선택", onConfirm, onClose }) => {
   const showFocus = useKeyboardFocus();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("전체");
@@ -20,7 +20,7 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
   const [selectedSkillName, setSelectedSkillName] = useState(initialSelectedSkillName);
   const [focusState, setFocusState] = useState({ zone: "list", idx: 0 }); // zone: "list" | "back" | "confirm"
 
-  const candidates = useMemo(() => getAllSkillSearch(), []);
+  const candidates = useMemo(() => (Array.isArray(customCandidates) ? customCandidates : getAllSkillSearch()), [customCandidates]);
   const equippedNames = useMemo(() => {
     const names = new Set();
     [1, 2, 3, 4].forEach((slot) => {
@@ -126,7 +126,7 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
         </CloseButton>
 
         <HeaderArea>
-          <Title>기술 선택</Title>
+          <Title>{title}</Title>
 
           <SearchFilterRow>
             <SearchInputWrapper>

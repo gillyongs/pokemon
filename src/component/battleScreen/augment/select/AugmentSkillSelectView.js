@@ -49,7 +49,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
     if (skillSelectAug?.id === "terastal") {
       return `${selectedType} 타입 테라버스트를 획득할 수 있습니다.`;
     }
-    if (skillSelectAug?.id === "changeSkill") {
+    if (skillSelectAug?.id === "changeSkill" || skillSelectAug?.id === "oneHitWonder") {
       return selectedChangeSkillName ? `${selectedChangeSkillName}과(와) 교체할 기술을 선택하세요.` : "교체할 기술을 선택하세요.";
     }
     return "";
@@ -82,7 +82,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
     if (skillSelectAug?.replaceSkillName) {
       return skillList.search(skillSelectAug.replaceSkillName);
     }
-    if (skillSelectAug?.id === "changeSkill" && selectedChangeSkillName) {
+    if ((skillSelectAug?.id === "changeSkill" || skillSelectAug?.id === "oneHitWonder") && selectedChangeSkillName) {
       return skillList.search(selectedChangeSkillName);
     }
     return null;
@@ -103,7 +103,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
       targetPokemon: activePokemon,
       selectedType: selectedType || "노말",
       replacedSkillName: prevSkill?.name || "기존 기술",
-      ...(skillSelectAug?.id === "changeSkill" ? { selectedSkillName: selectedChangeSkillName } : {}),
+      ...(skillSelectAug?.id === "changeSkill" || skillSelectAug?.id === "oneHitWonder" ? { selectedSkillName: selectedChangeSkillName } : {}),
     });
     setSelectedSlot(null);
   };

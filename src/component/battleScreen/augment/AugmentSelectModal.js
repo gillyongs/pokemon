@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
-import { AUGMENT_LIST, getAugmentSelDesc, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isSynergyComponentAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isItemAugment, isShopAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, getNormalAugmentCount, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon } from "../../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, getAugmentSelDesc, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isSynergyComponentAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isItemAugment, isShopAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, getNormalAugmentCount, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, getSingleOnceSpecialAttackSkills } from "../../../entity/Augment/AugmentData";
 import { isMaxMoveAugment } from "../../../entity/Skill/DymaxMove";
 import { isZMoveAugment } from "../../../entity/Skill/ZMove";
 import { rollTeamAugments, getAugmentWeight, getAugmentProbabilityMap } from "../../../entity/Augment/util/augmentRoll";
@@ -369,7 +369,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       return;
     }
 
-    if (targetAug.id === "changeSkill" && activePokemon?.skill) {
+    if ((targetAug.id === "changeSkill" || targetAug.id === "oneHitWonder") && activePokemon?.skill) {
       setAllSkillSelectAug(targetAug);
       return;
     }
@@ -928,7 +928,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                     setSwitchSelectAug(null);
                     setAllySelectAug(null);
                     setShopAug(null);
-                  } else if (skillSelectAug?.id === "changeSkill") {
+                  } else if (skillSelectAug?.id === "changeSkill" || skillSelectAug?.id === "oneHitWonder") {
                     setAllSkillSelectAug(skillSelectAug);
                     setSkillSelectAug(null);
                     setSwitchSelectAug(null);
@@ -1301,6 +1301,8 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
         <AugmentAllSkillModal
           activePokemon={activePokemon}
           initialSelectedSkillName={selectedChangeSkillName}
+          title={allSkillSelectAug.id === "oneHitWonder" ? "단발 고위력기 선택" : "기술 선택"}
+          candidates={allSkillSelectAug.id === "oneHitWonder" ? getSingleOnceSpecialAttackSkills() : null}
           onConfirm={(skillName) => {
             setSelectedChangeSkillName(skillName);
             setSkillSelectAug(allSkillSelectAug);

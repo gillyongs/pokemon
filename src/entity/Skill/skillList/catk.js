@@ -131,7 +131,7 @@ export const catkSkills = [
   new Skill("내려찍기", "노말", 50, 100, 10, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, adaptiveAtk: true, onlyAugment: true }),
   new Skill("천마펀치", "악", 100, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, punch: true, adaptiveAtk: true, onlyAugment: true }),
   new Skill("벽력일섬", "전기", 100, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, adaptiveAtk: true, onlyAugment: true }),
-  new Skill("원무", "불꽃", 100, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 기술을 사용할 때마다 위력이 10 증가한다.", [], { touch: true, slice: true, adaptiveAtk: true, onlyAugment: true }),
+  new Skill("원무", "불꽃", 100, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 10% 확률로 상대를 화상 상태로 만들며, 기술을 사용할 때마다 위력이 10 증가한다.", [{ name: "화상", probability: 10 }], { touch: true, slice: true, adaptiveAtk: true, onlyAugment: true }),
 
  // 1회성 강화기
   new Skill("천상천하유아독존", "비행", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
@@ -144,15 +144,19 @@ export const catkSkills = [
   new Skill("피니투라페투치아", "페어리", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
   new Skill("용의콧물", "드래곤", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
   new Skill("세계를가르는참격", "노말", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { slice: true, once: true, adaptiveAtk: true }),
-  new Skill("뇌명팔괘", "드래곤", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
   new Skill("백족사복", "벌레", 300, "-", 1, 1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 상대를 반드시 독 상태로 만든다. (우선도 +1)", [{ name: "독", probability: 100 }], { touch: true, once: true, adaptiveAtk: true }),
   new Skill("썰렁포", "얼음", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
   new Skill("바지락조개", "물", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
+  new Skill("천애진성", "바위", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
+  new Skill("매화만리향", "풀", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { slice: true, once: true, adaptiveAtk: true }),
+  new Skill("대지진", "땅", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
+  new Skill("햇무리의용", "불꽃", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 상대를 반드시 화상 상태로 만든다.", [{ name: "화상", probability: 100 }], { touch: true, slice: true, once: true, adaptiveAtk: true }),
+  new Skill("기가드릴브레이크", "강철", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
+  new Skill("베놈데몬", "독", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 상대를 반드시 맹독 상태로 만든다.", [{ name: "맹독", probability: 100 }], { once: true, adaptiveAtk: true }),
   // 연속기
   new Skill("만천화우", "독", 50, "-", 1, 0, "catk", "5회 연속으로 상대를 공격하며 반드시 맹독 상태로 만든다. 공격과 특수공격 중 높은 쪽을 사용한다.", [{ name: "맹독", probability: 100 }], { serial: "five", once: true, adaptiveAtk: true }),
   new Skill("에볼루션리절트버스트", "강철", 50, "-", 1, 0, "catk", "5회 연속으로 강철의 폭격을 쏟아 붓는다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
   new Skill("포화", "불꽃", 50, "-", 1, 0, "catk", "5회 연속으로 미사일을 퍼부어 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
   new Skill("카오스번개검", "전기", 50, "-", 1, 0, "catk", "5회 연속으로 혼돈의 전격을 휘둘러 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
-  new Skill("햇무리의용", "불꽃", 50, "-", 1, 0, "catk", "5회 연속으로 태양의 용이 상대를 휩쓸며 반드시 화상 상태로 만든다. 공격과 특수공격 중 높은 쪽을 사용한다.", [{ name: "화상", probability: 100 }], { touch: true, slice: true, serial: "five", once: true, adaptiveAtk: true }),
   new Skill("벽력일섬「육연」", "전기", 100, "-", 1, 0, "catk", "6회 연속으로 번개 같은 일섬을 가해 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, serial: "six", once: true, adaptiveAtk: true, onlyAugment: true }),
 ];

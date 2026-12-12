@@ -5,6 +5,7 @@
  */
 import { josa } from "josa";
 import { isPhysicalPokemon, isSpecialPokemon } from "../util/augmentUtils";
+import skillList from "../../Skill/skillList";
 
 // 1회용 강화 기술 증강 공통 생성기 (name 필수, skillName 미입력 시 name 공백 제거값 사용)
 const createOnceSpecialAttackAugment = ({ id, name, skillName, type, category = "atk", cost = 2, skillDesc = null, desc = null, unlockCondition = null, isEligible: customIsEligible = null }) => {
@@ -74,8 +75,6 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   // 단발 화력 기술 (기본 코스트 2)
   createOnceSpecialAttackAugment({ id: "tigerSlash", name: "초절맹호살격난참", type: "격투", category: "all" }),
   createOnceSpecialAttackAugment({ id: "unlimitedVoid", name: "무량공처", type: "에스퍼", category: "all" }),
-  // createOnceSpecialAttackAugment({ id: "hinokamiKagura", name: "히노카미카구라", type: "불꽃", category: "all" }),
-  createOnceSpecialAttackAugment({ id: "thunderBagua", name: "뇌명팔괘", type: "드래곤", category: "all" }),
   createOnceSpecialAttackAugment({ id: "worldCuttingSlash", name: "세계를가르는참격", type: "노말", category: "all" }),
   createOnceSpecialAttackAugment({ id: "idleTransfiguration", name: "무위전변", type: "고스트", category: "all" }),
   createOnceSpecialAttackAugment({ id: "honoikazuchi", name: "화뢰신", type: "전기", category: "all", desc: "해당 포켓몬의 기술 중 하나를 강력한 전기타입 베기 기술과 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다." }),
@@ -86,10 +85,15 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   createOnceSpecialAttackAugment({ id: "dragonSnivel", name: "용의콧물", type: "드래곤", category: "all" }),
   createOnceSpecialAttackAugment({ id: "cocytusBreath", name: "썰렁포", type: "얼음", category: "all" }),
   createOnceSpecialAttackAugment({ id: "manilaClam", name: "바지락조개", type: "물", category: "all" }),
+  createOnceSpecialAttackAugment({ id: "tengaiShinsei", name: "천애진성", type: "바위", category: "all" }),
+  createOnceSpecialAttackAugment({ id: "maehwaManrihyang", name: "매화만리향", type: "풀", category: "all" }),
+  createOnceSpecialAttackAugment({ id: "greatEarthquake", name: "대지진", type: "땅", category: "all" }),
+  createOnceSpecialAttackAugment({ id: "dragonSunHalo", name: "햇무리의용", type: "불꽃", category: "all", desc: "해당 포켓몬의 기술 중 하나를 강력한 불꽃타입 베기 기술과 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다." }),
+  createOnceSpecialAttackAugment({ id: "gigaDrillBreak", name: "기가 드릴 브레이크", type: "강철", category: "all" }),
+  createOnceSpecialAttackAugment({ id: "venomDemon", name: "베놈 데몬", type: "독", category: "all" }),
 
   // 연속기
-  // createOnceSpecialAttackAugment({ id: "justiceRainsFromAbove", name: "하늘에서 정의가 빗발친다!", skillName: "포화", type: "불꽃", category: "all", cost: 3 }),
-  createOnceSpecialAttackAugment({ id: "dragonSunHalo", name: "햇무리의용", type: "불꽃", category: "all", cost: 3, desc: "해당 포켓몬의 기술 중 하나를 강력한 불꽃타입 베기 기술과 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다." }),
+  createOnceSpecialAttackAugment({ id: "justiceRainsFromAbove", name: "하늘에서 정의가 빗발친다!", skillName: "포화", type: "불꽃", category: "all", cost: 3 }),
   createOnceSpecialAttackAugment({ id: "mancheonhwau", name: "만천화우", type: "독", category: "all", cost: 3, isEligible: () => true }),
   createOnceSpecialAttackAugment({ id: "gworenda", name: "궈렌다!!!!", skillName: "에볼루션리절트버스트", type: "강철", category: "all", cost: 3, isEligible: () => true }),
   createOnceSpecialAttackAugment({ id: "chaosThunderSword", name: "카오스번개검", type: "전기", category: "all", cost: 3 }),
@@ -105,10 +109,79 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
     skillDesc: "상대 필드에 용의 영혼을 소환하여 11턴 동안 66의 고정 데미지를 입힙니다.",
     isEligible: () => true,
   }),
+
+  // 단발 고위력기 자유 선택 증강
+  {
+    id: "oneHitWonder",
+    name: "원 히트 원더",
+    desc: "모든 단발 고위력기 중 하나를 선택하여 기술과 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다.",
+    screenText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const nextSkillName = options?.selectedSkillName || this?.selectedSkillName || "단발 고위력기";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`[증강] ${names} ${prevSkillName}#{을} ${nextSkillName}#{으로} 강화했다!`);
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      const nextSkillName = options?.selectedSkillName || this?.selectedSkillName || "단발 고위력기";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`${names} ${prevSkillName}#{을} ${nextSkillName}#{으로} 강화했다!`);
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const augOnPoke = pokemon?.augments?.find((a) => a && a.id === "oneHitWonder");
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || augOnPoke?.replacedSkillName;
+      const nextSkillName = options?.selectedSkillName || this?.selectedSkillName || augOnPoke?.selectedSkillName;
+      if (prevSkillName && nextSkillName) {
+        return josa(`${prevSkillName}#{을} ${nextSkillName}#{으로} 강화했습니다.\n한번 사용 후 원래 기술로 되돌아갑니다.`);
+      }
+      return this.desc;
+    },
+    cost: 3,
+    isEligible: (pokemon) => Boolean(pokemon?.hasOnceSpecialAttackSlot?.()),
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon?.skill || options?.onceSpecialAttackUsed || this?.onceSpecialAttackUsed) return;
+      const slot = Number(options?.replaceSlot || options?.chosenSlot || this?.replacedSlot) || 4;
+      const prevSkill = pokemon.skill[slot];
+      const nextSkillName = options?.selectedSkillName || this?.selectedSkillName;
+      if (!prevSkill || !nextSkillName || !pokemon.canApplyOnceSpecialAttack?.(slot)) return;
+      const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
+      const prevPp = pokemon.pp?.[slot];
+
+      this.replacedSlot = slot;
+      this.replacedSkillName = prevSkillName;
+      this.selectedSkillName = nextSkillName;
+      const augOnPoke = pokemon.augments?.find((a) => a && a.id === "oneHitWonder");
+      if (augOnPoke) {
+        augOnPoke.replacedSlot = slot;
+        augOnPoke.replacedSkillName = prevSkillName;
+        augOnPoke.selectedSkillName = nextSkillName;
+      }
+
+      pokemon.replaceSkill(slot, nextSkillName, {
+        onceSpecialAttackAugmentId: "oneHitWonder",
+        baseSkillSnapshot: { ...prevSkill },
+        prevPpSnapshot: typeof prevPp === "number" ? prevPp : prevSkill.pp,
+      });
+    },
+  },
 ];
 
 // 1회용 강화 기술 증강 ID -> 기술명 매핑 (ONCE_SPECIAL_ATTACK_AUGMENTS에서 자동 파생)
-export const ONCE_SPECIAL_ATTACK_SKILL_MAP = Object.fromEntries(ONCE_SPECIAL_ATTACK_AUGMENTS.map((aug) => [aug.id, aug.replaceSkillName]));
+export const ONCE_SPECIAL_ATTACK_SKILL_MAP = Object.fromEntries(ONCE_SPECIAL_ATTACK_AUGMENTS.filter((aug) => aug.replaceSkillName).map((aug) => [aug.id, aug.replaceSkillName]));
 
-export const isOnceSpecialAttackAugment = (augId) => Boolean(augId && ONCE_SPECIAL_ATTACK_SKILL_MAP[augId]);
+// 단발 고위력 공격기 기술 목록 반환 (원 히트 원더 선택 후보)
+export const getSingleOnceSpecialAttackSkills = () => {
+  const seen = new Set();
+  return ONCE_SPECIAL_ATTACK_AUGMENTS.filter((aug) => aug.replaceSkillName)
+    .map((aug) => skillList.search(aug.replaceSkillName))
+    .filter((sk) => {
+      if (!sk || !sk.name || seen.has(sk.name)) return false;
+      if (sk.stype !== "atk" && sk.stype !== "catk") return false;
+      if (sk.feature?.serial) return false;
+      seen.add(sk.name);
+      return true;
+    });
+};
+
+export const isOnceSpecialAttackAugment = (augId) => Boolean(augId && (ONCE_SPECIAL_ATTACK_SKILL_MAP[augId] || augId === "oneHitWonder"));
 export const getOnceSpecialAttackSkillName = (augId) => ONCE_SPECIAL_ATTACK_SKILL_MAP[augId] || null;
