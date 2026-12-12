@@ -14,10 +14,9 @@
 import { getAugmentedStat } from "../../../calc/getStat";
 import { getMultiplier } from "../../../calc/rankStat";
 import { Skill } from "../../Skill/Skill";
-import { isTeraAble, applyTerastal } from "../../Skill/Terastal";
 import { rollSoulDiceStats } from "../../../component/battleScreen/augment/select/AugmentSoulDiceView";
 import { findAugmentById } from "../util/augmentRegistry";
-import { hasPokemonName, isTankPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison } from "../util/augmentUtils";
+import { hasPokemonName, isTankPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison, createFixedTerastalAugment } from "../util/augmentUtils";
 
 export const SYNERGY_AUGMENTS = [
   // ===========================================================================================================================
@@ -497,31 +496,11 @@ export const SYNERGY_AUGMENTS = [
     cost: 0,
     // damage.js에 구현
   },
-  {
+  createFixedTerastalAugment({
     id: "standOnTheSky",
     name: "내가 하늘에 서겠다.",
-    desc: "비행 타입으로 테라스탈합니다.",
-    screenText: function (target) {
-      const names = target?.names ? target.names("는") : "포켓몬은";
-      return `[증강] ${names} 비행 타입으로 테라스탈했다!`;
-    },
-    logModalText: function (target) {
-      const names = target?.names ? target.names("는") : "포켓몬은";
-      return `${names} 비행 타입으로 테라스탈했다!`;
-    },
-    cost: 1,
-    unlockCondition: "테라스탈이 가능한 포켓몬에게만 등장",
-    isEligible: (pokemon, battle) => isTeraAble(pokemon, battle),
-    onApply: function (pokemon, battle) {
-      applyTerastal(pokemon, "비행", battle);
-      if (battle) {
-        if (!battle.roundGimmickAugments) {
-          battle.roundGimmickAugments = { terastal: false, dynamax: false };
-        }
-        battle.roundGimmickAugments.terastal = true;
-      }
-    },
-  },
+    teraType: "비행",
+  }),
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] heavenAndEarth (천상천하 유아독존)
   // =============================================================================================================================
   {
@@ -533,34 +512,22 @@ export const SYNERGY_AUGMENTS = [
     weight: "-",
     // speedCheck.js(priCalculate)에 구현
   },
-  {
+  createFixedTerastalAugment({
     id: "heavenlyDemonDescent",
     name: "천마 강림",
-    desc: "악 타입으로 테라스탈합니다.\n추가로 악 타입 기술의 위력이 1.5배 증가합니다.",
-    screenText: function (target) {
-      const names = target?.names ? target.names("는") : "포켓몬은";
-      return `[증강] ${names} 악 타입으로 테라스탈했다!`;
-    },
-    logModalText: function (target) {
-      const names = target?.names ? target.names("는") : "포켓몬은";
-      return `악 타입 기술의 위력이 1.5배 증가합니다.`;
-    },
+    teraType: "악",
+  }),
+  {
+    id: "cheonmaSingong",
+    name: "천마 신공",
+    desc: "악 타입 기술의 위력이 2배 증가합니다.",
     cost: 3,
-    unlockCondition: "테라스탈이 가능한 포켓몬에게만 등장",
-    isEligible: (pokemon, battle) => isTeraAble(pokemon, battle),
-    onApply: function (pokemon, battle) {
-      applyTerastal(pokemon, "악", battle);
-      if (battle) {
-        if (!battle.roundGimmickAugments) {
-          battle.roundGimmickAugments = { terastal: false, dynamax: false };
-        }
-        battle.roundGimmickAugments.terastal = true;
-      }
-    },
-    // damageCalculate.js에 악 타입 1.5배 구현
+    unlockCondition: "악 타입 공격기 보유 시 등장",
+    isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "악"),
+    // damageCalculate.js에 구현
   },
-  // [기술교체 증강 -> skillChangeAugments.js] cheonmaSingong (천마 신공)
-  // [1회용 강화 기술 -> special/onceSpecialAttack.js] cheonmaPunch (천마 펀치), cheonmaDeathBeam (천마 데스빔)
+  // [기술교체 증강 -> skillChangeAugments.js] cheonmaPunch (천마 펀치)
+  // [1회용 강화 기술 -> special/onceSpecialAttack.js] cheonmaDeathBeam (천마 데스빔)
   // =============================================================================================================================
 
   {

@@ -125,13 +125,28 @@ export const catkSkills = [
   new Skill("플레어송", "불꽃", 80, 100, 10, 0, "catk", "노랫소리와 함께 불꽃을 발사하여 공격한다. 자신의 특수공격을 1랭크 올린다.", [{ name: "랭크변화", probability: 100, stat: "catk", target: "atk", value: 1 }], { sound: true }),
   new Skill("폭음파", "노말", 140, 100, 10, 0, "catk", "폭발적인 굉음으로 파동을 일으켜 상대를 공격한다.", [], { sound: true }),
 
-  // [증강]
-  new Skill("용의콧물", "드래곤", 300, "-", 1, 0, "catk", "큰 코로 충격파를 일으켜서 상대를 공격한다.", [], { once: true }),
-  new Skill("천상천하유아독존", "얼음", 300, "-", 1, 0, "catk", "하늘과 땅 위 오직 자신의 존귀한 힘으로 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
-  new Skill("무량공처", "에스퍼", 300, "-", 1, 0, "catk", "무한한 정보를 흘려보내 상대를 공격한다.", [], { once: true }),
-  new Skill("세계를가르는참격", "격투", 300, "-", 1, 0, "catk", "세계 그 자체를 베어 가르는 참격을 날려 상대를 공격한다.", [], { slice: true, once: true }),
-  new Skill("카오스번개검", "전기", 300, "-", 1, 0, "catk", "혼돈의 전격을 휘두르는 검기로 상대를 베어 가른다.", [], { slice: true, once: true }),
-  new Skill("궈렌다", "강철", 50, "-", 1, 0, "catk", "5회 연속으로 강철의 폭격을 쏟아 붓는다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
-  new Skill("포화", "불꽃", 300, "-", 1, 0, "catk", "하늘에서 무수한 화염의 미사일을 퍼부어 상대를 공격한다.", [], { once: true }),
-  new Skill("천마데스빔", "악", 300, "-", 1, 0, "catk", "뜨거운 죽음의 광선은 시간과 공간을 관통하며 죽음의 개념을 알았다.", [], { once: true }),
+  // [증강] ====================================================
+  new Skill("생츄어리", "격투", "-", 100, 5, 0, "catk", "적의 체력을 1로 만들지만 다음 턴 움직일 수 없다.", [{ name: "반동휴식" }], { onlyAugment: true }),
+  new Skill("파이어펀치", "불꽃", 75, 100, 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, punch: true, adaptiveAtk: true, onlyAugment: true }),
+  new Skill("내려찍기", "노말", 50, 100, 10, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, adaptiveAtk: true, onlyAugment: true }),
+  new Skill("천마펀치", "악", 100, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, punch: true, adaptiveAtk: true, onlyAugment: true }),
+
+ // 1회성 강화기
+  new Skill("천상천하유아독존", "얼음", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
+  new Skill("무량공처", "에스퍼", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
+  new Skill("초절맹호살격난참", "격투", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, once: true, adaptiveAtk: true }),
+  new Skill("히노카미카구라", "불꽃", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, once: true, adaptiveAtk: true }),
+  new Skill("화뢰신", "전기", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, once: true, adaptiveAtk: true }),
+  new Skill("천마데스빔", "악", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
+  new Skill("무위전변", "고스트", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
+  new Skill("피니투라페투치아", "페어리", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
+  new Skill("영역전개", "노말", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
+  new Skill("용의콧물", "물", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
+  new Skill("세계를가르는참격", "비행", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { slice: true, once: true, adaptiveAtk: true }),
+  new Skill("카오스번개검", "바위", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { slice: true, once: true, adaptiveAtk: true }),
+  new Skill("뇌명팔괘", "드래곤", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
+  // 연속기
+  new Skill("만천화우", "독", 50, "-", 1, 0, "catk", "5회 연속으로 상대를 공격하며 반드시 맹독 상태로 만든다. 공격과 특수공격 중 높은 쪽을 사용한다.", [{ name: "맹독", probability: 100 }], { serial: "five", once: true, adaptiveAtk: true }),
+  new Skill("에볼루션리절트버스트", "강철", 50, "-", 1, 0, "catk", "5회 연속으로 강철의 폭격을 쏟아 붓는다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
+  new Skill("포화", "불꽃", 50, "-", 1, 0, "catk", "5회 연속으로 미사일을 퍼부어 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
 ];

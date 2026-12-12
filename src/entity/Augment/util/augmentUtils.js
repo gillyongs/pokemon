@@ -1,4 +1,5 @@
 import { josa } from "josa";
+import { isTeraAble, applyTerastal } from "../../Skill/Terastal";
 
 // 포켓몬 이름 확인
 export const hasPokemonName = (pokemon, keyword) => Boolean(pokemon && keyword && pokemon.name.includes(keyword));
@@ -151,6 +152,36 @@ export const createSkillChangeAugment = ({ id, name, skillName, desc, cost = 0, 
     ...rest,
   };
 };
+
+// ===========================================================================================
+// 단일 고정 타입 테라스탈 증강 공통 생성기 (내가 하늘에 서겠다., 천마 강림 등)
+export const createFixedTerastalAugment = ({ id, name, teraType, cost = 1, desc = null, unlockCondition = "테라스탈이 가능한 포켓몬에게만 등장", isEligible: customIsEligible = null, ...rest }) => ({
+  id,
+  name,
+  fixedTeraType: teraType,
+  desc: desc || `${teraType} 타입으로 테라스탈합니다.`,
+  screenText: function (target) {
+    const names = target?.names ? target.names("는") : "포켓몬은";
+    return `[증강] ${names} ${teraType} 타입으로 테라스탈했다!`;
+  },
+  logModalText: function (target) {
+    const names = target?.names ? target.names("는") : "포켓몬은";
+    return `${names} ${teraType} 타입으로 테라스탈했다!`;
+  },
+  cost,
+  unlockCondition,
+  isEligible: (pokemon, battle, team) => isTeraAble(pokemon, battle) && (typeof customIsEligible !== "function" || customIsEligible(pokemon, battle, team)),
+  onApply: function (pokemon, battle) {
+    applyTerastal(pokemon, teraType, battle);
+    if (battle) {
+      if (!battle.roundGimmickAugments) {
+        battle.roundGimmickAugments = { terastal: false, dynamax: false };
+      }
+      battle.roundGimmickAugments.terastal = true;
+    }
+  },
+  ...rest,
+});
 
 // =============================================================
 

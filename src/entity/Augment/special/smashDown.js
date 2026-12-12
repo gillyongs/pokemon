@@ -1,5 +1,5 @@
 import { josa } from "josa";
-import { isPhysicalPokemon, createSkillChangeAugment } from "../util/augmentUtils";
+import { createSkillChangeAugment } from "../util/augmentUtils";
 
 // 6단계 강화 체인
 export const SMASH_DOWN_UPGRADE_CHAIN = [
@@ -17,11 +17,12 @@ function applySmashDownPower(pokemon, stage) {
   [1, 2, 3, 4].forEach((slot) => {
     const sk = pokemon.skill[slot];
     if (sk && sk.name === "내려찍기") {
-      const originText = sk.originText || "상대를 힘껏 내려찍어 공격한다.";
+      const originText = sk.originText || "상대를 힘껏 내려찍어 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.";
+      const stypeKor = sk.stype === "catk" ? "특수" : "물리";
       pokemon.skill[slot] = {
         ...sk,
         power: newPower,
-        text: `위력 ${newPower} / 명중 ${sk.accur} / 물리${originText ? ` / ${originText}` : ""}`,
+        text: `위력 ${newPower} / 명중 ${sk.accur} / ${stypeKor}${originText ? ` / ${originText}` : ""}`,
       };
     }
   });
@@ -77,7 +78,7 @@ export const SMASH_DOWN_AUGMENTS = [
     id: "smashDown",
     name: "내려찍기",
     skillName: "내려찍기",
-    desc: "해당 포켓몬의 기술 중 하나를 내려찍기와 교체합니다.\n내려찍기를 강화하는 증강이 추가로 6번에 걸쳐서 등장합니다.",
+    desc: "해당 포켓몬의 기술 중 하나를 내려찍기와 교체합니다.\n내려찍기의 위력을 2배로 만드는 증강이 추가로 6번에 걸쳐서 등장합니다.",
     statusModalText: function (pokemon, battle, options) {
       const prevSkillName = options?.replacedSkillName || this?.replacedSkillName;
       const names = pokemon?.names ? pokemon.names("는") : "포켓몬은";
@@ -87,7 +88,7 @@ export const SMASH_DOWN_AUGMENTS = [
       return this.desc;
     },
     cost: 1,
-    isEligible: (pokemon) => isPhysicalPokemon(pokemon) && !pokemon.hasSkill("내려찍기") && pokemon.getSkills().length > 0,
+    isEligible: (pokemon) => !pokemon.hasSkill("내려찍기") && pokemon.getSkills().length > 0,
     afterReplace: function (pokemon, battle, options, slot, prevSkillName) {
       const stage = Number(options?.smashDownStage ?? pokemon.smashDownStage ?? this?.smashDownStage ?? 0);
       const stageName = SMASH_DOWN_UPGRADE_CHAIN.find((c) => c.stage === stage)?.name || "내려찍기";

@@ -38,9 +38,6 @@ const THREE_BEARS_AUGMENTS = createThreeBearsAugments(createReplacementAugment, 
 // 포켓몬 교체 증강 ID 목록 (createReplacementAugment로 생성된 항목에서 자동 파생)
 export const REPLACEMENT_AUGMENT_IDS = [...REPLACEMENT_AUGMENTS, ...THREE_BEARS_AUGMENTS].filter((aug) => aug.isReplacement).map((aug) => aug.id);
 
-// O(1) 상호 배타 조회 맵
-export const MUTUALLY_EXCLUSIVE_MAP = buildMutuallyExclusiveMap(REPLACEMENT_AUGMENT_IDS);
-
 const DEFAULT_AUGMENT_WEIGHT = 100;
 
 // 필드 위 포켓몬에게만 등장하는 증강 분류
@@ -50,7 +47,7 @@ const ACTIVE_ONLY_CATEGORIES = ["battle", "gamble", "item", "shop"];
 const normalizeAugment = (aug) => {
   if (!aug) return aug;
   const normalized = aug.weight === undefined ? { ...aug, weight: DEFAULT_AUGMENT_WEIGHT } : aug;
-  if (!isGimmickAugment(normalized.id)) return normalized;
+  if (!isGimmickAugment(normalized)) return normalized;
   const origIsEligible = normalized.isEligible;
   return {
     ...normalized,
@@ -78,3 +75,9 @@ const tagCategories = (list, categories) =>
 export const AUGMENT_LIST = [...SYNERGY_AUGMENTS, ...NORMAL_AUGMENTS, ...STAT_SWAP_AUGMENTS, ...SWORD_ENHANCE_AUGMENTS, ...ARCANE_SWORD_AUGMENTS, ...ANVIL_STAT_AUGMENTS, ...tagCategories(SKILL_CHANGE_AUGMENTS, ["skill"]), ...tagCategories(ONCE_SPECIAL_ATTACK_AUGMENTS, ["skill"]), ...tagCategories(SMASH_DOWN_AUGMENTS, ["skill"]), ...tagCategories(POKEMON_SKILL_AUGMENTS, ["skill"]), ...POKEMON_ABIL_AUGMENTS, ...POKEMON_AUGMENTS, ...REPLACEMENT_AUGMENTS, ...THREE_BEARS_AUGMENTS, ...tagCategories(BATTLE_AUGMENTS, ["battle"]), ...tagCategories(GAMBLE_AUGMENTS, ["battle", "gamble"]), ...GAMBLE_EFFECT_AUGMENTS, ...tagCategories(ITEM_AUGMENTS, ["item"]), ...tagCategories(SHOP_AUGMENTS, ["shop"])].map(normalizeAugment);
 
 initAugmentRegistry(AUGMENT_LIST);
+
+// 단일 고정 타입 테라스탈 증강 ID 목록 (createFixedTerastalAugment로 생성된 항목에서 자동 파생)
+const FIXED_TERASTAL_AUGMENT_IDS = AUGMENT_LIST.filter((aug) => aug?.fixedTeraType).map((aug) => aug.id);
+
+// O(1) 상호 배타 조회 맵
+export const MUTUALLY_EXCLUSIVE_MAP = buildMutuallyExclusiveMap(REPLACEMENT_AUGMENT_IDS, FIXED_TERASTAL_AUGMENT_IDS);

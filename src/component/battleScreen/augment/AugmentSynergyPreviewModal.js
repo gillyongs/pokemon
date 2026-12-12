@@ -17,7 +17,7 @@ const getSynergyAugmentUnobtainableReason = (aug, pokemon, battle = null, team =
   // 2. 기믹(메가진화·Z기술·다이맥스·테라스탈) 중복 제한
   if (isGimmickAugmentBlocked(pokemon, fullAug.id, battle, team)) {
     if (hasPokemonAnyGimmick(pokemon)) {
-      return "이미 다른 배틀 기믹을 보유했습니다.";
+      return "이미 다른 배틀 기믹을 보유 중입니다.";
     }
     return "다른 팀원이 이미 해당 기믹을 보유 중입니다.";
   }
