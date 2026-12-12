@@ -31,7 +31,7 @@ export const STAT_SWAP_AUGMENTS = [
       return getStatCompareDesc(pokemon, "catk", "cdef", battle);
     },
     cost: 2,
-    unlockCondition: "특수 포켓몬에게만 등장",
+    unlockCondition: "특수형 포켓몬에게만 등장",
     isEligible: (pokemon, battle) => canPickStatSwapAugment(pokemon) && isSpecialPokemon(pokemon) && hasStatRatioDiff(pokemon, "catk", "cdef", 1.5, battle),
     // damageCalculate.js에 구현
   },

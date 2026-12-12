@@ -795,16 +795,10 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 2 (용살자)";
   }
 
-  // 천마강림: 비행 타입에게 2배 데미지 + 악 타입 기술 위력 1.5배
-  if (attackPokemon?.hasAugment?.("heavenlyDemonDescent") && (skill.stype === "atk" || skill.stype === "catk")) {
-    if (isDefFlying) {
-      damage *= 2;
-      attackPokemon.log.damage1 += " * 2 (천마강림)";
-    }
-    if (skill.type === "악") {
-      damage *= 1.5;
-      attackPokemon.log.damage1 += " * 1.5 (천마강림 악)";
-    }
+  // 천마강림: 악 타입 기술 위력 1.5배
+  if (attackPokemon?.hasAugment?.("heavenlyDemonDescent") && (skill.stype === "atk" || skill.stype === "catk") && skill.type === "악") {
+    damage *= 1.5;
+    attackPokemon.log.damage1 += " * 1.5 (천마강림)";
   }
 
   // 하이리스크 하이리턴 (버프: 3배, 저주: 0.5배)

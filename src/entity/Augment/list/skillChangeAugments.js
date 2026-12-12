@@ -124,6 +124,17 @@ export const SKILL_CHANGE_AUGMENTS = [
   }),
 
   // =================================================================================
+  // 천마 군림보 시너지
+  createSkillChangeAugment({
+    id: "cheonmaSingong",
+    name: "천마 신공",
+    skillName: "천마신공",
+    desc: "기술 중 하나를 천마신공과 교체합니다.\n위력 100의 악 타입 공격기이며, 공격과 특수공격 중 높은 쪽을 사용합니다.",
+    cost: 2,
+    isEligible: (pokemon) => !pokemon.hasSkill("천마신공"),
+  }),
+
+  // =================================================================================
   // 파이어펀치 시너지
   createSkillChangeAugment({
     id: "becomeFirePunch",

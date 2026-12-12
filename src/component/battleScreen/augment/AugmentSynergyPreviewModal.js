@@ -2,7 +2,7 @@ import React from "react";
 import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
 import { getAugmentDesc } from "../../../entity/Augment/AugmentData";
-import { AUGMENT_LIST, MUTUALLY_EXCLUSIVE_MAP, getBlockedAugmentIdsForPokemon } from "../../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, MUTUALLY_EXCLUSIVE_MAP, getBlockedAugmentIdsForPokemon, hasPokemonAnyGimmick, isGimmickAugmentBlocked } from "../../../entity/Augment/AugmentData";
 import { getAugmentWeight } from "../../../entity/Augment/util/augmentRoll";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
@@ -14,7 +14,15 @@ const getSynergyAugmentUnobtainableReason = (aug, pokemon, battle = null, team =
 
   const fullAug = AUGMENT_LIST.find((a) => a.id === aug.id) || aug;
 
-  // 2. 본인/팀원 보유 중복 및 타 팀원 시너지 차단 (교차 시너지 예외 포함)
+  // 2. 기믹(메가진화·Z기술·다이맥스·테라스탈) 중복 제한
+  if (isGimmickAugmentBlocked(pokemon, fullAug.id, battle, team)) {
+    if (hasPokemonAnyGimmick(pokemon)) {
+      return "이미 다른 배틀 기믹을 보유했습니다.";
+    }
+    return "다른 팀원이 이미 해당 기믹을 보유 중입니다.";
+  }
+
+  // 3. 본인/팀원 보유 중복 및 타 팀원 시너지 차단 (교차 시너지 예외 포함)
   const blockedIds = getBlockedAugmentIdsForPokemon(pokemon, team || battle);
   if (blockedIds.has(fullAug.id)) {
     return "다른 팀원이 이미 보유 중이거나 같은 시너지 증강을 보유 중입니다.";
@@ -22,9 +30,7 @@ const getSynergyAugmentUnobtainableReason = (aug, pokemon, battle = null, team =
 
   // 3. 상호 배타적 증강을 이미 보유한 경우
   if (Array.isArray(pokemon.augments)) {
-    const exclusiveId = pokemon.augments
-      .map((owned) => (typeof owned === "string" ? owned : owned?.id))
-      .find((ownedId) => Boolean(MUTUALLY_EXCLUSIVE_MAP?.[fullAug.id]?.has?.(ownedId)));
+    const exclusiveId = pokemon.augments.map((owned) => (typeof owned === "string" ? owned : owned?.id)).find((ownedId) => Boolean(MUTUALLY_EXCLUSIVE_MAP?.[fullAug.id]?.has?.(ownedId)));
     if (exclusiveId) {
       const exclusiveAug = AUGMENT_LIST.find((a) => a.id === exclusiveId);
       return `${exclusiveAug?.name || exclusiveId} 증강과 함께 보유할 수 없습니다.`;
@@ -123,7 +129,7 @@ const AugmentSynergyPreviewModal = ({ synergy, activeAugmentId = null, activePok
         }
       }
     },
-    Boolean(synergy),
+    Boolean(synergy)
   );
 
   React.useEffect(() => {

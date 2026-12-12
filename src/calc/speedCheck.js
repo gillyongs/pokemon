@@ -198,6 +198,11 @@ export const priCalculate = (battle, pokemon, skill) => {
     prior += 1;
   }
 
+  // 천마 군림보: 악 타입 기술의 우선도 +1
+  if (pokeObj?.hasAugment?.("cheonmaGunrimbo") && skillType === "악") {
+    prior += 1;
+  }
+
   // 민첩한 몸놀림: 증강 보유 중이고 강화 대상으로 선택된 기술과 일치할 때 우선도 +1
   if (pokeObj?.isEnhancedSkill?.("nimbleMoves", "nimbleSkillName", skill)) {
     prior += 1;

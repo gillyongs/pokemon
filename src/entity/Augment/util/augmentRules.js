@@ -109,7 +109,7 @@ export const getGimmickFamily = (augmentOrId) => {
   if (!id) return null;
   if (id === "dynamax" || id === "dynamaxBand" || isMaxMoveAugment(id)) return "dynamax";
   if (isZMoveAugment(id)) return "zMove";
-  if (id === "terastal" || id === "terastalOrb") return "terastal";
+  if (id === "terastal" || id === "terastalOrb" || id === "standOnTheSky" || id === "heavenlyDemonDescent") return "terastal";
   return null;
 };
 
@@ -134,7 +134,7 @@ export const getPokemonGimmickFamilies = (pokemon) => {
     families.add("dynamax");
   }
 
-  if (isTeraOrbItem(pokemon.item) || isTeraOrbItem(pokemon.originalItem) || pokemon.hasAugment?.("terastalOrb") || Boolean(pokemon.isTera)) {
+  if (isTeraOrbItem(pokemon.item) || isTeraOrbItem(pokemon.originalItem) || pokemon.hasAugment?.("terastalOrb") || pokemon.hasAugment?.("standOnTheSky") || pokemon.hasAugment?.("heavenlyDemonDescent") || Boolean(pokemon.isTera)) {
     families.add("terastal");
   }
 
@@ -257,7 +257,7 @@ export const getBlockedAugmentIdsForPokemon = (pokemon, teamOrBattle = null) => 
 
 // 1회 추첨에 동시 등장 불가한 상호 배타 증강 그룹을 O(1) 조회 맵으로 생성
 export const buildMutuallyExclusiveMap = (replacementIds) => {
-  const groups = [[...replacementIds], [...STAT_SWAP_AUGMENT_IDS], ["terastal", "terastalOrb", "dynamax", "dynamaxBand"], ["nanoEnhancer", "youArePoweredUp"]];
+  const groups = [[...replacementIds], [...STAT_SWAP_AUGMENT_IDS], ["terastal", "terastalOrb", "standOnTheSky", "heavenlyDemonDescent", "dynamax", "dynamaxBand"], ["nanoEnhancer", "youArePoweredUp"]];
 
   return groups.reduce((acc, group) => {
     group.forEach((id) => {

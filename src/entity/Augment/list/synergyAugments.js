@@ -14,6 +14,7 @@
 import { getAugmentedStat } from "../../../calc/getStat";
 import { getMultiplier } from "../../../calc/rankStat";
 import { Skill } from "../../Skill/Skill";
+import { isTeraAble, applyTerastal } from "../../Skill/Terastal";
 import { rollSoulDiceStats } from "../../../component/battleScreen/augment/select/AugmentSoulDiceView";
 import { findAugmentById } from "../util/augmentRegistry";
 import { hasPokemonName, isTankPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison } from "../util/augmentUtils";
@@ -451,30 +452,27 @@ export const SYNERGY_AUGMENTS = [
       this.dragonKillCount = count;
     },
   },
-  createTypeSlayerAugment({
+  {
     id: "dragonSlayer",
     name: "드래곤 슬레이어",
-    targetType: "드래곤",
     desc: "드래곤 타입 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승합니다.",
     cost: 0,
     // damage.js에 구현
-  }),
-  createTypeSlayerAugment({
+  },
+  {
     id: "dragonHunter",
     name: "용 사냥꾼",
-    targetType: "드래곤",
     desc: "드래곤 타입을 상대로 모든 능력치가 2배 증가합니다.",
     cost: 1,
     // speedCheck.js(speedCalculate), damageCalculate.js에 구현
-  }),
-  createTypeSlayerAugment({
+  },
+  {
     id: "dragonKiller",
     name: "용살자",
-    targetType: "드래곤",
     desc: "드래곤 타입 포켓몬에게 2배 데미지를 입힙니다.",
     cost: 0,
     // damageCalculate.js에 구현
-  }),
+  },
   // =============================================================================================================================
   {
     id: "breakTheSky",
@@ -485,31 +483,84 @@ export const SYNERGY_AUGMENTS = [
     weight: "-",
     // typeEffectCalculate.js, skillFailCheck.js에 구현
   },
-  createTypeSlayerAugment({
+  {
     id: "pacheonSingong",
     name: "파천신공",
-    targetType: "비행",
     desc: "비행 타입을 상대로 모든 능력치가 2배 증가합니다.",
     cost: 1,
     // speedCheck.js(speedCalculate), damageCalculate.js에 구현
-  }),
-  createTypeSlayerAugment({
+  },
+  {
     id: "yeokcheonGaemyeong",
     name: "역천개명",
-    targetType: "비행",
     desc: "비행 타입 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승합니다.",
     cost: 0,
     // damage.js에 구현
-  }),
-  createTypeSlayerAugment({
-    id: "heavenlyDemonDescent",
-    name: "천마강림",
-    targetType: "비행",
-    desc: "비행 타입 포켓몬에게 2배 데미지를 입힙니다.\n추가로 악 타입 기술의 위력이 1.5배 증가합니다.",
+  },
+  {
+    id: "standOnTheSky",
+    name: "내가 하늘에 서겠다.",
+    desc: "비행 타입으로 테라스탈합니다.",
+    screenText: function (target) {
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return `[증강] ${names} 비행 타입으로 테라스탈했다!`;
+    },
+    logModalText: function (target) {
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return `${names} 비행 타입으로 테라스탈했다!`;
+    },
     cost: 1,
-    // damageCalculate.js에 구현
-  }),
-  // [1회용 강화 기술 -> special/onceSpecialAttack.js] heavenAndEarth (천상천하유아독존)
+    unlockCondition: "테라스탈이 가능한 포켓몬에게만 등장",
+    isEligible: (pokemon, battle) => isTeraAble(pokemon, battle),
+    onApply: function (pokemon, battle) {
+      applyTerastal(pokemon, "비행", battle);
+      if (battle) {
+        if (!battle.roundGimmickAugments) {
+          battle.roundGimmickAugments = { terastal: false, dynamax: false };
+        }
+        battle.roundGimmickAugments.terastal = true;
+      }
+    },
+  },
+  // [1회용 강화 기술 -> special/onceSpecialAttack.js] heavenAndEarth (천상천하 유아독존)
+  // =============================================================================================================================
+  {
+    id: "cheonmaGunrimbo",
+    name: "천마 군림보",
+    desc: "악 타입 기술의 우선도가 1 증가합니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // speedCheck.js(priCalculate)에 구현
+  },
+  {
+    id: "heavenlyDemonDescent",
+    name: "천마 강림",
+    desc: "악 타입으로 테라스탈합니다.\n추가로 악 타입 기술의 위력이 1.5배 증가합니다.",
+    screenText: function (target) {
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return `[증강] ${names} 악 타입으로 테라스탈했다!`;
+    },
+    logModalText: function (target) {
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return `악 타입 기술의 위력이 1.5배 증가합니다.`;
+    },
+    cost: 3,
+    unlockCondition: "테라스탈이 가능한 포켓몬에게만 등장",
+    isEligible: (pokemon, battle) => isTeraAble(pokemon, battle),
+    onApply: function (pokemon, battle) {
+      applyTerastal(pokemon, "악", battle);
+      if (battle) {
+        if (!battle.roundGimmickAugments) {
+          battle.roundGimmickAugments = { terastal: false, dynamax: false };
+        }
+        battle.roundGimmickAugments.terastal = true;
+      }
+    },
+    // damageCalculate.js에 악 타입 1.5배 구현
+  },
+  // [기술교체 증강 -> skillChangeAugments.js] cheonmaSingong (천마 신공)
+  // [1회용 강화 기술 -> special/onceSpecialAttack.js] cheonmaPunch (천마 펀치), cheonmaDeathBeam (천마 데스빔)
   // =============================================================================================================================
 
   {
@@ -573,7 +624,7 @@ export const SYNERGY_AUGMENTS = [
     desc: "특수공격이 30% 증가합니다.",
     cost: 1,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
-    unlockCondition: "특수 포켓몬에게만 등장",
+    unlockCondition: "특수형 포켓몬에게만 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon),
     // damageCalculate.js에 구현
   },
@@ -583,7 +634,7 @@ export const SYNERGY_AUGMENTS = [
     desc: "상대방의 특수방어를 40% 약하게 만듭니다.",
     cost: 1,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
-    unlockCondition: "특수 포켓몬에게만 등장",
+    unlockCondition: "특수형 포켓몬에게만 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon),
     // damageCalculate.js에 구현
   },
@@ -593,7 +644,7 @@ export const SYNERGY_AUGMENTS = [
     desc: "공격 후 적에게 특수공격의 5%에 해당하는 추가 고정 데미지를 입힙니다.",
     cost: 1,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
-    unlockCondition: "특수 포켓몬에게만 등장",
+    unlockCondition: "특수형 포켓몬에게만 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon),
     // SkillEffect.js에 구현
   },
@@ -1209,19 +1260,6 @@ export const SYNERGY_AUGMENTS = [
   // [기술교체 증강 -> skillChangeAugments.js] becomeFirePunch, iWillBecomeFirePunch, firePunchThreeTimes
   // ============================================================================
 ];
-
-// 특정 타입 저격 증강 공통 생성기 (해당 타입이 아닌 포켓몬에게만 등장)
-function createTypeSlayerAugment({ id, name, targetType, desc, cost = 0, ...rest }) {
-  return {
-    id,
-    name,
-    desc,
-    cost,
-    unlockCondition: `${targetType} 타입이 아닌 포켓몬에게만 등장`,
-    isEligible: (pokemon) => pokemon?.type1 !== targetType && pokemon?.type2 !== targetType,
-    ...rest,
-  };
-}
 
 // 하이퍼바디, 샤프아이즈, 헤이스트
 function applyPartyBuff(pokemon, battle, buffId) {

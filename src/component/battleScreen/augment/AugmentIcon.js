@@ -5808,6 +5808,66 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
           </g>
         )}
 
+        {/* 피니투라 페투치아 */}
+        {id === "finituraFettuccia" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#14182b" />
+            <image href="/pokemon/img/augment/finituraFettuccia.jpg?v=3" xlinkHref="/pokemon/img/augment/finituraFettuccia.jpg?v=3" x="-2" y="-2" width="68" height="68" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#f472b6" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fbcfe8" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* 천마 데스빔 */}
+        {id === "cheonmaDeathBeam" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#1a0a10" />
+            <image href="/pokemon/img/augment/cheonmaDeathBeam.jpg" xlinkHref="/pokemon/img/augment/cheonmaDeathBeam.jpg" x="-5" y="-5" width="74" height="74" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ef4444" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fca5a5" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* 천마 펀치 */}
+        {id === "cheonmaPunch" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#1a0a10" />
+            <image href="/pokemon/img/augment/cheonmaPunch.jpg" xlinkHref="/pokemon/img/augment/cheonmaPunch.jpg" x="-5" y="-5" width="74" height="74" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ef4444" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fca5a5" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* 천마 신공 */}
+        {id === "cheonmaSingong" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#1a0a10" />
+            <image href="/pokemon/img/augment/cheonmaSingong.jpg" xlinkHref="/pokemon/img/augment/cheonmaSingong.jpg" x="-5" y="-5" width="74" height="74" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ef4444" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fca5a5" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* 천마 군림보 */}
+        {id === "cheonmaGunrimbo" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#1a0a10" />
+            <image href="/pokemon/img/augment/cheonmaGunrimbo.jpg" xlinkHref="/pokemon/img/augment/cheonmaGunrimbo.jpg" x="-5" y="-5" width="74" height="74" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#ef4444" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#fca5a5" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
+        {/* 내가 하늘에 서겠다. */}
+        {id === "standOnTheSky" && (
+          <g clipPath="url(#lwClip)">
+            <circle cx="32" cy="32" r="30" fill="#071326" />
+            <image href="/pokemon/img/augment/standOnTheSky.jpg" xlinkHref="/pokemon/img/augment/standOnTheSky.jpg" x="0" y="0" width="72" height="72" preserveAspectRatio="xMidYMid slice" />
+            <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
+          </g>
+        )}
+
         {/* "파이어 펀치가 되어줘" */}
         {id === "becomeFirePunch" && (
           <g clipPath="url(#lwClip)">
@@ -5822,7 +5882,7 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
         {id === "iWillBecomeFirePunch" && (
           <g clipPath="url(#lwClip)">
             <circle cx="32" cy="32" r="30" fill="#0f213d" />
-            <image href="/pokemon/img/augment/iWillBecomeFirePunch.jpg?v=2" xlinkHref="/pokemon/img/augment/iWillBecomeFirePunch.jpg?v=2" x="1" y="1" width="62" height="62" preserveAspectRatio="xMidYMid slice" />
+            <image href="/pokemon/img/augment/iWillBecomeFirePunch.jpg?v=2" xlinkHref="/pokemon/img/augment/iWillBecomeFirePunch.jpg?v=2" x="-24" y="-3" width="88" height="88" preserveAspectRatio="xMidYMid slice" />
             <circle cx="32" cy="32" r="29.5" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
             <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.65" />
           </g>
