@@ -31,6 +31,7 @@ export const AUGMENT_SYNERGY_MAP = {
   noHopeLeft: ["chaosThunderSword", "manilaClam", "cocytusBreath", "dragonSnivel"],
   thunderBreathing: ["thunderclapAndFlash", "thunderclapAndFlashSixfold", "thunderclapAndFlashGodspeed", "honoikazuchi"],
   sunBreathingThirteenthForm: ["breathingOfTheSun", "sunBreathing", "dragonSunHalo", "waltzFlash"],
+  funJustice: ["tengaiShinsei", "meteor", "unstoppableForce"],
 };
 
 // 시너지별 활성화 조건값 (기본 3)

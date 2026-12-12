@@ -543,7 +543,7 @@ const StatDivider = styled.span`
 const SkillDescBox = styled.div`
   width: 100%;
   min-height: 76px;
-  max-height: 115px;
+  max-height: 140px;
   overflow-y: auto;
   padding: 9px 11px;
   border-radius: 8px;
@@ -552,7 +552,6 @@ const SkillDescBox = styled.div`
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 2px;
 `;
 
@@ -563,13 +562,15 @@ const SkillDescName = styled.div`
 `;
 
 const SkillDescText = styled.div`
-  font-size: 0.75rem;
-  line-height: 1.35;
+  font-size: 0.74rem;
+  line-height: 1.4;
   color: #e2e8f0;
   word-break: keep-all;
+  overflow-wrap: anywhere;
 `;
 
 const SkillDescPlaceholder = styled.div`
+  margin: auto 0;
   font-size: 0.76rem;
   color: #94a3b8;
   text-align: center;

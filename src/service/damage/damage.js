@@ -4,6 +4,7 @@ import { isAttackSkill } from "../../entity/Skill/Skill.js";
 import { damageCalculate } from "../../calc/damageCalculate.js";
 import { getAugmentedStat } from "../../calc/getStat.js";
 import { getTypeText, typeCheckOnBattle } from "../../calc/typeEffectCalculate.js";
+import { skillTypeCalculate } from "../../calc/skillTypeCalculate.js";
 import { checkEndure } from "./endure.js";
 export { confuseDamage } from "./confuseDamage.js";
 
@@ -352,6 +353,21 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
     if (atkPokemon.hasAugment?.("rampagingPower") && !atkPokemon.faint) {
       atkPokemon.tempStatus.rampagingPower = 2;
       enqueue(battle, `[증강 폭주하는 힘] ${atkPokemon.names("는")} 폭주하여 일시적으로 모든 능력치가 증가한다!`, "rampaging_power_start");
+    }
+
+    // 재미있게 가는 정의 시너지: 바위타입 기술로 적을 쓰러뜨렸을 경우, 적과 아군 포켓몬 중 하나가 추가로 기절
+    const resolvedSkillType = useSkill ? skillTypeCalculate(battle, useSkill, atkPokemon) : null;
+    if (atkPokemon.hasAugment?.("funJustice") && resolvedSkillType === "바위" && !atkPokemon.faint) {
+      const aliveEnemies = (battle.getTeam?.(defPokemon) || []).filter((p) => p && !p.faint && p.hp > 0);
+      const aliveAllies = (battle.getTeam?.(atkPokemon) || []).filter((p) => p && !p.faint && p.hp > 0);
+      if (aliveEnemies.length > 0) {
+        const candidates = [...aliveEnemies, ...aliveAllies];
+        const victim = candidates[Math.floor(Math.random() * candidates.length)];
+        if (victim) {
+          enqueue(battle, `[버프 재미있게 가는 정의] 운석 낙하에 ${victim.names("가")} 휘말렸다!`, "fun_justice_faint");
+          victim.handleFaint(battle, enqueue);
+        }
+      }
     }
   }
 

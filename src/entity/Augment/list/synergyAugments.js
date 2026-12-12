@@ -1323,6 +1323,18 @@ export const SYNERGY_AUGMENTS = [
   // [교차 시너지 부품] sunBreathing (히노카미카구라)
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] dragonSunHalo (햇무리의용)
   // ============================================================================
+
+  {
+    id: "funJustice",
+    name: "재미있게 가는 정의",
+    desc: "바위타입 기술로 적을 쓰러뜨렸을 경우, 적과 아군 포켓몬 중 하나가 추가로 기절합니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // damage.js에 구현
+  },
+  // [1회용 강화 기술 -> special/onceSpecialAttack.js] tengaiShinsei (천애진성), meteor (메테오), unstoppableForce (멈출수없는힘)
+  // ============================================================================
 ];
 
 // 하이퍼바디, 샤프아이즈, 헤이스트

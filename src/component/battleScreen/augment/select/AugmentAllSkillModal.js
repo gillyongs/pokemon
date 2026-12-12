@@ -468,6 +468,7 @@ const Grid = styled.div`
 
 const SkillCard = styled.div`
   display: flex;
+  align-items: flex-start;
   gap: 10px;
   padding: 10px 12px;
   border-radius: 10px;
@@ -536,11 +537,9 @@ const DescText = styled.div`
   margin-top: 4px;
   font-size: 11px;
   color: #cbd5e1;
-  line-height: 1.35;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 `;
 
 const FooterBar = styled.div`

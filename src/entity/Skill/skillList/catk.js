@@ -158,5 +158,7 @@ export const catkSkills = [
   new Skill("에볼루션리절트버스트", "강철", 50, "-", 1, 0, "catk", "5회 연속으로 강철의 폭격을 쏟아 붓는다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
   new Skill("포화", "불꽃", 50, "-", 1, 0, "catk", "5회 연속으로 미사일을 퍼부어 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
   new Skill("카오스번개검", "전기", 50, "-", 1, 0, "catk", "5회 연속으로 혼돈의 전격을 휘둘러 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
+  new Skill("메테오", "바위", 50, "-", 1, 0, "catk", "5회 연속으로 운석을 떨어뜨려 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
+  new Skill("멈출수없는힘", "바위", 150, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 상대를 반드시 풀죽게 만든다.", [{ name: "풀죽음", probability: 100 }], { touch: true, once: true, adaptiveAtk: true }),
   new Skill("벽력일섬「육연」", "전기", 100, "-", 1, 0, "catk", "6회 연속으로 번개 같은 일섬을 가해 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, serial: "six", once: true, adaptiveAtk: true, onlyAugment: true }),
 ];

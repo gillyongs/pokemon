@@ -1143,11 +1143,9 @@ const StatDivider = styled.span`
 const SkillDesc = styled.span`
   font-size: 0.78rem;
   color: ${({ $isImplemented }) => ($isImplemented ? "#666" : "#aaa")};
-  line-height: 1.35;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 `;
 
 const ModalFooter = styled.div`
