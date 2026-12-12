@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { abilObject } from "../../../../entity/Ability";
-import { drawScoutCandidates } from "../../../../entity/Augment/scoutCandidates";
+import { drawScoutCandidates } from "../../../../entity/Augment/list/replacementAugments";
 import { getItemDesc, getItemImageSrc } from "../../../../entity/Item";
 import TradeInfoModal from "../../TradeInfoModal";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";

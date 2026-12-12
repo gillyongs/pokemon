@@ -3,7 +3,6 @@
 import { josa } from "josa";
 import { createMaxMoveAugments } from "../../Skill/DymaxMove";
 import { createZMoveAugments } from "../../Skill/ZMove";
-import { withGimmickEligibility } from "../augmentGimmick";
 import { isSpecialPokemon, createSkillChangeAugment } from "../util/augmentUtils";
 
 export const SKILL_CHANGE_AUGMENTS = [
@@ -148,8 +147,8 @@ export const SKILL_CHANGE_AUGMENTS = [
   }),
 
   // 다이기술
-  ...withGimmickEligibility(createMaxMoveAugments()),
+  ...createMaxMoveAugments(),
 
   // z기술
-  ...withGimmickEligibility(createZMoveAugments()),
+  ...createZMoveAugments(),
 ];

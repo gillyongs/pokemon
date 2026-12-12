@@ -4,7 +4,6 @@ import skillList from "../../Skill/skillList";
 import { applyDynamax, isDynamaxAble } from "../../Skill/DymaxMove";
 import { isTeraAble, applyTerastal } from "../../Skill/Terastal";
 import { getUsdKrwRate } from "../../../util/exchangeRate";
-import { isGimmickAugmentBlocked } from "../augmentGimmick";
 import { isPhysicalPokemon } from "../util/augmentUtils";
 
 export const BATTLE_AUGMENTS = [
@@ -388,11 +387,7 @@ export const BATTLE_AUGMENTS = [
       return `${names} 다이맥스했다!`;
     },
     cost: "-",
-    isEligible: (pokemon, battle, team) => {
-      if (!isDynamaxAble(pokemon, battle)) return false;
-      if (isGimmickAugmentBlocked(pokemon, "dynamax", battle, team)) return false;
-      return true;
-    },
+    isEligible: (pokemon, battle) => isDynamaxAble(pokemon, battle),
     onApply: function (pokemon, battle) {
       pokemon.isGimmik = true;
       applyDynamax(pokemon, 3, battle);
@@ -423,11 +418,7 @@ export const BATTLE_AUGMENTS = [
       return josa(`${chosenType} 타입으로 테라스탈했다!`);
     },
     cost: "-",
-    isEligible: (pokemon, battle, team) => {
-      if (!isTeraAble(pokemon, battle)) return false;
-      if (isGimmickAugmentBlocked(pokemon, "terastal", battle, team)) return false;
-      return true;
-    },
+    isEligible: (pokemon, battle) => isTeraAble(pokemon, battle),
     onApply: function (pokemon, battle, options) {
       const chosenType = options?.selectedType || pokemon?.teraType || pokemon?.type1 || "노말";
       this.selectedType = chosenType;

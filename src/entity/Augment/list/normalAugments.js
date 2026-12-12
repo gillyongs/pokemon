@@ -14,7 +14,6 @@ import { josa } from "josa";
 import { isDynamaxAble } from "../../Skill/DymaxMove";
 import { isTeraAble } from "../../Skill/Terastal";
 import { findAugmentById } from "../util/augmentRegistry";
-import { isGimmickAugmentBlocked } from "../augmentGimmick";
 import { hasPokemonName, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, canInflictBurn } from "../util/augmentUtils";
 
 export const NORMAL_AUGMENTS = [
@@ -593,11 +592,7 @@ export const NORMAL_AUGMENTS = [
       return this.desc;
     },
     cost: 3,
-    isEligible: (pokemon, battle, team) => {
-      if (!isTeraAble(pokemon, battle)) return false;
-      if (isGimmickAugmentBlocked(pokemon, "terastalOrb", battle, team)) return false;
-      return true;
-    },
+    isEligible: (pokemon, battle) => isTeraAble(pokemon, battle),
     onApply: function (pokemon, battle, options) {
       const chosenType = options?.selectedType || this?.selectedType || pokemon?.teraType || pokemon?.type1 || "노말";
       this.selectedType = chosenType;
@@ -638,11 +633,7 @@ export const NORMAL_AUGMENTS = [
       return josa(`${names} 지닌 물건을 다이버섯#{으로} 교체했다!`);
     },
     cost: 5,
-    isEligible: (pokemon, battle, team) => {
-      if (!isDynamaxAble(pokemon, battle)) return false;
-      if (isGimmickAugmentBlocked(pokemon, "dynamaxBand", battle, team)) return false;
-      return true;
-    },
+    isEligible: (pokemon, battle) => isDynamaxAble(pokemon, battle),
     onApply: function (pokemon, battle) {
       if (pokemon) {
         pokemon.item = "다이버섯";

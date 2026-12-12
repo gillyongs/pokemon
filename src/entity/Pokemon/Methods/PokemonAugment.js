@@ -1,6 +1,6 @@
 import { hasSynergyStackOptions, syncPokemonSynergies } from "../../Augment/util/synergy";
 import { findAugmentById } from "../../Augment/util/augmentRegistry";
-import { AUGMENT_TYPE, getAugmentType, getMaxAugmentSlots, getNormalAugmentCount } from "../../Augment/augmentRules";
+import { AUGMENT_TYPE, getAugmentType, getMaxAugmentSlots, getNormalAugmentCount } from "../../Augment/util/augmentRules";
 
 export const PokemonAugment = {
   // 특정 증강을 지니고 있는지 체크

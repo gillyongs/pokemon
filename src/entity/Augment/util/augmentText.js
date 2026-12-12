@@ -1,4 +1,18 @@
-import { AUGMENT_TYPE, getAugmentType, isPermanentAugment } from "../augmentRules";
+import { isMaxMoveAugment } from "../../Skill/DymaxMove";
+import { isZMoveAugment } from "../../Skill/ZMove";
+import { isSynergyComponentAugment } from "./synergy";
+import {
+  AUGMENT_TYPE,
+  getAugmentId,
+  getAugmentType,
+  isPermanentAugment,
+  isReplacementAugment,
+  isSkillAugment,
+  isGambleAugment,
+  isBattleAugment,
+  isItemAugment,
+  isShopAugment,
+} from "./augmentRules";
 
 // selectModal 설명문
 export const getAugmentSelDesc = (augment, pokemon = null, battle = null) => {
@@ -99,3 +113,34 @@ function getAugmentScreenTag(augment) {
   const kind = kindMap[getAugmentType(augment)] || "증강";
   return rawName ? `[${kind} ${rawName}]` : `[${kind}]`;
 }
+
+// =======================================================================================
+// 증강 카드 우상단 배지 (라벨 & 색상 스타일)
+
+export const TOP_RIGHT_BADGE_STYLES = {
+  blue: { color: "#60a5fa", bg: "rgba(37, 99, 235, 0.2)", border: "rgba(96, 165, 250, 0.55)" },
+  purple: { color: "#c084fc", bg: "rgba(168, 85, 247, 0.2)", border: "rgba(192, 132, 252, 0.55)" },
+  pink: { color: "#f472b6", bg: "rgba(236, 72, 153, 0.2)", border: "rgba(244, 114, 182, 0.55)" },
+  orange: { color: "#fb923c", bg: "rgba(249, 115, 22, 0.2)", border: "rgba(251, 146, 60, 0.55)" },
+  green: { color: "#34d399", bg: "rgba(16, 185, 129, 0.2)", border: "rgba(52, 211, 153, 0.55)" },
+  lime: { color: "#a3e635", bg: "rgba(132, 204, 22, 0.2)", border: "rgba(163, 230, 53, 0.55)" },
+  red: { color: "#f87171", bg: "rgba(239, 68, 68, 0.2)", border: "rgba(248, 113, 113, 0.55)" },
+  yellow: { color: "#ffd700", bg: "rgba(255, 215, 0, 0.18)", border: "rgba(255, 215, 0, 0.5)" },
+};
+
+// 증강 카드 우상단 표시 배지(라벨·색상) 결정
+export const getAugmentTopRightBadge = (augment, { includeSynergyComponent = true } = {}) => {
+  if (!augment) return null;
+  const id = getAugmentId(augment);
+  if (getAugmentType(augment) === AUGMENT_TYPE.SYNERGY) return { label: "시너지", variant: "yellow" };
+  if (includeSynergyComponent && isSynergyComponentAugment(augment)) return { label: "시너지", variant: "blue" };
+  if (isReplacementAugment(augment)) return { label: "교체", variant: "purple" };
+  if (isMaxMoveAugment(id)) return { label: "다이기술", variant: "orange" };
+  if (isZMoveAugment(id)) return { label: "Z기술", variant: "orange" };
+  if (isSkillAugment(augment)) return { label: "기술", variant: "orange" };
+  if (isShopAugment(id)) return { label: "상점", variant: "blue" };
+  if (isItemAugment(id)) return { label: "아이템", variant: "pink" };
+  if (isGambleAugment(id)) return { label: "도박", variant: "lime" };
+  if (isBattleAugment(id)) return { label: "배틀", variant: "green" };
+  return null;
+};

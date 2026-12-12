@@ -4,7 +4,7 @@
  * - 누적 능력치(pokemon.anvilStats)는 라운드 간 __anvil_stats__ 메타데이터로 보존
  */
 import { josa } from "josa";
-import { isAugmentSlotsFull } from "../augmentRules";
+import { isAugmentSlotsFull } from "../util/augmentRules";
 
 const ANVIL_STAT_KEYS = ["atk", "def", "catk", "cdef", "speed"];
 const ANVIL_STAT_LABELS = {

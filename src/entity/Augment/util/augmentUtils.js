@@ -28,12 +28,9 @@ export const hasSomeAbil = (pokemon, abilName) => {
 // 현재 필드에 나와 있는 플레이어 포켓몬(battle.player)인지 확인
 // 배틀, 도박, 아이템, 상점 증강에 일괄 적용
 export const isBattlePlayerActive = (pokemon, battle) => {
-  if (!battle || !battle.player || !pokemon) return false;
+  if (!battle?.player || !pokemon) return false;
   if (battle.player.faint || battle.player.hp <= 0) return false;
-  if (pokemon === battle.player) return true;
-  if (pokemon.id && battle.player.id && pokemon.id === battle.player.id) return true;
-  if (pokemon.originalIndex !== undefined && battle.player.originalIndex !== undefined && pokemon.originalIndex === battle.player.originalIndex) return true;
-  return false;
+  return isSamePokemonRef(pokemon, battle.player);
 };
 
 // 함꼐 폭사하자 - 기합의띠 확인

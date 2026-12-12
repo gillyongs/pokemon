@@ -1,5 +1,5 @@
 import { isBattlePlayerActive } from "./util/augmentUtils";
-import { buildMutuallyExclusiveMap } from "./augmentRules";
+import { buildMutuallyExclusiveMap, isGimmickAugment, isGimmickAugmentBlocked } from "./util/augmentRules";
 import { initAugmentRegistry } from "./util/augmentRegistry";
 import { BATTLE_AUGMENTS } from "./list/battleAugments";
 import { ITEM_AUGMENTS, SHOP_AUGMENTS } from "./list/itemShopAugments";
@@ -29,11 +29,9 @@ export { getSynergyThreshold, AUGMENT_SYNERGY_MAP, SYNERGY_STACK_FIELDS, extract
 
 export { BEAR_POKEMON_NAMES, BEAR_DEX_NOS };
 
-export { getGimmickFamily, isGimmickAugment, getPokemonGimmickFamilies, hasPokemonAnyGimmick, getTeamBlockedGimmickFamilies, isGimmickAugmentBlocked } from "./augmentGimmick";
+export { AUGMENT_TYPE, getAugmentType, isPermanentAugment, isReplacementAugment, isSkillAugment, isGambleAugment, isBattleAugment, isItemAugment, isShopAugment, DIFFICULTY_BASE_AUGMENT_SLOTS, getMaxAugmentSlots, getNormalAugmentCount, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, getGimmickFamily, isGimmickAugment, getPokemonGimmickFamilies, hasPokemonAnyGimmick, getTeamBlockedGimmickFamilies, isGimmickAugmentBlocked } from "./util/augmentRules";
 
-export { AUGMENT_TYPE, getAugmentType, isPermanentAugment, TOP_RIGHT_BADGE_STYLES, isReplacementAugment, isSkillAugment, isGambleAugment, isBattleAugment, isItemAugment, isShopAugment, getAugmentTopRightBadge, DIFFICULTY_BASE_AUGMENT_SLOTS, getMaxAugmentSlots, getNormalAugmentCount, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon } from "./augmentRules";
-
-export { getAugmentSelDesc, getAugmentDisplayName, getAugmentStatusName, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentDesc } from "./util/augmentText";
+export { TOP_RIGHT_BADGE_STYLES, getAugmentTopRightBadge, getAugmentSelDesc, getAugmentDisplayName, getAugmentStatusName, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentDesc } from "./util/augmentText";
 
 const THREE_BEARS_AUGMENTS = createThreeBearsAugments(createReplacementAugment, pickUniqueReplacementCandidate);
 
@@ -48,8 +46,17 @@ const DEFAULT_AUGMENT_WEIGHT = 100;
 // 필드 위 포켓몬에게만 등장하는 증강 분류
 const ACTIVE_ONLY_CATEGORIES = ["battle", "gamble", "item", "shop"];
 
-// weight 미지정 증강 기본값(100) 적용 + 카테고리 자동 태깅 및 필드 전용 증강(battle/gamble/item/shop) 일괄 활성화 조건 래핑
-const normalizeAugment = (aug) => (aug && aug.weight === undefined ? { ...aug, weight: DEFAULT_AUGMENT_WEIGHT } : aug);
+// weight 미지정 증강 기본값(100) 적용 + 기믹 증강 일괄 차단 래핑
+const normalizeAugment = (aug) => {
+  if (!aug) return aug;
+  const normalized = aug.weight === undefined ? { ...aug, weight: DEFAULT_AUGMENT_WEIGHT } : aug;
+  if (!isGimmickAugment(normalized.id)) return normalized;
+  const origIsEligible = normalized.isEligible;
+  return {
+    ...normalized,
+    isEligible: (pokemon, battle, team, options) => !isGimmickAugmentBlocked(pokemon, normalized.id, battle, team) && (typeof origIsEligible !== "function" || origIsEligible(pokemon, battle, team, options)),
+  };
+};
 
 const tagCategories = (list, categories) =>
   list.map((aug) => {
