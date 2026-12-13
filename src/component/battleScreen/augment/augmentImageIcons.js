@@ -886,7 +886,7 @@ export const IMAGE_AUGMENT_ICONS = {
   thunderclapAndFlashGodspeed: {
     src: "/pokemon/img/augment/thunderclapAndFlashGodspeed.jpg",
     bg: "#071326",
-    border: "#38bdf8",
+    border: "#facc15",
     x: -2,
     y: -2,
     w: 68,
@@ -896,10 +896,10 @@ export const IMAGE_AUGMENT_ICONS = {
     src: "/pokemon/img/augment/thunderBreathing.jpg",
     bg: "#071326",
     border: "#facc15",
-    x: -4,
-    y: -4,
-    w: 72,
-    h: 72,
+    x: -2,
+    y: -2,
+    w: 68,
+    h: 68,
   },
   becomeFirePunch: {
     src: "/pokemon/img/augment/becomeFirePunch.jpg",
