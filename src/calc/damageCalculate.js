@@ -439,6 +439,12 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
+  // 일대일 결투에선, 팔레르모를 익힌 제가 유리합니다.: 양측 모두 생존 포켓몬이 1마리뿐일 때 공격/특수공격 1.5배 증가
+  if (attackPokemon.hasAugment("palermoDuel") && battle?.isOneOnOne?.()) {
+    atkStat *= 1.5;
+    atkStr += " * 1.5 (팔레르모)";
+  }
+
   // 라스트 맨 스탠딩: 해당 포켓몬이 마지막에 홀로 남았을 경우 방어와 특수방어가 2배 증가
   if (defensePokemon.hasAugment("lastManStanding")) {
     const side = defensePokemon.team === "npc" ? "npc" : "player";
@@ -455,6 +461,12 @@ export const damageCalculate = (battle, num, ai) => {
       defStat *= 2;
       defStr += " * 2 (나를 믿는 내가 최강이다!)";
     }
+  }
+
+  // 일대일 결투에선, 팔레르모를 익힌 제가 유리합니다.: 양측 모두 생존 포켓몬이 1마리뿐일 때 방어/특수방어 1.5배 증가
+  if (defensePokemon.hasAugment("palermoDuel") && battle?.isOneOnOne?.()) {
+    defStat *= 1.5;
+    defStr += " * 1.5 (팔레르모)";
   }
 
   // 위력 ======================================================================================================

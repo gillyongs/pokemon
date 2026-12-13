@@ -88,6 +88,17 @@ class Battle {
     return benches.length > 0 && benches.every((p) => p.faint || p.hp <= 0);
   }
 
+  // 해당 진영("player" | "npc")에서 생존(미기절 & hp > 0) 중인 포켓몬 수
+  getAlivePokemonCount(side) {
+    if (side !== "npc" && side !== "player") return 0;
+    return this.getTeam(side).filter((p) => p && !p.faint && p.hp > 0).length;
+  }
+
+  // 아군과 상대 모두 생존 포켓몬이 1마리씩만 남은 상태(1대1 결투) 여부
+  isOneOnOne() {
+    return this.getAlivePokemonCount("player") === 1 && this.getAlivePokemonCount("npc") === 1;
+  }
+
   // 진영("player" | "npc") 또는 포켓몬 인스턴스로 해당 팀 멤버 배열 반환
   getTeam(sideOrPokemon) {
     if (sideOrPokemon === "npc" || sideOrPokemon?.team === "npc") {

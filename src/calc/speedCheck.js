@@ -122,6 +122,10 @@ export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = 
       pokemon.log.speedCalc += " * 2 (나를 믿는 내가 최강이다!)";
     }
   }
+  if (battle && pokemon?.hasAugment?.("palermoDuel") && battle.isOneOnOne?.()) {
+    speed *= 1.5;
+    pokemon.log.speedCalc += " * 1.5 (팔레르모)";
+  }
   const currentTurnSkill = pokemon?.turn?.useSkill;
   if (pokemon?.hasAugment?.("waltzFlash") && currentTurnSkill?.feature?.slice) {
     const turnSkillType = battle ? skillTypeCalculate(battle, currentTurnSkill, pokemon) : currentTurnSkill.type;

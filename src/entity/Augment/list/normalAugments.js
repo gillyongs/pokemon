@@ -236,6 +236,13 @@ export const NORMAL_AUGMENTS = [
     // damageCalculate.js, speedCheck.js에 구현
   },
   {
+    id: "palermoDuel",
+    name: "일대일 결투에선, 팔레르모를 익힌 제가 유리합니다.",
+    desc: "아군과 상대 모두 포켓몬이 하나씩만 남은 경우,\n해당 포켓몬의 모든 능력치가 1.5배 증가합니다.",
+    cost: 2,
+    // Battle.js, damageCalculate.js, speedCheck.js에 구현
+  },
+  {
     id: "unboundChoice",
     name: "구애받지않는",
     desc: "기술 고정 효과를 받지 않습니다.",

@@ -1259,9 +1259,9 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 68,
     h: 68,
   },
-  adcFound: {
-    src: "/pokemon/img/augment/adcFound.jpg",
-    bg: "#0b1120",
+  palermoDuel: {
+    src: "/pokemon/img/augment/palermoDuel.jpg",
+    bg: "#091224",
     border: "#3b82f6",
     x: -2,
     y: -2,
