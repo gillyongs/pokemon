@@ -313,19 +313,30 @@ const CustomScreen = () => {
       },
     };
     const staraptorEntry = buildCustomSlotEntry(staraptorRaw, undefined, undefined, undefined, customStats);
-    let testTeam = ["에이스번", "칠색조", "다투곰"];
+    const withExplosionSlot4 = (entry) => {
+      if (!entry) return entry;
+      const sampleId = typeof entry === "object" ? entry.sampleName || entry.id : entry;
+      const raw = sampleList.getDataBySampleName(sampleId) || (typeof entry === "object" ? entry : null);
+      if (!raw) return entry;
+      const baseSkills = (typeof entry === "object" && entry.skills) || {
+        1: raw.skill?.[1]?.name,
+        2: raw.skill?.[2]?.name,
+        3: raw.skill?.[3]?.name,
+        4: raw.skill?.[4]?.name,
+      };
+      const customSkills = { ...baseSkills, 4: "대폭발" };
+      const customItem = typeof entry === "object" && entry.item !== undefined ? entry.item : undefined;
+      const customAbil = typeof entry === "object" && entry.abil !== undefined ? entry.abil : undefined;
+      const entryCustomStats =
+        typeof entry === "object" && entry.stat
+          ? { hp: entry.hp ?? raw.hp, evs: entry.evs ?? raw.evs, nature: entry.nature ?? raw.nature, megaData: entry.megaData ?? raw.megaData, stat: entry.stat }
+          : undefined;
+      return buildCustomSlotEntry(raw, customItem, customAbil, customSkills, entryCustomStats);
+    };
 
-    const isKyogre = (typeof selectedTeam[0] === "object" && selectedTeam[0] ? selectedTeam[0].sampleName || selectedTeam[0].id : selectedTeam[0]) === "가이오가";
-    const isStaraptor = (typeof selectedTeam[1] === "object" && selectedTeam[1] ? selectedTeam[1].sampleName || selectedTeam[1].id : selectedTeam[1]) === "찌르호크";
-
-    if (isKyogre && isStaraptor) {
-      setSelectedTeam(testTeam);
-      setNpcTeam(["가이오가", staraptorEntry, npcTeam[2]]);
-    } else {
-      const thirdSlot = (typeof selectedTeam[2] === "object" ? selectedTeam[2]?.sampleName || selectedTeam[2]?.id : selectedTeam[2]) === "찌르호크" ? null : selectedTeam[2];
-      setSelectedTeam(["가이오가", staraptorEntry, thirdSlot]);
-      setNpcTeam(testTeam);
-    }
+    const teamPreset = ["가이오가", staraptorEntry, "사마자르"].map(withExplosionSlot4);
+    setSelectedTeam(teamPreset);
+    setNpcTeam([...teamPreset]);
     setActiveTab("player");
   };
 
