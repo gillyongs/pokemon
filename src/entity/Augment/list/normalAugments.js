@@ -257,6 +257,15 @@ export const NORMAL_AUGMENTS = [
     // damageCalculate.js, speedCheck.js에 구현
   },
   {
+    id: "overkill",
+    name: "오버킬",
+    desc: "적을 공격해 쓰러뜨렸을 때, 상대의 남은 HP를 초과해 입힌 피해량만큼 자신의 HP를 회복합니다.",
+    cost: 5,
+    unlockCondition: "공격 기술 보유 시 등장",
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
+    // damage.js에 구현
+  },
+  {
     id: "unboundChoice",
     name: "구애받지않는",
     desc: "기술 고정 효과를 받지 않습니다.",

@@ -356,6 +356,14 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
       enqueue(battle, `[증강 폭주하는 힘] ${atkPokemon.names("는")} 폭주하여 일시적으로 모든 능력치가 증가한다!`, "rampaging_power_start");
     }
 
+    // 오버킬 증강: 적을 공격해 쓰러뜨렸을 때 상대의 남은 HP를 초과해 입힌 피해량만큼 자신의 HP 회복
+    if (atkPokemon.hasAugment?.("overkill") && !atkPokemon.faint && atkPokemon.hp < atkPokemon.maxHp) {
+      const overkillDamage = Math.max(0, Math.floor(hpDamage - prevHp));
+      if (overkillDamage > 0) {
+        atkPokemon.recover(battle, overkillDamage, enqueue, `[증강 오버킬] ${atkPokemon.names("는")} 체력을 회복했다!`);
+      }
+    }
+
     // "총알값 아까울 놈들은 아닌갑네?" 증강: 적을 쓰러뜨릴 때마다 맹호표탄 1개 추가 획득
     // ("고라고 서 있음 목 떨어진다잉!" 보유 시 +4개 합산하여 총알값에서 바로 5개 획득)
     if (atkPokemon.team === "player" && atkPokemon.hasAugment?.("worthTheBullets") && !atkPokemon.faint) {

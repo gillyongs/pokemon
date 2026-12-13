@@ -1286,4 +1286,13 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 68,
     h: 68,
   },
+  overkill: {
+    src: "/pokemon/img/augment/overkill.jpg",
+    bg: "#12081c",
+    border: "#9333ea",
+    x: -2,
+    y: -2,
+    w: 68,
+    h: 68,
+  },
 };
