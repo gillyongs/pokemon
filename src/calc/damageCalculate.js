@@ -445,6 +445,14 @@ export const damageCalculate = (battle, num, ai) => {
     atkStr += " * 1.5 (팔레르모)";
   }
 
+  // 참고로, 난 혼자인 편이 더 강하다고?: 마지막에 홀로 남았을 경우 2배, 그 외에는 0.5배
+  if (attackPokemon.hasAugment("strongerAlone")) {
+    const side = attackPokemon.team === "npc" ? "npc" : "player";
+    const mult = battle.isLastPokemon(side) ? 2 : 0.5;
+    atkStat *= mult;
+    atkStr += ` * ${mult} (혼자인 편이 더 강하다고?)`;
+  }
+
   // 라스트 맨 스탠딩: 해당 포켓몬이 마지막에 홀로 남았을 경우 방어와 특수방어가 2배 증가
   if (defensePokemon.hasAugment("lastManStanding")) {
     const side = defensePokemon.team === "npc" ? "npc" : "player";
@@ -467,6 +475,14 @@ export const damageCalculate = (battle, num, ai) => {
   if (defensePokemon.hasAugment("palermoDuel") && battle?.isOneOnOne?.()) {
     defStat *= 1.5;
     defStr += " * 1.5 (팔레르모)";
+  }
+
+  // 참고로, 난 혼자인 편이 더 강하다고?: 마지막에 홀로 남았을 경우 2배, 그 외에는 0.5배
+  if (defensePokemon.hasAugment("strongerAlone")) {
+    const side = defensePokemon?.team === "npc" ? "npc" : "player";
+    const mult = battle.isLastPokemon(side) ? 2 : 0.5;
+    defStat *= mult;
+    defStr += ` * ${mult} (혼자인 편이 더 강하다고?)`;
   }
 
   // 위력 ======================================================================================================

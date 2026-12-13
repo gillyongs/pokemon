@@ -250,6 +250,13 @@ export const NORMAL_AUGMENTS = [
     // onHit.js에 구현
   },
   {
+    id: "strongerAlone",
+    name: "참고로, 난 혼자인 편이 더 강하다고?",
+    desc: "해당 포켓몬이 마지막에 홀로 남았을 경우 모든 능력치가 2배로 증가합니다.\n그 외의 경우 모든 능력치가 50% 감소합니다.",
+    cost: 3,
+    // damageCalculate.js, speedCheck.js에 구현
+  },
+  {
     id: "unboundChoice",
     name: "구애받지않는",
     desc: "기술 고정 효과를 받지 않습니다.",

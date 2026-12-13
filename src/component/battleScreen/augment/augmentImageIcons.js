@@ -1277,4 +1277,13 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 68,
     h: 68,
   },
+  strongerAlone: {
+    src: "/pokemon/img/augment/strongerAlone.jpg",
+    bg: "#091224",
+    border: "#3b82f6",
+    x: -2,
+    y: -2,
+    w: 68,
+    h: 68,
+  },
 };

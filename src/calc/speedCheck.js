@@ -126,6 +126,12 @@ export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = 
     speed *= 1.5;
     pokemon.log.speedCalc += " * 1.5 (팔레르모)";
   }
+  if (battle && pokemon?.hasAugment?.("strongerAlone")) {
+    const side = pokemon?.team === "npc" ? "npc" : "player";
+    const mult = battle.isLastPokemon?.(side) ? 2 : 0.5;
+    speed *= mult;
+    pokemon.log.speedCalc += ` * ${mult} (혼자인 편이 더 강하다고?)`;
+  }
   const currentTurnSkill = pokemon?.turn?.useSkill;
   if (pokemon?.hasAugment?.("waltzFlash") && currentTurnSkill?.feature?.slice) {
     const turnSkillType = battle ? skillTypeCalculate(battle, currentTurnSkill, pokemon) : currentTurnSkill.type;
