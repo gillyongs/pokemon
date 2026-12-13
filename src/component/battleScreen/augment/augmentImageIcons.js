@@ -1268,4 +1268,13 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 68,
     h: 68,
   },
+  backAlleyRules: {
+    src: "/pokemon/img/augment/backAlleyRules.jpg",
+    bg: "#140404",
+    border: "#dc2626",
+    x: -2,
+    y: -2,
+    w: 68,
+    h: 68,
+  },
 };

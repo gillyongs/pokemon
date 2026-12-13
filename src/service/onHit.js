@@ -167,6 +167,14 @@ export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = fa
     const text = "[증강 가시갑옷] " + atkPokemon.names("는") + " 가시갑옷 때문에 데미지를 입었다!";
     atkPokemon.getDamage(battle, enqueue, atkMaxHp / 6, text);
   }
+  // [증강] 뒷골목의 규칙: 적에게 공격을 받을 시 반격하여 살아있는 아군 수 * 10%만큼 상대 현재 HP의 피해를 입힌다 (1명=10%, 2명=20%, 3명=30%)
+  if (defPokemon.hasAugment?.("backAlleyRules") && !atkPokemon.faint && atkPokemon.hp > 0) {
+    const side = defPokemon.team === "npc" ? "npc" : "player";
+    const aliveCount = Math.max(1, battle?.getAlivePokemonCount?.(side) ?? 1);
+    const counterDamage = Math.max(1, Math.floor(atkPokemon.hp * (aliveCount * 0.1)));
+    const text = `[증강 뒷골목의 규칙] ${atkPokemon.names("는")} 반격에 당했다!`;
+    atkPokemon.getDamage(battle, enqueue, counterDamage, text);
+  }
   // [증강] 태양불꽃망토: 공격을 받을 때 50% 확률로 적에게 화상을 입힌다
   if (defPokemon.hasAugment?.("sunfireCape") && !atkPokemon.faint) {
     if (random(50)) {

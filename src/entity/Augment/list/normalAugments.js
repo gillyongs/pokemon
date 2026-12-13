@@ -239,8 +239,15 @@ export const NORMAL_AUGMENTS = [
     id: "palermoDuel",
     name: "일대일 결투에선, 팔레르모를 익힌 제가 유리합니다.",
     desc: "아군과 상대 모두 포켓몬이 하나씩만 남은 경우,\n해당 포켓몬의 모든 능력치가 1.5배 증가합니다.",
-    cost: 2,
+    cost: 3,
     // Battle.js, damageCalculate.js, speedCheck.js에 구현
+  },
+  {
+    id: "backAlleyRules",
+    name: "뒷골목의 규칙",
+    desc: "적에게 공격을 받을 시 반격하여 상대 현재 HP의 10% 피해를 입힙니다.\n살아있는 아군 수에 비례하여 반격 데미지가 증가합니다.",
+    cost: 3,
+    // onHit.js에 구현
   },
   {
     id: "unboundChoice",
