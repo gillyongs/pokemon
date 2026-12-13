@@ -197,6 +197,25 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
         val += bonus;
         logText += ` + ${bonus} (맹호표탄 ${bulletCount}개)`;
       }
+    } else if (augId === "doransBlade" && statKey === "atk") {
+      val += 100;
+      logText += " + 100 (도란의 검)";
+    } else if (augId === "doransRing" && statKey === "catk") {
+      val += 100;
+      logText += " + 100 (도란의 반지)";
+    } else if (augId === "doransBow" && statKey === "speed") {
+      val += 50;
+      logText += " + 50 (도란의 활)";
+    } else if (augId === "doransHelm" && (statKey === "def" || statKey === "cdef")) {
+      val += 100;
+      logText += " + 100 (도란의 투구)";
+    } else if (augId === "adcFound" && battle && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
+      const opponent = battle.player === pokemon ? battle.npc : battle.npc === pokemon ? battle.player : null;
+      const hpDiff = Math.max(0, Number(pokemon?.maxHp ?? 0) - Number(opponent?.maxHp ?? 0));
+      if (opponent && hpDiff > 0) {
+        val += hpDiff;
+        logText += ` + ${hpDiff} (원딜 발견♥)`;
+      }
     }
   }
 

@@ -17,7 +17,7 @@ import { Skill } from "../../Skill/Skill";
 import { addBagItem, getBagItemCount } from "../../BagItem";
 import { rollSoulDiceStats } from "../../../component/battleScreen/augment/select/AugmentSoulDiceView";
 import { findAugmentById } from "../util/augmentRegistry";
-import { hasPokemonName, isTankPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison, createFixedTerastalAugment } from "../util/augmentUtils";
+import { hasPokemonName, isTankPokemon, isPhysicalPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison, createFixedTerastalAugment } from "../util/augmentUtils";
 
 export const SYNERGY_AUGMENTS = [
   // ===========================================================================================================================
@@ -1461,6 +1461,60 @@ export const SYNERGY_AUGMENTS = [
   // [기술교체 증강 -> skillChangeAugments.js] seismicShard (지진의파편)
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] unstoppableForce (멈출수없는힘)
   // ============================================================================
+  {
+    id: "adcFound",
+    name: "원딜 발견♥",
+    desc: "자신의 최대 HP에서 상대의 최대 HP를 뺀 수치만큼 공격과 특수공격, 스피드가 증가합니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // getStat.js에 구현
+  },
+  {
+    id: "doransBlade",
+    name: "도란의 검",
+    desc: "해당 포켓몬의 공격이 100 상승합니다.",
+    cost: 2,
+    unlockCondition: "물리형 포켓몬에게만 등장",
+    isEligible: (pokemon) => isPhysicalPokemon(pokemon),
+    // getStat.js에 구현
+  },
+  {
+    id: "doransRing",
+    name: "도란의 반지",
+    desc: "해당 포켓몬의 특수공격이 100 상승합니다.",
+    cost: 2,
+    unlockCondition: "특수형 포켓몬에게만 등장",
+    isEligible: (pokemon) => isSpecialPokemon(pokemon),
+    // getStat.js에 구현
+  },
+  {
+    id: "doransShield",
+    name: "도란의 방패",
+    desc: "해당 포켓몬의 최대 HP가 100 상승합니다.",
+    cost: 2,
+    onApply: function (pokemon) {
+      if (pokemon && !pokemon._doransShieldHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
+        pokemon._doransShieldHpApplied = true;
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 100);
+      }
+    },
+    // hpCalculate.js에 구현
+  },
+  {
+    id: "doransBow",
+    name: "도란의 활",
+    desc: "해당 포켓몬의 스피드가 50 상승합니다.",
+    cost: 3,
+    // getStat.js에 구현
+  },
+  {
+    id: "doransHelm",
+    name: "도란의 투구",
+    desc: "해당 포켓몬의 방어와 특수방어가 100 상승합니다.",
+    cost: 2,
+    // getStat.js에 구현
+  },
 ];
 
 // 하이퍼바디, 샤프아이즈, 헤이스트

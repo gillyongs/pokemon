@@ -22,6 +22,12 @@ export const hpCalculate = (pokemon) => {
     }
   }
 
+  // 도란의 방패: 최대 HP 100 증가
+  if (hasAugmentId(pokemon, "doransShield")) {
+    hp += 100;
+    logText += " + 100 (도란의 방패)";
+  }
+
   // 곱적용/합적용 증강 =============================================================
   // 아이언 월: 해당 포켓몬의 최대 HP가 100% 증가 (2배)
   if (hasAugmentId(pokemon, "ironWallBuff")) {
