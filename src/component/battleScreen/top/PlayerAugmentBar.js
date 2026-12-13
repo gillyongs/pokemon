@@ -1,0 +1,176 @@
+import React, { useEffect, useState } from "react";
+import styled from "styled-components";
+import { AUGMENT_LIST, getAugmentDesc, getAugmentDisplayName, getAugmentStatusModalText } from "../../../entity/Augment/AugmentData";
+import { AugmentIcon } from "../augment/AugmentIcon";
+
+const HIDDEN_SOURCE_BUFF_AUGMENTS = new Set(["hyperBody", "sharpEyes", "haste"]);
+
+function isConditionalAugmentActive(id, pokemon, battle) {
+  if (!pokemon) return true;
+  const side = pokemon.team === "npc" ? "npc" : "player";
+  const opponent = battle ? (side === "player" ? battle.npc : battle.player) : null;
+
+  switch (id) {
+    case "lastSamurai":
+    case "lastManStanding":
+    case "lastWarrior":
+    case "strongerAlone":
+      return Boolean(battle?.isLastPokemon?.(side));
+    case "believeInMyself":
+      return Boolean(battle?.hasFewerPokemonThanOpponent?.(side));
+    case "palermoDuel":
+      return Boolean(battle?.isOneOnOne?.());
+    case "dragonRoar":
+      return (pokemon.hp || 0) >= Math.round((pokemon.maxHp || 0) / 2);
+    case "rampagingPower":
+      return Number(pokemon.tempStatus?.rampagingPower || 0) > 0;
+    case "restAndStrike":
+      return Boolean(pokemon.tempStatus?.restAndStrikeReady);
+    case "aThousandBlazingSuns":
+      return Boolean(opponent?.ailment?.burn);
+    case "dragonHunter":
+      return Boolean(opponent && (opponent.type1 === "드래곤" || opponent.type2 === "드래곤"));
+    case "pacheonSingong":
+      return Boolean(opponent && (opponent.type1 === "비행" || opponent.type2 === "비행"));
+    case "adcFound":
+      return Boolean(opponent && (pokemon.maxHp || 0) > (opponent.maxHp || 0));
+    case "godok":
+      return Boolean(opponent?.ailment?.poison || opponent?.ailment?.mpoison);
+    case "powerBond":
+      return pokemon.type1 === "강철" || pokemon.type2 === "강철";
+    case "waterOmotics":
+      return ["물", "얼음"].includes(pokemon.type1) || ["물", "얼음"].includes(pokemon.type2);
+    case "giantSoldierOfStone":
+      return ["바위", "땅"].includes(pokemon.type1) || ["바위", "땅"].includes(pokemon.type2);
+    case "salamandra":
+      return pokemon.type1 === "불꽃" || pokemon.type2 === "불꽃";
+    case "brionac":
+      return ["얼음", "드래곤"].includes(pokemon.type1) || ["얼음", "드래곤"].includes(pokemon.type2);
+    default:
+      return true;
+  }
+}
+
+const PlayerAugmentBar = ({ battle }) => {
+  const [selectedIdx, setSelectedIdx] = useState(null);
+  const pokemon = battle?.player;
+  const augments = Array.isArray(pokemon?.augments) ? pokemon.augments : [];
+
+  useEffect(() => {
+    setSelectedIdx(null);
+  }, [pokemon]);
+
+  if (!pokemon || augments.length === 0) return null;
+
+  const resolvedAugments = augments
+    .map((aug, idx) => {
+      const id = typeof aug === "string" ? aug : aug?.id;
+      if (!id || HIDDEN_SOURCE_BUFF_AUGMENTS.has(id)) return null;
+      const baseAug = AUGMENT_LIST.find((a) => a.id === id) || (typeof aug === "object" ? aug : null);
+      const merged = baseAug ? { ...baseAug, ...(typeof aug === "object" ? aug : {}) } : aug;
+      const name = getAugmentDisplayName?.(merged, pokemon) || merged?.name || id;
+      const desc = getAugmentStatusModalText?.(merged, pokemon) || getAugmentDesc?.(merged, pokemon) || "";
+      const isActive = isConditionalAugmentActive(id, pokemon, battle);
+      return { key: `${id}-${idx}`, id, name, desc, isActive };
+    })
+    .filter(Boolean);
+
+  if (resolvedAugments.length === 0) return null;
+
+  const selectedAug = selectedIdx !== null ? resolvedAugments[selectedIdx] || null : null;
+
+  return (
+    <Wrapper onClick={(e) => e.stopPropagation()}>
+      {selectedAug && (
+        <TooltipCard onClick={() => setSelectedIdx(null)}>
+          <TooltipTitle $inactive={!selectedAug.isActive}>
+            {selectedAug.name}
+            {!selectedAug.isActive ? " (비활성화)" : ""}
+          </TooltipTitle>
+          <TooltipDesc>{selectedAug.desc}</TooltipDesc>
+        </TooltipCard>
+      )}
+      <IconRow>
+        {resolvedAugments.map((aug, idx) => (
+          <IconButton
+            key={aug.key}
+            type="button"
+            title={aug.isActive ? aug.name : `${aug.name} (비활성화)`}
+            $selected={selectedIdx === idx}
+            $inactive={!aug.isActive}
+            onClick={() => setSelectedIdx((prev) => (prev === idx ? null : idx))}
+          >
+            <AugmentIcon id={aug.id} size={20} noGlow />
+          </IconButton>
+        ))}
+      </IconRow>
+    </Wrapper>
+  );
+};
+
+export default PlayerAugmentBar;
+
+const Wrapper = styled.div`
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+`;
+
+const IconRow = styled.div`
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  background: transparent;
+  border: none;
+`;
+
+const IconButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  background: transparent;
+  border: 1.5px solid ${({ $selected }) => ($selected ? "#64ffda" : "transparent")};
+  filter: ${({ $inactive }) => ($inactive ? "grayscale(100%)" : "none")};
+  transition: transform 0.12s ease, border-color 0.12s ease, filter 0.12s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    border-color: #64ffda;
+  }
+`;
+
+const TooltipCard = styled.div`
+  min-width: 190px;
+  max-width: 280px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(10, 15, 25, 0.94);
+  border: 1px solid rgba(100, 255, 218, 0.55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+`;
+
+const TooltipTitle = styled.div`
+  font-size: 0.78rem;
+  font-weight: bold;
+  color: ${({ $inactive }) => ($inactive ? "#94a3b8" : "#64ffda")};
+  margin-bottom: 3px;
+`;
+
+const TooltipDesc = styled.div`
+  font-size: 0.72rem;
+  color: #e2e8f0;
+  line-height: 1.38;
+  white-space: pre-line;
+`;

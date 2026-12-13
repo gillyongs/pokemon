@@ -18,6 +18,7 @@ import PokemonInfo from "../component/battleScreen/top/PokemonInfo";
 import PokemonImage from "../component/battleScreen/top/PokemonImage";
 import ItemImage from "../component/battleScreen/top/ItemImage";
 import TriggerBanner from "../component/battleScreen/top/TriggerBanner";
+import PlayerAugmentBar from "../component/battleScreen/top/PlayerAugmentBar";
 import BagModal from "../component/battleScreen/BagModal";
 import ShopModal from "../component/battleScreen/ShopModal";
 import AnnoyingDogWalker from "../component/battleScreen/top/AnnoyingDogWalker";
@@ -315,6 +316,7 @@ const Battle = () => {
           </IMAGE>
           <PokemonInfo battle={battle} type="npc" />
           <PokemonInfo battle={battle} type="plr" />
+          <PlayerAugmentBar battle={activeBattle} />
           {hasAnnoyingDog && <AnnoyingDogWalker />}
           <TriggerBanner banner={activeTriggerBanner} />
         </TOP>
