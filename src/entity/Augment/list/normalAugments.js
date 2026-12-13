@@ -279,6 +279,14 @@ export const NORMAL_AUGMENTS = [
     // damage.js에 구현
   },
   {
+    id: "tempIconPreview",
+    name: "임시 증강",
+    desc: "아이콘 확인용 임시 증강입니다.",
+    cost: 1,
+    isRandom: false,
+    weight: "-",
+  },
+  {
     id: "unboundChoice",
     name: "구애받지않는",
     desc: "기술 고정 효과를 받지 않습니다.",

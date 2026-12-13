@@ -1295,4 +1295,13 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 68,
     h: 68,
   },
+  tempIconPreview: {
+    src: "/pokemon/img/augment/tempIconPreview.jpg",
+    bg: "#091224",
+    border: "#38bdf8",
+    x: -2,
+    y: -2,
+    w: 68,
+    h: 68,
+  },
 };

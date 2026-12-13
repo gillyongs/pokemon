@@ -60,7 +60,7 @@ export const criticalCalculate = (input, pokemon = null) => {
 
   // 증강 치명적인 일격: 급소 확률 4% 고정
   if (pokemon?.hasAugment?.("fatalStrike")) {
-    probability = 0.5;
+    probability = 0.04;
   }
 
   if (probability >= 1) return true;
