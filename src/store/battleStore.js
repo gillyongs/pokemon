@@ -655,7 +655,8 @@ export const useBattleStore = createStore((set, get) => ({
       const buffAug = AUGMENT_LIST.find((a) => a.id === buffId || a.name === buffId);
       const buffName = (buffAug?.shortName || buffAug?.name || buffId).trim();
       if (!hadSynergyBefore[buffId] && target.hasAugment?.(buffId) && selectedAugment.id !== buffId) {
-        const synergyText = `[시너지 ${buffName}] 3개의 증강이 공명하여 "${buffName}" 시너지가 활성화되었다!`;
+        const quotedBuffName = /^["“].*["”]$/.test(buffName) ? buffName : `"${buffName}"`;
+        const synergyText = `[시너지 ${buffName}] 3개의 증강이 공명하여 ${quotedBuffName} 시너지가 활성화되었다!`;
         collectEnqueue(curBattle, synergyText, `bs_synergy_gain_${buffId}`, {
           logText: synergyText,
           triggerPokemon: target,

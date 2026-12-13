@@ -22,6 +22,12 @@ export const getAugmentSelDesc = (augment, pokemon = null, battle = null) => {
   return augment.desc || "";
 };
 
+const formatQuotedName = (name = "") => {
+  const trimmed = String(name).trim();
+  if (/^["“].*["”]$/.test(trimmed)) return trimmed;
+  return `"${trimmed}"`;
+};
+
 // 증강 획득 텍스트
 export const getAugmentScreenText = (augment, target = null, prevPokeName = "", options = null) => {
   if (typeof augment.screenText === "function") {
@@ -33,12 +39,13 @@ export const getAugmentScreenText = (augment, target = null, prevPokeName = "", 
 
   const names = target ? target.names("는") : "포켓몬은";
   const rawName = (augment.shortName || augment.name || "").trim();
+  const quotedName = formatQuotedName(rawName);
   const augType = getAugmentType(augment);
   const isPerm = isPermanentAugment(augment);
-  if (augType === AUGMENT_TYPE.SYNERGY) return attachAugmentScreenTag(augment, `3개의 증강이 공명하여 "${rawName}" 시너지가 활성화되었다!`);
-  if (augType === AUGMENT_TYPE.CURSE) return attachAugmentScreenTag(augment, `${names} "${rawName}" ${isPerm ? "영구 디버프" : "디버프"}를 얻었다!`);
-  if (augType === AUGMENT_TYPE.BUFF) return attachAugmentScreenTag(augment, `${names} "${rawName}" ${isPerm ? "영구 버프" : "버프"}를 얻었다!`);
-  return attachAugmentScreenTag(augment, `${names} "${rawName}" 효과를 얻었다!`);
+  if (augType === AUGMENT_TYPE.SYNERGY) return attachAugmentScreenTag(augment, `3개의 증강이 공명하여 ${quotedName} 시너지가 활성화되었다!`);
+  if (augType === AUGMENT_TYPE.CURSE) return attachAugmentScreenTag(augment, `${names} ${quotedName} ${isPerm ? "영구 디버프" : "디버프"}를 얻었다!`);
+  if (augType === AUGMENT_TYPE.BUFF) return attachAugmentScreenTag(augment, `${names} ${quotedName} ${isPerm ? "영구 버프" : "버프"}를 얻었다!`);
+  return attachAugmentScreenTag(augment, `${names} ${quotedName} 효과를 얻었다!`);
 };
 
 // 증강 획득 로그 텍스트

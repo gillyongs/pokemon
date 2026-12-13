@@ -56,7 +56,7 @@ const BannerWrapper = styled.div`
   gap: 10px;
   padding: 5px 14px 5px 10px;
   min-width: 132px;
-  max-width: 48vw;
+  max-width: min(82vw, 380px);
   min-height: 48px;
   box-sizing: border-box;
   background-color: rgba(0, 0, 0, 0.7);
@@ -120,9 +120,11 @@ const OwnerLine = styled.div`
 `;
 
 const getTriggerFontSize = (len) => {
-  if (len >= 15) return "9.5px";
-  if (len >= 12) return "11px";
-  if (len >= 9) return "12px";
+  if (len >= 26) return "10px";
+  if (len >= 20) return "10.5px";
+  if (len >= 15) return "11px";
+  if (len >= 12) return "11.5px";
+  if (len >= 9) return "12.5px";
   if (len >= 7) return "13px";
   return "14px";
 };
@@ -131,9 +133,9 @@ const TriggerLine = styled.div`
   color: #ffffff;
   font-size: ${({ $len }) => getTriggerFontSize($len)};
   font-weight: bold;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   max-width: 100%;
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.85);
 `;

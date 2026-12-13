@@ -24,7 +24,7 @@ const SELF_NAMED_AUGMENT_IDS = [
 
 const cleanTriggerText = (text = "") =>
   String(text)
-    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}\s!.?]/gu, "");
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}\s!.?,"'“”‘’]/gu, "");
 
 function findAugmentByTriggerName(triggerName) {
   if (!triggerName) return null;

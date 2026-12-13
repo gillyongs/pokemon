@@ -318,6 +318,18 @@ export const BAG_ITEMS = {
     canUse: () => true,
     apply: () => true,
   },
+  tigerMarkBullet: {
+    id: "tigerMarkBullet",
+    name: "맹호표탄",
+    price: 0,
+    shopBuyable: false,
+    sellable: false,
+    desc: "상대를 공격할 때 자동으로 1개 소모하여 데미지를 30% 증가시킨다.",
+    image: "/pokemon/img/item/bag/맹호표탄.png",
+    needsTarget: false,
+    canUse: () => false,
+    apply: () => false,
+  },
   ...GEM_BAG_ITEMS,
 };
 

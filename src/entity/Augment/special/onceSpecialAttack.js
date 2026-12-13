@@ -74,7 +74,7 @@ const createOnceSpecialAttackAugment = ({ id, name, skillName, type, category = 
 
 export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   // 단발 화력 기술 (기본 코스트 2)
-  createOnceSpecialAttackAugment({ id: "tigerSlash", name: "초절맹호살격난참", type: "격투", category: "all" }),
+  createOnceSpecialAttackAugment({ id: "tigerSlash", name: '"호랭이를 잡을라 그랬으믄! 느그도 잡아먹힐 각오를 했어야제!"', skillName: "초절맹호살격난참", type: "격투", category: "all" }),
   createOnceSpecialAttackAugment({ id: "unlimitedVoid", name: "무량공처", type: "에스퍼", category: "all" }),
   createOnceSpecialAttackAugment({ id: "galaxyImpact", name: "갤럭시임팩트", type: "노말", category: "all" }),
   createOnceSpecialAttackAugment({ id: "idleTransfiguration", name: "무위전변", type: "고스트", category: "all" }),

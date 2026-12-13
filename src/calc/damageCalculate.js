@@ -1013,6 +1013,40 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage2 += " * 2 (더블 업 찬스!)";
   }
 
+  // [증강] 총알값 아까울 놈들은 아닌갑네?: 맹호표탄 소모 시 기본 데미지 +30%
+  // + "한번 벌인 판인디, 끝은 보고 가야제.": 상대보다 빠르면 스피드 차이만큼 +% 추가
+  // + [시너지] "후... 씨바 잘 놀다 갑니다잉.": 잃은 체력 비율(%)의 절반만큼 +% 추가
+  if (attackPokemon?.turn?.tigerMarkBulletUsed) {
+    let bulletBonusPct = 30;
+    const logParts = ["기본 30%"];
+
+    if (attackPokemon.hasAugment?.("huntTheTiger")) {
+      const atkSpeed = speedCalculate(attackPokemon, null, battle);
+      const defSpeed = speedCalculate(defensePokemon, null, battle);
+      const speedDiff = Math.max(0, atkSpeed - defSpeed);
+      if (speedDiff > 0 && atkSpeed > 0) {
+        const speedBonusPct = (speedDiff / atkSpeed) * 100;
+        bulletBonusPct += speedBonusPct;
+        logParts.push(`스피드차 +${Number(speedBonusPct.toFixed(1))}%`);
+      }
+    }
+
+    if (attackPokemon.hasAugment?.("hadAGoodTime")) {
+      const maxHp = Math.max(1, Number(attackPokemon.maxHp || 1));
+      const curHp = Math.max(0, Math.min(maxHp, Number(attackPokemon.hp || 0)));
+      const missingHpPct = ((maxHp - curHp) / maxHp) * 100;
+      const missingBonus = missingHpPct / 2;
+      if (missingBonus > 0) {
+        bulletBonusPct += missingBonus;
+        logParts.push(`잃은체력 +${Number(missingBonus.toFixed(1))}%`);
+      }
+    }
+
+    const bulletMult = 1 + bulletBonusPct / 100;
+    damage *= bulletMult;
+    attackPokemon.log.damage2 += ` * ${Number(bulletMult.toFixed(2))} (맹호표탄: ${logParts.join(", ")})`;
+  }
+
   // [증강] 과거의 영광 (파괴광선): 파괴광선 사용 시 데미지 2배
   if (attackPokemon.hasAugment?.("lostTechnologyHyperBeam") && skill?.name === "파괴광선") {
     damage *= 2;

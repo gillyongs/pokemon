@@ -1,6 +1,7 @@
 import { josa } from "josa";
 import { applyOnHitEvents } from "../onHit.js";
 import { isAttackSkill } from "../../entity/Skill/Skill.js";
+import { addBagItem } from "../../entity/BagItem.js";
 import { damageCalculate } from "../../calc/damageCalculate.js";
 import { getAugmentedStat } from "../../calc/getStat.js";
 import { getTypeText, typeCheckOnBattle } from "../../calc/typeEffectCalculate.js";
@@ -353,6 +354,17 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
     if (atkPokemon.hasAugment?.("rampagingPower") && !atkPokemon.faint) {
       atkPokemon.tempStatus.rampagingPower = 2;
       enqueue(battle, `[증강 폭주하는 힘] ${atkPokemon.names("는")} 폭주하여 일시적으로 모든 능력치가 증가한다!`, "rampaging_power_start");
+    }
+
+    // "총알값 아까울 놈들은 아닌갑네?" 증강: 적을 쓰러뜨릴 때마다 맹호표탄 1개 추가 획득
+    // ("고라고 서 있음 목 떨어진다잉!" 보유 시 +4개 합산하여 총알값에서 바로 5개 획득)
+    if (atkPokemon.team === "player" && atkPokemon.hasAugment?.("worthTheBullets") && !atkPokemon.faint) {
+      const gain = 1 + (atkPokemon.hasAugment?.("loseYourHead") ? 4 : 0);
+      addBagItem(battle, "tigerMarkBullet", gain);
+      enqueue(battle, `[증강 총알값 아까울 놈들은 아닌갑네?] 맹호표탄 ${gain}개를 얻었다!`, "worth_the_bullets_ko");
+    } else if (atkPokemon.team === "player" && atkPokemon.hasAugment?.("loseYourHead") && !atkPokemon.faint) {
+      addBagItem(battle, "tigerMarkBullet", 4);
+      enqueue(battle, `[증강 고라고 서 있음 목 떨어진다잉!] 맹호표탄 4개를 얻었다!`, "lose_your_head_ko");
     }
 
     // 재미있게 가는 정의 시너지: 바위타입 기술로 적을 쓰러뜨렸을 경우, 적과 아군 포켓몬 중 하나가 추가로 기절

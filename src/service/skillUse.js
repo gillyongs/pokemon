@@ -8,7 +8,8 @@ import { skillTypeCalculate } from "../calc/skillTypeCalculate";
 import { criticalCalculate } from "../calc/criticalCalculate";
 import { applyAilment } from "./ailment";
 import { josa } from "josa";
-import { getSkillDisplayName, advanceSunBreathingSkill } from "../entity/Skill/Skill";
+import { getSkillDisplayName, advanceSunBreathingSkill, isAttackSkill as isPowerAttackSkill } from "../entity/Skill/Skill";
+import { consumeBagItem, getBagItemCount } from "../entity/BagItem";
 import { addSunThirteenthStack, resetSunThirteenthStack } from "../entity/Augment/util/synergy";
 
 export const skillUse = (bt, enqueue) => {
@@ -158,6 +159,13 @@ export const skillUse = (bt, enqueue) => {
 
       if (atk.hasAugment("restAndStrike") && atk.tempStatus.restAndStrikeReady) {
         enqueue(bt, `[증강 쉬었다 때리기] ${atk.name}의 공격이 강해졌다!`, "use_rest_and_strike");
+      }
+
+      // [증강 총알값 아까울 놈들은 아닌갑네?] 공격 시 맹호표탄 1개 소모하여 위력 2배
+      if (atk.team === "player" && atk.hasAugment?.("worthTheBullets") && isPowerAttackSkill(skill) && consumeBagItem(bt, "tigerMarkBullet", 1)) {
+        atk.turn.tigerMarkBulletUsed = true;
+        const remainBullets = getBagItemCount(bt, "tigerMarkBullet");
+        enqueue(bt, `[증강 총알값 아까울 놈들은 아닌갑네?] 기술의 위력이 강해졌다!`, "use_tiger_mark_bullet");
       }
 
       if (skill.name === "폴터가이스트") {

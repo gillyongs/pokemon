@@ -4655,6 +4655,7 @@ const renderHtmlImageIcon = ({
   const resolvedCircleBorder = border || "#38bdf8";
 
   const isDefaultFullBleed = padPct === 0 && ((x === 1 && y === 1 && w === 62 && h === 62) || (x === 3 && y === 3 && w === 58 && h === 58));
+  const shouldCircleBleed = isDefaultFullBleed && shape === "circle" && fit === "cover";
   const imgStyle = padPct > 0
     ? {
         position: "absolute",
@@ -4663,22 +4664,30 @@ const renderHtmlImageIcon = ({
         height: `${100 - padPct * 2}%`,
         objectFit: fit,
       }
-    : isDefaultFullBleed
+    : shouldCircleBleed
       ? {
           position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
+          inset: "-6%",
+          width: "112%",
+          height: "112%",
           objectFit: fit,
         }
-      : {
-          position: "absolute",
-          left: `${((x - 2) / 60) * 100}%`,
-          top: `${((y - 2) / 60) * 100}%`,
-          width: `${(w / 60) * 100}%`,
-          height: `${(h / 60) * 100}%`,
-          objectFit: fit,
-        };
+      : isDefaultFullBleed
+        ? {
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: fit,
+          }
+        : {
+            position: "absolute",
+            left: `${((x - 2) / 60) * 100}%`,
+            top: `${((y - 2) / 60) * 100}%`,
+            width: `${(w / 60) * 100}%`,
+            height: `${(h / 60) * 100}%`,
+            objectFit: fit,
+          };
 
   const innerContent = (
     <>

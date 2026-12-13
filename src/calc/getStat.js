@@ -1,5 +1,6 @@
 import { getMultiplier } from "./rankStat";
 import { getBearMultiplier } from "../entity/Augment/special/threeBears";
+import { getBagItemCount } from "../entity/BagItem";
 
 export const getAugmentedStat = (pokemon, statKey, battle = null) => {
   const baseStatObj = pokemon?.stat;
@@ -182,6 +183,13 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     } else if (augId === "hasteBuff" && statKey === "speed") {
       val += 40;
       logText += ` + 40 (헤이스트)`;
+    } else if (augId === "huntTheTiger" && statKey === "speed" && pokemon?.team !== "npc") {
+      const bulletCount = getBagItemCount(battle, "tigerMarkBullet");
+      if (bulletCount > 0) {
+        const bonus = bulletCount * 3;
+        val += bonus;
+        logText += ` + ${bonus} (맹호표탄 ${bulletCount}개)`;
+      }
     }
   }
 

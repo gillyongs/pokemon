@@ -1129,4 +1129,31 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 68,
     h: 68,
   },
+  worthTheBullets: {
+    src: "/pokemon/img/augment/worthTheBullets.png",
+    shape: "raw",
+    rawScale: "120%",
+  },
+  huntTheTiger: {
+    src: "/pokemon/img/augment/huntTheTiger.png",
+    shape: "raw",
+    rawScale: "120%",
+  },
+  hadAGoodTime: {
+    src: "/pokemon/img/augment/hadAGoodTime.png",
+    shape: "raw",
+    rawScale: "120%",
+  },
+  loseYourHead: {
+    src: "/pokemon/img/augment/loseYourHead.png",
+    shape: "raw",
+    rawScale: "120%",
+  },
+  tigerMarkBulletSupply: {
+    src: "/pokemon/img/item/bag/맹호표탄.png",
+    bg: "#160a0a",
+    border: "linear-gradient(135deg, #f87171 0%, #dc2626 55%, #f59e0b 100%)",
+    fit: "contain",
+    padPct: 12,
+  },
 };

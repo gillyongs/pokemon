@@ -48,7 +48,7 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete }) => {
         def: getBagItemDef(id),
         count: Math.floor(Number(count) || 0),
       }))
-      .filter((entry) => entry.def && entry.count > 0)
+      .filter((entry) => entry.def && entry.def.sellable !== false && entry.count > 0)
       .sort((a, b) => (a.def.price || 0) - (b.def.price || 0) || (a.def.name || "").localeCompare(b.def.name || "", "ko"));
   }, [localBag]);
 
@@ -87,7 +87,7 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete }) => {
   };
 
   const handleSell = (entry) => {
-    if (!entry?.def || entry.count <= 0) return;
+    if (!entry?.def || entry.def.sellable === false || entry.count <= 0) return;
     const sellPrice = getSellPrice(entry.def);
     setLocalMoney((prev) => prev + sellPrice);
     setLocalBag((prev) => {

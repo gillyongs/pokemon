@@ -14,6 +14,7 @@
 import { getAugmentedStat } from "../../../calc/getStat";
 import { getMultiplier } from "../../../calc/rankStat";
 import { Skill } from "../../Skill/Skill";
+import { addBagItem, getBagItemCount } from "../../BagItem";
 import { rollSoulDiceStats } from "../../../component/battleScreen/augment/select/AugmentSoulDiceView";
 import { findAugmentById } from "../util/augmentRegistry";
 import { hasPokemonName, isTankPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison, createFixedTerastalAugment } from "../util/augmentUtils";
@@ -1334,6 +1335,70 @@ export const SYNERGY_AUGMENTS = [
     // damage.js에 구현
   },
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] tengaiShinsei (천애진성), meteor (메테오), unstoppableForce (멈출수없는힘)
+  // ============================================================================
+
+  {
+    id: "hadAGoodTime",
+    name: '"후... 씨바 잘 놀다 갑니다잉."',
+    desc: "잃은 체력에 비례하여 맹호표탄 데미지 증가량이 증가합니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // damageCalculate.js에 구현
+  },
+  {
+    id: "worthTheBullets",
+    name: '"총알값 아까울 놈들은 아닌갑네?"',
+    desc: "맹호표탄 5개를 얻습니다. 적을 쓰러뜨릴 때마다 맹호표탄을 1개 얻습니다.\n상대를 공격할 때 맹호표탄을 하나 소모하여 위력을 30% 증가시킵니다.",
+    statusModalText: function (pokemon, battle) {
+      const count = getBagItemCount(battle, "tigerMarkBullet");
+      return `${this.desc}\n(현재 보유 맹호표탄: ${count}개)`;
+    },
+    cost: 3,
+    unlockCondition: "공격 기술 보유 시 등장",
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
+    onApply: function (pokemon, battle, options) {
+      if (!options?.isCarryover) {
+        addBagItem(battle, "tigerMarkBullet", 5);
+      }
+    },
+    // skillUse.js, damage.js, damageCalculate.js, BagItem.js에 구현
+  },
+  {
+    id: "huntTheTiger",
+    name: '"한번 벌인 판인디, 끝은 보고 가야제."',
+    desc: "지닌 맹호표탄 1개당 스피드가 3 증가합니다.\n적과의 스피드 차이에 비례하여 맹호표탄 데미지 증가량이 증가합니다.",
+    cost: 3,
+    unlockCondition: '"총알값 아까울 놈들은 아닌갑네?" 보유 시 등장',
+    isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("worthTheBullets")),
+    // getStat.js, damageCalculate.js에 구현
+  },
+  {
+    id: "loseYourHead",
+    name: '"고라고 서 있음 목 떨어진다잉!"',
+    desc: "적을 쓰러뜨릴 때마다 맹호표탄을 4개 추가로 얻습니다.",
+    cost: 1,
+    unlockCondition: '"총알값 아까울 놈들은 아닌갑네?" 보유 시 등장',
+    isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("worthTheBullets")),
+    // damage.js에 구현
+  },
+  // [관련 즉발 증강 - 시너지 미소속]
+  {
+    id: "tigerMarkBulletSupply",
+    name: "맹호표탄 보급",
+    desc: "맹호표탄을 5개 얻습니다.",
+    screenText: () => "[증강 맹호표탄 보급] 맹호표탄을 5개 획득했다!",
+    logModalText: () => "맹호표탄을 5개 획득했습니다.",
+    cost: "-",
+    noCarryover: true,
+    unlockCondition: '"총알값 아까울 놈들은 아닌갑네?" 보유 시 등장',
+    weight: (pokemon, battle) => Math.max(0, 200 - 20 * getBagItemCount(battle, "tigerMarkBullet")),
+    isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("worthTheBullets")),
+    onApply: function (pokemon, battle) {
+      addBagItem(battle, "tigerMarkBullet", 5);
+    },
+  },
+  // [1회용 강화 기술 -> special/onceSpecialAttack.js] tigerSlash ("호랭이를 잡을라 그랬으믄! 느그도 잡아먹힐 각오를 했어야제!" / 초절맹호살격난참)
   // ============================================================================
 ];
 
