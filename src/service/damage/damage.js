@@ -161,8 +161,8 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
   // 최근 기록
   atkPokemon.turn.recentDamageGive = actualGiveDamage; // 반동, 흡수
   defPokemon.turn.recentDamageGet = actualGiveDamage; // 카운터
-  if (actualGiveDamage > 0 && defPokemon.turn) {
-    defPokemon.turn.damagedThisTurn = true; // 워모그
+  if (hpDamage > 0 && defPokemon.hp < prevHp && defPokemon.turn) {
+    defPokemon.turn.damagedThisTurn = true; // 워모그, 화강암 방패 (보호막으로 막지 못하고 실제 HP가 깎인 경우만)
   }
   defPokemon.tempStatus.hitCount = (defPokemon.tempStatus.hitCount || 0) + 1; // 분노의주먹
 

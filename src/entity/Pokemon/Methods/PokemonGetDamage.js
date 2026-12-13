@@ -100,7 +100,7 @@ export const PokemonGetDamage = {
     }
 
     if (actualDamage > 0 && this.turn) {
-      this.turn.damagedThisTurn = true; // 워모그
+      this.turn.damagedThisTurn = true; // 워모그, 화강암 방패
     }
 
     if (text) {

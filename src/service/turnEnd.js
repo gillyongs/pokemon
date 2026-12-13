@@ -212,6 +212,7 @@ export const turnEnd = (battle, enqueue) => {
           p.agument.swiftStrikeTurns = "ready";
         }
       }
+      applyGraniteShield(battle, enqueue, p);
     });
   });
 
@@ -402,6 +403,44 @@ function applyTemmieArmor(battle, enqueue, user) {
 
   const text = `[증강 테미 갑빠옷!!!] ${p.names("는")} 체력을 10 회복했다!`;
   p.recover(battle, 10, enqueue, text);
+}
+
+function applyGraniteShield(battle, enqueue, p) {
+  if (!p || p.faint || p.hp <= 0) return;
+  if (!p.hasAugment?.("graniteShield")) return;
+  if (!p.agument) p.agument = {};
+
+  const fullAmount = Math.max(1, Math.floor((p.maxHp || 1) * 0.3));
+  const existing = p.shields?.find((s) => s && s.id === "graniteShield");
+  const curAmount = existing ? Math.floor(existing.amount || 0) : 0;
+
+  if (curAmount >= fullAmount) {
+    p.agument.graniteShieldCharge = 0;
+    return;
+  }
+
+  const step = p.turn?.damagedThisTurn ? 1 : 2;
+  const nextCharge = Number(p.agument.graniteShieldCharge || 0) + step;
+
+  if (nextCharge >= 5) {
+    p.addShield?.({
+      id: "graniteShield",
+      name: "화강암 방패",
+      amount: fullAmount,
+      maxAmount: fullAmount,
+      decayPerTurn: 0,
+      damageScale: 1,
+      accepts: "all",
+      color: "#a8a29e",
+      stripeColor: "#78716c",
+    });
+    p.agument.graniteShieldCharge = 0;
+    if (p === battle.player || p === battle.npc) {
+      enqueue(battle, `[증강 화강암 방패] ${p.names("는")} 화강암 방패를 회복했다!`, "granite_shield_recover", { triggerPokemon: p });
+    }
+  } else {
+    p.agument.graniteShieldCharge = nextCharge;
+  }
 }
 
 function applyRestAndStrike(battle, user) {

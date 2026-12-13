@@ -100,7 +100,7 @@ class PokemonInstance {
       substitute: null, // 이번 턴에 대타출동 상태였는지 여부. 대타출동을 깨뜨린 공격의 부가효과도 막기 위함
       lastHitSubstitute: null, // 직전 타격이 대타에 맞았는지 여부 (연속기 타격별 판정용)
       knockedOutNpcThisTurn: null, // 이번 턴 공격기로 상대 포켓몬을 쓰러뜨렸는지 여부
-      damagedThisTurn: null, // 이번 턴 데미지 받았는지 여부 (워모그)
+      damagedThisTurn: null, // 이번 턴 실제 HP가 깎였는지 여부 (워모그, 화강암 방패)
       skillLaunched: null, // 이번 턴 기술이 실제로 시전 단계(afterSkillCheck 발동부)에 진입했는지 여부
       butItRefused: null, // [증강] 하지만 버텨냈다: 이번 턴 기절 방지 활성화 여부
       hpBeforeAttack: null, // 공격 기술을 맞기 전 HP (내용물분출)

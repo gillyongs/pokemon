@@ -41,8 +41,8 @@ export function confuseDamage(battle, enqueue) {
     }
   }
 
-  if (damage > 0 && pokemon.turn) {
-    pokemon.turn.damagedThisTurn = true; // 워모그
+  if (pokemon.hp < prevHp && pokemon.turn) {
+    pokemon.turn.damagedThisTurn = true; // 워모그, 화강암 방패
   }
   pokemon.tempStatus.hitCount = (pokemon.tempStatus.hitCount || 0) + 1; // 분노의주먹
 

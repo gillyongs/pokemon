@@ -1156,4 +1156,13 @@ export const IMAGE_AUGMENT_ICONS = {
     fit: "contain",
     padPct: 12,
   },
+  graniteShield: {
+    src: "/pokemon/img/augment/graniteShield.jpg",
+    bg: "#1c120d",
+    border: "linear-gradient(135deg, #d6d3d1 0%, #a8a29e 45%, #dc2626 100%)",
+    x: -1,
+    y: -3,
+    w: 70,
+    h: 70,
+  },
 };
