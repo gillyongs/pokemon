@@ -7,6 +7,7 @@ import { getAugmentedStat } from "../../calc/getStat";
 import { getMultiplier } from "../../calc/rankStat";
 import { checkPassiveEndure } from "../../service/damage/endure";
 import { skillTypeCalculate } from "../../calc/skillTypeCalculate";
+import { speedCalculate } from "../../calc/speedCheck";
 
 function isTargetSubstituteBlocked(battle) {
   const defPokemon = battle?.[battle?.turn?.def];
@@ -782,6 +783,19 @@ function skillEffectSearch(name) {
       sideField.dragonStrikeTurns = 11;
       const sideLabel = defSide === "npc" ? "상대" : "아군";
       enqueue(battle, `${sideLabel} 필드에 용의 영혼을 발사했다!`, "eff_dragon_strike_apply");
+    },
+    지진의파편: (battle, enqueue) => {
+      const atkPokemon = battle[battle.turn.atk];
+      const defPokemon = battle[battle.turn.def];
+      if (!atkPokemon || !defPokemon || atkPokemon.faint || defPokemon.faint) return;
+      if (isTargetSubstituteBlocked(battle)) return;
+      const defBaseSpeed = speedCalculate(defPokemon, null, battle, undefined, null, { ignoreSeismicShard: true });
+      const stolenSpeed = Math.max(1, Math.floor(defBaseSpeed * 0.3));
+      defPokemon.tempStatus.seismicShardLost = stolenSpeed;
+      defPokemon.tempStatus.seismicShardLostTurns = 3;
+      atkPokemon.tempStatus.seismicShardGained = stolenSpeed;
+      atkPokemon.tempStatus.seismicShardGainedTurns = 3;
+      enqueue(battle, `${defPokemon.name}는 둔화됐다!`, "eff_seismic_shard_steal");
     },
     타임룰렛: (battle, enqueue) => {
       const side = Math.random() < 0.5 ? "player" : "npc";

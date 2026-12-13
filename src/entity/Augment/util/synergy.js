@@ -33,6 +33,7 @@ export const AUGMENT_SYNERGY_MAP = {
   sunBreathingThirteenthForm: ["breathingOfTheSun", "sunBreathing", "dragonSunHalo", "waltzFlash"],
   funJustice: ["tengaiShinsei", "meteor", "unstoppableForce"],
   hadAGoodTime: ["tigerSlash", "worthTheBullets", "huntTheTiger", "loseYourHead"],
+  monolithFaith: ["graniteShield", "seismicShard", "brutalStrikes", "unstoppableForce"],
 };
 
 // 시너지별 활성화 조건값 (기본 3)

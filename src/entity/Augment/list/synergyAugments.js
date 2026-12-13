@@ -1400,6 +1400,67 @@ export const SYNERGY_AUGMENTS = [
   },
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] tigerSlash ("호랭이를 잡을라 그랬으믄! 느그도 잡아먹힐 각오를 했어야제!" / 초절맹호살격난참)
   // ============================================================================
+
+  {
+    id: "monolithFaith",
+    name: "거석신앙",
+    desc: "해당 포켓몬의 방어력이 15%, 바위타입 기술의 데미지가 20% 증가합니다.\n화강암 방패가 활성화된 동안엔 해당 수치의 3배로 증가합니다.",
+    statusModalText: function (pokemon) {
+      const active = Boolean(pokemon?.shields?.some((s) => s && s.id === "graniteShield" && Number(s.amount || 0) > 0));
+      return `${this.desc}\n(현재 적용 중: 방어 +${active ? 45 : 15}%, 바위 기술 데미지 +${active ? 60 : 20}%)`;
+    },
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // getStat.js, damageCalculate.js에 구현
+  },
+  {
+    id: "graniteShield",
+    name: "화강암 방패",
+    desc: "최대 HP의 30%에 해당하는 보호막을 얻습니다.\n보호막은 손상될 경우 5턴 뒤 회복됩니다.\nHP에 데미지를 입지 않은 턴은 2턴으로 간주합니다.",
+    statusModalText: function (pokemon) {
+      if (!pokemon) return this.desc;
+      const fullAmount = Math.max(1, Math.floor((pokemon.maxHp || 1) * 0.3));
+      const existing = pokemon.shields?.find((s) => s && s.id === "graniteShield");
+      const curAmount = existing ? Math.floor(existing.amount || 0) : 0;
+      if (curAmount >= fullAmount) {
+        return `${this.desc}`;
+      }
+      const remain = Math.max(1, 5 - Number(pokemon.agument?.graniteShieldCharge || 0));
+      return `${this.desc}\n(회복까지 ${remain}턴)`;
+    },
+    cost: 3,
+    onApply: function (pokemon) {
+      if (!pokemon || pokemon.faint) return;
+      const fullAmount = Math.max(1, Math.floor((pokemon.maxHp || 1) * 0.3));
+      pokemon.addShield?.({
+        id: "graniteShield",
+        name: "화강암 방패",
+        amount: fullAmount,
+        maxAmount: fullAmount,
+        decayPerTurn: 0,
+        damageScale: 1,
+        accepts: "all",
+        color: "#a8a29e",
+        stripeColor: "#78716c",
+      });
+      if (!pokemon.agument) pokemon.agument = {};
+      pokemon.agument.graniteShieldCharge = 0;
+    },
+    // turnEnd.js, damage.js, PokemonGetDamage.js, confuseDamage.js에 구현
+  },
+  {
+    id: "brutalStrikes",
+    name: "난폭한 일격",
+    desc: "상대를 공격 시 자신의 방어력의 15%만큼 추가 데미지를 입힙니다.",
+    cost: 2,
+    unlockCondition: "공격 기술 보유 시 등장",
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
+    // damageCalculate.js에 구현
+  },
+  // [기술교체 증강 -> skillChangeAugments.js] seismicShard (지진의파편)
+  // [1회용 강화 기술 -> special/onceSpecialAttack.js] unstoppableForce (멈출수없는힘)
+  // ============================================================================
 ];
 
 // 하이퍼바디, 샤프아이즈, 헤이스트

@@ -674,39 +674,4 @@ export const NORMAL_AUGMENTS = [
     cost: 2,
     // getStat.js, Bottom-Switch.js, npc.js, SkillEffect.js, skillFailCheck.js, battleAugments.js에 구현
   },
-  {
-    id: "graniteShield",
-    name: "화강암 방패",
-    desc: "최대 HP의 30%에 해당하는 보호막을 얻습니다.\n손상된 보호막은 5턴 뒤 회복됩니다.\n데미지를 입지 않은 턴은 2턴으로 간주합니다.",
-    statusModalText: function (pokemon) {
-      if (!pokemon) return this.desc;
-      const fullAmount = Math.max(1, Math.floor((pokemon.maxHp || 1) * 0.3));
-      const existing = pokemon.shields?.find((s) => s && s.id === "graniteShield");
-      const curAmount = existing ? Math.floor(existing.amount || 0) : 0;
-      if (curAmount >= fullAmount) {
-        return `${this.desc}`;
-      }
-      const remain = Math.max(1, 5 - Number(pokemon.agument?.graniteShieldCharge || 0));
-      return `${this.desc}\n(회복까지 ${remain}턴)`;
-    },
-    cost: 5,
-    onApply: function (pokemon) {
-      if (!pokemon || pokemon.faint) return;
-      const fullAmount = Math.max(1, Math.floor((pokemon.maxHp || 1) * 0.3));
-      pokemon.addShield?.({
-        id: "graniteShield",
-        name: "화강암 방패",
-        amount: fullAmount,
-        maxAmount: fullAmount,
-        decayPerTurn: 0,
-        damageScale: 1,
-        accepts: "all",
-        color: "#a8a29e",
-        stripeColor: "#78716c",
-      });
-      if (!pokemon.agument) pokemon.agument = {};
-      pokemon.agument.graniteShieldCharge = 0;
-    },
-    // turnEnd.js, damage.js, PokemonGetDamage.js, confuseDamage.js에 구현
-  },
 ];

@@ -154,6 +154,10 @@ class PokemonInstance {
       armorBreak: null, // [증강 방어구 부수기] 피격 시 누적 스택 (기본값 null, 첫 피격 시 1, 최대 15)
       restAndStrikeReady: null, // [증강 쉬었다 때리기] 다음 턴 공격 데미지 1.5배
       trishulaFrost: 0, // [증강 빙룡창 트리슈라] 서리 중첩
+      seismicShardLost: null, // [기술 지진의파편] 빼앗긴 스피드량 (둔화)
+      seismicShardLostTurns: null, // [기술 지진의파편] 둔화 남은 턴
+      seismicShardGained: null, // [기술 지진의파편] 빼앗은 스피드량 (가속)
+      seismicShardGainedTurns: null, // [기술 지진의파편] 가속 남은 턴
       soak: null, // 물붓기 상태
       magnetRise: null, // 전자부유 남은 턴
       dynamax: null, // 다이맥스 남은 턴

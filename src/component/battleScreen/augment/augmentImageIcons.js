@@ -1020,7 +1020,7 @@ export const IMAGE_AUGMENT_ICONS = {
   sunBreathingThirteenthForm: {
     src: "/pokemon/img/augment/sunBreathingThirteenthForm.jpg",
     bg: "#1e0202",
-    border: "linear-gradient(135deg, #fde047 0%, #f97316 50%, #dc2626 100%)",
+    border: "#ef4444",
     x: -2,
     y: -2,
     w: 68,
@@ -1029,7 +1029,7 @@ export const IMAGE_AUGMENT_ICONS = {
   waltzFlash: {
     src: "/pokemon/img/augment/waltzFlash.jpg",
     bg: "#1c0a04",
-    border: "linear-gradient(135deg, #fde047 0%, #f97316 50%, #ef4444 100%)",
+    border: "#ef4444",
     x: -2,
     y: -2,
     w: 68,
@@ -1065,7 +1065,7 @@ export const IMAGE_AUGMENT_ICONS = {
   gigaDrillBreak: {
     src: "/pokemon/img/augment/gigaDrillBreak.jpg",
     bg: "#0f172a",
-    border: "linear-gradient(135deg, #fde047 0%, #94a3b8 50%, #38bdf8 100%)",
+    border: "#6093A8",
     x: -4,
     y: -4,
     w: 72,
@@ -1074,7 +1074,7 @@ export const IMAGE_AUGMENT_ICONS = {
   venomDemon: {
     src: "/pokemon/img/augment/venomDemon.jpg",
     bg: "#230719",
-    border: "linear-gradient(135deg, #f43f5e 0%, #9333ea 100%)",
+    border: "#e11d48",
     x: -2,
     y: -2,
     w: 68,
@@ -1092,7 +1092,7 @@ export const IMAGE_AUGMENT_ICONS = {
   oneHitWonder: {
     src: "/pokemon/img/augment/oneHitWonder.jpg",
     bg: "#1a1106",
-    border: "linear-gradient(135deg, #fef08a 0%, #f59e0b 50%, #ea580c 100%)",
+    border: "#f59e0b",
     x: -4,
     y: -4,
     w: 72,
@@ -1105,7 +1105,7 @@ export const IMAGE_AUGMENT_ICONS = {
   unstoppableForce: {
     src: "/pokemon/img/augment/unstoppableForce.jpg?v=2",
     bg: "#1c1208",
-    border: "linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #b45309 100%)",
+    border: "#bfb889",
     x: -2,
     y: -2,
     w: 68,
@@ -1114,7 +1114,7 @@ export const IMAGE_AUGMENT_ICONS = {
   funJustice: {
     src: "/pokemon/img/augment/funJustice.jpg",
     bg: "#1a0b24",
-    border: "linear-gradient(135deg, #c084fc 0%, #9333ea 55%, #f59e0b 100%)",
+    border: "#9333ea",
     x: -2,
     y: -2,
     w: 68,
@@ -1123,7 +1123,7 @@ export const IMAGE_AUGMENT_ICONS = {
   galaxyImpact: {
     src: "/pokemon/img/augment/galaxyImpact.jpg",
     bg: "#071324",
-    border: "linear-gradient(135deg, #ffffff 0%, #60a5fa 50%, #1d4ed8 100%)",
+    border: "#60a5fa",
     x: -2,
     y: -2,
     w: 68,
@@ -1152,17 +1152,44 @@ export const IMAGE_AUGMENT_ICONS = {
   tigerMarkBulletSupply: {
     src: "/pokemon/img/item/bag/맹호표탄.png",
     bg: "#160a0a",
-    border: "linear-gradient(135deg, #f87171 0%, #dc2626 55%, #f59e0b 100%)",
+    border: "#dc2626",
     fit: "contain",
     padPct: 12,
   },
   graniteShield: {
     src: "/pokemon/img/augment/graniteShield.jpg",
     bg: "#1c120d",
-    border: "linear-gradient(135deg, #d6d3d1 0%, #a8a29e 45%, #dc2626 100%)",
+    border: "#bfb889",
     x: -1,
     y: -3,
     w: 70,
     h: 70,
+  },
+  brutalStrikes: {
+    src: "/pokemon/img/augment/brutalStrikes.jpg",
+    bg: "#1c0904",
+    border: "#bfb889",
+    x: -2,
+    y: -2,
+    w: 68,
+    h: 68,
+  },
+  seismicShard: {
+    src: "/pokemon/img/augment/seismicShard.jpg",
+    bg: "#1c1205",
+    border: "#bfb889",
+    x: -2,
+    y: -2,
+    w: 68,
+    h: 68,
+  },
+  monolithFaith: {
+    src: "/pokemon/img/augment/monolithFaith.jpg",
+    bg: "#1a1210",
+    border: "#bfb889",
+    x: -2,
+    y: -2,
+    w: 68,
+    h: 68,
   },
 };

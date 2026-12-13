@@ -8,9 +8,9 @@ import { isPhysicalPokemon, isSpecialPokemon } from "../util/augmentUtils";
 import skillList from "../../Skill/skillList";
 
 // 1회용 강화 기술 증강 공통 생성기 (name 필수, skillName 미입력 시 name 공백 제거값 사용)
-const createOnceSpecialAttackAugment = ({ id, name, skillName, type, category = "atk", cost = 2, skillDesc = null, desc = null, unlockCondition = null, isEligible: customIsEligible = null, excludeFromOneHitWonder = false }) => {
+const createOnceSpecialAttackAugment = ({ id, name, skillName, type, category = "atk", isSerial = false, cost = 2, skillDesc = null, desc = null, unlockCondition = null, isEligible: customIsEligible = null, excludeFromOneHitWonder = false }) => {
   const resolvedSkillName = skillName || String(name || "").replace(/\s+/g, "");
-  const categoryKor = category === "all" ? "공격기" : category === "natk" || category === "buf" ? "변화기" : category === "atk" ? "물리기" : "특수기";
+  const categoryKor = isSerial ? "연속기" : category === "all" ? "공격기" : category === "natk" || category === "buf" ? "변화기" : category === "atk" ? "물리기" : "특수기";
   const skillDescSuffix = skillDesc ? `\n${skillDesc}` : "";
   const resolvedUnlockCondition = unlockCondition ?? (typeof customIsEligible === "function" ? null : category === "atk" ? "물리형 포켓몬에게만 등장" : category === "catk" ? "특수형 포켓몬에게만 등장" : null);
   return {
@@ -94,12 +94,12 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   createOnceSpecialAttackAugment({ id: "venomDemon", name: "베놈 데몬", type: "독", category: "all" }),
 
   // 연속기
-  createOnceSpecialAttackAugment({ id: "justiceRainsFromAbove", name: "하늘에서 정의가 빗발친다!", skillName: "포화", type: "불꽃", category: "all", cost: 3 }),
-  createOnceSpecialAttackAugment({ id: "mancheonhwau", name: "만천화우", type: "독", category: "all", cost: 3, isEligible: () => true }),
-  createOnceSpecialAttackAugment({ id: "gworenda", name: "궈렌다!!!!", skillName: "에볼루션리절트버스트", type: "강철", category: "all", cost: 3, isEligible: () => true }),
-  createOnceSpecialAttackAugment({ id: "chaosThunderSword", name: "카오스번개검", type: "전기", category: "all", cost: 3 }),
-  createOnceSpecialAttackAugment({ id: "meteor", name: "메테오", type: "바위", category: "all", cost: 3 }),
-  createOnceSpecialAttackAugment({ id: "worldCuttingSlash", name: "용린(龍鱗), 반발(反発), 한 쌍의 유성", skillName: "세계를가르는참격", type: "노말", category: "all", cost: 3 }),
+  createOnceSpecialAttackAugment({ id: "justiceRainsFromAbove", name: "하늘에서 정의가 빗발친다!", skillName: "포화", type: "불꽃", category: "all", isSerial: true, cost: 3 }),
+  createOnceSpecialAttackAugment({ id: "mancheonhwau", name: "만천화우", type: "독", category: "all", isSerial: true, cost: 3, isEligible: () => true }),
+  createOnceSpecialAttackAugment({ id: "gworenda", name: "궈렌다!!!!", skillName: "에볼루션리절트버스트", type: "강철", category: "all", isSerial: true, cost: 3, isEligible: () => true }),
+  createOnceSpecialAttackAugment({ id: "chaosThunderSword", name: "카오스번개검", type: "전기", category: "all", isSerial: true, cost: 3 }),
+  createOnceSpecialAttackAugment({ id: "meteor", name: "메테오", type: "바위", category: "all", isSerial: true, cost: 3 }),
+  createOnceSpecialAttackAugment({ id: "worldCuttingSlash", name: "용린(龍鱗), 반발(反発), 한 쌍의 유성", skillName: "세계를가르는참격", type: "노말", category: "all", isSerial: true, cost: 3 }),
 
   // 특수 효과 1회용 공격기 (원 히트 원더 제외)
   createOnceSpecialAttackAugment({

@@ -133,6 +133,15 @@ export const SKILL_CHANGE_AUGMENTS = [
     isEligible: (pokemon) => !pokemon.hasSkill("원무"),
   }),
 
+  createSkillChangeAugment({
+    id: "seismicShard",
+    name: "지진의파편",
+    skillName: "지진의파편",
+    desc: "기술 중 하나를 지진의파편과 교체합니다.\n위력 100의 바위타입 기술로 3턴간 상대방을 30% 둔화시키고 그만큼 자신의 스피드가 증가합니다.",
+    cost: 3,
+    isEligible: (pokemon) => !pokemon.hasSkill("지진의파편"),
+  }),
+
   // =================================================================================
   // 번개의 호흡 시너지
   createSkillChangeAugment({

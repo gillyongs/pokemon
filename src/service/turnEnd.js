@@ -184,6 +184,23 @@ export const turnEnd = (battle, enqueue) => {
   });
 
   [battle[fastUser], battle[slowUser]].forEach((p) => {
+    // 지진의파편 둔화
+    if (!p || p.faint) return;
+    if (p.tempStatus?.seismicShardGainedTurns > 0) {
+      p.tempStatus.seismicShardGainedTurns -= 1;
+      if (p.tempStatus.seismicShardGainedTurns === 0) {
+        p.tempStatus.seismicShardGainedTurns = null;
+        p.tempStatus.seismicShardGained = null;
+      }
+    }
+    if (p.tempStatus?.seismicShardLostTurns > 0) {
+      p.tempStatus.seismicShardLostTurns -= 1;
+      if (p.tempStatus.seismicShardLostTurns === 0) {
+        p.tempStatus.seismicShardLostTurns = null;
+        p.tempStatus.seismicShardLost = null;
+      }
+    }
+
     if (p.tempStatus?.nanoEnhancerTurns > 0) {
       p.tempStatus.nanoEnhancerTurns -= 1;
       if (p.tempStatus.nanoEnhancerTurns === 0) {

@@ -4,7 +4,7 @@ import { skillTypeCalculate } from "./skillTypeCalculate";
 import { hasSomehowWorkOut } from "../util/randomCheck";
 
 // 스피드 실 수치 계산 함수
-export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = pokemon?.abil?.name || pokemon?.abil, rankOverride = null) => {
+export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = pokemon?.abil?.name || pokemon?.abil, rankOverride = null, options = null) => {
   let speedStatKey = "speed";
   let speed;
   let rankNum = pokemon?.tempStatus?.rank?.speed ?? 0;
@@ -135,6 +135,18 @@ export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = 
     const frostMultiplier = Math.max(0, 1 - trishulaFrost * 0.15);
     speed = Math.round(speed * frostMultiplier);
     pokemon.log.speedCalc += ` * ${frostMultiplier} (트리슈라 서리 ${trishulaFrost}중첩)`;
+  }
+  if (!options?.ignoreSeismicShard) {
+    const seismicGained = Number(pokemon?.tempStatus?.seismicShardGained || 0);
+    if (seismicGained > 0) {
+      speed += seismicGained;
+      pokemon.log.speedCalc += ` + ${seismicGained} (지진의파편 강탈)`;
+    }
+    const seismicLost = Number(pokemon?.tempStatus?.seismicShardLost || 0);
+    if (seismicLost > 0) {
+      speed = Math.max(1, speed - seismicLost);
+      pokemon.log.speedCalc += ` - ${seismicLost} (지진의파편 둔화)`;
+    }
   }
   pokemon.log.speedCalc += " = " + speed;
   return speed;

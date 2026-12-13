@@ -394,6 +394,22 @@ export const extractPokemonStatuses = (pokemon, isNpc = false) => {
       tone: "frost",
     });
   }
+  if (ts.seismicShardGained > 0) {
+    effects.push({
+      name: "지진의파편",
+      badge: `(${ts.seismicShardGainedTurns}턴)`,
+      desc: "상대의 스피드를 빼앗았습니다.",
+      tone: "positive",
+    });
+  }
+  if (ts.seismicShardLost > 0) {
+    effects.push({
+      name: "지진의파편",
+      badge: `(${ts.seismicShardLostTurns}턴)`,
+      desc: "둔화된 상태입니다.",
+      tone: "negative",
+    });
+  }
   if (pokemon.turn?.roost) {
     effects.push({
       name: "날개쉬기",
@@ -576,7 +592,7 @@ const FieldStatusModal = ({ battle, onClose }) => {
         }
       }
     },
-    Boolean(battle),
+    Boolean(battle)
   );
 
   if (!battle) return null;
@@ -602,14 +618,7 @@ const FieldStatusModal = ({ battle, onClose }) => {
               const itemId = `field-${sideKey}-${item.name}-${i}`;
               const isSelected = selectedInfo?.id === itemId;
               return (
-                <EffectItem
-                  key={itemId}
-                  $tone={item.tone}
-                  $selected={isSelected}
-                  ref={focusId === itemId ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined}
-                  style={{ outline: showFocus && focusId === itemId ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
-                  onClick={() => handleSelect(itemId, item.name, item.desc)}
-                >
+                <EffectItem key={itemId} $tone={item.tone} $selected={isSelected} ref={focusId === itemId ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} style={{ outline: showFocus && focusId === itemId ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={() => handleSelect(itemId, item.name, item.desc)}>
                   <EffectName $tone={item.tone}>{item.name}</EffectName>
                   {item.badge && <EffectDetail $tone={item.tone}>{item.badge}</EffectDetail>}
                 </EffectItem>
@@ -652,14 +661,7 @@ const FieldStatusModal = ({ battle, onClose }) => {
                 const isSelected = selectedInfo?.id === chipId;
                 const titleText = `${pokemon.baseName} · ${r.label} ${r.val > 0 ? `+${r.val}` : r.val}`;
                 return (
-                  <RankChip
-                    key={r.key}
-                    $positive={r.val > 0}
-                    $selected={isSelected}
-                    ref={focusId === chipId ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined}
-                    style={{ outline: showFocus && focusId === chipId ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
-                    onClick={() => handleSelect(chipId, titleText, r.desc)}
-                  >
+                  <RankChip key={r.key} $positive={r.val > 0} $selected={isSelected} ref={focusId === chipId ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} style={{ outline: showFocus && focusId === chipId ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={() => handleSelect(chipId, titleText, r.desc)}>
                     {r.label} {r.val > 0 ? `+${r.val}` : r.val}
                   </RankChip>
                 );
@@ -679,15 +681,7 @@ const FieldStatusModal = ({ battle, onClose }) => {
                 const isSelected = selectedInfo?.id === efId;
                 const titleText = `${pokemon.baseName} · ${ef.name}`;
                 return (
-                  <EffectItem
-                    key={efId}
-                    $tone={ef.tone}
-                    $customColor={ef.customColor}
-                    $selected={isSelected}
-                    ref={focusId === efId ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined}
-                    style={{ outline: showFocus && focusId === efId ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
-                    onClick={() => handleSelect(efId, titleText, ef.desc)}
-                  >
+                  <EffectItem key={efId} $tone={ef.tone} $customColor={ef.customColor} $selected={isSelected} ref={focusId === efId ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} style={{ outline: showFocus && focusId === efId ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={() => handleSelect(efId, titleText, ef.desc)}>
                     <EffectName>{ef.name}</EffectName>
                     {ef.badge && <EffectDetail $tone={ef.tone}>{ef.badge}</EffectDetail>}
                   </EffectItem>
@@ -799,7 +793,9 @@ const FieldStatusModal = ({ battle, onClose }) => {
           )}
         </DescBox>
 
-        <CloseButton style={{ outline: showFocus && focusId === "close" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={onClose}>닫기</CloseButton>
+        <CloseButton style={{ outline: showFocus && focusId === "close" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={onClose}>
+          닫기
+        </CloseButton>
       </ModalContainer>
     </ModalBackground>
   );

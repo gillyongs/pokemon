@@ -1007,6 +1007,14 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage2 += " * 2 (쉬었다 때리기)";
   }
 
+  // [시너지] 거석신앙: 바위타입 기술 데미지 20% 증가 (화강암 방패 활성화 중 3배 -> 60%)
+  if (attackPokemon.hasAugment?.("monolithFaith") && skillTypeCalculate(battle, skill, attackPokemon) === "바위") {
+    const isShieldActive = Boolean(attackPokemon?.shields?.some((s) => s && s.id === "graniteShield" && Number(s.amount || 0) > 0));
+    const mult = isShieldActive ? 1.6 : 1.2;
+    damage *= mult;
+    attackPokemon.log.damage2 += ` * ${mult} (거석신앙${isShieldActive ? "-화강암방패" : ""})`;
+  }
+
   // [증강] 더블 업 찬스!: 빗나가거나 방어에 막힌 뒤 재공격 시 데미지 2배
   if (attackPokemon?.turn?.doubleUpActive) {
     damage *= 2;
@@ -1114,6 +1122,20 @@ export const damageCalculate = (battle, num, ai) => {
     finalDamage += botrkBonus;
     if (attackPokemon?.log) {
       attackPokemon.log.damage2 += ` + ${botrkBonus} (몰왕) = ${finalDamage}`;
+    }
+  }
+
+  // [증강] 난폭한 일격: 자신의 방어력의 15%만큼 추가 데미지
+  if (attackPokemon?.hasAugment?.("brutalStrikes") && finalDamage > 0) {
+    const baseDef = getAugmentedStat(attackPokemon, "def", battle);
+    const defRankMult = getMultiplier(attackPokemon?.tempStatus?.rank?.def ?? 0);
+    const curDef = Math.floor(baseDef * defRankMult);
+    const brutalBonus = Math.floor(curDef * 0.15);
+    if (brutalBonus > 0) {
+      finalDamage += brutalBonus;
+      if (attackPokemon?.log) {
+        attackPokemon.log.damage2 += ` + ${brutalBonus} (난폭한 일격) = ${finalDamage}`;
+      }
     }
   }
 

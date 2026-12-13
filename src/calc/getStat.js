@@ -272,6 +272,14 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
       logText += " * 1.5 (엎드려 살지 마라, 일어나 죽는 거다.)";
     }
 
+    // [시너지 버프] 거석신앙: 방어력 15% 증가 (화강암 방패 활성화 중 3배 -> 45%)
+    if (augId === "monolithFaith" && statKey === "def") {
+      const isShieldActive = Boolean(pokemon?.shields?.some((s) => s && s.id === "graniteShield" && Number(s.amount || 0) > 0));
+      const mult = isShieldActive ? 1.45 : 1.15;
+      val = Math.round(val * mult);
+      logText += ` * ${mult} (거석신앙${isShieldActive ? "-화강암방패" : ""})`;
+    }
+
     // 진안상애: 모든 능력치 1.3배
     if (augId === "jinanSangae") {
       val = Math.round(val * 1.3);
