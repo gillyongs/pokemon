@@ -46,10 +46,23 @@ export const NORMAL_AUGMENTS = [
   {
     id: "fatalStrike",
     name: "치명적인 일격",
-    desc: "사용한 기술이 급소에 맞았을 경우, 해당 기술은 계속 급소에 적중합니다.",
-    cost: 0,
+    desc: "급소 확률이 4%로 고정됩니다.\n사용한 기술이 급소에 맞았을 경우, 해당 기술은 계속 급소에 적중합니다.",
+    cost: 1,
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
-    // skillUse.js 및 damageCalculate.js에 구현
+    onApply: (pokemon, battle, options) => {
+      const names = options?.fatalStrikeSkillNames;
+      if (!pokemon || !Array.isArray(names) || names.length === 0) return;
+      Object.values(pokemon.skill || {}).forEach((s) => {
+        if (s && names.includes(s.name)) {
+          s.fatalStrike = true;
+        }
+      });
+      const existingAug = pokemon.augments?.find((a) => a.id === "fatalStrike");
+      if (existingAug) {
+        existingAug.fatalStrikeSkillNames = [...names];
+      }
+    },
+    // criticalCalculate.js, skillUse.js 및 damageCalculate.js에 구현
   },
   {
     id: "focusOne",

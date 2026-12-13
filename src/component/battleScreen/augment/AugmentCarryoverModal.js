@@ -138,6 +138,17 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
       if (selectedKeys.has(item.uniqueKey)) {
         const isArcaneSword = item.augment.id === "arcaneShadeSword";
         const isSwordEnhance = item.augment.id === "swordEnhance";
+        const isFatalStrike = item.augment.id === "fatalStrike";
+        const fatalStrikeSkillNames = isFatalStrike
+          ? Array.from(
+              new Set([
+                ...Object.values(item.pokemon?.skill || {})
+                  .filter((s) => s?.fatalStrike && s?.name)
+                  .map((s) => s.name),
+                ...(Array.isArray(item.augment?.fatalStrikeSkillNames) ? item.augment.fatalStrikeSkillNames : []),
+              ]),
+            )
+          : undefined;
         carriedMap[item.pokeIndex].push({
           id: item.augment.id,
           name: isArcaneSword ? item.augment.arcaneSwordName || item.pokemon?.arcaneSwordName || item.augment.name : isSwordEnhance ? item.augment.swordName || item.augment.name : item.augment.name,
@@ -169,6 +180,7 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
           soulDiceStats: item.augment.soulDiceStats || item.pokemon?.soulDiceStats,
           kingStatBonus: item.augment.kingStatBonus || item.pokemon?.kingStatBonus,
           smashDownStage: item.augment.smashDownStage ?? item.pokemon?.smashDownStage ?? 0,
+          fatalStrikeSkillNames,
         });
       }
     });
