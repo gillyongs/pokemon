@@ -37,6 +37,13 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     logText += ` + ${anvilBonus} (모루 능력치)`;
   }
 
+  // 영약 (마법의 영약 / 분노의 영약): 해당 라운드 동안 공격/특수공격 +100
+  const elixirBonus = Number(pokemon?.elixirStats?.[statKey] ?? 0);
+  if (elixirBonus > 0 && STAT_KEYS.includes(statKey)) {
+    val += elixirBonus;
+    logText += ` + ${elixirBonus} (영약)`;
+  }
+
   // 전관예우 특성: 모든 노력치 최대화(252) 적용 -> (252 - 현재 노력치)에 해당하는 스탯 추가 (0일 때 +32)
   const abilName = pokemon.abil?.name || pokemon.abil;
   if (abilName === "전관예우" && STAT_KEYS.includes(statKey)) {

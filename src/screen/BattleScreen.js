@@ -53,6 +53,7 @@ const Battle = () => {
   const isDebugModalOpen = useBattleStore((s) => s.isDebugModalOpen);
   const isShopModalOpen = useBattleStore((s) => s.isShopModalOpen);
   const [isBagOpen, setIsBagOpen] = useState(false);
+  const [isTestShopOpen, setIsTestShopOpen] = useState(false);
   const [skillFocus, setSkillFocus] = useState("textbox");
   const augmentModalOpen = useBattleStore((s) => s.augmentModalOpen);
   const isBattleStartAugment = useBattleStore((s) => s.isBattleStartAugment);
@@ -189,7 +190,7 @@ const Battle = () => {
     useBattleStore.getState().textSkip(queueObject);
   };
 
-  const hasHigherBattleModalOpen = Boolean(isBagOpen || isShopModalOpen || augmentModalOpen || isAugmentStatusOpen || isAugmentCarryModalOpen || isTradeModalOpen || isRoundOptionsOpen || isDebugModalOpen || gameResult || timeRouletteModalData);
+  const hasHigherBattleModalOpen = Boolean(isBagOpen || isShopModalOpen || isTestShopOpen || augmentModalOpen || isAugmentStatusOpen || isAugmentCarryModalOpen || isTradeModalOpen || isRoundOptionsOpen || isDebugModalOpen || gameResult || timeRouletteModalData);
 
   useKeyboardLayer(
     KEYBOARD_PRIORITY.BATTLE_BASE,
@@ -329,7 +330,10 @@ const Battle = () => {
               battleStartBySkillButton={battleStartBySkillButton}
               textSkip={textSkip}
               btObj={battleLive}
-              onOpenBag={() => setIsBagOpen(true)}
+              onOpenBag={() => {
+                if (!queueObject.queueCheck()) return;
+                setIsBagOpen(true);
+              }}
               onOpenAugmentStatus={() => openAugmentStatus(null)}
               skillFocus={skillFocus}
               setSkillFocus={setSkillFocus}
@@ -352,8 +356,10 @@ const Battle = () => {
               </AugmentStatusButton>
               <BagButton
                 $isFocused={showFocus && skillFocus === "bag"}
+                $disabled={!queueObject.queueCheck()}
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (!queueObject.queueCheck()) return;
                   setIsBagOpen(true);
                 }}
               >
@@ -367,15 +373,23 @@ const Battle = () => {
           battle={activeBattle}
           canAct={queueObject.queueCheck()}
           onClose={() => setIsBagOpen(false)}
+          onOpenTestShop={() => {
+            if (!testmode && !isTestMode) return;
+            setIsTestShopOpen(true);
+          }}
           onUseItem={(itemId, targetKey) => {
             setIsBagOpen(false);
             useBattleStore.getState().useBagItemInBattle(itemId, targetKey, queueObject);
           }}
         />
-        {isShopModalOpen && (
+        {(isShopModalOpen || isTestShopOpen) && (
           <ShopModal
             battle={activeBattle}
-            onComplete={(opts) => useBattleStore.getState().closeShopModal(opts)}
+            shopType={isTestShopOpen ? "test" : "merchant"}
+            onComplete={(opts) => {
+              useBattleStore.getState().closeShopModal(isTestShopOpen ? { ...opts, silent: true } : opts);
+              if (isTestShopOpen) setIsTestShopOpen(false);
+            }}
           />
         )}
         <GameResultModal gameResult={!isTradeModalOpen ? gameResult : null} onMainMenu={() => navigate("/")} onNextRound={handleNextRound} onSave={handleSaveBattle} />
@@ -548,6 +562,8 @@ const AugmentStatusButton = styled.div`
 const BagButton = styled(AugmentStatusButton)`
   left: auto;
   right: 1vw;
+  opacity: ${({ $disabled }) => ($disabled ? 0.45 : 1)};
+  cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
 `;
 
 export default Battle;

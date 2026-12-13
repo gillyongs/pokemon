@@ -3,6 +3,7 @@ import styled from "styled-components";
 import { josa } from "josa";
 import { getBagItemsWithCount } from "../../entity/BagItem";
 import { KEYBOARD_PRIORITY, useKeyboardLayer } from "../../util/useKeyboardLayer";
+import { testmode, subscribeTestMode } from "../../config/testMode";
 
 const PARTY_SLOTS = [
   { key: "player", label: "출전", isActive: true },
@@ -10,9 +11,16 @@ const PARTY_SLOTS = [
   { key: "playerBench2", label: "대기", isActive: false },
 ];
 
-const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem }) => {
+const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem, onOpenTestShop }) => {
   const [selectedItemId, setSelectedItemId] = useState(null);
   const [selectedInstantId, setSelectedInstantId] = useState(null);
+  const [isTestMode, setIsTestMode] = useState(() => Boolean(testmode));
+
+  useEffect(() => {
+    return subscribeTestMode(({ testmode: tm }) => {
+      setIsTestMode(Boolean(tm));
+    });
+  }, []);
 
   useEffect(() => {
     if (!isOpen) {
@@ -126,9 +134,22 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem }) => {
             <MoneyBadge>{(battle?.getMoney?.() ?? 0).toLocaleString()}원</MoneyBadge>
           </MoneyWrap>
           <Title>가방</Title>
-          <HeaderCloseButton type="button" onClick={onClose} aria-label="닫기">
-            ✕
-          </HeaderCloseButton>
+          <HeaderRightActions>
+            {isTestMode && onOpenTestShop && (
+              <TestShopButton
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenTestShop();
+                }}
+              >
+                상점
+              </TestShopButton>
+            )}
+            <HeaderCloseButton type="button" onClick={onClose} aria-label="닫기">
+              ✕
+            </HeaderCloseButton>
+          </HeaderRightActions>
         </Header>
 
         {selectedEntry ? (
@@ -279,10 +300,36 @@ const Header = styled.div`
   flex-shrink: 0;
 `;
 
-const HeaderCloseButton = styled.button`
+const HeaderRightActions = styled.div`
   position: absolute;
   top: -2px;
   right: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+`;
+
+const TestShopButton = styled.button`
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  background: rgba(161, 98, 7, 0.35);
+  color: #fde047;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(161, 98, 7, 0.6);
+  }
+`;
+
+const HeaderCloseButton = styled.button`
   width: 28px;
   height: 28px;
   border-radius: 6px;

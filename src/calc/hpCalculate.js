@@ -41,6 +41,12 @@ export const hpCalculate = (pokemon) => {
     logText += ` * 1.5 (커져라!)`;
   }
 
+  // 강철의 영약: 이번 라운드 동안 체력 1.5배 증가
+  if (pokemon?.elixirHp) {
+    hp = Math.round(hp * 1.5);
+    logText += ` * 1.5 (강철의 영약)`;
+  }
+
   // 태양 만세: 해당 포켓몬의 최대 HP가 1.5배 증가
   if (hasAugmentId(pokemon, "praiseTheSun")) {
     hp = Math.round(hp * 1.5);

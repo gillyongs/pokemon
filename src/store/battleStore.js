@@ -538,7 +538,7 @@ export const useBattleStore = createStore((set, get) => ({
       battleLive: updated,
       battle: updated,
       isShopModalOpen: false,
-      ...(bought > 0 || sold > 0 ? { text: `떠돌이 상인과 거래를 마쳤다! (구매 ${bought}회 / 판매 ${sold}회)` } : {}),
+      ...(!options?.silent && (bought > 0 || sold > 0) ? { text: `떠돌이 상인과 거래를 마쳤다! (구매 ${bought}회 / 판매 ${sold}회)` } : {}),
     });
   },
 
@@ -1127,6 +1127,15 @@ export const useBattleStore = createStore((set, get) => ({
     });
 
     const carriedRejectedCounts = curBattle?.rejectedAugmentCounts || get().battle?.rejectedAugmentCounts;
+    const carriedBag = curBattle?.bag ? { ...curBattle.bag } : {};
+    const hasCarriedRefillablePotion = Object.values(serializedCarried).some(
+      (augs) => Array.isArray(augs) && augs.some((a) => (typeof a === "string" ? a : a?.id) === "refillablePotion"),
+    );
+    if (hasCarriedRefillablePotion) {
+      carriedBag.refillablePotion = Math.max(1, Math.floor(Number(carriedBag.refillablePotion || 0)));
+    } else {
+      delete carriedBag.refillablePotion;
+    }
 
     navigate("/battle", {
       state: {
@@ -1142,7 +1151,7 @@ export const useBattleStore = createStore((set, get) => ({
         carriedAnvilStats: serializedAnvilStats,
         carriedExtraAugmentSlots: serializedExtraSlots,
         carriedRejectedAugmentCounts: carriedRejectedCounts ? { ...carriedRejectedCounts } : undefined,
-        carriedBag: curBattle?.bag ? { ...curBattle.bag } : {},
+        carriedBag,
         carriedMoney: Math.max(0, Number(curBattle?.money || 0)),
       },
       replace: true,

@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import styled from "styled-components";
-import { GEM_BAG_ITEM_IDS, getBagItemDef, getSellPrice, rollShopItems, rollShopSlotItem } from "../../entity/BagItem";
+import { BAG_ITEM_LIST, GEM_BAG_ITEM_IDS, getBagItemDef, getSellPrice, rollShopItems, rollShopSlotItem } from "../../entity/BagItem";
 import { KEYBOARD_PRIORITY, useKeyboardLayer } from "../../util/useKeyboardLayer";
+import { testmode, subscribeTestMode } from "../../config/testMode";
 
 const POTION_SHOP_ITEM_IDS = [
   "potion",
@@ -15,14 +16,21 @@ const POTION_SHOP_ITEM_IDS = [
   "awakening",
   "iceHeal",
   "fullHeal",
+  "elixirOfSorcery",
+  "elixirOfWrath",
+  "elixirOfIron",
 ];
 
 const ShopModal = ({ battle, shopType = "merchant", onComplete }) => {
   const isGemShop = shopType === "gem";
   const isPotionShop = shopType === "potion";
-  const isFixedCatalog = isGemShop || isPotionShop;
+  const isTestShop = shopType === "test";
+  const isFixedCatalog = isGemShop || isPotionShop || isTestShop;
   const [activeTab, setActiveTab] = useState("buy");
   const [shopItems, setShopItems] = useState(() => {
+    if (isTestShop) {
+      return [...BAG_ITEM_LIST].sort((a, b) => (a.name || "").localeCompare(b.name || "", "ko"));
+    }
     if (isGemShop) {
       return GEM_BAG_ITEM_IDS.map((id) => getBagItemDef(id))
         .filter(Boolean)
@@ -44,6 +52,13 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete }) => {
   const [boughtCount, setBoughtCount] = useState(0);
   const [soldCount, setSoldCount] = useState(0);
   const [selectedId, setSelectedId] = useState(null);
+  const [isTestMode, setIsTestMode] = useState(() => Boolean(testmode));
+
+  useEffect(() => {
+    return subscribeTestMode(({ testmode: tm }) => {
+      setIsTestMode(Boolean(tm));
+    });
+  }, []);
 
   const hasTransacted = boughtCount > 0 || soldCount > 0;
 
@@ -54,14 +69,17 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete }) => {
         def: getBagItemDef(id),
         count: Math.floor(Number(count) || 0),
       }))
-      .filter((entry) => entry.def && entry.def.sellable !== false && entry.count > 0)
+      .filter((entry) => entry.def && (isTestShop || entry.def.sellable !== false) && entry.count > 0)
       .sort((a, b) => (a.def.price || 0) - (b.def.price || 0) || (a.def.name || "").localeCompare(b.def.name || "", "ko"));
-  }, [localBag]);
+  }, [localBag, isTestShop]);
 
   const getBuyPrice = (itemDef) => {
+    if (isTestShop) return 0;
     const base = Number(itemDef?.price || 0);
     return isFixedCatalog ? Math.floor(base * 0.9) : base;
   };
+
+  const resolveSellPrice = (itemDef) => (isTestShop ? Number(itemDef?.price || 0) : getSellPrice(itemDef));
 
   const handleBuy = (itemDef, slotIndex) => {
     const price = getBuyPrice(itemDef);
@@ -93,8 +111,8 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete }) => {
   };
 
   const handleSell = (entry) => {
-    if (!entry?.def || entry.def.sellable === false || entry.count <= 0) return;
-    const sellPrice = getSellPrice(entry.def);
+    if (!entry?.def || (!isTestShop && entry.def.sellable === false) || entry.count <= 0) return;
+    const sellPrice = resolveSellPrice(entry.def);
     setLocalMoney((prev) => prev + sellPrice);
     setLocalBag((prev) => {
       const nextCount = Math.floor(Number(prev[entry.id] || 0)) - 1;
@@ -234,7 +252,7 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete }) => {
               }
               alt={isGemShop ? "보석 상인" : isPotionShop ? "물약 상점" : "떠돌이 상인"}
             />
-            <Title>{isGemShop ? "보석 상인" : isPotionShop ? "물약 상점" : "떠돌이 상인"}</Title>
+            <Title>{isTestShop ? "테스트 상점" : isGemShop ? "보석 상인" : isPotionShop ? "물약 상점" : "떠돌이 상인"}</Title>
           </TitleRow>
           <MoneyWrap>
             <MoneyLabel>소지금</MoneyLabel>
@@ -320,7 +338,7 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete }) => {
             <EmptyBox>판매할 수 있는 아이템이 없습니다.</EmptyBox>
           ) : (
             sellEntries.map((entry) => {
-              const sellPrice = getSellPrice(entry.def);
+              const sellPrice = resolveSellPrice(entry.def);
               const isSelected = selectedId === entry.id;
               return (
                 <ShopItemCard
@@ -369,6 +387,17 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete }) => {
         </ItemList>
 
         <FooterRow>
+          {isTestMode && !isFixedCatalog && activeTab === "buy" && (
+            <RerollButton
+              type="button"
+              onClick={() => {
+                setShopItems(rollShopItems(5, battle));
+                setSelectedId(null);
+              }}
+            >
+              ↺ 리롤 (테스트)
+            </RerollButton>
+          )}
           <CompleteButton type="button" onClick={handleFinish}>
             {hasTransacted ? "거래 완료" : "닫기"}
           </CompleteButton>
@@ -668,5 +697,21 @@ const CompleteButton = styled.button`
 
   &:hover {
     background: rgba(14, 116, 144, 0.65);
+  }
+`;
+
+const RerollButton = styled.button`
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  background: rgba(161, 98, 7, 0.35);
+  color: #fde047;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(161, 98, 7, 0.55);
   }
 `;

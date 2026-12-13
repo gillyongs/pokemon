@@ -19,6 +19,7 @@ const PokemonImage = ({ battle, type }) => {
   const isNanoEnhanced = !isSubstitute && (pokemon?.tempStatus?.nanoEnhancerTurns > 0 || Boolean(pokemon?.hasAugment?.("youArePoweredUp")));
   const isEternamax = !isSubstitute && pokemon?.uniqueKey === "0890-m";
   const isDynamax = !isSubstitute && !isEternamax && pokemon?.tempStatus?.dynamax > 0;
+  const isGrownUp = !isSubstitute && !isEternamax && !isDynamax && Boolean(pokemon?.elixirHp || pokemon?.hasAugment?.("growUp"));
   const isTera = !isSubstitute && !isEternamax && !isDynamax && Boolean(pokemon?.isTera);
   const teraType = pokemon?.teraType || pokemon?.type1 || "노말";
   const teraColor = TYPE_COLORS[teraType] || "#64ffda";
@@ -58,6 +59,7 @@ const PokemonImage = ({ battle, type }) => {
         $isSubstitute={isSubstitute}
         $isEternamax={isEternamax}
         $isDynamax={isDynamax}
+        $isGrownUp={isGrownUp}
         $isTera={isTera}
         $teraColor={teraColor}
         $ailment={activeAilment}
@@ -65,7 +67,7 @@ const PokemonImage = ({ battle, type }) => {
         $type={type}
       />
       {isNanoEnhanced && (
-        <NanoEnhancerOverlay $type={type} $isEternamax={isEternamax} $isDynamax={isDynamax} aria-hidden="true">
+        <NanoEnhancerOverlay $type={type} $isEternamax={isEternamax} $isDynamax={isDynamax} $isGrownUp={isGrownUp} aria-hidden="true">
           <NanoEnhancerSparkle $delay="0s" style={{ top: "12%", left: "7%" }}>✦</NanoEnhancerSparkle>
           <NanoEnhancerSparkle $delay="0.45s" style={{ top: "27%", right: "3%" }}>✦</NanoEnhancerSparkle>
           <NanoEnhancerSparkle $delay="0.9s" style={{ bottom: "18%", left: "12%" }}>✦</NanoEnhancerSparkle>
@@ -73,7 +75,7 @@ const PokemonImage = ({ battle, type }) => {
         </NanoEnhancerOverlay>
       )}
       {isTera && (
-        <TeraCrystalOverlay className={type} $teraColor={teraColor} aria-hidden="true">
+        <TeraCrystalOverlay className={type} $teraColor={teraColor} $isGrownUp={isGrownUp} aria-hidden="true">
           <TeraCrownWrap>
             <svg viewBox="0 0 64 52" width="46" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -163,10 +165,10 @@ const getPokemonFilter = ($ailment, $type, $isDynamax, $isTera, $teraColor, $isN
 };
 
 const StyledPokemonImage = styled.img`
-  width: ${({ $isEternamax, $isDynamax }) => ($isEternamax ? "60vw" : $isDynamax ? "90vw" : "30vw")};
-  height: ${({ $isEternamax, $isDynamax }) => ($isEternamax ? "60vw" : $isDynamax ? "90vw" : "30vw")};
-  max-width: ${({ $isEternamax, $isDynamax }) => ($isEternamax ? "240px" : $isDynamax ? "360px" : "120px")};
-  max-height: ${({ $isEternamax, $isDynamax }) => ($isEternamax ? "240px" : $isDynamax ? "360px" : "120px")};
+  width: ${({ $isEternamax, $isDynamax, $isGrownUp }) => ($isEternamax ? "60vw" : $isDynamax ? "90vw" : $isGrownUp ? "45vw" : "30vw")};
+  height: ${({ $isEternamax, $isDynamax, $isGrownUp }) => ($isEternamax ? "60vw" : $isDynamax ? "90vw" : $isGrownUp ? "45vw" : "30vw")};
+  max-width: ${({ $isEternamax, $isDynamax, $isGrownUp }) => ($isEternamax ? "240px" : $isDynamax ? "360px" : $isGrownUp ? "180px" : "120px")};
+  max-height: ${({ $isEternamax, $isDynamax, $isGrownUp }) => ($isEternamax ? "240px" : $isDynamax ? "360px" : $isGrownUp ? "180px" : "120px")};
   position: absolute;
   filter: ${({ $ailment, $type, $isDynamax, $isTera, $teraColor, $isNanoEnhanced }) => getPokemonFilter($ailment, $type, $isDynamax, $isTera, $teraColor, $isNanoEnhanced)};
   transition:
@@ -178,11 +180,11 @@ const StyledPokemonImage = styled.img`
     left 0.25s ease,
     bottom 0.25s ease;
 
-  ${({ className, $isSubstitute, $isEternamax, $isDynamax, $isNanoEnhanced }) =>
+  ${({ className, $isSubstitute, $isEternamax, $isDynamax, $isGrownUp, $isNanoEnhanced }) =>
     className === "plr"
       ? css`
-          right: ${$isEternamax ? "1vw" : $isDynamax ? "calc(8.5vw - min(30vw, 120px))" : "8.5vw"};
-          top: ${$isEternamax ? "-17vh" : $isDynamax ? "calc(-3vh - min(60vw, 240px))" : "-3vh"};
+          right: ${$isEternamax ? "1vw" : $isDynamax ? "calc(8.5vw - min(30vw, 120px))" : $isGrownUp ? "calc(8.5vw - min(7.5vw, 30px))" : "8.5vw"};
+          top: ${$isEternamax ? "-17vh" : $isDynamax ? "calc(-3vh - min(60vw, 240px))" : $isGrownUp ? "calc(-3vh - min(15vw, 60px))" : "-3vh"};
           ${!$isSubstitute &&
           css`
             transform: scaleX(-1);
@@ -200,7 +202,7 @@ const StyledPokemonImage = styled.img`
           animation-delay: 0.3s;
         `
       : css`
-          left: ${$isEternamax ? "3vw" : $isDynamax ? "calc(8.5vw - min(30vw, 120px))" : "8.5vw"};
+          left: ${$isEternamax ? "3vw" : $isDynamax ? "calc(8.5vw - min(30vw, 120px))" : $isGrownUp ? "calc(8.5vw - min(7.5vw, 30px))" : "8.5vw"};
           bottom: ${$isEternamax ? "10vh" : "-2vh"};
           animation: ${breath} 3s infinite ease-in-out;
           ${$isNanoEnhanced &&
@@ -218,21 +220,21 @@ const StyledPokemonImage = styled.img`
 
 const NanoEnhancerOverlay = styled.div`
   position: absolute;
-  width: ${({ $isEternamax, $isDynamax }) => ($isEternamax ? "60vw" : $isDynamax ? "90vw" : "30vw")};
-  height: ${({ $isEternamax, $isDynamax }) => ($isEternamax ? "60vw" : $isDynamax ? "90vw" : "30vw")};
-  max-width: ${({ $isEternamax, $isDynamax }) => ($isEternamax ? "240px" : $isDynamax ? "360px" : "120px")};
-  max-height: ${({ $isEternamax, $isDynamax }) => ($isEternamax ? "240px" : $isDynamax ? "360px" : "120px")};
+  width: ${({ $isEternamax, $isDynamax, $isGrownUp }) => ($isEternamax ? "60vw" : $isDynamax ? "90vw" : $isGrownUp ? "45vw" : "30vw")};
+  height: ${({ $isEternamax, $isDynamax, $isGrownUp }) => ($isEternamax ? "60vw" : $isDynamax ? "90vw" : $isGrownUp ? "45vw" : "30vw")};
+  max-width: ${({ $isEternamax, $isDynamax, $isGrownUp }) => ($isEternamax ? "240px" : $isDynamax ? "360px" : $isGrownUp ? "180px" : "120px")};
+  max-height: ${({ $isEternamax, $isDynamax, $isGrownUp }) => ($isEternamax ? "240px" : $isDynamax ? "360px" : $isGrownUp ? "180px" : "120px")};
   pointer-events: none;
   z-index: 3;
 
-  ${({ $type, $isEternamax, $isDynamax }) =>
+  ${({ $type, $isEternamax, $isDynamax, $isGrownUp }) =>
     $type === "plr"
       ? css`
-          right: ${$isEternamax ? "1vw" : $isDynamax ? "calc(8.5vw - min(30vw, 120px))" : "8.5vw"};
-          top: ${$isEternamax ? "-17vh" : $isDynamax ? "calc(-3vh - min(60vw, 240px))" : "-3vh"};
+          right: ${$isEternamax ? "1vw" : $isDynamax ? "calc(8.5vw - min(30vw, 120px))" : $isGrownUp ? "calc(8.5vw - min(7.5vw, 30px))" : "8.5vw"};
+          top: ${$isEternamax ? "-17vh" : $isDynamax ? "calc(-3vh - min(60vw, 240px))" : $isGrownUp ? "calc(-3vh - min(15vw, 60px))" : "-3vh"};
         `
       : css`
-          left: ${$isEternamax ? "3vw" : $isDynamax ? "calc(8.5vw - min(30vw, 120px))" : "8.5vw"};
+          left: ${$isEternamax ? "3vw" : $isDynamax ? "calc(8.5vw - min(30vw, 120px))" : $isGrownUp ? "calc(8.5vw - min(7.5vw, 30px))" : "8.5vw"};
           bottom: ${$isEternamax ? "10vh" : "-2vh"};
         `}
 `;
@@ -249,20 +251,20 @@ const NanoEnhancerSparkle = styled.span`
 
 const TeraCrystalOverlay = styled.div`
   position: absolute;
-  width: 30vw;
-  height: 30vw;
-  max-width: 120px;
-  max-height: 120px;
+  width: ${({ $isGrownUp }) => ($isGrownUp ? "45vw" : "30vw")};
+  height: ${({ $isGrownUp }) => ($isGrownUp ? "45vw" : "30vw")};
+  max-width: ${({ $isGrownUp }) => ($isGrownUp ? "180px" : "120px")};
+  max-height: ${({ $isGrownUp }) => ($isGrownUp ? "180px" : "120px")};
   pointer-events: none;
   z-index: 2;
 
   &.plr {
-    right: 8.5vw;
-    top: -3vh;
+    right: ${({ $isGrownUp }) => ($isGrownUp ? "calc(8.5vw - min(7.5vw, 30px))" : "8.5vw")};
+    top: ${({ $isGrownUp }) => ($isGrownUp ? "calc(-3vh - min(15vw, 60px))" : "-3vh")};
   }
 
   &.npc {
-    left: 8.5vw;
+    left: ${({ $isGrownUp }) => ($isGrownUp ? "calc(8.5vw - min(7.5vw, 30px))" : "8.5vw")};
     bottom: -2vh;
   }
 `;

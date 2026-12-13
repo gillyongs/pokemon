@@ -122,6 +122,36 @@ const createAilmentHealBagItem = ({ id, name, ailmentKeys, statusLabel, image })
   };
 };
 
+const createElixirBagItem = ({ id, name, statKey, statLabel, price = 500, bonus = 100, image }) => {
+  const isTargetEligible = (pokemon) => Boolean(pokemon && !pokemon.faint && pokemon.hp > 0 && !(pokemon.elixirStats?.[statKey] > 0));
+  return {
+    id,
+    name,
+    price,
+    desc: `이번 라운드 동안 포켓몬 1마리의 ${statLabel}이 ${bonus} 상승한다.`,
+    image,
+    instant: true,
+    needsTarget: true,
+    isTargetEligible,
+    canUse: (battle) => {
+      if (!battle?.player || battle.player.faint || battle.player.hp <= 0) return false;
+      const party = [battle.player, battle.playerBench1, battle.playerBench2].filter(Boolean);
+      return party.some((p) => isTargetEligible(p));
+    },
+    apply: (battle, targetPoke, enqueue) => {
+      if (!isTargetEligible(targetPoke)) return false;
+      if (!targetPoke.elixirStats || typeof targetPoke.elixirStats !== "object") {
+        targetPoke.elixirStats = {};
+      }
+      targetPoke.elixirStats[statKey] = bonus;
+      if (enqueue) {
+        enqueue(battle, josa(`${targetPoke.names("는")} ${name}#{을} 마셔 ${statLabel}이 ${bonus} 상승했다!`), `elixir_${id}`);
+      }
+      return true;
+    },
+  };
+};
+
 export const BAG_ITEMS = {
   potion: createPotionBagItem({
     id: "potion",
@@ -330,6 +360,69 @@ export const BAG_ITEMS = {
     canUse: () => false,
     apply: () => false,
   },
+  refillablePotion: {
+    ...createPotionBagItem({
+      id: "refillablePotion",
+      name: "충전형 물약",
+      price: 0,
+      healAmount: 100,
+      image: "/pokemon/img/item/bag/충전형물약.png",
+      shopBuyable: false,
+    }),
+    sellable: false,
+    keepZeroInBag: true, // 사용하고 인벤토리에 남아있는 경우
+    desc: "포켓몬 1마리의 HP를 100 회복한다.\n(상점 방문 또는 다음 라운드 진행 시 충전)",
+    canUse: (battle) => {
+      if (getBagItemCount(battle, "refillablePotion") <= 0) return false;
+      if (!battle?.player || battle.player.faint || battle.player.hp <= 0) return false;
+      const party = [battle.player, battle.playerBench1, battle.playerBench2].filter(Boolean);
+      return party.some((p) => p && !p.faint && p.hp > 0 && p.hp < p.maxHp);
+    },
+  },
+  elixirOfSorcery: createElixirBagItem({
+    id: "elixirOfSorcery",
+    name: "마법의 영약",
+    statKey: "catk",
+    statLabel: "특수공격",
+    price: 500,
+    bonus: 100,
+    image: "/pokemon/img/item/bag/마법의영약.png",
+  }),
+  elixirOfWrath: createElixirBagItem({
+    id: "elixirOfWrath",
+    name: "분노의 영약",
+    statKey: "atk",
+    statLabel: "공격",
+    price: 500,
+    bonus: 100,
+    image: "/pokemon/img/item/bag/분노의영약.png",
+  }),
+  elixirOfIron: {
+    id: "elixirOfIron",
+    name: "강철의 영약",
+    price: 500,
+    desc: "이번 라운드 동안 포켓몬 1마리의 최대 HP가 1.5배 증가한다.",
+    image: "/pokemon/img/item/bag/강철의영약.png",
+    instant: true,
+    needsTarget: true,
+    isTargetEligible: (pokemon) => Boolean(pokemon && !pokemon.faint && pokemon.hp > 0 && !pokemon.elixirHp),
+    canUse: (battle) => {
+      if (!battle?.player || battle.player.faint || battle.player.hp <= 0) return false;
+      const party = [battle.player, battle.playerBench1, battle.playerBench2].filter(Boolean);
+      return party.some((p) => BAG_ITEMS.elixirOfIron.isTargetEligible(p));
+    },
+    apply: (battle, targetPoke, enqueue) => {
+      if (!BAG_ITEMS.elixirOfIron.isTargetEligible(targetPoke)) return false;
+      targetPoke.elixirHp = true;
+      if (typeof targetPoke.hp === "number") {
+        targetPoke.hp = Math.min(targetPoke.maxHp, Math.round(targetPoke.hp * 1.5));
+      }
+      if (enqueue) {
+        enqueue(battle, josa(`${targetPoke.names("는")} 강철의 영약을 마셔 몸이 거대해졌다!`), "elixir_elixirOfIron");
+      }
+      return true;
+    },
+  },
   ...GEM_BAG_ITEMS,
 };
 
@@ -361,7 +454,8 @@ export const consumeBagItem = (battle, itemId, amount = 1) => {
     battle.bag = {};
   }
   const next = current - use;
-  if (next > 0) {
+  const def = getBagItemDef(itemId);
+  if (next > 0 || def?.keepZeroInBag) {
     battle.bag[itemId] = next;
   } else {
     delete battle.bag[itemId];
@@ -377,7 +471,7 @@ export const getBagItemsWithCount = (battle) => {
       id,
       count: Math.floor(Number(count) || 0),
     }))
-    .filter((entry) => entry.def && entry.count > 0)
+    .filter((entry) => entry.def && (entry.count > 0 || entry.def.keepZeroInBag))
     .sort((a, b) => (a.def.name || "").localeCompare(b.def.name || "", "ko"));
 };
 
@@ -396,14 +490,7 @@ export const getShopSlotPool = (slotIndex) => {
   if (slotIndex === 2) {
     return BAG_ITEM_LIST.filter((item) => item && BASIC_POTION_IDS.has(item.id));
   }
-  return BAG_ITEM_LIST.filter(
-    (item) =>
-      item &&
-      item.shopBuyable !== false &&
-      !item.gemType &&
-      !AILMENT_CURE_IDS.has(item.id) &&
-      !BASIC_POTION_IDS.has(item.id),
-  );
+  return BAG_ITEM_LIST.filter((item) => item && item.shopBuyable !== false && !item.gemType && !AILMENT_CURE_IDS.has(item.id) && !BASIC_POTION_IDS.has(item.id));
 };
 
 const getAttackSkillTypes = (battle, pokes) => {
@@ -453,7 +540,13 @@ export const rollShopSlotItem = (slotIndex, excludeIds = [], battle = null, opti
 export const rollShopItems = (count = 5, battle = null) => {
   const result = [];
   for (let i = 0; i < count; i += 1) {
-    const excludeIds = i >= 3 ? result.slice(3).map((item) => item?.id).filter(Boolean) : [];
+    const excludeIds =
+      i >= 3
+        ? result
+            .slice(3)
+            .map((item) => item?.id)
+            .filter(Boolean)
+        : [];
     const picked = rollShopSlotItem(i, excludeIds, battle, { isInitial: i === 0 });
     if (picked) result.push(picked);
   }
