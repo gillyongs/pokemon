@@ -177,7 +177,7 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem }) => {
               <EmptyBox>가방이 비어 있습니다.</EmptyBox>
             ) : (
               sortedItems.map(({ id, def, count }) => {
-                const usable = Boolean(canAct && def.canUse?.(battle));
+                const usable = Boolean(canAct && count > 0 && def.canUse?.(battle));
                 const isInstantSelected = Boolean(usable && def.instant && selectedInstantId === id);
                 return (
                   <ItemCard
@@ -471,6 +471,7 @@ const ItemDesc = styled.div`
   color: #cbd5e1;
   margin-top: 4px;
   line-height: 1.35;
+  white-space: pre-line;
 `;
 
 const TargetSection = styled.div`

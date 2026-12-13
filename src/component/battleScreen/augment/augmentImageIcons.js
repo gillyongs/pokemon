@@ -1192,4 +1192,13 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 68,
     h: 68,
   },
+  refillablePotion: {
+    src: "/pokemon/img/augment/refillablePotion.jpg",
+    bg: "#09131a",
+    border: "#10b981",
+    x: 0,
+    y: 0,
+    w: 64,
+    h: 64,
+  },
 };

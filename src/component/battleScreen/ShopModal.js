@@ -34,7 +34,13 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete }) => {
     return rollShopItems(5, battle);
   });
   const [localMoney, setLocalMoney] = useState(() => battle?.getMoney?.() ?? 0);
-  const [localBag, setLocalBag] = useState(() => ({ ...(battle?.bag || {}) }));
+  const [localBag, setLocalBag] = useState(() => {
+    const nextBag = { ...(battle?.bag || {}) };
+    if (battle?.hasAugmentOnTeam?.("player", "refillablePotion")) {
+      nextBag.refillablePotion = Math.max(1, Math.floor(Number(nextBag.refillablePotion || 0)));
+    }
+    return nextBag;
+  });
   const [boughtCount, setBoughtCount] = useState(0);
   const [soldCount, setSoldCount] = useState(0);
   const [selectedId, setSelectedId] = useState(null);
