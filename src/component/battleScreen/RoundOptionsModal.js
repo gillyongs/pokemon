@@ -1,6 +1,7 @@
 import React from "react";
 import styled from "styled-components";
 import { DIFFICULTY_BASE_AUGMENT_SLOTS } from "../../entity/Augment/AugmentData";
+import { getNpcRoundStatMultiplier } from "../../entity/Pokemon/PokemonInstance";
 import { KEYBOARD_PRIORITY, useKeyboardLayer } from "../../util/useKeyboardLayer";
 
 const RoundOptionsModal = ({ isOpen, onClose, difficulty = "노말", round = 1, teamOption = "선택", mayhemMode = false }) => {
@@ -17,7 +18,7 @@ const RoundOptionsModal = ({ isOpen, onClose, difficulty = "노말", round = 1, 
 
   if (!isOpen) return null;
 
-  const multiplier = (1.0 + (round - 1) * 0.1).toFixed(1);
+  const multiplier = getNpcRoundStatMultiplier(difficulty, round).toFixed(1);
   const baseAugmentSlots = DIFFICULTY_BASE_AUGMENT_SLOTS[difficulty] ?? 3;
 
   return (
@@ -32,8 +33,7 @@ const RoundOptionsModal = ({ isOpen, onClose, difficulty = "노말", round = 1, 
         <OptionContent>
           <p>
             <strong>난이도:</strong> {difficulty}
-            {difficulty === "노말" && ` (상대 포켓몬 HP 배율 ${multiplier}배)`}
-            {difficulty === "하드" && ` (상대 포켓몬 능력치 배율 ${multiplier}배)`}
+            {` (상대 포켓몬 능력치 배율 ${multiplier}배)`}
           </p>
           <p>
             <strong>팀 옵션:</strong> {teamOption}

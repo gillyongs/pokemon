@@ -12,6 +12,18 @@ import { PokemonSkillAccess } from "./Methods/PokemonSkillAccess.js";
 import { PokemonInstanceAccess } from "./Methods/PokemonInstanceAccess.js";
 import { isMegaStoneItem, isZCrystalItem, isTeraOrbItem, isDynamaxBandItem } from "../Item.js";
 
+export const NPC_ROUND_STEP_BY_DIFFICULTY = {
+  이지: 0.1,
+  노말: 0.3,
+  하드: 0.5,
+};
+
+export const getNpcRoundStatMultiplier = (difficulty = "이지", round = 1) => {
+  const step = NPC_ROUND_STEP_BY_DIFFICULTY[difficulty] ?? 0.1;
+  const roundIndex = Math.max(0, Number(round || 1) - 1);
+  return 1.0 + roundIndex * step;
+};
+
 // 실제 배틀에 사용되는 포켓몬 객체
 // samplePokmon 객체를 받아 현재 체력, 상태이상여부, 기절 여부 등 배틀 중에 바뀌는 가변적인 프로퍼티를 추가한다.
 // 최대 체력, 도감번호 등 불변 값은 origin에서만 가지고있고 getter로 접근한다.
@@ -22,10 +34,10 @@ class PokemonInstance {
     this.o = cloneWithMethods(sample);
 
     // 난이도 및 라운드에 따른 NPC 스탯 보정 =============================================
-    if (team === "npc" && options.difficulty !== "이지") {
-      const multiplier = 1.0 + (options.round - 1) * 0.1;
-      this.o.hp = Math.floor(this.o.hp * multiplier);
-      if (options.difficulty === "하드") {
+    if (team === "npc") {
+      const multiplier = getNpcRoundStatMultiplier(options?.difficulty, options?.round);
+      if (multiplier !== 1.0) {
+        this.o.hp = Math.floor(this.o.hp * multiplier);
         const scaleStatObj = (statObj) => {
           if (!statObj) return;
           statObj.atk = Math.floor(statObj.atk * multiplier);
@@ -35,6 +47,7 @@ class PokemonInstance {
           statObj.speed = Math.floor(statObj.speed * multiplier);
         };
         scaleStatObj(this.o.stat);
+        scaleStatObj(this.o.megaData?.stat);
 
         //킬가르도 스탯
         scaleStatObj(this.o.stanceData?.shieldStat);

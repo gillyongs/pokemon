@@ -18,12 +18,9 @@ import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../
 const BottomSectionSwitch = ({ battle, text, bottom, setBottom, setBench, queueObject, setText, btObj, isOverlayModalOpen = false }) => {
   const showFocus = useKeyboardFocus();
   const slotKeys = ["player", "playerBench1", "playerBench2"].filter((k) => battle?.[k]);
-  const [selected, setSelected] = useState(() => (bottom === "switch" ? null : slotKeys.find((k) => k !== "player" && !battle?.[k]?.faint) || slotKeys[0] || null));
+  const [selected, setSelected] = useState(null);
   const [topFocus, setTopFocus] = useState(() => (bottom === "switch" ? "back" : null));
-  const [subBtnFocus, setSubBtnFocus] = useState(() => {
-    const first = slotKeys.find((k) => k !== "player" && !battle?.[k]?.faint) || slotKeys[0] || null;
-    return first && first !== "player" && !battle?.[first]?.faint ? "switch" : "info";
-  });
+  const [subBtnFocus, setSubBtnFocus] = useState("switch");
   const [logOpen, setLogOpen] = useState(false);
   const [fieldOpen, setFieldOpen] = useState(false);
   const handleSelected = (bench) => {
