@@ -162,7 +162,6 @@ class PokemonInstance {
       magnetRise: null, // 전자부유 남은 턴
       dynamax: null, // 다이맥스 남은 턴
       dynamaxOriginSkills: null, // 다이맥스 전 원본 기술 백업
-      nanoEnhancerTurns: null, // 나노강화제 남은 턴
     };
     const isStackVisualAbil = this.o.abil?.name === "기어메이킹" || this.o.abil?.name === "천은강림";
     this.img_id = isStackVisualAbil ? null : this.o.img_id || null; // 포켓몬 스프라이트만 바꾸고 싶을때 사용 (1세대 뮤츠 등, 스택형 특성은 원본 이미지로 시작)

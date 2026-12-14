@@ -4,13 +4,14 @@ import skillList from "../../Skill/skillList";
 import { applyDynamax, isDynamaxAble } from "../../Skill/DymaxMove";
 import { isTeraAble, applyTerastal } from "../../Skill/Terastal";
 import { getUsdKrwRate } from "../../../util/exchangeRate";
+import { findAugmentById } from "../util/augmentRegistry";
 import { isPhysicalPokemon } from "../util/augmentUtils";
 
 export const BATTLE_AUGMENTS = [
   {
     id: "tailwind",
     name: "순풍",
-    desc: "4턴 동안 자신 편의 포켓몬의 스피드를 2배로 올리는 순풍을 전개한다.",
+    desc: "4턴 동안 순풍을 전개합니다. 아군 포켓몬의 스피드가 2배가 됩니다.",
     screenText: function (target) {
       return `[증강] ${target?.name || "포켓몬"}의 순풍!`;
     },
@@ -153,7 +154,7 @@ export const BATTLE_AUGMENTS = [
   {
     id: "soundBarrier",
     name: "비트에 몸을 맡겨라!",
-    desc: "아군 전체에게 600의 일시적인 추가 HP를 부여합니다.\n추가된 HP는 매 턴 200씩 감소합니다.",
+    desc: "아군 전체에게 600의 일시적인 추가 HP를 부여합니다. 추가된 HP는 매 턴 200씩 감소합니다.",
     screenText: function (target) {
       const names = target?.names ? target.names("는") : "포켓몬은";
       return `[증강] ${names} 아군 전체에게 소리 방벽을 부여했다!`;
@@ -279,46 +280,48 @@ export const BATTLE_AUGMENTS = [
   {
     id: "nanoEnhancer",
     name: "나노강화제",
-    desc: "해당 포켓몬의 체력을 250 회복하고\n8턴 동안 입히는 피해량이 50% 증가,\n받는 피해량이 50% 감소합니다.",
+    desc: "해당 포켓몬의 체력을 250 회복하고\n입히는 피해량이 50% 증가,\n받는 피해량이 50% 감소합니다.",
     screenText: function (pokemon) {
       return `[증강 나노강화제] ${pokemon?.names?.("는")} 나노강화 효과를 받았다!`;
-    },
-    cost: "-",
-    buf: true,
-    noCarryover: true,
-    isEligible: (pokemon) => !(pokemon.tempStatus?.nanoEnhancerTurns > 0) && !pokemon.hasAugment?.("youArePoweredUp"),
-    onApply: function (pokemon, battle) {
-      if (!pokemon || !battle || pokemon.faint || pokemon.hp <= 0) return;
-      pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 250);
-      pokemon.tempStatus.nanoEnhancerTurns = 8;
-    },
-  },
-  {
-    id: "youArePoweredUp",
-    name: "넌 강해졌다 돌격해!",
-    desc: "아군 포켓몬에게 나노강화제를 부여합니다.\n해당 포켓몬의 체력을 250 회복하고\n입히는 피해량이 50% 증가,\n받는 피해량이 50% 감소합니다.",
-    screenText: function (pokemon) {
-      const targetName = typeof pokemon?.names === "function" ? pokemon.names("는") : `${pokemon?.name || "포켓몬"}은`;
-      return `[증강 넌 강해졌다 돌격해!] ${targetName} 나노강화 효과를 받았다!`;
     },
     statusModalText: function () {
       return "이번 라운드 동안 입히는 피해량이 50% 증가하고 받는 피해량이 50% 감소합니다.";
     },
     cost: "-",
     buf: true,
+    isRandom: false,
+    weight: "-",
+    noCarryover: true,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("nanoEnhancer"),
+    onApply: function (pokemon) {
+      if (!pokemon || pokemon.faint || pokemon.hp <= 0) return;
+      pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 250);
+    },
+  },
+  {
+    id: "youArePoweredUp",
+    name: "넌 강해졌다 돌격해!",
+    desc: "아군 포켓몬 하나를 지정하여 나노강화제를 부여합니다. 해당 포켓몬의 체력을 250 회복하고 입히는 피해량이 50% 증가, 받는 피해량이 50% 감소합니다.",
+    screenText: function (pokemon) {
+      const targetName = typeof pokemon?.names === "function" ? pokemon.names("는") : `${pokemon?.name || "포켓몬"}은`;
+      return `[증강 넌 강해졌다 돌격해!] ${targetName} 나노강화 효과를 받았다!`;
+    },
+    cost: "-",
     noCarryover: true,
     isEligible: (pokemon, battle) => {
-      const isNano = (p) => Boolean(p?.tempStatus?.nanoEnhancerTurns > 0 || p?.hasAugment?.("youArePoweredUp"));
-      if (isNano(pokemon)) return false;
+      const isNano = (p) => Boolean(p?.hasAugment?.("nanoEnhancer"));
       const team = [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
       if (team.length > 0) {
         return team.some((ally) => !ally.faint && ally.hp > 0 && !isNano(ally));
       }
-      return Boolean(pokemon && !pokemon.faint && pokemon.hp > 0);
+      return Boolean(pokemon && !pokemon.faint && pokemon.hp > 0 && !isNano(pokemon));
     },
-    onApply: function (pokemon) {
+    onApply: function (pokemon, battle, options) {
       if (!pokemon || pokemon.faint || pokemon.hp <= 0) return;
-      pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 250);
+      const nanoAug = findAugmentById("nanoEnhancer");
+      if (nanoAug) {
+        pokemon.applyAugment(nanoAug, battle, options);
+      }
     },
   },
   {

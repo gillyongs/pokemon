@@ -4,7 +4,8 @@ import { AugmentIcon } from "./AugmentIcon";
 import { AUGMENT_LIST, getAugmentSelDesc, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isSynergyComponentAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isItemAugment, isShopAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, getNormalAugmentCount, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, getSingleOnceSpecialAttackSkills } from "../../../entity/Augment/AugmentData";
 import { isMaxMoveAugment } from "../../../entity/Skill/DymaxMove";
 import { isZMoveAugment } from "../../../entity/Skill/ZMove";
-import { rollTeamAugments, getAugmentWeight, getAugmentProbabilityMap } from "../../../entity/Augment/util/augmentRoll";
+import { rollTeamAugments, getAugmentWeight, getAugmentProbabilityMap, isActiveOnlyCategoryAugment } from "../../../entity/Augment/util/augmentRoll";
+import { isBattlePlayerActive } from "../../../entity/Augment/util/augmentUtils";
 import { testmode, testValue, subscribeTestMode } from "../../../config/testMode";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
 import TradeInfoModal from "../TradeInfoModal";
@@ -261,18 +262,27 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     const rawChoices = isTitanSelection ? titanFixedChoices : choicesMap?.[activeKey] || [];
     let list = rawChoices;
     if (isAugmentSlotsFull(activePokemon, battle) && list.length > 0) {
+      const isActivePoke = isBattlePlayerActive(activePokemon, battle);
+      const maxLen = isActivePoke ? 4 : 3;
+      let insertIdx = 0;
+      if (isActivePoke) {
+        while (insertIdx < Math.min(1, list.length) && isActiveOnlyCategoryAugment(list[insertIdx])) {
+          insertIdx += 1;
+        }
+      }
       const anvilIdx = list.findIndex((a) => a.id === "anvilStat");
-      if (anvilIdx > 0) {
+      if (anvilIdx !== -1 && anvilIdx !== insertIdx) {
         const copy = [...list];
         const [anvil] = copy.splice(anvilIdx, 1);
-        copy.unshift(anvil);
+        const adjustedIdx = anvilIdx < insertIdx ? Math.max(0, insertIdx - 1) : insertIdx;
+        copy.splice(adjustedIdx, 0, anvil);
         return copy;
       } else if (anvilIdx === -1) {
         const anvilAug = AUGMENT_LIST.find((a) => a.id === "anvilStat");
         if (anvilAug) {
           const copy = [...list];
-          if (copy.length >= 3) copy.pop();
-          copy.unshift(anvilAug);
+          if (copy.length >= maxLen) copy.pop();
+          copy.splice(Math.min(insertIdx, copy.length), 0, anvilAug);
           return copy;
         }
       }
@@ -689,7 +699,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
 
       if (!displayedChoices || displayedChoices.length === 0) return;
 
-      if (!showAllList && (e.key === "1" || e.key === "2" || e.key === "3")) {
+      if (!showAllList && ["1", "2", "3", "4"].includes(e.key)) {
         const target = displayedChoices[Number(e.key) - 1];
         if (!target) return;
         e.preventDefault();
@@ -1089,12 +1099,12 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                           const isNoUnfairMiss = aug.id === "noUnfairMiss";
                           const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
                           return (
-                            <AugmentCard key={aug.id || index} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isCurse={isCurse} $isSynergy={isSynergy} onClick={(e) => handleCardClick(e, aug)}>
+                            <AugmentCard key={aug.id || index} ref={isCardSelected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isCurse={isCurse} $isSynergy={isSynergy} onClick={(e) => handleCardClick(e, aug)}>
                               {topRightBadge && <TopRightSynergyBadge $variant={topRightBadge.variant}>{topRightBadge.label}</TopRightSynergyBadge>}
                               <BottomRightWeightBadge $penaltyLevel={getRejectedPenaltyLevel(aug)}>{formatAugmentWeight(aug)}</BottomRightWeightBadge>
                               <IconCol>
                                 <IconWrapper>
-                                  <AugmentIcon id={aug.id} size={38} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
+                                  <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
                                 </IconWrapper>
                                 {!isBuff && !isCurse && !isSynergy && aug.cost !== "-" && aug.cost !== undefined && <CostBadge $isLong={String(aug.cost).length >= 3}>{aug.cost ?? 1} cost</CostBadge>}
                               </IconCol>
@@ -1143,7 +1153,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                                   <BottomRightWeightBadge $penaltyLevel={getRejectedPenaltyLevel(aug)}>{formatAugmentWeight(aug)}</BottomRightWeightBadge>
                                   <IconCol>
                                     <IconWrapper>
-                                      <AugmentIcon id={aug.id} size={38} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
+                                      <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
                                     </IconWrapper>
                                     {!isBuff && !isCurse && !isSynergy && aug.cost !== "-" && aug.cost !== undefined && <CostBadge $isLong={String(aug.cost).length >= 3}>{aug.cost ?? 1} cost</CostBadge>}
                                   </IconCol>
@@ -1178,12 +1188,12 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                       const isNoUnfairMiss = aug.id === "noUnfairMiss";
                       const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
                       return (
-                        <AugmentCard key={aug.id || index} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isCurse={isCurse} $isSynergy={isSynergy} onClick={(e) => handleCardClick(e, aug)}>
+                        <AugmentCard key={aug.id || index} ref={isCardSelected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isCurse={isCurse} $isSynergy={isSynergy} onClick={(e) => handleCardClick(e, aug)}>
                           {topRightBadge && <TopRightSynergyBadge $variant={topRightBadge.variant}>{topRightBadge.label}</TopRightSynergyBadge>}
                           {isTestMode && <BottomRightWeightBadge $penaltyLevel={getRejectedPenaltyLevel(aug)}>{formatAugmentProbability(aug)}</BottomRightWeightBadge>}
                           <IconCol>
                             <IconWrapper>
-                              <AugmentIcon id={aug.id} size={38} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
+                              <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
                             </IconWrapper>
                             {!isBuff && !isCurse && !isSynergy && aug.cost !== "-" && aug.cost !== undefined && <CostBadge $isLong={String(aug.cost).length >= 3}>{aug.cost ?? 1} cost</CostBadge>}
                           </IconCol>
@@ -1784,7 +1794,7 @@ const BuffBadge = styled.span`
   align-items: center;
   justify-content: center;
   padding: 1px 6px;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
   color: #38bdf8;
   background: rgba(56, 189, 248, 0.18);
@@ -1801,7 +1811,7 @@ const TopRightSynergyBadge = styled.span`
   align-items: center;
   justify-content: center;
   padding: 1.5px 7px;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
   color: ${(props) => (TOP_RIGHT_BADGE_STYLES[props.$variant] || TOP_RIGHT_BADGE_STYLES.yellow).color};
   background: ${(props) => (TOP_RIGHT_BADGE_STYLES[props.$variant] || TOP_RIGHT_BADGE_STYLES.yellow).bg};
@@ -1817,7 +1827,7 @@ const CurseBadge = styled.span`
   align-items: center;
   justify-content: center;
   padding: 1px 6px;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
   color: #f87171;
   background: rgba(239, 68, 68, 0.18);
@@ -2018,15 +2028,15 @@ const IconCol = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 50px;
-  min-width: 50px;
-  margin-right: 14px;
+  width: 48px;
+  min-width: 48px;
+  margin-right: 13px;
   flex-shrink: 0;
   gap: 4px;
 
   @media (max-width: 480px) {
-    width: 44px;
-    min-width: 44px;
+    width: 42px;
+    min-width: 42px;
     margin-right: 10px;
   }
 `;
@@ -2044,8 +2054,7 @@ const AugmentCard = styled.div`
   position: relative;
   width: 100%;
   background: ${(props) => (props.$disabled ? "rgba(15, 23, 42, 0.35)" : props.$isCurse ? (props.$isSelected ? "rgba(68, 22, 26, 0.96)" : "rgba(239, 68, 68, 0.12)") : props.$isSynergy ? (props.$isSelected ? "rgba(50, 42, 16, 0.98)" : "rgba(255, 215, 0, 0.12)") : props.$isBuff ? (props.$isSelected ? "rgba(14, 45, 68, 0.98)" : "rgba(56, 189, 248, 0.12)") : props.$isSelected ? "rgba(22, 45, 64, 0.98)" : "rgba(0, 0, 0, 0.45)")};
-  border: ${(props) => (props.$disabled ? "1px solid rgba(255, 255, 255, 0.06)" : props.$isCurse ? (props.$isSelected ? "1.5px solid #ef4444" : "1px solid rgba(239, 68, 68, 0.45)") : props.$isSynergy ? (props.$isSelected ? "1.5px solid #ffd700" : "1px solid rgba(255, 215, 0, 0.4)") : props.$isBuff ? (props.$isSelected ? "1.5px solid #38bdf8" : "1px solid rgba(56, 189, 248, 0.45)") : props.$isSelected ? "1.5px solid #64ffda" : "1px solid rgba(255, 255, 255, 0.1)")};
-  border-left: 4px solid ${(props) => (props.$disabled ? "#475569" : props.$isCurse ? "#ef4444" : props.$isSynergy ? "#ffd700" : props.$isBuff ? "#38bdf8" : props.$isSelected ? "#38bdf8" : "#64ffda")};
+  border: ${(props) => (props.$disabled ? "1px solid rgba(255, 255, 255, 0.14)" : props.$isCurse ? (props.$isSelected ? "1.5px solid #ef4444" : "1.5px solid rgba(239, 68, 68, 0.68)") : props.$isSynergy ? (props.$isSelected ? "1.5px solid #ffd700" : "1.5px solid rgba(255, 215, 0, 0.65)") : props.$isBuff ? (props.$isSelected ? "1.5px solid #38bdf8" : "1.5px solid rgba(56, 189, 248, 0.68)") : props.$isSelected ? "1.5px solid #64ffda" : "1.5px solid rgba(148, 163, 184, 0.5)")};
   border-radius: 8px;
   padding: 12px 14px;
   display: flex;
@@ -2068,8 +2077,7 @@ const AugmentCard = styled.div`
     `
     &:hover {
       transform: none;
-      border-color: ${props.$isSelected ? (props.$isCurse ? "#ef4444" : props.$isSynergy ? "#ffd700" : props.$isBuff ? "#38bdf8" : "#64ffda") : props.$isCurse ? "rgba(239, 68, 68, 0.7)" : props.$isSynergy ? "rgba(255, 215, 0, 0.7)" : props.$isBuff ? "rgba(56, 189, 248, 0.7)" : "rgba(100, 255, 218, 0.5)"};
-      border-left: 4px solid ${props.$isCurse ? "#ef4444" : props.$isSynergy ? "#ffd700" : props.$isBuff ? "#38bdf8" : "#64ffda"};
+      border-color: ${props.$isSelected ? (props.$isCurse ? "#ef4444" : props.$isSynergy ? "#ffd700" : props.$isBuff ? "#38bdf8" : "#64ffda") : props.$isCurse ? "rgba(239, 68, 68, 0.85)" : props.$isSynergy ? "rgba(255, 215, 0, 0.85)" : props.$isBuff ? "rgba(56, 189, 248, 0.85)" : "rgba(100, 255, 218, 0.78)"};
       background: ${props.$isSelected ? (props.$isCurse ? "rgba(68, 22, 26, 0.98)" : props.$isSynergy ? "rgba(50, 42, 16, 0.98)" : props.$isBuff ? "rgba(14, 45, 68, 0.98)" : "rgba(22, 45, 64, 0.98)") : props.$isCurse ? "rgba(68, 22, 26, 0.3)" : props.$isSynergy ? "rgba(50, 42, 16, 0.3)" : props.$isBuff ? "rgba(14, 45, 68, 0.3)" : "rgba(20, 30, 44, 0.75)"};
       box-shadow: 0 4px 12px ${props.$isCurse ? "rgba(239, 68, 68, 0.25)" : props.$isSynergy ? "rgba(255, 215, 0, 0.25)" : props.$isBuff ? "rgba(56, 189, 248, 0.25)" : "rgba(0, 0, 0, 0.4)"};
 
@@ -2100,10 +2108,10 @@ const CardTitle = styled.h3`
   margin: 0;
   font-size: ${(props) => {
     const len = props.$nameLength ?? (typeof props.children === "string" ? props.children.length : 0);
-    if (len >= 20) return "0.76rem";
-    if (len >= 13) return "0.83rem";
-    if (len >= 9) return "0.89rem";
-    return "0.95rem";
+    if (len >= 20) return "0.72rem";
+    if (len >= 13) return "0.79rem";
+    if (len >= 9) return "0.85rem";
+    return "0.90rem";
   }};
   font-weight: 700;
   color: #ffffff;
@@ -2117,25 +2125,25 @@ const CardTitle = styled.h3`
   @media (max-width: 480px) {
     font-size: ${(props) => {
       const len = props.$nameLength ?? (typeof props.children === "string" ? props.children.length : 0);
-      if (len >= 20) return "0.70rem";
-      if (len >= 13) return "0.76rem";
-      if (len >= 9) return "0.81rem";
-      return "0.86rem";
+      if (len >= 20) return "0.67rem";
+      if (len >= 13) return "0.72rem";
+      if (len >= 9) return "0.77rem";
+      return "0.82rem";
     }};
     letter-spacing: -0.3px;
   }
 `;
 
 const CostBadge = styled.span`
-  width: 48px;
-  min-width: 48px;
+  width: 46px;
+  min-width: 46px;
   box-sizing: border-box;
   padding: 0 4px;
   height: 18px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: ${(props) => (props.$isLong ? "0.61rem" : "0.68rem")};
+  font-size: ${(props) => (props.$isLong ? "0.58rem" : "0.65rem")};
   letter-spacing: ${(props) => (props.$isLong ? "-0.4px" : "normal")};
   font-weight: 600;
   border-radius: 4px;
@@ -2147,11 +2155,11 @@ const CostBadge = styled.span`
   box-sizing: border-box;
 
   @media (max-width: 480px) {
-    width: 44px;
-    min-width: 44px;
-    max-width: 44px;
+    width: 42px;
+    min-width: 42px;
+    max-width: 42px;
     height: 16px;
-    font-size: ${(props) => (props.$isLong ? "0.58rem" : "0.64rem")};
+    font-size: ${(props) => (props.$isLong ? "0.55rem" : "0.61rem")};
   }
 `;
 
@@ -2176,14 +2184,14 @@ const BottomRightWeightBadge = styled.span`
 
 const CardDescription = styled.p`
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   color: #cbd5e1;
-  line-height: 1.4;
+  line-height: 1.38;
   word-break: keep-all;
   white-space: pre-wrap;
 
   @media (max-width: 480px) {
-    font-size: 0.76rem;
-    line-height: 1.35;
+    font-size: 0.72rem;
+    line-height: 1.33;
   }
 `;

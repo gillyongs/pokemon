@@ -15,6 +15,7 @@ import { isDynamaxAble } from "../../Skill/DymaxMove";
 import { isTeraAble } from "../../Skill/Terastal";
 import { findAugmentById } from "../util/augmentRegistry";
 import { hasPokemonName, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, canInflictBurn } from "../util/augmentUtils";
+import { getBagItemCount } from "../../BagItem";
 
 export const NORMAL_AUGMENTS = [
   {
@@ -251,7 +252,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "palermoDuel",
     name: "일대일 결투에선, 팔레르모를 익힌 제가 유리합니다.",
-    desc: "아군과 상대 모두 포켓몬이 하나씩만 남은 경우,\n해당 포켓몬의 모든 능력치가 1.5배 증가합니다.",
+    desc: "아군과 상대 모두 포켓몬이 하나씩만 남은 경우, 해당 포켓몬의 모든 능력치가 1.5배 증가합니다.",
     cost: 3,
     // Battle.js, damageCalculate.js, speedCheck.js에 구현
   },
@@ -285,6 +286,20 @@ export const NORMAL_AUGMENTS = [
     cost: 1,
     isRandom: false,
     weight: "-",
+  },
+  {
+    id: "refillablePotion",
+    name: "충전형 물약",
+    desc: "사용 시 100의 HP를 회복시키는 포션을 얻습니다.\n상점에 들리거나 다음 라운드로 넘어갈 경우 충전되어 다시 사용할 수 있습니다.",
+    cost: 3,
+    onApply: function (pokemon, battle, options) {
+      if (!battle || options?.isCarryover) return;
+      if (!battle.bag || typeof battle.bag !== "object") {
+        battle.bag = {};
+      }
+      battle.bag.refillablePotion = Math.max(1, getBagItemCount(battle, "refillablePotion"));
+    },
+    // BagItem.js, BagModal.js, ShopModal.js, battleStore.js에 구현
   },
   {
     id: "unboundChoice",

@@ -75,20 +75,6 @@ export const ITEM_AUGMENTS = [
       });
     },
   },
-  {
-    id: "refillablePotion",
-    name: "충전형 물약",
-    desc: "사용 시 100의 HP를 회복시키는 포션을 얻습니다.\n상점에 들리거나 다음 라운드로 넘어갈 경우 충전되어 다시 사용할 수 있습니다.",
-    cost: 3,
-    onApply: function (pokemon, battle, options) {
-      if (!battle || options?.isCarryover) return;
-      if (!battle.bag || typeof battle.bag !== "object") {
-        battle.bag = {};
-      }
-      battle.bag.refillablePotion = Math.max(1, getBagItemCount(battle, "refillablePotion"));
-    },
-    // BagItem.js, BagModal.js, ShopModal.js, battleStore.js에 구현
-  },
 ];
 
 // 상점 ===============================================================================================================================

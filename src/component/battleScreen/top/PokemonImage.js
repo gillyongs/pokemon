@@ -16,7 +16,7 @@ const PokemonImage = ({ battle, type }) => {
   const pokemon = type === "npc" ? battle.npc : battle.player;
 
   const isSubstitute = !!pokemon?.tempStatus?.substitute;
-  const isNanoEnhanced = !isSubstitute && (pokemon?.tempStatus?.nanoEnhancerTurns > 0 || Boolean(pokemon?.hasAugment?.("youArePoweredUp")));
+  const isNanoEnhanced = !isSubstitute && Boolean(pokemon?.hasAugment?.("nanoEnhancer"));
   const isEternamax = !isSubstitute && pokemon?.uniqueKey === "0890-m";
   const isDynamax = !isSubstitute && !isEternamax && pokemon?.tempStatus?.dynamax > 0;
   const isGrownUp = !isSubstitute && !isEternamax && !isDynamax && Boolean(pokemon?.elixirHp || pokemon?.hasAugment?.("growUp"));

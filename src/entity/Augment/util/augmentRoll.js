@@ -31,12 +31,16 @@
  */
 
 import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, hasGamblingAddict, MUTUALLY_EXCLUSIVE_MAP, AUGMENT_TYPE, getAugmentType, isSynergyComponentAugment, getSynergiesForAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isGambleAugment, isItemAugment, isShopAugment, isGimmickAugment, getSynergyThreshold, getNextSmashDownUpgradeAugment, getBlockedAugmentIdsForPokemon, isAugmentSlotsFull } from "../AugmentData";
+import { isBattlePlayerActive } from "./augmentUtils";
+
+// 필드 위 포켓몬 전용 분류(배틀 / 도박 / 아이템 / 상점) 증강 여부
+export const isActiveOnlyCategoryAugment = (aug) => Boolean(aug && (isBattleAugment(aug) || isGambleAugment(aug) || isItemAugment(aug) || isShopAugment(aug)));
 
 // 증강 추첨
 // battleStore에서 호출. testMode면 selectModal 쪽에서도 씀
 export function rollTeamAugments(team, battle = null, options = {}) {
   if (!Array.isArray(team)) return {};
-  const count = Number(options?.count) > 0 ? Number(options.count) : 3;
+  const explicitCount = Number(options?.count) > 0 ? Number(options.count) : null;
   const battleTeam = battle?.getTeam?.(team[0] || "player");
   const resolvedTeam = Array.isArray(battleTeam) && battleTeam.length > 0 ? battleTeam : team;
   const choicesMap = {};
@@ -45,9 +49,10 @@ export function rollTeamAugments(team, battle = null, options = {}) {
   team.forEach((poke, idx) => {
     if (!poke) return;
     const key = poke.originalIndex ?? poke.id ?? idx;
+    const pokeCount = explicitCount ?? (isBattlePlayerActive(poke, battle) ? 4 : 3);
     choicesMap[key] = buildRolledChoices({
       pokemon: poke,
-      count,
+      count: pokeCount,
       battle,
       team: resolvedTeam,
       options,
@@ -61,20 +66,24 @@ export function rollTeamAugments(team, battle = null, options = {}) {
 
 // 단일 포켓몬의 증강 선택지 추첨
 function buildRolledChoices({ pokemon, count = 3, battle = null, team = null, options = {}, globalPickedIds = null, weightContext = battle }) {
+  const isActivePokemon = isBattlePlayerActive(pokemon, battle);
+  const targetCount = Number(count) > 0 ? Number(count) : isActivePokemon ? 4 : 3;
+  const topActiveSlots = isActivePokemon && !(Number(options?.count) > 0) ? Math.min(1, targetCount) : 0;
+
   const isFull = isAugmentSlotsFull(pokemon, battle); // 증강 다 찼는지 여부
   const available = getAvailableAugmentsForPokemon(pokemon, isFull, battle, team, options); // 증강 후보 풀
   const priorityTop = resolvePriorityTopAugment(pokemon, isFull); // 고정 증강 (내려찍기)
-  const tracker = createRollConstraintTracker(); // 제약 (중복, 상호배타, 증강 분류 별 개수 제한)
-  const selected = [];
+  const tracker = createRollConstraintTracker({ allowMultipleActiveCategories: topActiveSlots > 0 }); // 제약 (중복, 상호배타, 증강 분류 별 개수 제한)
+  const topSelected = [];
+  const bottomSelected = [];
 
   // 안쓴거
   let unused = globalPickedIds ? available.filter((a) => !globalPickedIds.has(a.id)) : [...available];
   // 쓴거
   let already = globalPickedIds ? available.filter((a) => globalPickedIds.has(a.id)) : [];
 
-  // selected에 추가
-  const pickAugment = (aug, trackGlobally = false) => {
-    selected.push(aug);
+  const recordChosen = (targetArr, aug, trackGlobally = false) => {
+    targetArr.push(aug);
     tracker.recordPick(aug);
     if (trackGlobally && globalPickedIds) {
       globalPickedIds.add(aug.id);
@@ -83,57 +92,108 @@ function buildRolledChoices({ pokemon, count = 3, battle = null, team = null, op
     already = tracker.filterPool(already);
   };
 
+  const totalPicked = () => topSelected.length + bottomSelected.length;
+
+  // 1. 필드 위 포켓몬 상단 2칸: 무조건 배틀/도박/아이템/상점 증강 중에서 추첨
+  if (topActiveSlots > 0) {
+    if (hasGamblingAddict(pokemon)) {
+      const gambleUnused = unused.filter((a) => isGambleAugment(a));
+      const gambleAlready = already.filter((a) => isGambleAugment(a));
+      if (gambleUnused.length > 0) {
+        const gIdx = pickWeightedIndex(gambleUnused, pokemon, weightContext);
+        recordChosen(topSelected, gambleUnused[gIdx === -1 ? 0 : gIdx], true);
+      } else if (gambleAlready.length > 0) {
+        const gIdx = pickWeightedIndex(gambleAlready, pokemon, weightContext);
+        recordChosen(topSelected, gambleAlready[gIdx === -1 ? 0 : gIdx], false);
+      }
+    }
+
+    while (topSelected.length < topActiveSlots) {
+      const activeUnused = unused.filter(isActiveOnlyCategoryAugment);
+      if (activeUnused.length === 0) break;
+      const idx = pickWeightedIndex(activeUnused, pokemon, weightContext);
+      if (idx === -1) break;
+      recordChosen(topSelected, activeUnused[idx], true);
+    }
+
+    while (topSelected.length < topActiveSlots) {
+      const activeAlready = already.filter(isActiveOnlyCategoryAugment);
+      if (activeAlready.length === 0) break;
+      const idx = pickWeightedIndex(activeAlready, pokemon, weightContext);
+      if (idx === -1) break;
+      recordChosen(topSelected, activeAlready[idx], false);
+    }
+  }
+
+  // 2. 하단 일반 슬롯 (필드 포켓몬 3칸 / 벤치 포켓몬 3칸)
   // 최우선 증강 먼저
-  if (priorityTop) {
-    pickAugment(priorityTop, false);
+  if (priorityTop && totalPicked() < targetCount) {
+    recordChosen(bottomSelected, priorityTop, false);
   }
 
   // 증강이 다 찼으면 모루 하나 고정
   if (isFull) {
     const anvilAug = AUGMENT_LIST.find((a) => a.id === "anvilStat");
-    if (anvilAug && selected.length < count && tracker.canPick(anvilAug)) {
-      pickAugment(anvilAug, false);
+    if (anvilAug && totalPicked() < targetCount && tracker.canPick(anvilAug)) {
+      recordChosen(bottomSelected, anvilAug, false);
     }
   } else {
-    // 시너지, 도박 증강 보정
-    const remainingPool = [...unused, ...already];
+    // 시너지 보정 (일반 풀에서 추첨)
+    const remainingPool = [...unused, ...already].filter((a) => topActiveSlots === 0 || !isActiveOnlyCategoryAugment(a));
     const forced = getForcedSynergyAugment(pokemon, remainingPool, battle, team, globalPickedIds);
-    if (forced && selected.length < count && tracker.canPick(forced) && remainingPool.some((a) => a.id === forced.id)) {
-      pickAugment(forced, true);
+    if (forced && totalPicked() < targetCount && tracker.canPick(forced) && remainingPool.some((a) => a.id === forced.id)) {
+      recordChosen(bottomSelected, forced, true);
     }
   }
 
-  if (selected.length < count && hasGamblingAddict(pokemon) && !selected.some((a) => isGambleAugment(a))) {
+  if (topActiveSlots === 0 && totalPicked() < targetCount && hasGamblingAddict(pokemon) && ![...topSelected, ...bottomSelected].some((a) => isGambleAugment(a))) {
     const gambleUnused = unused.filter((a) => isGambleAugment(a));
     const gambleAlready = already.filter((a) => isGambleAugment(a));
     if (gambleUnused.length > 0) {
       const gIdx = pickWeightedIndex(gambleUnused, pokemon, weightContext);
-      pickAugment(gambleUnused[gIdx === -1 ? 0 : gIdx], true);
+      recordChosen(bottomSelected, gambleUnused[gIdx === -1 ? 0 : gIdx], true);
     } else if (gambleAlready.length > 0) {
       const gIdx = pickWeightedIndex(gambleAlready, pokemon, weightContext);
-      pickAugment(gambleAlready[gIdx === -1 ? 0 : gIdx], false);
+      recordChosen(bottomSelected, gambleAlready[gIdx === -1 ? 0 : gIdx], false);
     }
   }
 
-  while (selected.length < count && unused.length > 0) {
+  while (totalPicked() < targetCount) {
+    const normalUnused = topActiveSlots > 0 ? unused.filter((a) => !isActiveOnlyCategoryAugment(a)) : unused;
+    if (normalUnused.length === 0) break;
+    const idx = pickWeightedIndex(normalUnused, pokemon, weightContext);
+    if (idx === -1) break;
+    recordChosen(bottomSelected, normalUnused[idx], true);
+  }
+
+  while (totalPicked() < targetCount) {
+    const normalAlready = topActiveSlots > 0 ? already.filter((a) => !isActiveOnlyCategoryAugment(a)) : already;
+    if (normalAlready.length === 0) break;
+    const idx = pickWeightedIndex(normalAlready, pokemon, weightContext);
+    if (idx === -1) break;
+    recordChosen(bottomSelected, normalAlready[idx], false);
+  }
+
+  // 일반 후보 풀이 소진되어 슬롯이 부족한 극단적인 경우에만 남은 풀에서 보충
+  while (totalPicked() < targetCount && unused.length > 0) {
     const idx = pickWeightedIndex(unused, pokemon, weightContext);
     if (idx === -1) break;
-    pickAugment(unused[idx], true);
+    recordChosen(bottomSelected, unused[idx], true);
   }
 
-  while (selected.length < count && already.length > 0) {
+  while (totalPicked() < targetCount && already.length > 0) {
     const idx = pickWeightedIndex(already, pokemon, weightContext);
     if (idx === -1) break;
-    pickAugment(already[idx], false);
+    recordChosen(bottomSelected, already[idx], false);
   }
 
-  return finalizeRolledChoices(selected, count, isFull, priorityTop);
+  return finalizeRolledChoices(topSelected, bottomSelected, targetCount, isFull, priorityTop);
 }
 
 // ========================================================================================================
 
 // 1회 롤 내 중복·상호배타·카테고리별 최대 등장 개수 제약 추적기
-function createRollConstraintTracker() {
+function createRollConstraintTracker({ allowMultipleActiveCategories = false } = {}) {
   const pickedIds = new Set();
   const excludedIds = new Set();
   const usedSynergies = new Set();
@@ -158,9 +218,11 @@ function createRollConstraintTracker() {
 
     if (isReplacementAugment(aug) && replacementCount >= 1) return false;
     if (isSkillAugment(aug) && skillCount >= 1) return false;
-    if (isBattleAugment(aug) && battleCount >= 1) return false;
-    if (isGambleAugment(aug) && gambleCount >= 1) return false;
-    if ((isItemAugment(aug) || isShopAugment(aug)) && itemOrShopCount >= 1) return false;
+    if (!allowMultipleActiveCategories) {
+      if (isBattleAugment(aug) && battleCount >= 1) return false;
+      if (isGambleAugment(aug) && gambleCount >= 1) return false;
+      if ((isItemAugment(aug) || isShopAugment(aug)) && itemOrShopCount >= 1) return false;
+    }
     if (isGimmickAugment(aug) && gimmickCount >= 1) return false;
 
     return true;
@@ -329,39 +391,47 @@ function resolvePriorityTopAugment(pokemon, isFull) {
   return priorityTopRaw && (!isFull || priorityTopRaw.cost === "-" || getAugmentType(priorityTopRaw) !== AUGMENT_TYPE.NORMAL) ? priorityTopRaw : null;
 }
 
-// 추첨된 선택지 셔플 후 최상단 고정 증강(priorityTop / 모루 능력치) 배치
-function finalizeRolledChoices(selected, count, isFull, priorityTop) {
-  for (let i = selected.length - 1; i > 0; i--) {
+// 배열 인플레이스 셔플
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [selected[i], selected[j]] = [selected[j], selected[i]];
+    [arr[i], arr[j]] = [arr[j], arr[i]];
   }
+  return arr;
+}
 
-  if (priorityTop) {
-    const pIdx = selected.findIndex((a) => a.id === priorityTop.id);
+// 추첨된 선택지 셔플 후 상단 고정(배틀/도박/아이템/상점 2개) 및 하단 최상단 고정 증강(priorityTop / 모루 능력치) 배치
+function finalizeRolledChoices(topSelected, bottomSelected, count, isFull, priorityTop) {
+  const topList = shuffleArray([...(topSelected || [])]);
+  const bottomList = shuffleArray([...(bottomSelected || [])]);
+  const bottomCap = Math.max(0, count - topList.length);
+
+  if (priorityTop && !topList.some((a) => a.id === priorityTop.id)) {
+    const pIdx = bottomList.findIndex((a) => a.id === priorityTop.id);
     if (pIdx > 0) {
-      const [pAug] = selected.splice(pIdx, 1);
-      selected.unshift(pAug);
-    } else if (pIdx === -1) {
-      if (selected.length >= count) selected.pop();
-      selected.unshift(priorityTop);
+      const [pAug] = bottomList.splice(pIdx, 1);
+      bottomList.unshift(pAug);
+    } else if (pIdx === -1 && bottomCap > 0) {
+      if (bottomList.length >= bottomCap) bottomList.pop();
+      bottomList.unshift(priorityTop);
     }
   }
 
-  if (isFull) {
-    const anvilIdx = selected.findIndex((a) => a.id === "anvilStat");
+  if (isFull && !topList.some((a) => a.id === "anvilStat")) {
+    const anvilIdx = bottomList.findIndex((a) => a.id === "anvilStat");
     if (anvilIdx > 0) {
-      const [anvil] = selected.splice(anvilIdx, 1);
-      selected.unshift(anvil);
-    } else if (anvilIdx === -1) {
+      const [anvil] = bottomList.splice(anvilIdx, 1);
+      bottomList.unshift(anvil);
+    } else if (anvilIdx === -1 && bottomCap > 0) {
       const anvilAug = AUGMENT_LIST.find((a) => a.id === "anvilStat");
       if (anvilAug) {
-        if (selected.length >= count) selected.pop();
-        selected.unshift(anvilAug);
+        if (bottomList.length >= bottomCap) bottomList.pop();
+        bottomList.unshift(anvilAug);
       }
     }
   }
 
-  return selected;
+  return [...topList, ...bottomList].slice(0, count);
 }
 
 // ======================================================================================================
@@ -389,13 +459,60 @@ export function getAugmentWeight(aug, pokemon = null, battle = null) {
 export function getAugmentProbabilityMap(pokemon, battle = null, team = null, options = {}) {
   const probMap = {};
   if (!pokemon) return probMap;
-  const count = 3;
+  const isActivePokemon = isBattlePlayerActive(pokemon, battle);
+  const topActiveSlots = isActivePokemon ? 1 : 0;
+  const normalCount = 3;
   const resolvedTeam = Array.isArray(team) && team.length > 0 ? team : battle ? [battle.player, battle.playerBench1, battle.playerBench2].filter(Boolean) : [pokemon];
   const isFull = isAugmentSlotsFull(pokemon, battle);
   const pool = getAvailableAugmentsForPokemon(pokemon, isFull, battle, resolvedTeam, options);
   const priorityTop = resolvePriorityTopAugment(pokemon, isFull);
 
-  let baseSlots = count;
+  if (pool.length === 0) return probMap;
+
+  const hasGamble = hasGamblingAddict(pokemon);
+
+  // 1) 필드 위 포켓몬 상단 2칸(배틀/도박/아이템/상점) 확률 계산
+  if (topActiveSlots > 0) {
+    const activePool = pool.filter(isActiveOnlyCategoryAugment);
+    let activeTotalWeight = 0;
+    let gambleTotalWeight = 0;
+    const activeWeights = activePool.map((aug) => {
+      const w = getAugmentWeight(aug, pokemon, battle);
+      activeTotalWeight += w;
+      if (hasGamble && isGambleAugment(aug)) {
+        gambleTotalWeight += w;
+      }
+      return w;
+    });
+
+    if (activeTotalWeight > 0) {
+      const hasGambleSlot = hasGamble && gambleTotalWeight > 0;
+      const probInActiveDraws = (w, draws) => {
+        if (draws <= 0 || w <= 0 || activeTotalWeight <= 0) return 0;
+        const share = Math.min(1, w / activeTotalWeight);
+        return 1 - Math.pow(1 - share, draws);
+      };
+
+      activePool.forEach((aug, idx) => {
+        if (!aug?.id) return;
+        const w = activeWeights[idx];
+        const isGambleAug = hasGambleSlot && isGambleAugment(aug);
+        let prob = 0;
+        if (hasGambleSlot) {
+          const pGamble = isGambleAug ? w / gambleTotalWeight : 0;
+          const pRem = probInActiveDraws(w, Math.max(0, topActiveSlots - 1));
+          prob = pGamble + (1 - pGamble) * pRem;
+        } else {
+          prob = probInActiveDraws(w, topActiveSlots);
+        }
+        probMap[aug.id] = Math.min(100, Math.max(0, prob * 100));
+      });
+    }
+  }
+
+  // 2) 일반 슬롯(3칸) 확률 계산
+  const normalPool = topActiveSlots > 0 ? pool.filter((a) => !isActiveOnlyCategoryAugment(a)) : pool;
+  let baseSlots = normalCount;
   if (priorityTop?.id) {
     probMap[priorityTop.id] = 100;
     baseSlots = Math.max(0, baseSlots - 1);
@@ -405,31 +522,25 @@ export function getAugmentProbabilityMap(pokemon, battle = null, team = null, op
     baseSlots = Math.max(0, baseSlots - 1);
   }
 
-  if (pool.length === 0 || baseSlots <= 0) return probMap;
+  if (normalPool.length === 0 || baseSlots <= 0) return probMap;
 
   let totalWeight = 0;
-  const weights = pool.map((aug) => {
+  let normalGambleWeight = 0;
+  const weights = normalPool.map((aug) => {
     const w = getAugmentWeight(aug, pokemon, battle);
     totalWeight += w;
+    if (topActiveSlots === 0 && hasGamble && isGambleAugment(aug)) {
+      normalGambleWeight += w;
+    }
     return w;
   });
   if (totalWeight <= 0) return probMap;
 
-  const forcedInfo = isFull ? null : getForcedSynergyInfo(pokemon, pool, battle, resolvedTeam, null);
+  const forcedInfo = isFull ? null : getForcedSynergyInfo(pokemon, normalPool, battle, resolvedTeam, null);
   const forcedIds = new Set((forcedInfo?.candidates || []).map((a) => a.id));
   const forcedChance = forcedInfo ? forcedInfo.chance : 0;
   const pForcedEach = forcedIds.size > 0 ? forcedChance / forcedIds.size : 0;
-
-  const hasGamble = hasGamblingAddict(pokemon);
-  let gambleTotalWeight = 0;
-  if (hasGamble) {
-    pool.forEach((aug, idx) => {
-      if (isGambleAugment(aug)) {
-        gambleTotalWeight += weights[idx];
-      }
-    });
-  }
-  const hasGambleSlot = hasGamble && gambleTotalWeight > 0;
+  const hasNormalGambleSlot = topActiveSlots === 0 && hasGamble && normalGambleWeight > 0;
 
   const probInNormalDraws = (w, draws) => {
     if (draws <= 0 || w <= 0 || totalWeight <= 0) return 0;
@@ -437,15 +548,15 @@ export function getAugmentProbabilityMap(pokemon, battle = null, team = null, op
     return 1 - Math.pow(1 - share, draws);
   };
 
-  pool.forEach((aug, idx) => {
+  normalPool.forEach((aug, idx) => {
     if (!aug?.id || probMap[aug.id] !== undefined) return;
     const w = weights[idx];
-    const isGambleAug = hasGambleSlot && isGambleAugment(aug);
+    const isGambleAug = hasNormalGambleSlot && isGambleAugment(aug);
 
     const calcForNormalSlots = (slotsAvailable) => {
       if (slotsAvailable <= 0) return 0;
-      if (hasGambleSlot) {
-        const pGamble = isGambleAug ? w / gambleTotalWeight : 0;
+      if (hasNormalGambleSlot) {
+        const pGamble = isGambleAug ? w / normalGambleWeight : 0;
         const pRem = probInNormalDraws(w, Math.max(0, slotsAvailable - 1));
         return pGamble + (1 - pGamble) * pRem;
       }

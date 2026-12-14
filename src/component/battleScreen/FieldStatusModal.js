@@ -354,11 +354,11 @@ export const extractPokemonStatuses = (pokemon, isNpc = false) => {
       tone: "positive",
     });
   }
-  if (ts.nanoEnhancerTurns > 0) {
+  if (hasAugment("nanoEnhancer")) {
     effects.push({
       name: "나노강화제",
-      badge: `${ts.nanoEnhancerTurns}턴`,
-      desc: `입히는 피해량이 50% 증가하고 받는 피해량이 50% 감소합니다. (남은 턴: ${ts.nanoEnhancerTurns}턴)`,
+      badge: null,
+      desc: "이번 라운드 동안 입히는 피해량이 50% 증가하고 받는 피해량이 50% 감소합니다.",
       tone: "positive",
     });
   }

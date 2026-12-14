@@ -78,7 +78,7 @@ const AugmentAllySelectView = ({ allySelectAug, battle, team = [], onSelect, onC
           if (entry) {
             const p = entry.poke;
             const fainted = Boolean(p.faint || p.hp <= 0);
-            const already = Boolean(p.tempStatus?.nanoEnhancerTurns > 0 || p.hasAugment?.("youArePoweredUp"));
+            const already = Boolean(p.hasAugment?.("nanoEnhancer"));
             const disabled = isReviveMode ? !fainted : fainted || already;
             if (!disabled) {
               setSelectedIndex(focusState.idx);
@@ -106,7 +106,7 @@ const AugmentAllySelectView = ({ allySelectAug, battle, team = [], onSelect, onC
       <AllyList>
         {allyEntries.map(({ key, poke, isActive }, idx) => {
           const isFainted = Boolean(poke.faint || poke.hp <= 0);
-          const alreadyEnhanced = Boolean(poke.tempStatus?.nanoEnhancerTurns > 0 || poke.hasAugment?.("youArePoweredUp"));
+          const alreadyEnhanced = Boolean(poke.hasAugment?.("nanoEnhancer"));
           const isDisabled = isReviveMode ? !isFainted : isFainted || alreadyEnhanced;
           const isSelected = selectedIndex === idx;
           const maxHp = poke.maxHp || 1;

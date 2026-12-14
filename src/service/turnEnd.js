@@ -200,16 +200,6 @@ export const turnEnd = (battle, enqueue) => {
         p.tempStatus.seismicShardLost = null;
       }
     }
-
-    if (p.tempStatus?.nanoEnhancerTurns > 0) {
-      p.tempStatus.nanoEnhancerTurns -= 1;
-      if (p.tempStatus.nanoEnhancerTurns === 0) {
-        p.tempStatus.nanoEnhancerTurns = null;
-        if (!p.faint) {
-          enqueue(battle, `[증강] 나노강화제의 효과가 끝났다!`, "nano_enhancer_end", { triggerPokemon: p });
-        }
-      }
-    }
   });
 
   [fastUser, slowUser].forEach((side) => {

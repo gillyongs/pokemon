@@ -5,8 +5,11 @@ import { AugmentIcon } from "../augment/AugmentIcon";
 
 const HIDDEN_SOURCE_BUFF_AUGMENTS = new Set(["hyperBody", "sharpEyes", "haste"]);
 
-function isConditionalAugmentActive(id, pokemon, battle) {
+function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
   if (!pokemon) return true;
+  if (augObj && (augObj.onceSpecialAttackUsed || augObj.tigerSlashUsed)) {
+    return false;
+  }
   const side = pokemon.team === "npc" ? "npc" : "player";
   const opponent = battle ? (side === "player" ? battle.npc : battle.player) : null;
 
@@ -70,7 +73,7 @@ const PlayerAugmentBar = ({ battle }) => {
       const merged = baseAug ? { ...baseAug, ...(typeof aug === "object" ? aug : {}) } : aug;
       const name = getAugmentDisplayName?.(merged, pokemon) || merged?.name || id;
       const desc = getAugmentStatusModalText?.(merged, pokemon) || getAugmentDesc?.(merged, pokemon) || "";
-      const isActive = isConditionalAugmentActive(id, pokemon, battle);
+      const isActive = isConditionalAugmentActive(id, pokemon, battle, typeof aug === "object" ? aug : null);
       return { key: `${id}-${idx}`, id, name, desc, isActive };
     })
     .filter(Boolean);
@@ -100,7 +103,7 @@ const PlayerAugmentBar = ({ battle }) => {
             $inactive={!aug.isActive}
             onClick={() => setSelectedIdx((prev) => (prev === idx ? null : idx))}
           >
-            <AugmentIcon id={aug.id} size={20} noGlow />
+            <AugmentIcon id={aug.id} size={21} noGlow />
           </IconButton>
         ))}
       </IconRow>
@@ -112,8 +115,8 @@ export default PlayerAugmentBar;
 
 const Wrapper = styled.div`
   position: absolute;
-  left: 10px;
-  bottom: 8px;
+  left: 3px;
+  bottom: 2px;
   z-index: 30;
   display: flex;
   flex-direction: column;

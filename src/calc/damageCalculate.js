@@ -857,12 +857,12 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 0.5 (하이 리스크)";
   }
 
-  if (attackPokemon.tempStatus?.nanoEnhancerTurns > 0 || attackPokemon.hasAugment?.("youArePoweredUp")) {
+  if (attackPokemon.hasAugment?.("nanoEnhancer")) {
     damage *= 1.5;
     attackPokemon.log.damage1 += " * 1.5 (나노강화제 공격)";
   }
 
-  if (defensePokemon.tempStatus?.nanoEnhancerTurns > 0 || defensePokemon.hasAugment?.("youArePoweredUp")) {
+  if (defensePokemon.hasAugment?.("nanoEnhancer")) {
     damage *= 0.5;
     attackPokemon.log.damage1 += " * 0.5 (나노강화제 방어)";
   }
