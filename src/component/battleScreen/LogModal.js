@@ -387,7 +387,6 @@ export default function LogModal({ log, onClose }) {
                     <AugmentBody>
                       <AugmentIconCol>
                         {augId && <AugmentIcon id={augId} size={36} />}
-                        {!isBuff && !isCurse && !isSynergy && augCost !== undefined && augCost !== "-" && <AugmentCost>{augCost ?? 1} cost</AugmentCost>}
                       </AugmentIconCol>
                       <AugmentInfo>
                         <AugmentTitleRow>

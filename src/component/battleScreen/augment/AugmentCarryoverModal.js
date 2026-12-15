@@ -7,11 +7,9 @@ import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../
 
 // 다음 라운드로 넘길 증강 선택 모달
 
-const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
+const AugmentCarryoverModal = ({ battle, onConfirm }) => {
   const showFocus = useKeyboardFocus();
   const [showEmptyConfirm, setShowEmptyConfirm] = useState(false);
-  // 라운드 * 3 값 (1라운드: 3pt, 2라운드: 6pt, 3라운드: 9pt...)
-  const maxPoints = (round || 1) * 3;
 
   // 팀 포켓몬 목록 (배틀 중 교체/기절로 슬롯이 바뀌어도 원래 엔트리 순서인 originalIndex 기준으로 매핑)
   const teamMembers = [battle?.player, battle?.playerBench1, battle?.playerBench2]
@@ -37,20 +35,9 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
     });
   });
 
-  const [selectedKeys, setSelectedKeys] = useState(new Set());
+  const [selectedKeys, setSelectedKeys] = useState(() => new Set(allOwnedAugments.map((item) => item.uniqueKey)));
   const [focusArea, setFocusArea] = useState(() => (allOwnedAugments.length > 0 ? { zone: "list", idx: 0 } : { zone: "confirm", idx: 0 })); // zone: "selectAll" | "list" | "confirm"
   const [emptyConfirmBtn, setEmptyConfirmBtn] = useState("cancel"); // "cancel" | "proceed"
-
-  // 현재 선택된 총 포인트 계산
-  const currentCost = allOwnedAugments.reduce((sum, item) => {
-    if (selectedKeys.has(item.uniqueKey)) {
-      return sum + (item.augment.cost ?? 1);
-    }
-    return sum;
-  }, 0);
-
-  const isTestMode = typeof window !== "undefined" && typeof window.testmode === "boolean" ? window.testmode : Boolean(testmode);
-  const isCostOver = !isTestMode && currentCost > maxPoints;
 
   const toggleSelect = (item) => {
     const next = new Set(selectedKeys);
@@ -188,11 +175,7 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
   };
 
   const handleComplete = () => {
-    if (isCostOver) return;
-    const hasSelectableWithinBudget = allOwnedAugments.some(
-      (item) => isTestMode || Number(item.augment.cost ?? 1) <= maxPoints
-    );
-    if (selectedKeys.size === 0 && hasSelectableWithinBudget) {
+    if (selectedKeys.size === 0 && allOwnedAugments.length > 0) {
       setShowEmptyConfirm(true);
       return;
     }
@@ -251,7 +234,7 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
           handleToggleSelectAll();
         } else if (focusArea.zone === "list" && allOwnedAugments[focusArea.idx]) {
           toggleSelect(allOwnedAugments[focusArea.idx]);
-        } else if (focusArea.zone === "confirm" && !isCostOver) {
+        } else if (focusArea.zone === "confirm") {
           setEmptyConfirmBtn("cancel");
           handleComplete();
         }
@@ -270,12 +253,12 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
       <ModalContainer onClick={(e) => e.stopPropagation()}>
         <HeaderArea>
           <Title>다음 라운드 증강 유지</Title>
-          <SubTitle>*남은 코스트는 이월되지 않습니다.</SubTitle>
+          <SubTitle>다음 라운드로 유지할 증강을 선택하세요.</SubTitle>
         </HeaderArea>
 
-        <PointBar $isOver={isCostOver}>
+        <PointBar $isOver={false}>
           <PointText>
-            사용 코스트: <HighlightText $isOver={isCostOver}>{currentCost}</HighlightText> / {maxPoints}
+            유지할 증강: <HighlightText $isOver={false}>{selectedKeys.size}</HighlightText> / {allOwnedAugments.length}개
           </PointText>
           {allOwnedAugments.length > 0 && (
             <SelectAllButton type="button" $isFocused={showFocus && focusArea.zone === "selectAll"} onClick={handleToggleSelectAll}>
@@ -303,7 +286,6 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
                         <AugmentCard key={item.uniqueKey} $selected={isSelected} $isFocused={isFocused} onClick={() => toggleSelect(item)}>
                           <IconCol>
                             <AugmentIcon id={item.augment.id} size={36} pokemon={item.pokemon} />
-                            {item.augment.cost !== "-" && item.augment.cost !== undefined && <CostTag $selected={isSelected}>{item.augment.cost ?? 1} cost</CostTag>}
                           </IconCol>
                           <CardContent>
                             <AugName>{item.augment.shortName || item.augment.name}</AugName>
@@ -320,7 +302,7 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
         </CardScrollArea>
 
         <FooterArea>
-          <ConfirmButton type="button" $isFocused={showFocus && focusArea.zone === "confirm"} onClick={handleComplete} disabled={isCostOver}>
+          <ConfirmButton type="button" $isFocused={showFocus && focusArea.zone === "confirm"} onClick={handleComplete}>
             선택 완료
           </ConfirmButton>
         </FooterArea>
@@ -330,7 +312,7 @@ const AugmentCarryoverModal = ({ battle, round = 1, onConfirm }) => {
           <ConfirmDialog onClick={(e) => e.stopPropagation()}>
             <ConfirmTitle>유지할 증강 미선택</ConfirmTitle>
             <ConfirmMessage>
-              현재 코스트 내에서 유지할 수 있는 증강이 있습니다.
+              유지할 수 있는 증강이 있습니다.
               {"\n"}증강을 선택하지 않고 다음 라운드로 넘어가시겠습니까?
             </ConfirmMessage>
             <ConfirmActions>

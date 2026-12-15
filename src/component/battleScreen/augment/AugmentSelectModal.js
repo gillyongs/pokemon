@@ -979,28 +979,6 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                   <HeaderTopRow>
                     <TitleGroup>
                       <Title>{isTitanSelection ? "전설의 거인: 특성 증강 선택" : "증강 선택"}</Title>
-                      {isTestMode && !isTitanSelection && (
-                        <>
-                          <AllListButton
-                            type="button"
-                            $active={showAllList}
-                            style={{ outline: showFocus && keyboardFocusZone === "allList" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setShowAllList((prev) => !prev);
-                              setSelectedAugment(null);
-                            }}
-                            title={showAllList ? "3개 추첨 모드로 전환" : "모든 증강 목록 보기 (글자순)"}
-                          >
-                            {showAllList ? "추첨 목록" : "증강 목록"}
-                          </AllListButton>
-                          {!showAllList && (
-                            <AllListButton type="button" onClick={handleRerollChoices} title="테스트 모드: 팀 증강 추첨 다시 돌리기">
-                              리롤
-                            </AllListButton>
-                          )}
-                        </>
-                      )}
                     </TitleGroup>
                     <HeaderRightGroup>
                       {!isTitanSelection && (
@@ -1106,7 +1084,6 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                                 <IconWrapper>
                                   <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
                                 </IconWrapper>
-                                {!isBuff && !isCurse && !isSynergy && aug.cost !== "-" && aug.cost !== undefined && <CostBadge $isLong={String(aug.cost).length >= 3}>{aug.cost ?? 1} cost</CostBadge>}
                               </IconCol>
                               <CardContent>
                                 <CardTitleRow>
@@ -1155,7 +1132,6 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                                     <IconWrapper>
                                       <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
                                     </IconWrapper>
-                                    {!isBuff && !isCurse && !isSynergy && aug.cost !== "-" && aug.cost !== undefined && <CostBadge $isLong={String(aug.cost).length >= 3}>{aug.cost ?? 1} cost</CostBadge>}
                                   </IconCol>
                                   <CardContent>
                                     <CardTitleRow>
@@ -1195,7 +1171,6 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                             <IconWrapper>
                               <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
                             </IconWrapper>
-                            {!isBuff && !isCurse && !isSynergy && aug.cost !== "-" && aug.cost !== undefined && <CostBadge $isLong={String(aug.cost).length >= 3}>{aug.cost ?? 1} cost</CostBadge>}
                           </IconCol>
                           <CardContent>
                             <CardTitleRow>
@@ -1278,6 +1253,42 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                       );
                     })()}
                   </SearchContainer>
+                )}
+
+                {isTestMode && !isTitanSelection && (
+                  <FloatingActionGroup>
+                    {!showAllList && (
+                      <FloatingCircleButton
+                        type="button"
+                        onClick={handleRerollChoices}
+                        title="테스트 모드: 팀 증강 추첨 다시 돌리기"
+                        aria-label="리롤"
+                      >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                          <polyline points="21 3 21 9 15 9" />
+                        </svg>
+                      </FloatingCircleButton>
+                    )}
+                    <FloatingCircleButton
+                      type="button"
+                      $active={showAllList}
+                      style={{ outline: showFocus && keyboardFocusZone === "allList" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowAllList((prev) => !prev);
+                        setSelectedAugment(null);
+                      }}
+                      title={showAllList ? "3개 추첨 모드로 전환" : "모든 증강 목록 보기 (글자순)"}
+                      aria-label={showAllList ? "추첨 목록으로 이동" : "증강 목록으로 이동"}
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                        <line x1="4" y1="7" x2="20" y2="7" />
+                        <line x1="4" y1="12" x2="20" y2="12" />
+                        <line x1="4" y1="17" x2="20" y2="17" />
+                      </svg>
+                    </FloatingCircleButton>
+                  </FloatingActionGroup>
                 )}
               </>
             )}
@@ -1509,6 +1520,41 @@ const Title = styled.h2`
   font-weight: 700;
   color: #ffffff;
   letter-spacing: 0.5px;
+`;
+
+const FloatingActionGroup = styled.div`
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+`;
+
+const FloatingCircleButton = styled.button`
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: ${(props) => (props.$active ? "rgba(20, 184, 166, 0.92)" : "rgba(30, 41, 59, 0.92)")};
+  border: 1.5px solid ${(props) => (props.$active ? "#64ffda" : "rgba(148, 163, 184, 0.45)")};
+  color: ${(props) => (props.$active ? "#0f172a" : "#e2e8f0")};
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  padding: 0;
+
+  &:hover {
+    transform: translateY(-1px) scale(1.04);
+    border-color: #64ffda;
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
 `;
 
 const HeaderRightGroup = styled.div`

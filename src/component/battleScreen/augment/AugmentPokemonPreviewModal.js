@@ -581,7 +581,6 @@ const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
                 <SubModalAugCard key={aug.id || idx}>
                   <SubModalIconCol>
                     <AugmentIcon id={aug.id} size={36} />
-                    {aug.cost !== "-" && aug.cost !== undefined && <SubModalCostTag>{aug.cost} cost</SubModalCostTag>}
                   </SubModalIconCol>
                   <SubModalAugMeta>
                     <SubModalAugNameRow>

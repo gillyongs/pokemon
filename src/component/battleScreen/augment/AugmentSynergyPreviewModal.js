@@ -194,7 +194,6 @@ const AugmentSynergyPreviewModal = ({ synergy, activeAugmentId = null, activePok
               <AugmentRowCard key={aug.id} $isOwned={isOwned} $isViewing={isViewing} $isUnobtainable={isUnobtainable} title={unobtainableReason || undefined}>
                 <IconCol>
                   <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
-                  {aug.cost !== "-" && aug.cost !== undefined && <CostTag>{aug.cost} cost</CostTag>}
                 </IconCol>
                 <AugmentMeta>
                   <AugNameRow>

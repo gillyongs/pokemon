@@ -153,7 +153,6 @@ const AugmentGrantPreviewModal = ({ augmentId, grantInfo, pokemon, battle, onClo
                     <AugCard key={item.id || idx} $isBuff={isBuff}>
                       <IconCol>
                         <AugmentIcon id={item.id} size={40} />
-                        {!isBuff && item.cost !== "-" && item.cost !== undefined && <CostTag>{item.cost} cost</CostTag>}
                       </IconCol>
                       <AugMeta>
                         <AugNameRow>

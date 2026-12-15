@@ -230,8 +230,10 @@ export const NORMAL_AUGMENTS = [
   {
     id: "onePunchMan",
     name: "진심 펀치",
-    desc: "공격 기술의 위력이 999배 증가합니다.",
-    cost: 999,
+    desc: "이번 라운드 동안 공격 기술의 위력이 999배 증가합니다.",
+    cost: "-",
+    buf: true,
+    noCarryover: true,
     weight: 10,
     // damageCalculate.js에 구현
   },

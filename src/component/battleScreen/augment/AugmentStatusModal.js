@@ -239,7 +239,6 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
                     <IconWrapper>
                       <AugmentIcon id={aug.id} size={38} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
                     </IconWrapper>
-                    {!isBuff && !isCurse && !isSynergy && aug.cost !== "-" && aug.cost !== undefined && <CostBadge $isLong={String(aug.cost).length >= 3}>{aug.cost ?? 1} cost</CostBadge>}
                   </IconCol>
                   <CardContent>
                     <CardTitleRow>
