@@ -10,19 +10,33 @@
 import { josa } from "josa";
 import { addBagItem, getBagItemCount, GEM_BAG_ITEM_IDS } from "../../BagItem";
 
-const createBagItemAugment = ({ id, name, itemId, itemDesc, count = 1, weight }) => {
-  const acquireText = josa(`${name}#{을} ${count}개`);
+const createBagItemAugment = ({ id, name, itemId, itemDesc, count = 1, minCount = null, maxCount = null, weight }) => {
+  const isRange = minCount !== null && maxCount !== null;
+  const descAcquireText = isRange ? josa(`${name}#{을} ${minCount}~${maxCount}개`) : josa(`${name}#{을} ${count}개`);
   return {
     id,
     name,
-    desc: `${acquireText} 획득합니다.\n${itemDesc}`,
-    screenText: () => `[증강 ${name}] ${acquireText} 획득했다!`,
-    logModalText: () => `${acquireText} 획득했습니다.`,
+    desc: `${descAcquireText} 획득합니다.\n${josa(`${name}#{은}`)} ${itemDesc}`,
+    screenText: function (target, prevPokeName, options) {
+      const resolvedCount = isRange ? (options?.gainedCount ?? this?.gainedCount ?? minCount) : count;
+      return `[증강 ${name}] ${josa(`${name}#{을} ${resolvedCount}개`)} 획득했다!`;
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const resolvedCount = isRange ? (options?.gainedCount ?? this?.gainedCount ?? minCount) : count;
+      return `${josa(`${name}#{을} ${resolvedCount}개`)} 획득했습니다.`;
+    },
     cost: "-",
     noCarryover: true,
     ...(weight !== undefined ? { weight } : {}),
-    onApply: (pokemon, battle) => {
-      addBagItem(battle, itemId, count);
+    onApply: function (pokemon, battle, options) {
+      const resolvedCount = isRange
+        ? Math.floor(Math.random() * (maxCount - minCount + 1)) + minCount
+        : count;
+      this.gainedCount = resolvedCount;
+      if (options && typeof options === "object") {
+        options.gainedCount = resolvedCount;
+      }
+      addBagItem(battle, itemId, resolvedCount);
     },
   };
 };
@@ -33,18 +47,24 @@ export const ITEM_AUGMENTS = [
     name: "기력의 조각",
     itemId: "revivePiece",
     itemDesc: "기절해 버린 포켓몬 1마리의 HP를 절반 회복시킵니다.",
+    minCount: 1,
+    maxCount: 3,
   }),
   createBagItemAugment({
     id: "bagMaxRevive",
     name: "기력의 덩어리",
     itemId: "maxRevive",
     itemDesc: "기절한 포켓몬 1마리를 회복시킵니다.",
+    minCount: 1,
+    maxCount: 3,
   }),
   createBagItemAugment({
     id: "bagFullRestore",
     name: "회복약",
     itemId: "fullRestore",
     itemDesc: "포켓몬 1마리의 HP와 상태이상을 모두 치료합니다.",
+    minCount: 1,
+    maxCount: 3,
   }),
   createBagItemAugment({
     id: "bagGoldenOrb",
@@ -60,6 +80,23 @@ export const ITEM_AUGMENTS = [
     itemDesc: "원하는 타이밍에 아이템을 구매할 수 있습니다.",
     weight: 80,
   }),
+  {
+    id: "refillablePotion",
+    name: "충전형 물약",
+    desc: "사용 시 100의 HP를 회복시키는 충전형 물약을 획득합니다.\n상점에 들리거나 다음 라운드로 넘어갈 경우 충전되어 다시 사용할 수 있습니다.",
+    screenText: () => "[증강 충전형 물약] 충전형 물약을 획득했다!",
+    logModalText: () => "충전형 물약을 획득했습니다.",
+    cost: "-",
+    noCarryover: true,
+    isEligible: (pokemon, battle) => !Object.prototype.hasOwnProperty.call(battle?.bag || {}, "refillablePotion"),
+    onApply: function (pokemon, battle) {
+      if (!battle) return;
+      if (!battle.bag || typeof battle.bag !== "object") {
+        battle.bag = {};
+      }
+      battle.bag.refillablePotion = Math.max(1, getBagItemCount(battle, "refillablePotion"));
+    },
+  },
 
   {
     id: "rainbowAllOutAttack",

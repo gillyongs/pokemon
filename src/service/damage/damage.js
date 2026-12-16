@@ -166,12 +166,12 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
   }
   defPokemon.tempStatus.hitCount = (defPokemon.tempStatus.hitCount || 0) + 1; // 분노의주먹
 
-  // [증강 방어구 부수기] 적을 공격하여 데미지를 줄 때마다 적의 방어와 특수방어 5% 감소 (최대 15스택)
+  // [증강 방어구 부수기] 적을 공격하여 데미지를 줄 때마다 적의 방어와 특수방어 30% 감소 (최대 3스택)
   if (actualGiveDamage > 0 && atkPokemon.hasAugment?.("armorBreak")) {
     if (!defPokemon.tempStatus.armorBreak) {
       defPokemon.tempStatus.armorBreak = 1;
     } else {
-      defPokemon.tempStatus.armorBreak = Math.min(15, defPokemon.tempStatus.armorBreak + 1);
+      defPokemon.tempStatus.armorBreak = Math.min(3, defPokemon.tempStatus.armorBreak + 1);
     }
   }
 
@@ -319,18 +319,9 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
       atkPokemon.rankUp(battle, enqueue, swip, 1, abiltText);
     }
 
-    // 한 방이면 충분해 증강: 최대 HP인 적을 한 방에 쓰러뜨리면 공격, 특공, 스피드 1랭크 상승
+    // 한 방이면 충분해 증강: HP가 최대인 적을 한 방에 쓰러뜨리면 모든 능력 3랭크 상승
     if (atkPokemon.hasAugment?.("oneShotIsEnough") && wasFullHp && !atkPokemon.faint) {
-      atkPokemon.rankUpMulti(
-        battle,
-        enqueue,
-        [
-          { stat: "atk", value: 1 },
-          { stat: "catk", value: 1 },
-          { stat: "speed", value: 1 },
-        ],
-        "[증강 한 방이면 충분해]"
-      );
+      atkPokemon.rankUp(battle, enqueue, "all", 3, "[증강 한 방이면 충분해]");
     }
 
     // 질풍참 증강: 적을 처치하면 재사용 대기시간 초기화
@@ -350,10 +341,9 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
       atkPokemon.rankUp(battle, enqueue, "all", 1, "[증강 역천개명]");
     }
 
-    // 폭주하는 힘 증강: 적을 쓰러뜨렸을 경우 다음 턴까지 모든 능력치가 1.5배 증가
+    // 폭주하는 힘 증강: 적을 쓰러뜨릴 때마다 모든 능력이 2랭크 상승
     if (atkPokemon.hasAugment?.("rampagingPower") && !atkPokemon.faint) {
-      atkPokemon.tempStatus.rampagingPower = 2;
-      enqueue(battle, `[증강 폭주하는 힘] ${atkPokemon.names("는")} 폭주하여 일시적으로 모든 능력치가 증가한다!`, "rampaging_power_start");
+      atkPokemon.rankUp(battle, enqueue, "all", 2, "[증강 폭주하는 힘]");
     }
 
     // 오버킬 증강: 적을 공격해 쓰러뜨렸을 때 상대의 남은 HP를 초과해 입힌 피해량만큼 자신의 HP 회복

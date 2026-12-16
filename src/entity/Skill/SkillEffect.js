@@ -34,13 +34,13 @@ function skillEffectSearch(name) {
 
       // 방어 외에 다른 스킬을 사용하였을때 방어 스택 초기화
 
-      // [증강: 운 좋은 회복] 상대 포켓몬을 공격시 30% 확률로 최대 HP의 30%를 회복
+      // [증강: 운 좋은 회복] 상대 포켓몬을 공격시 50% 확률로 최대 HP의 50%를 회복
       const hasLuckyRecovery = atkPokemon?.hasAugment?.("luckyRecovery");
       if (hasLuckyRecovery && !atkPokemon.faint) {
         if (skill && (skill.stype === "atk" || skill.stype === "catk")) {
-          if (Math.random() < 0.3) {
+          if (Math.random() < 0.5) {
             if (atkPokemon.hp < atkPokemon.maxHp) {
-              const healAmount = Math.max(1, Math.floor(atkPokemon.maxHp * 0.3));
+              const healAmount = Math.max(1, Math.floor(atkPokemon.maxHp * 0.5));
               const text = `[증강 운 좋은 회복] ${atkPokemon.names("는")} 체력을 회복했다!`;
               atkPokemon.recover(battle, healAmount, enqueue, text);
             }
@@ -131,13 +131,11 @@ function skillEffectSearch(name) {
         }
       }
 
-      // [증강: 사라만도라] 공격 시 30% 확률로 적에게 화상을 입힘
+      // [증강: 사라만도라] 공격 시 적에게 화상을 입힘
       const hasSalamandra = atkPokemon.hasAugment("salamandra");
       if (hasSalamandra && !def.faint) {
         if ((skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
-          if (Math.random() < 0.3) {
-            applyAilment("화상", battle, battle.turn.def, enqueue, `[증강 사라만도라] ${def.names("는")} 화상을 입었다!`);
-          }
+          applyAilment("화상", battle, battle.turn.def, enqueue, `[증강 사라만도라] ${def.names("는")} 화상을 입었다!`);
         }
       }
 
@@ -216,14 +214,11 @@ function skillEffectSearch(name) {
         }
       }
 
-      // [증강: 무형지독] 공격 시 85% 확률로 상대를 독 상태로 만들고, 15% 확률로 자신이 중독됨
+      // [증강: 무형지독] 공격 시 상대를 독 상태로 만듦
       const hasMuhyeongjidok = atkPokemon.hasAugment("muhyeongjidok");
       if (hasMuhyeongjidok && (skill.stype === "atk" || skill.stype === "catk")) {
-        if (!def.faint && !isTargetSubstituteBlocked(battle) && Math.random() < 0.85) {
+        if (!def.faint && !isTargetSubstituteBlocked(battle)) {
           applyAilment("독", battle, battle.turn.def, enqueue, `[증강 무형지독] ${def.names("는")} 독에 걸렸다!`);
-        }
-        if (!atkPokemon.faint && Math.random() < 0.15) {
-          applyAilment("독", battle, battle.turn.atk, enqueue, `[증강 무형지독] ${atkPokemon.names("는")} 독에 걸렸다!`, atkPokemon);
         }
       }
 

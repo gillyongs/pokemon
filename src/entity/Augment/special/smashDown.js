@@ -97,6 +97,7 @@ export const SMASH_DOWN_AUGMENTS = [
       return this.desc;
     },
     cost: 1,
+    noFirst: true,
     isEligible: (pokemon) => !pokemon.hasSkill("내려찍기") && pokemon.getSkills().length > 0,
     afterReplace: function (pokemon, battle, options, slot, prevSkillName) {
       const stage = Number(options?.smashDownStage ?? pokemon.smashDownStage ?? this?.smashDownStage ?? 0);

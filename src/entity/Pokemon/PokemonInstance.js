@@ -163,8 +163,7 @@ class PokemonInstance {
       firstTurn: true, // 배틀 등장 첫 턴 여부 (속이기, 만나자마자 성공 판정)
       turnsOnField: 0, // 필드에 나온 턴 수 (슬로스타트)
       unburden: false, // 곡예: 도구 소모/상실 시 true, 교체 시 초기화
-      rampagingPower: null, // [증강 폭주하는 힘] 적을 쓰러뜨렸을 경우 다음 턴까지 모든 능력치 1.5배 (지속 턴 카운트)
-      armorBreak: null, // [증강 방어구 부수기] 피격 시 누적 스택 (기본값 null, 첫 피격 시 1, 최대 15)
+      armorBreak: null, // [증강 방어구 부수기] 피격 시 누적 스택 (기본값 null, 첫 피격 시 1, 최대 3)
       restAndStrikeReady: null, // [증강 쉬었다 때리기] 다음 턴 공격 데미지 1.5배
       trishulaFrost: 0, // [증강 빙룡창 트리슈라] 서리 중첩
       seismicShardLost: null, // [기술 지진의파편] 빼앗긴 스피드량 (둔화)
@@ -216,6 +215,7 @@ class PokemonInstance {
       pickedAbility: null, // 특성 야바위 뽑은 특성 (증강 유지시 필요)
       butItRefusedUsed: false, // [증강] 하지만 버텨냈다: 배틀 중 1회 발동 여부
       nothingHappenedUsed: false, // [증강] 아무일도 없었다...!: 배틀 중 1회 발동 여부
+      mandoocornEndureCount: 0, // [증강] 슬프게 하지 않게 하려고 버텼다!: 발동 횟수 (매 발동마다 확률 절반 감소)
       timeRewindUsed: false, // [시너지] 시간역행: 배틀 중 1회 발동 여부
       timeRewindHp: null, // [시너지] 시간역행: 3턴 전 체력
       timeRewindTurns: 0, // [시너지] 시간역행: 경과 턴 수
@@ -450,10 +450,10 @@ class PokemonInstance {
       }
     }
 
-    // 증강: 회복 (매 턴 최대 HP의 1/16만큼 회복)
+    // 증강: 회복 (매 턴 최대 HP의 1/5만큼 회복)
     if (this.hasAugment("recovery")) {
       if (this.hp < maxHp) {
-        this.recover(battle, Math.floor(maxHp / 16), enqueue, `[증강 회복] ${this.names("는")} 체력을 조금 회복했다!`);
+        this.recover(battle, Math.floor(maxHp / 5), enqueue, `[증강 회복] ${this.names("는")} 체력을 회복했다!`);
       }
     }
   }

@@ -3,6 +3,8 @@ import { random } from "../util/randomCheck";
 import { typeCheckOnBattle } from "../calc/typeEffectCalculate";
 import { josa } from "josa";
 import { getSkillDisplayName } from "../entity/Skill/Skill";
+import { getAugmentedStat } from "../calc/getStat";
+import { getMultiplier } from "../calc/rankStat";
 
 export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = false) => {
   // 피격시 마다 발동되는 특성, 아이템, 부가효과 모음
@@ -161,11 +163,23 @@ export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = fa
     atkPokemon.getDamage(battle, enqueue, atkMaxHp / 6, text);
     // 철가시 1/8, 울멧 1/6 맞음
   }
+  // [증강] 태양불꽃망토: 접촉 공격을 받을 때 적에게 화상을 입힌다
+  if (defPokemon.hasAugment?.("sunfireCape") && touch && !atkPokemon.faint) {
+    applyAilment("화상", battle, battle.turn.atk, enqueue, `[증강 태양불꽃망토] ${atkPokemon.names("는")} 화상을 입었다!`);
+  }
+  // [증강] 태양불꽃방패: 접촉 공격을 받을 때 적에게 화상을 입힌다
+  if (defPokemon.hasAugment?.("sunfireAegis") && touch && !atkPokemon.faint) {
+    applyAilment("화상", battle, battle.turn.atk, enqueue, `[증강 태양불꽃방패] ${atkPokemon.names("는")} 화상을 입었다!`);
+  }
   // 증강 관련 (접촉 여부 무관) ===========================================================
-  // [증강] 가시갑옷: 적에게 공격을 받을 때 상대방에게 최대 HP의 1/6 데미지를 준다
+  // [증강] 가시갑옷: 적에게 공격을 받을 때 상대방에게 자신의 방어의 10%에 해당하는 데미지를 준다
   if (defPokemon.hasAugment?.("thornmail") && !atkPokemon.faint) {
+    const baseDef = getAugmentedStat(defPokemon, "def", battle);
+    const defRankMult = getMultiplier(defPokemon?.tempStatus?.rank?.def ?? 0);
+    const curDef = Math.floor(baseDef * defRankMult);
+    const thornDamage = Math.max(1, Math.floor(curDef * 0.1));
     const text = "[증강 가시갑옷] " + atkPokemon.names("는") + " 가시갑옷 때문에 데미지를 입었다!";
-    atkPokemon.getDamage(battle, enqueue, atkMaxHp / 6, text);
+    atkPokemon.getDamage(battle, enqueue, thornDamage, text);
   }
   // [증강] 뒷골목의 규칙: 적에게 공격을 받을 시 반격하여 살아있는 아군 수 * 10%만큼 상대 현재 HP의 피해를 입힌다 (1명=10%, 2명=20%, 3명=30%)
   if (defPokemon.hasAugment?.("backAlleyRules") && !atkPokemon.faint && atkPokemon.hp > 0) {
@@ -174,17 +188,5 @@ export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = fa
     const counterDamage = Math.max(1, Math.floor(atkPokemon.hp * (aliveCount * 0.1)));
     const text = `[증강 뒷골목의 규칙] ${atkPokemon.names("는")} 반격에 당했다!`;
     atkPokemon.getDamage(battle, enqueue, counterDamage, text);
-  }
-  // [증강] 태양불꽃망토: 공격을 받을 때 50% 확률로 적에게 화상을 입힌다
-  if (defPokemon.hasAugment?.("sunfireCape") && !atkPokemon.faint) {
-    if (random(50)) {
-      applyAilment("화상", battle, battle.turn.atk, enqueue, `[증강 태양불꽃망토] ${atkPokemon.names("는")} 화상을 입었다!`);
-    }
-  }
-  // [증강] 태양불꽃방패: 공격을 받을 때 50% 확률로 적에게 화상을 입힌다
-  if (defPokemon.hasAugment?.("sunfireAegis") && !atkPokemon.faint) {
-    if (random(50)) {
-      applyAilment("화상", battle, battle.turn.atk, enqueue, `[증강 태양불꽃방패] ${atkPokemon.names("는")} 화상을 입었다!`);
-    }
   }
 };

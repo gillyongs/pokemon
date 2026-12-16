@@ -21,6 +21,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
   const specialMoveConfig = maxMoveConfig || zMoveConfig;
   const isOnceSpecial = isOnceSpecialAttackAugment(skillSelectAug?.id);
   const isChoiceAndFocus = skillSelectAug?.id === "choiceAndFocus";
+  const isNimbleMoves = skillSelectAug?.id === "nimbleMoves";
   const isEligibleSpecialBase = (sk) => (maxMoveConfig ? isEligibleBaseSkillForMaxMove(sk, maxMoveConfig) : zMoveConfig ? isEligibleBaseSkillForZMove(sk, zMoveConfig) : false);
   const getSlotDisplaySkill = (slot) => {
     if (!slot || !activePokemon) return null;
@@ -36,6 +37,9 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
     if (isChoiceAndFocus) {
       return !isAttackSkill(sk);
     }
+    if (isNimbleMoves) {
+      return false;
+    }
     const replaceable = activePokemon?.isReplaceableSlot ? activePokemon.isReplaceableSlot(slot) : !sk.fromAugment;
     if (!replaceable) return true;
     if (specialMoveConfig) return !isEligibleSpecialBase(sk);
@@ -44,7 +48,10 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
 
   const getSubTitle = () => {
     if (skillSelectAug?.id === "choiceAndFocus") {
-      return "위력을 1.5배로 강화할 기술을 선택해주세요.";
+      return "위력을 3배로 강화할 기술을 선택해주세요.";
+    }
+    if (isNimbleMoves) {
+      return "우선도를 +1 증가시킬 기술을 선택해주세요.";
     }
     if (skillSelectAug?.id === "terastal") {
       return `${selectedType} 타입 테라버스트를 획득할 수 있습니다.`;
@@ -68,7 +75,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
         stype: null,
         pp: "-",
         isPendingMaxMove: true,
-        originText: specialMoveConfig.effectDesc,
+        originText: specialMoveConfig.effectDesc ? `위력 미정 / ${specialMoveConfig.effectDesc}` : "위력 미정",
       };
     }
     if (skillSelectAug?.id === "hiddenPower") {
@@ -215,7 +222,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
     <>
       <HeaderArea>
         <HeaderTopRow>
-          <Title>{skillSelectAug?.id === "choiceAndFocus" ? "선택과 집중" : "교체할 기술 선택"}</Title>
+          <Title>{skillSelectAug?.id === "choiceAndFocus" ? "선택과 집중" : isNimbleMoves ? "민첩한 몸놀림" : "교체할 기술 선택"}</Title>
           <CloseButton onClick={handleBack} title="되돌아가기">
             ✕
           </CloseButton>
@@ -279,7 +286,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
         <ReplaceSkillSection $hasIncoming={Boolean(incomingSkill)}>
           <IncomingDividerRow>
             <IncomingDividerLine />
-            <IncomingBadge>{skillSelectAug?.id === "choiceAndFocus" ? "강화할 기술" : "교체할 기술"}</IncomingBadge>
+            <IncomingBadge>{skillSelectAug?.id === "choiceAndFocus" || isNimbleMoves ? "강화할 기술" : "교체할 기술"}</IncomingBadge>
             <IncomingDividerLine />
           </IncomingDividerRow>
 
@@ -346,7 +353,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
           되돌아가기
         </ActionButton>
         <ActionButton type="button" $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedSlot} onClick={handleConfirm}>
-          {skillSelectAug?.id === "choiceAndFocus" ? "선택" : "교체"}
+          {skillSelectAug?.id === "choiceAndFocus" || isNimbleMoves ? "선택" : "교체"}
         </ActionButton>
         {skillSelectAug?.id === "terastal" && (
           <SkipTeraButton type="button" $isFocused={showFocus && focusState.zone === "skip"} onClick={handleSkipSkill}>

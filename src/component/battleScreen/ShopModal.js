@@ -44,7 +44,7 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete }) => {
   const [localMoney, setLocalMoney] = useState(() => battle?.getMoney?.() ?? 0);
   const [localBag, setLocalBag] = useState(() => {
     const nextBag = { ...(battle?.bag || {}) };
-    if (battle?.hasAugmentOnTeam?.("player", "refillablePotion")) {
+    if (Object.prototype.hasOwnProperty.call(nextBag, "refillablePotion") && nextBag.refillablePotion !== undefined && nextBag.refillablePotion !== null) {
       nextBag.refillablePotion = Math.max(1, Math.floor(Number(nextBag.refillablePotion || 0)));
     }
     return nextBag;

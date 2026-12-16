@@ -42,7 +42,7 @@ export function checkPassiveEndure(pokemon) {
  * 직접 공격 및 혼란 자해 피해에 대한 모든 버티기 판정
  * - (혼란에 기띠 발동되는거 맞음)
  * - (이미 발동된) 하지만 버텨냈다 -> [특성] 옹골참 -> [도구] 기합의띠
- * - [증강] 슬프게 하지 않으려고 버텼다 (30%) -> 하지만 버텨냈다 (첫 발동) -> 아무일도 없었다 -> 에어맨이 쓰러지지 않아
+ * - [증강] 슬프게 하지 않으려고 버텼다 (90%, 발동 시 절반 감소) -> 하지만 버텨냈다 (첫 발동) -> 아무일도 없었다 -> 에어맨이 쓰러지지 않아
  *
  * @param {Object} defPokemon - 피격 포켓몬
  * @param {number} prevHp - 피격 직전 체력
@@ -55,6 +55,8 @@ export function checkEndure(defPokemon, prevHp, atkPokemon = null) {
   const isFullHp = prevHp === defPokemon.maxHp;
   const hasSturdy = isFullHp && defPokemon.abil?.name === "옹골참" && !atkPokemon?.abil?.feature?.tgg;
   const hasFocusSash = isFullHp && defPokemon.item === "기합의띠";
+  const mandooCount = Number(defPokemon.agument?.mandoocornEndureCount || 0);
+  const mandooChance = 90 * Math.pow(0.5, mandooCount);
 
   let endureText = null;
   let endureKey = null;
@@ -73,8 +75,10 @@ export function checkEndure(defPokemon, prevHp, atkPokemon = null) {
       endureKey = "dmg_focus_sash";
       defPokemon.consumeItem();
     }
-  } else if (defPokemon.hasAugment?.("mandoocornEndure") && random(30)) {
-    // [증강] 슬프게 하지 않게 하려고 버텼다! (30% 확률로 HP 1로 버팀)
+  } else if (defPokemon.hasAugment?.("mandoocornEndure") && random(mandooChance)) {
+    // [증강] 슬프게 하지 않게 하려고 버텼다! (90% 확률로 HP 1로 버팀, 발동할 때마다 확률 절반 감소)
+    if (!defPokemon.agument) defPokemon.agument = {};
+    defPokemon.agument.mandoocornEndureCount = mandooCount + 1;
     endureText = `[증강 슬프게 하지 않게 하려고 버텼다!] ${defPokemon.names("는")} 플레이어를 슬프게 하지 않으려고 버텼다!`;
     endureKey = "dmg_mandoo_endure";
   } else if (defPokemon.hasAugment?.("butItRefused") && !defPokemon.agument?.butItRefusedUsed) {

@@ -163,8 +163,8 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
       val += 200;
       logText += ` + 200 (홀리엘프)`;
     } else if (augId === "salamandra" && (pokemon?.type1 === "불꽃" || pokemon?.type2 === "불꽃") && (statKey === "atk" || statKey === "catk")) {
-      val += 70;
-      logText += ` + 70 (사라만도라)`;
+      val += 100;
+      logText += ` + 100 (사라만도라)`;
     } else if (augId === "brionac" && (pokemon?.type1 === "얼음" || pokemon?.type2 === "얼음" || pokemon?.type1 === "드래곤" || pokemon?.type2 === "드래곤") && (statKey === "atk" || statKey === "catk")) {
       val += 70;
       logText += ` + 70 (빙룡창 브류나크)`;
@@ -203,12 +203,33 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     } else if (augId === "doransRing" && statKey === "catk") {
       val += 100;
       logText += " + 100 (도란의 반지)";
-    } else if (augId === "doransBow" && statKey === "speed") {
+    } else if (augId === "ludensEcho" && statKey === "catk") {
+      val += 100;
+      logText += " + 100 (루덴의 메아리)";
+    } else if (augId === "voidStaff" && statKey === "catk") {
+      val += 95;
+      logText += " + 95 (공허의 지팡이)";
+    } else if (augId === "rabadonsDeathcap" && statKey === "catk") {
+      val += 130;
+      logText += " + 130 (라바돈의 죽음모자)";
+    } else if (augId === "doransBow" && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
       val += 50;
       logText += " + 50 (도란의 활)";
     } else if (augId === "doransHelm" && (statKey === "def" || statKey === "cdef")) {
       val += 100;
       logText += " + 100 (도란의 투구)";
+    } else if (augId === "thornmail" && statKey === "def") {
+      val += 75;
+      logText += " + 75 (가시갑옷)";
+    } else if (augId === "spiritVisage" && statKey === "cdef") {
+      val += 100;
+      logText += " + 100 (정령의 형상)";
+    } else if (augId === "sunfireCape" && statKey === "def") {
+      val += 50;
+      logText += " + 50 (태양불꽃망토)";
+    } else if (augId === "sunfireAegis" && statKey === "def") {
+      val += 50;
+      logText += " + 50 (태양불꽃방패)";
     } else if (augId === "adcFound" && battle && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
       const opponent = battle.player === pokemon ? battle.npc : battle.npc === pokemon ? battle.player : null;
       const hpDiff = Math.max(0, Number(pokemon?.maxHp ?? 0) - Number(opponent?.maxHp ?? 0));
@@ -292,10 +313,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
       logText += " * 1.5 (영혼의 심복)";
     }
 
-    // 엎드려 살지 마라, 일어나 죽는 거다.: 모든 능력치 1.5배
+    // 엎드려 살지 마라, 일어나 죽는 거다.: 모든 능력치 2배
     if (augId === "dieStanding") {
-      val = Math.round(val * 1.5);
-      logText += " * 1.5 (엎드려 살지 마라, 일어나 죽는 거다.)";
+      val = Math.round(val * 2);
+      logText += " * 2 (엎드려 살지 마라, 일어나 죽는 거다.)";
     }
 
     // [시너지 버프] 거석신앙: 방어력 15% 증가 (화강암 방패 활성화 중 3배 -> 45%)
@@ -318,10 +339,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
       logText += " * 1.3 (포잘알)";
     }
 
-    // 폭주하는 힘: 적을 쓰러뜨린 후 다음 턴까지 모든 능력치 2배
-    if (augId === "rampagingPower" && Number(pokemon?.tempStatus?.rampagingPower) > 0) {
-      val = Math.round(val * 2);
-      logText += " * 2 (폭주하는 힘)";
+    // 만독불침: 모든 능력치 1.3배
+    if (augId === "mandokbulchim") {
+      val = Math.round(val * 1.3);
+      logText += " * 1.3 (만독불침)";
     }
 
     // [시너지 버프] 그냥 쉬움: 모든 포켓몬이 생존한 상태로 승리 시 모든 능력치가 0.5배 증가
@@ -353,16 +374,16 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
       const pick = aug?.allOrNothingResult;
       if (pick === "atk") {
         if (statKey === "atk") {
-          val = Math.round(val * 2);
-          logText += " * 2 (모 아니면 도)";
+          val = Math.round(val * 3);
+          logText += " * 3 (모 아니면 도)";
         } else if (statKey === "catk") {
           val = Math.max(1, Math.floor(val / 2));
           logText += " / 2 (모 아니면 도)";
         }
       } else if (pick === "catk") {
         if (statKey === "catk") {
-          val = Math.round(val * 2);
-          logText += " * 2 (모 아니면 도)";
+          val = Math.round(val * 3);
+          logText += " * 3 (모 아니면 도)";
         } else if (statKey === "atk") {
           val = Math.max(1, Math.floor(val / 2));
           logText += " / 2 (모 아니면 도)";
@@ -379,12 +400,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
         logText += " / 2 (방어력 올인)";
       }
     }
-    // 리미터 해제: 공격, 특수공격 2배
+    // 리미터 해제: 모든 능력치 3배
     else if (augId === "limiterRemoval") {
-      if (statKey === "atk" || statKey === "catk") {
-        val = Math.round(val * 2);
-        logText += " * 2 (리미터 해제)";
-      }
+      val = Math.round(val * 3);
+      logText += " * 3 (리미터 해제)";
     }
     // 미래융합－퓨처 퓨전: 팀의 강철/드래곤 포켓몬 수당 공/특공/스피드 0.5배씩 상승(1 + 0.5 * n)
     else if (augId === "futureFusion") {
@@ -440,10 +459,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     }
   }
 
-  // 방어구 부수기: 피격 포켓몬의 방어와 특수방어 스택당 5% 감소 (최대 15스택 = 75%)
+  // 방어구 부수기: 피격 포켓몬의 방어와 특수방어 스택당 30% 감소 (최대 3스택 = 90%)
   const armorBreakStacks = Number(pokemon?.tempStatus?.armorBreak || 0);
   if (armorBreakStacks > 0 && (statKey === "def" || statKey === "cdef")) {
-    const reductionPercent = Math.min(75, armorBreakStacks * 5);
+    const reductionPercent = Math.min(90, armorBreakStacks * 30);
     val = Math.max(1, Math.round(val * (1 - reductionPercent / 100)));
     logText += ` * ${(1 - reductionPercent / 100).toFixed(2)} (방어구 부수기 -${reductionPercent}%)`;
   }

@@ -1130,13 +1130,8 @@ export const useBattleStore = createStore((set, get) => ({
 
     const carriedRejectedCounts = curBattle?.rejectedAugmentCounts || get().battle?.rejectedAugmentCounts;
     const carriedBag = curBattle?.bag ? { ...curBattle.bag } : {};
-    const hasCarriedRefillablePotion = Object.values(serializedCarried).some(
-      (augs) => Array.isArray(augs) && augs.some((a) => (typeof a === "string" ? a : a?.id) === "refillablePotion"),
-    );
-    if (hasCarriedRefillablePotion) {
+    if (Object.prototype.hasOwnProperty.call(carriedBag, "refillablePotion") && carriedBag.refillablePotion !== undefined && carriedBag.refillablePotion !== null) {
       carriedBag.refillablePotion = Math.max(1, Math.floor(Number(carriedBag.refillablePotion || 0)));
-    } else {
-      delete carriedBag.refillablePotion;
     }
 
     navigate("/battle", {

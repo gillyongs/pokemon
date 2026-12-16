@@ -42,7 +42,7 @@ export const turnEnd = (battle, enqueue) => {
   applyLetsPlayProperly(battle, enqueue, fastUser);
   applyLetsPlayProperly(battle, enqueue, slowUser);
 
-  // [증강] 워모그의 갑옷 (매 턴 최대 HP의 3% 회복, 데미지를 입지 않은 경우 2배)
+  // [증강] 워모그의 갑옷 (매 턴 최대 HP의 5% 회복, 데미지를 입지 않은 경우 15%)
   applyWarmogsArmor(battle, enqueue, fastUser);
   applyWarmogsArmor(battle, enqueue, slowUser);
 
@@ -155,17 +155,6 @@ export const turnEnd = (battle, enqueue) => {
       const bodyCount = Math.min(p.celestialGraceStack + 2, 7);
       p.img_id = `0982-${bodyCount}`;
       enqueue(battle, `[특성 천은강림] ${p.name}는 하늘의 은혜를 받았다!`, "end_celestial_grace");
-    }
-  });
-
-  // [증강 폭주하는 힘] 턴 종료 시 지속 턴 1 차감 및 종료 메시지 출력
-  [battle[fastUser], battle[slowUser]].forEach((p) => {
-    if (p.tempStatus?.rampagingPower > 0) {
-      p.tempStatus.rampagingPower -= 1;
-      if (p.tempStatus.rampagingPower === 0 && !p.faint && (p === battle.player || p === battle.npc)) {
-        p.tempStatus.rampagingPower = null;
-        enqueue(battle, `${p.name}의 폭주가 끝났다!`, "rampaging_power_end");
-      }
     }
   });
 
@@ -397,7 +386,7 @@ function applyWarmogsArmor(battle, enqueue, user) {
   if (!p.hasAugment?.("warmogsArmor")) return;
 
   const undamaged = !p.turn?.damagedThisTurn;
-  const ratio = undamaged ? 0.1 : 0.05;
+  const ratio = undamaged ? 0.15 : 0.05;
   const heal = Math.max(1, Math.floor(maxHp * ratio));
   const text = undamaged ? `[증강 워모그의 갑옷] ${p.names("는")} 체력을 크게 회복했다!` : `[증강 워모그의 갑옷] ${p.names("는")} 체력을 조금 회복했다!`;
   p.recover(battle, heal, enqueue, text);
@@ -417,7 +406,7 @@ function applyGraniteShield(battle, enqueue, p) {
   if (!p.hasAugment?.("graniteShield")) return;
   if (!p.agument) p.agument = {};
 
-  const fullAmount = Math.max(1, Math.floor((p.maxHp || 1) * 0.3));
+  const fullAmount = Math.max(1, Math.floor((p.maxHp || 1) * 0.7));
   const existing = p.shields?.find((s) => s && s.id === "graniteShield");
   const curAmount = existing ? Math.floor(existing.amount || 0) : 0;
 

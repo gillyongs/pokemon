@@ -263,7 +263,7 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
                             setGrantPreviewInfo({ augmentId: aug.id, grant: grantData });
                           }
                         }}
-                        title={isNoUnfairMiss ? "명중률 80~99% 기술 목록 보기" : previewSample ? (aug.id === "eternamax" || aug.id === "blackNight" ? "무한다이맥스 / 무한다이노 상세정보 보기" : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`) : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"}
+                        title={isNoUnfairMiss ? "억까 방지 대상 기술 목록 보기" : previewSample ? (aug.id === "eternamax" || aug.id === "blackNight" ? "무한다이맥스 / 무한다이노 상세정보 보기" : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`) : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"}
                       >
                         상세정보
                       </PreviewInfoButton>

@@ -257,6 +257,7 @@ function createRollConstraintTracker({ allowMultipleActiveCategories = false } =
 // 랜덤 추첨 풀에 포함 가능한 증강 타입 여부 판정
 const isRollableAugmentType = (aug) => {
   if (!aug) return false;
+  if (isReplacementAugment(aug)) return false;
   if (getAugmentType(aug) === AUGMENT_TYPE.NORMAL) return true;
   return Boolean(aug.buf && aug.cost === "-" && aug.weight !== "-" && aug.isRandom !== false);
 };
@@ -443,9 +444,26 @@ export function getAugmentWeight(aug, pokemon = null, battle = null) {
 
   const applyRejectedPenalty = (baseWeight) => {
     if (!Number.isFinite(baseWeight) || baseWeight <= 0) return 0;
+    let weight = baseWeight;
+    if (aug.noFirst) {
+      const teamMembers = Array.isArray(battle)
+        ? battle
+        : battle?.getTeam && pokemon
+          ? battle.getTeam(pokemon)
+          : battle
+            ? [battle.player, battle.playerBench1, battle.playerBench2].filter(Boolean)
+            : pokemon
+              ? [pokemon]
+              : [];
+      const totalOwnedCount = teamMembers.reduce((sum, member) => sum + (Array.isArray(member?.augments) ? member.augments.length : 0), 0);
+      const difficulty = (!Array.isArray(battle) && battle?.difficulty) || "이지";
+      const maxTeamAugments = { 이지: 9, 노말: 12, 하드: 15 }[difficulty] ?? 9;
+      weight = (weight * totalOwnedCount * 2) / maxTeamAugments;
+      if (weight <= 0) return 0;
+    }
     const rejectedCount = battle?.rejectedAugmentCounts?.[aug.id] || 0;
-    if (rejectedCount <= 0) return baseWeight;
-    return baseWeight * Math.pow(0.5, rejectedCount);
+    if (rejectedCount <= 0) return weight;
+    return weight * Math.pow(0.5, rejectedCount);
   };
 
   const rawWeight = typeof aug.weight === "function" ? aug.weight(pokemon, battle) : typeof aug.getWeight === "function" ? aug.getWeight(pokemon, battle) : aug.weight;

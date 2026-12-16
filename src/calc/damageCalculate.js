@@ -421,21 +421,21 @@ export const damageCalculate = (battle, num, ai) => {
     defStr += " * 1.1 (인생의 동반자)";
   }
 
-  // 라스트 사무라이: 해당 포켓몬이 마지막에 홀로 남았을 경우 공격과 특수공격이 2배 증가
+  // 라스트 사무라이: 해당 포켓몬이 마지막에 홀로 남았을 경우 공격과 특수공격이 2.5배 증가
   if (attackPokemon.hasAugment("lastSamurai")) {
     const side = attackPokemon.team === "npc" ? "npc" : "player";
     if (battle.isLastPokemon(side)) {
-      atkStat *= 2;
-      atkStr += " * 2 (라스트 사무라이)";
+      atkStat *= 2.5;
+      atkStr += " * 2.5 (라스트 사무라이)";
     }
   }
 
-  // 나를 믿는 내가 최강이다!: 아군의 남은 포켓몬 수가 상대보다 적을 때 공격과 특수공격이 2배 증가
+  // 나를 믿는 내가 최강이다!: 아군의 남은 포켓몬 수가 상대보다 적을 때 공격과 특수공격이 2.5배 증가
   if (attackPokemon.hasAugment("believeInMyself")) {
     const side = attackPokemon.team === "npc" ? "npc" : "player";
     if (battle.hasFewerPokemonThanOpponent(side)) {
-      atkStat *= 2;
-      atkStr += " * 2 (나를 믿는 내가 최강이다!)";
+      atkStat *= 2.5;
+      atkStr += " * 2.5 (나를 믿는 내가 최강이다!)";
     }
   }
 
@@ -445,29 +445,29 @@ export const damageCalculate = (battle, num, ai) => {
     atkStr += " * 2 (팔레르모)";
   }
 
-  // 참고로, 난 혼자인 편이 더 강하다고?: 마지막에 홀로 남았을 경우 2배, 그 외에는 0.5배
+  // 참고로, 난 혼자인 편이 더 강하다고?: 마지막에 홀로 남았을 경우 2배, 그 외에는 0.9배
   if (attackPokemon.hasAugment("strongerAlone")) {
     const side = attackPokemon.team === "npc" ? "npc" : "player";
-    const mult = battle.isLastPokemon(side) ? 2 : 0.5;
+    const mult = battle.isLastPokemon(side) ? 2 : 0.9;
     atkStat *= mult;
     atkStr += ` * ${mult} (혼자인 편이 더 강하다고?)`;
   }
 
-  // 라스트 맨 스탠딩: 해당 포켓몬이 마지막에 홀로 남았을 경우 방어와 특수방어가 2배 증가
+  // 라스트 맨 스탠딩: 해당 포켓몬이 마지막에 홀로 남았을 경우 방어와 특수방어가 2.5배 증가
   if (defensePokemon.hasAugment("lastManStanding")) {
     const side = defensePokemon.team === "npc" ? "npc" : "player";
     if (battle.isLastPokemon(side)) {
-      defStat *= 2;
-      defStr += " * 2 (라스트 맨 스탠딩)";
+      defStat *= 2.5;
+      defStr += " * 2.5 (라스트 맨 스탠딩)";
     }
   }
 
-  // 나를 믿는 내가 최강이다!: 아군의 남은 포켓몬 수가 상대보다 적을 때 방어와 특수방어가 2배 증가
+  // 나를 믿는 내가 최강이다!: 아군의 남은 포켓몬 수가 상대보다 적을 때 방어와 특수방어가 2.5배 증가
   if (defensePokemon.hasAugment("believeInMyself")) {
     const side = defensePokemon?.team === "npc" ? "npc" : "player";
     if (battle.hasFewerPokemonThanOpponent(side)) {
-      defStat *= 2;
-      defStr += " * 2 (나를 믿는 내가 최강이다!)";
+      defStat *= 2.5;
+      defStr += " * 2.5 (나를 믿는 내가 최강이다!)";
     }
   }
 
@@ -477,10 +477,10 @@ export const damageCalculate = (battle, num, ai) => {
     defStr += " * 2 (팔레르모)";
   }
 
-  // 참고로, 난 혼자인 편이 더 강하다고?: 마지막에 홀로 남았을 경우 2배, 그 외에는 0.5배
+  // 참고로, 난 혼자인 편이 더 강하다고?: 마지막에 홀로 남았을 경우 2배, 그 외에는 0.9배
   if (defensePokemon.hasAugment("strongerAlone")) {
     const side = defensePokemon?.team === "npc" ? "npc" : "player";
-    const mult = battle.isLastPokemon(side) ? 2 : 0.5;
+    const mult = battle.isLastPokemon(side) ? 2 : 0.9;
     defStat *= mult;
     defStr += ` * ${mult} (혼자인 편이 더 강하다고?)`;
   }
@@ -615,17 +615,20 @@ export const damageCalculate = (battle, num, ai) => {
   // 메트로놈 (도구)
   if (attackPokemon.item === "메트로놈") {
     if (metronomeStack > 0) {
-      const boost = Math.min(metronomeStack, 5) * 0.2;
+      const boost = Math.min(metronomeStack, 5) * 0.5;
       const mult = 1 + boost;
       damage *= mult;
       attackPokemon.log.damage1 += ` * ${mult.toFixed(1)} (메트로놈 ${metronomeStack}스택)`;
     }
   }
 
-  // 증강: 메트로놈
+  // 증강: 메트로놈 (기본 50%, 더블 100%, 트리플 150%씩 최대 5회)
   if (attackPokemon?.hasAugment?.("metronome")) {
     if (metronomeStack > 0) {
-      const boost = Math.min(metronomeStack, 10) * 0.3;
+      const hasTriple = Boolean(attackPokemon?.hasAugment?.("tripleMetronome"));
+      const hasDouble = Boolean(attackPokemon?.hasAugment?.("doubleMetronome"));
+      const step = hasTriple ? 1.5 : hasDouble ? 1.0 : 0.5;
+      const boost = Math.min(metronomeStack, 5) * step;
       const mult = 1 + boost;
       damage *= mult;
       attackPokemon.log.damage1 += ` * ${mult.toFixed(1)} (증강 메트로놈 ${metronomeStack}스택)`;
@@ -635,7 +638,7 @@ export const damageCalculate = (battle, num, ai) => {
   // 특성: 메트로놈
   if (atkAbil === "메트로놈") {
     if (metronomeStack > 0) {
-      const boost = Math.min(metronomeStack, 5) * 0.2;
+      const boost = Math.min(metronomeStack, 5) * 0.5;
       const mult = 1 + boost;
       damage *= mult;
       attackPokemon.log.damage1 += ` * ${mult.toFixed(1)} (특성 메트로놈 ${metronomeStack}스택)`;
@@ -823,6 +826,18 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 2 (용살자)";
   }
 
+  // 내가 하늘에 서겠다.: 비행 타입 기술 데미지 2배
+  if (attackPokemon?.hasAugment?.("standOnTheSky") && (skill.stype === "atk" || skill.stype === "catk") && skillTypeCalculate(battle, skill, attackPokemon) === "비행") {
+    damage *= 2;
+    attackPokemon.log.damage1 += " * 2 (내가 하늘에 서겠다.)";
+  }
+
+  // 천마 강림: 악 타입 기술 데미지 2배
+  if (attackPokemon?.hasAugment?.("heavenlyDemonDescent") && (skill.stype === "atk" || skill.stype === "catk") && skillTypeCalculate(battle, skill, attackPokemon) === "악") {
+    damage *= 2;
+    attackPokemon.log.damage1 += " * 2 (천마 강림)";
+  }
+
   // 천마 신공: 악 타입 기술 위력 2배
   if (attackPokemon?.hasAugment?.("cheonmaSingong") && (skill.stype === "atk" || skill.stype === "catk") && skill.type === "악") {
     damage *= 2;
@@ -867,33 +882,33 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 0.5 (나노강화제 방어)";
   }
 
-  // 선택과 집중: 선택한 공격기 2배, 다른 기술 0.5배
+  // 선택과 집중: 선택한 공격기 3배, 다른 기술 0.7배
   if (attackPokemon?.hasAugment?.("choiceAndFocus")) {
     if (skill.name === attackPokemon.choiceAndFocusSkillName) {
-      damage *= 2;
-      attackPokemon.log.damage1 += ` * 2 (선택과 집중+)`;
+      damage *= 3;
+      attackPokemon.log.damage1 += ` * 3 (선택과 집중+)`;
     } else {
-      damage *= 0.5;
-      attackPokemon.log.damage1 += " * 0.5 (선택과 집중-)";
+      damage *= 0.7;
+      attackPokemon.log.damage1 += " * 0.7 (선택과 집중-)";
     }
   }
 
-  // 제로섬게임: 랜덤한 기술 하나의 위력이 2배, 다른 기술 하나의 위력이 0.5배
+  // 제로섬게임: 랜덤한 기술 하나의 위력이 5배, 다른 기술 하나의 위력이 0.1배
   if (attackPokemon?.isEnhancedSkill?.("zeroSumGame", "zeroSumBuffSkillName", skill)) {
-    damage *= 2;
-    attackPokemon.log.damage1 += ` * 2 (제로섬게임+)`;
+    damage *= 5;
+    attackPokemon.log.damage1 += ` * 5 (제로섬게임+)`;
   } else if (attackPokemon?.isEnhancedSkill?.("zeroSumGame", "zeroSumNerfSkillName", skill)) {
-    damage *= 0.5;
-    attackPokemon.log.damage1 += ` * 0.5 (제로섬게임-)`;
+    damage *= 0.1;
+    attackPokemon.log.damage1 += ` * 0.1 (제로섬게임-)`;
   }
 
-  // 한놈만: 맨 처음 공격한 상대에게 2배, 그 외 상대에겐 0.8배
+  // 한놈만: 맨 처음 공격한 상대에게 3배, 그 외 상대에겐 0.8배
   if (attackPokemon?.hasAugment?.("focusOne")) {
     const isTarget = defensePokemon.baseName === attackPokemon.focusOneTarget;
 
     if (isTarget) {
-      damage *= 2;
-      attackPokemon.log.damage1 += " * 2 (한놈만+)";
+      damage *= 3;
+      attackPokemon.log.damage1 += " * 3 (한놈만+)";
     } else {
       damage *= 0.8;
       attackPokemon.log.damage1 += " * 0.8 (한놈만-)";
@@ -940,10 +955,10 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
-  // [증강] 잘 보고 간파하면 쉬움: 효과가 대단한 기술의 위력이 3배 증가
+  // [증강] 잘 보고 간파하면 쉬움: 효과가 대단한 기술의 위력이 5배 증가
   if (attackPokemon.hasAugment?.("easyToSeeThrough") && typeDamage > 1) {
-    damage *= 3;
-    attackPokemon.log.damage2 += " * 3 (잘 보고 간파하면 쉬움)";
+    damage *= 5;
+    attackPokemon.log.damage2 += " * 5 (잘 보고 간파하면 쉬움)";
   }
 
   // [시너지] 시간역행: 벌레타입 기술의 위력이 10% 증가
@@ -1029,10 +1044,10 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage2 += " * 0.5 (태양불꽃방패)";
   }
 
-  // [증강] 쉬었다 때리기: 이전 턴 공격하지 않았을 경우 데미지 2배
+  // [증강] 쉬었다 때리기: 이전 턴 공격하지 않았을 경우 데미지 2.5배
   if (attackPokemon.hasAugment("restAndStrike") && attackPokemon.tempStatus.restAndStrikeReady) {
-    damage *= 2;
-    attackPokemon.log.damage2 += " * 2 (쉬었다 때리기)";
+    damage *= 2.5;
+    attackPokemon.log.damage2 += " * 2.5 (쉬었다 때리기)";
   }
 
   // [시너지] 거석신앙: 바위타입 기술 데미지 20% 증가 (화강암 방패 활성화 중 3배 -> 60%)
@@ -1089,11 +1104,11 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage2 += " * 2 (과거의 영광-파괴광선)";
   }
 
-  // [증강] 왜 다들 처음부터 강한 공격을 하지 않는지 모르겠다니까.: 해당 배틀 첫 턴에 사용하는 기술의 데미지 2배
-  const currentTurn = battle?.currentTurnCount ?? battle?.turnCount ?? 1;
-  if (attackPokemon.hasAugment?.("strongestAttackFirst") && currentTurn === 1) {
-    damage *= 2;
-    attackPokemon.log.damage2 += " * 2 (처음부터 강한 공격)";
+  // [증강] 왜 다들 처음부터 강한 공격을 하지 않는지 모르겠다니까.: 해당 포켓몬이 맨 처음 사용하는 공격 기술의 위력 3배 (damageCalculate 처리)
+  const isFirstAttackForAugment = Boolean(attackPokemon?.turn?.isFirstAttackSkill || !attackPokemon?.usedFirstAttackSkill);
+  if (attackPokemon.hasAugment?.("strongestAttackFirst") && isFirstAttackForAugment && (skill?.stype === "atk" || skill?.stype === "catk")) {
+    damage *= 3;
+    attackPokemon.log.damage2 += " * 3 (처음부터 강한 공격)";
   }
 
   if (attackPokemon.hasAugment?.("readyToDie")) {
@@ -1142,23 +1157,23 @@ export const damageCalculate = (battle, num, ai) => {
 
   let finalDamage = Math.max(Math.floor(damage), 1);
 
-  // [증강] 몰락한 왕의 검: 적의 현재 체력의 15% 만큼 추가 데미지
+  // [증강] 몰락한 왕의 검: 적의 현재 체력의 30% 만큼 추가 데미지
   const hasBotRK = attackPokemon?.hasAugment?.("bladeOfTheRuinedKing");
   if (hasBotRK && finalDamage > 0) {
     const curDefHp = defensePokemon.hp;
-    const botrkBonus = Math.floor(curDefHp * 0.15);
+    const botrkBonus = Math.floor(curDefHp * 0.3);
     finalDamage += botrkBonus;
     if (attackPokemon?.log) {
       attackPokemon.log.damage2 += ` + ${botrkBonus} (몰왕) = ${finalDamage}`;
     }
   }
 
-  // [증강] 난폭한 일격: 자신의 방어력의 15%만큼 추가 데미지
+  // [증강] 난폭한 일격: 자신의 방어력만큼 추가 데미지
   if (attackPokemon?.hasAugment?.("brutalStrikes") && finalDamage > 0) {
     const baseDef = getAugmentedStat(attackPokemon, "def", battle);
     const defRankMult = getMultiplier(attackPokemon?.tempStatus?.rank?.def ?? 0);
     const curDef = Math.floor(baseDef * defRankMult);
-    const brutalBonus = Math.floor(curDef * 0.15);
+    const brutalBonus = curDef;
     if (brutalBonus > 0) {
       finalDamage += brutalBonus;
       if (attackPokemon?.log) {

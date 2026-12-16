@@ -15,7 +15,6 @@ import { isDynamaxAble } from "../../Skill/DymaxMove";
 import { isTeraAble } from "../../Skill/Terastal";
 import { findAugmentById } from "../util/augmentRegistry";
 import { hasPokemonName, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, canInflictBurn } from "../util/augmentUtils";
-import { getBagItemCount } from "../../BagItem";
 
 export const NORMAL_AUGMENTS = [
   {
@@ -24,8 +23,12 @@ export const NORMAL_AUGMENTS = [
     statusName: function (pokemon) {
       return pokemon?.tempStatus?.restAndStrikeReady ? `${this.name} (준비됨)` : this.name;
     },
-    desc: "이번 턴 상대를 공격하지 않았을 경우 다음 턴 공격의 데미지가 2배가 됩니다.",
+    desc: "이번 턴 상대를 공격하지 않았을 경우 다음 턴 공격의 데미지가 2.5배가 됩니다.",
     cost: 3,
+    unlockCondition: "공격기와 변화기 모두 보유 시 등장",
+    isEligible: (pokemon) =>
+      pokemon?.hasAttackSkill?.() &&
+      pokemon?.getSkills?.().some((sk) => sk && sk.stype !== "atk" && sk.stype !== "catk"),
     // damageCalculate.js, turnEnd.js에 구현
   },
   {
@@ -47,8 +50,9 @@ export const NORMAL_AUGMENTS = [
   {
     id: "fatalStrike",
     name: "치명적인 일격",
-    desc: "급소 확률이 4%로 고정됩니다.\n사용한 기술이 급소에 맞았을 경우, 해당 기술은 계속 급소에 적중합니다.",
+    desc: "급소 확률이 10%로 고정됩니다.\n사용한 기술이 급소에 맞았을 경우, 해당 기술은 영구적으로 급소에 적중합니다.",
     cost: 1,
+    noFirst: true,
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
     onApply: (pokemon, battle, options) => {
       const names = options?.fatalStrikeSkillNames;
@@ -68,7 +72,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "focusOne",
     name: "한놈만",
-    desc: "맨 처음 공격한 상대에게 2배의 데미지를 입힙니다. 그 외에 상대에겐 0.8배의 데미지를 입힙니다.",
+    desc: "맨 처음 공격한 상대에게 3배의 데미지를 입힙니다. 그 외에 상대에겐 0.8배의 데미지를 입힙니다.",
     cost: 3,
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
     statusModalText: function (pokemon) {
@@ -83,10 +87,20 @@ export const NORMAL_AUGMENTS = [
   {
     id: "noUnfairMiss",
     name: "억까 방지",
-    desc: "명중률이 80% 이상인 기술이 절대 빗나가지 않습니다.",
+    desc: "일격기가 아닌 모든 기술이 절대 빗나가지 않습니다.",
     cost: 0,
-    //명중률이 80~99인 기술이 존재할 때만 등장
-    isEligible: (pokemon) => pokemon.getSkills().some((sk) => typeof sk?.accur === "number" && sk.accur >= 80 && sk.accur <= 99),
+    weight: (pokemon) => {
+      const skills = pokemon?.getSkills?.() || [];
+      const totalGain = skills.reduce((sum, sk) => {
+        if (typeof sk?.accur === "number" && sk.accur < 100 && !sk?.feature?.oneShot) {
+          return sum + (100 - sk.accur);
+        }
+        return sum;
+      }, 0);
+      return totalGain * 2;
+    },
+    // 일격기가 아니면서 명중률이 100 미만인 기술이 존재할 때만 등장
+    isEligible: (pokemon) => pokemon.getSkills().some((sk) => typeof sk?.accur === "number" && sk.accur < 100 && !sk?.feature?.oneShot),
     // accuracyCalculate.js에 구현
   },
   {
@@ -100,7 +114,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "choiceAndFocus",
     name: "선택과 집중",
-    desc: "선택한 공격기의 위력이 2배가 됩니다.\n다른 기술의 위력은 0.5배로 감소합니다.",
+    desc: "선택한 공격기의 위력이 3배가 됩니다.\n다른 기술의 위력은 0.7배로 감소합니다.",
     cost: 3,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("choiceAndFocus") && pokemon.hasAttackSkill(),
     screenText: function (target, prevPokeName, options) {
@@ -113,7 +127,7 @@ export const NORMAL_AUGMENTS = [
     },
     statusModalText: function (pokemon, battle, options) {
       const skillName = options?.chosenSkillName || this?.chosenSkillName || pokemon?.choiceAndFocusSkillName;
-      return skillName ? `${skillName}의 위력이 증가하였습니다.\n다른 기술의 위력은 0.5배로 감소합니다.` : "선택한 공격기의 위력이 2배가 됩니다.\n다른 기술의 위력은 0.5배로 감소합니다.";
+      return skillName ? `${skillName}의 위력이 증가하였습니다.\n다른 기술의 위력은 0.7배로 감소합니다.` : "선택한 공격기의 위력이 3배가 됩니다.\n다른 기술의 위력은 0.7배로 감소합니다.";
     },
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
@@ -140,7 +154,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "zeroSumGame",
     name: "제로섬게임",
-    desc: "랜덤한 기술 하나의 위력이 2배가 됩니다.\n다른 기술 하나의 위력이 0.5배가 됩니다.",
+    desc: "랜덤한 기술 하나의 위력이 5배가 됩니다.\n다른 기술 하나의 위력이 0.1배가 됩니다.",
     cost: 0,
     unlockCondition: "공격 기술을 2개 이상 보유 시 등장",
     isEligible: (pokemon) => !pokemon?.hasAugment?.("zeroSumGame") && pokemon.getAttackSkills().length >= 2,
@@ -148,7 +162,7 @@ export const NORMAL_AUGMENTS = [
       const buff = options?.zeroSumBuffSkillName || this?.zeroSumBuffSkillName || target?.zeroSumBuffSkillName;
       const nerf = options?.zeroSumNerfSkillName || this?.zeroSumNerfSkillName || target?.zeroSumNerfSkillName;
       if (buff && nerf) {
-        return `[증강] ${buff}의 위력이 2배, ${nerf}의 위력이 0.5배가 되었다!`;
+        return `[증강] ${buff}의 위력이 5배, ${nerf}의 위력이 0.1배가 되었다!`;
       }
       return "[증강] 제로섬게임의 효과가 적용되었다!";
     },
@@ -156,17 +170,17 @@ export const NORMAL_AUGMENTS = [
       const buff = options?.zeroSumBuffSkillName || this?.zeroSumBuffSkillName || target?.zeroSumBuffSkillName;
       const nerf = options?.zeroSumNerfSkillName || this?.zeroSumNerfSkillName || target?.zeroSumNerfSkillName;
       if (buff && nerf) {
-        return `${buff}의 위력이 2배, ${nerf}의 위력이 0.5배가 되었다!`;
+        return `${buff}의 위력이 5배, ${nerf}의 위력이 0.1배가 되었다!`;
       }
-      return "랜덤한 기술 하나의 위력이 2배, 다른 기술 하나의 위력이 0.5배가 되었다!";
+      return "랜덤한 기술 하나의 위력이 5배, 다른 기술 하나의 위력이 0.1배가 되었다!";
     },
     statusModalText: function (pokemon, battle, options) {
       const buff = options?.zeroSumBuffSkillName || this?.zeroSumBuffSkillName || pokemon?.zeroSumBuffSkillName;
       const nerf = options?.zeroSumNerfSkillName || this?.zeroSumNerfSkillName || pokemon?.zeroSumNerfSkillName;
       if (buff && nerf) {
-        return `${buff}의 위력이 2배가 됩니다.\n${nerf}의 위력은 0.5배로 감소합니다.`;
+        return `${buff}의 위력이 5배가 됩니다.\n${nerf}의 위력은 0.1배로 감소합니다.`;
       }
-      return "랜덤한 기술 하나의 위력이 2배가 됩니다.\n다른 기술 하나의 위력이 0.5배가 됩니다.";
+      return "랜덤한 기술 하나의 위력이 5배가 됩니다.\n다른 기술 하나의 위력이 0.1배가 됩니다.";
     },
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
@@ -247,7 +261,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "believeInMyself",
     name: "나를 믿는 내가 최강이다!",
-    desc: "아군의 남은 포켓몬 수가 상대보다 적을 때, 해당 포켓몬의 모든 능력치가 2배로 증가합니다.",
+    desc: "아군의 남은 포켓몬 수가 상대보다 적을 때, 해당 포켓몬의 모든 능력치가 2.5배로 증가합니다.",
     cost: 0,
     // damageCalculate.js, speedCheck.js에 구현
   },
@@ -268,7 +282,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "strongerAlone",
     name: "참고로, 난 혼자인 편이 더 강하다고?",
-    desc: "해당 포켓몬이 마지막에 홀로 남았을 경우 모든 능력치가 2배로 증가합니다.\n그 외의 경우 모든 능력치가 50% 감소합니다.",
+    desc: "해당 포켓몬이 마지막에 홀로 남았을 경우 모든 능력치가 2배로 증가합니다.\n그 외의 경우 모든 능력치가 10% 감소합니다.",
     cost: 3,
     // damageCalculate.js, speedCheck.js에 구현
   },
@@ -277,6 +291,7 @@ export const NORMAL_AUGMENTS = [
     name: "오버킬",
     desc: "적을 공격해 쓰러뜨렸을 때, 상대의 남은 HP를 초과해 입힌 피해량만큼 자신의 HP를 회복합니다.",
     cost: 5,
+    noFirst: true,
     unlockCondition: "공격 기술 보유 시 등장",
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
     // damage.js에 구현
@@ -288,20 +303,6 @@ export const NORMAL_AUGMENTS = [
     cost: 1,
     isRandom: false,
     weight: "-",
-  },
-  {
-    id: "refillablePotion",
-    name: "충전형 물약",
-    desc: "사용 시 100의 HP를 회복시키는 포션을 얻습니다.\n상점에 들리거나 다음 라운드로 넘어갈 경우 충전되어 다시 사용할 수 있습니다.",
-    cost: 3,
-    onApply: function (pokemon, battle, options) {
-      if (!battle || options?.isCarryover) return;
-      if (!battle.bag || typeof battle.bag !== "object") {
-        battle.bag = {};
-      }
-      battle.bag.refillablePotion = Math.max(1, getBagItemCount(battle, "refillablePotion"));
-    },
-    // BagItem.js, BagModal.js, ShopModal.js, battleStore.js에 구현
   },
   {
     id: "unboundChoice",
@@ -455,19 +456,20 @@ export const NORMAL_AUGMENTS = [
   {
     id: "luckyRecovery",
     name: "운 좋은 회복",
-    desc: "상대 포켓몬을 공격한 턴 30% 확률로 최대 HP의 30%를 회복합니다.",
+    desc: "상대 포켓몬을 공격한 턴 50% 확률로 최대 HP의 50%를 회복합니다.",
     cost: 1,
   },
   {
     id: "rampagingPower",
     name: "폭주하는 힘",
-    desc: "적을 쓰러뜨렸을 경우 다음 턴까지 모든 능력치가 2배 증가합니다.",
+    desc: "적을 쓰러뜨릴 때마다 모든 능력이 2랭크 증가합니다.",
     cost: 1,
+    noFirst: true,
   },
   {
     id: "armorBreak",
     name: "방어구 부수기",
-    desc: "적을 공격하여 데미지를 줄때마다 적의 방어와 특수방어를 5% 깎습니다.\n최대 15번 중첩됩니다.",
+    desc: "적을 공격하여 데미지를 줄때마다 적의 방어와 특수방어를 30% 깎습니다.\n최대 3번 중첩됩니다.",
     cost: 0,
   },
   {
@@ -738,7 +740,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "dieStanding",
     name: "엎드려 살지 마라, 일어나 죽는 거다.",
-    desc: "모든 능력치가 1.5배 증가합니다.\n해당 포켓몬은 교체할 수 없습니다.",
+    desc: "모든 능력치가 2배 증가합니다.\n해당 포켓몬은 교체할 수 없습니다.",
     cost: 2,
     // getStat.js, Bottom-Switch.js, npc.js, SkillEffect.js, skillFailCheck.js, battleAugments.js에 구현
   },

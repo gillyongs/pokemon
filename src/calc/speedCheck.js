@@ -111,15 +111,15 @@ export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = 
   if (battle && pokemon?.hasAugment?.("lastWarrior")) {
     const side = pokemon?.team === "npc" ? "npc" : "player";
     if (battle.isLastPokemon?.(side)) {
-      speed *= 2;
-      pokemon.log.speedCalc += " * 2 (최후의 전사)";
+      speed *= 2.5;
+      pokemon.log.speedCalc += " * 2.5 (최후의 전사)";
     }
   }
   if (battle && pokemon?.hasAugment?.("believeInMyself")) {
     const side = pokemon?.team === "npc" ? "npc" : "player";
     if (battle.hasFewerPokemonThanOpponent?.(side)) {
-      speed *= 2;
-      pokemon.log.speedCalc += " * 2 (나를 믿는 내가 최강이다!)";
+      speed *= 2.5;
+      pokemon.log.speedCalc += " * 2.5 (나를 믿는 내가 최강이다!)";
     }
   }
   if (battle && pokemon?.hasAugment?.("palermoDuel") && battle.isOneOnOne?.()) {
@@ -128,7 +128,7 @@ export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = 
   }
   if (battle && pokemon?.hasAugment?.("strongerAlone")) {
     const side = pokemon?.team === "npc" ? "npc" : "player";
-    const mult = battle.isLastPokemon?.(side) ? 2 : 0.5;
+    const mult = battle.isLastPokemon?.(side) ? 2 : 0.9;
     speed *= mult;
     pokemon.log.speedCalc += ` * ${mult} (혼자인 편이 더 강하다고?)`;
   }

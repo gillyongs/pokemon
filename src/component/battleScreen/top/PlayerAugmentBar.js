@@ -25,8 +25,6 @@ function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
       return Boolean(battle?.isOneOnOne?.());
     case "dragonRoar":
       return (pokemon.hp || 0) >= Math.round((pokemon.maxHp || 0) / 2);
-    case "rampagingPower":
-      return Number(pokemon.tempStatus?.rampagingPower || 0) > 0;
     case "restAndStrike":
       return Boolean(pokemon.tempStatus?.restAndStrikeReady);
     case "aThousandBlazingSuns":

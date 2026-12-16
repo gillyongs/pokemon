@@ -37,7 +37,14 @@ const SkillButton = ({ battle, skillNumber, queueObject, setText, battleStartByS
   const shownSkill = zMoveSkill || dynamaxMoveSkill || skill;
   const shownDisplayType = dynamaxMoveSkill ? shownSkill.type : isTeraBurstPreview ? teraType : isMegaSkinPreview ? megaSkinType : displayType;
   const isDynamaxTarget = Boolean(dynamaxMoveSkill);
-  const zTypeColor = isZTarget ? TYPE_COLORS[zCrystal.type] || "#64ffda" : isTeraBurstPreview ? TYPE_COLORS[teraType] || null : null;
+  const isOnceSpecialSkill = Boolean(!isUnusable && !isDynamaxTarget && !isZTarget && skill?.feature?.once);
+  const zTypeColor = isZTarget
+    ? TYPE_COLORS[zCrystal.type] || "#64ffda"
+    : isTeraBurstPreview
+      ? TYPE_COLORS[teraType] || null
+      : isOnceSpecialSkill
+        ? TYPE_COLORS[shownDisplayType] || null
+        : null;
 
   const sn = getNumberText(skillNumber);
 
@@ -276,26 +283,26 @@ export const getSkillEnhanceBadges = (pokemon, skill) => {
     });
   }
 
-  // 2. 선택과 집중 (위력 2배)
+  // 2. 선택과 집중 (위력 3배)
   if (pokemon.isEnhancedSkill?.("choiceAndFocus", "choiceAndFocusSkillName", skill)) {
     badges.push({
       id: "choiceAndFocus",
-      title: "선택과 집중 (위력 2배)",
+      title: "선택과 집중 (위력 3배)",
       render: () => <AugmentIcon key="choiceAndFocus" id="choiceAndFocus" size={19} />,
     });
   }
 
-  // 3. 제로섬게임 (강화: 위력 2배 (초록 +), 실패: 위력 0.5배 (빨간 -))
+  // 3. 제로섬게임 (강화: 위력 5배 (초록 +), 실패: 위력 0.1배 (빨간 -))
   if (pokemon.isEnhancedSkill?.("zeroSumGame", "zeroSumBuffSkillName", skill)) {
     badges.push({
       id: "zeroSumGame_buff",
-      title: "제로섬게임 (위력 2배)",
+      title: "제로섬게임 (위력 5배)",
       render: () => <AugmentIcon key="zeroSumGame_buff" id="zeroSumGame" size={19} sign="+" />,
     });
   } else if (pokemon.isEnhancedSkill?.("zeroSumGame", "zeroSumNerfSkillName", skill)) {
     badges.push({
       id: "zeroSumGame_nerf",
-      title: "제로섬게임 (위력 0.5배)",
+      title: "제로섬게임 (위력 0.1배)",
       render: () => <AugmentIcon key="zeroSumGame_nerf" id="zeroSumGame" size={19} sign="-" />,
     });
   }

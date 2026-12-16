@@ -143,6 +143,10 @@ export const skillUse = (bt, enqueue) => {
 
     if (skillType === "atk" || skillType === "catk") {
       //공격기 (물리 or 특수)
+      if (!atk.usedFirstAttackSkill) {
+        atk.turn.isFirstAttackSkill = true;
+        atk.usedFirstAttackSkill = true;
+      }
 
       // [증강] 한놈만: 맨 처음 공격한 상대 기록
       if (atk.hasAugment("focusOne") && !atk.focusOneTarget) {

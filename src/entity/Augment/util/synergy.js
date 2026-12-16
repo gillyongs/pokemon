@@ -18,7 +18,6 @@ export const AUGMENT_SYNERGY_MAP = {
   lostTechnologyCritical: ["specialSwordAndShield", "lostTechnologyBlizzard", "lostTechnologyPsychic", "lostTechnologyHyperBeam"],
   symphonyFor100Metronomes: ["metronome", "doubleMetronome", "tripleMetronome"],
   airmanGaTaosenai: ["mandoocornEndure", "butItRefused", "nothingHappened"],
-  millenniumShield: ["holyElfBlessing", "giantSoldierOfStone", "waterOmotics"],
   superheatedGladius: ["salamandra", "flamingKatana", "aThousandBlazingSuns"],
   ekzahar: ["brionac", "gungnir", "trishula"],
   temmieArmor: ["strongestAttackFirst", "butItRefused", "annoyingDog"],

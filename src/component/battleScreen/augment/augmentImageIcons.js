@@ -945,6 +945,12 @@ export const IMAGE_AUGMENT_ICONS = {
     border: "#4ade80",
     borderWidth: 1.8,
   },
+  showMeTheMoney: {
+    src: "/pokemon/img/augment/oneDollar.png",
+    bg: "#0f172a",
+    border: "#4ade80",
+    borderWidth: 1.8,
+  },
   fourDollars: {
     src: "/pokemon/img/augment/fourDollars.png",
     bg: "#0f172a",

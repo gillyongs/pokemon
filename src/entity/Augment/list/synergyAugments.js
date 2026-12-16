@@ -17,7 +17,15 @@ import { Skill } from "../../Skill/Skill";
 import { addBagItem, getBagItemCount } from "../../BagItem";
 import { rollSoulDiceStats } from "../../../component/battleScreen/augment/select/AugmentSoulDiceView";
 import { findAugmentById } from "../util/augmentRegistry";
-import { hasPokemonName, isTankPokemon, isPhysicalPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison, createFixedTerastalAugment } from "../util/augmentUtils";
+import { hasPokemonName, isTankPokemon, isPhysicalPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison, createFixedTerastalAugment, isBattlePlayerActive } from "../util/augmentUtils";
+
+const hasActiveEnemyType = (pokemon, battle, targetType) => {
+  if (!isBattlePlayerActive(pokemon, battle)) return false;
+  const enemy = battle?.npc;
+  if (!enemy || enemy.faint || enemy.hp <= 0) return false;
+  if (typeof enemy.hasType === "function") return enemy.hasType(targetType);
+  return enemy.type1 === targetType || enemy.type2 === targetType;
+};
 
 export const SYNERGY_AUGMENTS = [
   // ===========================================================================================================================
@@ -61,42 +69,72 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "thornmail",
     name: "가시갑옷",
-    desc: "적에게 공격을 받을 때 상대방에게 최대 HP의 1/6 데미지를 입힙니다.",
+    desc: "체력 + 150, 방어 + 75\n공격에 맞으면 적에게 자신의 방어의 10%에 해당하는 피해를 입힙니다.",
     cost: 2,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 200 : 30),
-    // onHit.js에 구현
+    onApply: function (pokemon) {
+      if (pokemon && !pokemon._thornmailHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
+        pokemon._thornmailHpApplied = true;
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 150);
+      }
+    },
+    // hpCalculate.js, getStat.js, onHit.js에 구현
   },
   {
     id: "warmogsArmor",
     name: "워모그의 갑옷",
-    desc: "매 턴 최대 HP의 5%만큼 회복합니다.\n데미지를 입지 않은 경우 2배로 회복합니다.",
+    desc: "체력 + 300\n매 턴 최대 HP의 5%를 회복합니다.\n데미지를 입지 않은 턴엔 15% 회복합니다.",
     cost: 2,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 200 : 30),
-    // turnEnd.js에 구현
+    onApply: function (pokemon) {
+      if (pokemon && !pokemon._warmogsArmorHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
+        pokemon._warmogsArmorHpApplied = true;
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 300);
+      }
+    },
+    // hpCalculate.js, turnEnd.js에 구현
   },
   {
     id: "spiritVisage",
     name: "정령의 형상",
-    desc: "해당 포켓몬이 받는 모든 회복 효과가 50% 증가합니다.",
+    desc: "체력 + 150, 특방 + 100\n해당 포켓몬이 받는 모든 회복 효과가 50% 증가합니다.",
     cost: 2,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 200 : 30),
-    // PokemonRecover.js에 구현
+    onApply: function (pokemon) {
+      if (pokemon && !pokemon._spiritVisageHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
+        pokemon._spiritVisageHpApplied = true;
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 150);
+      }
+    },
+    // hpCalculate.js, getStat.js, PokemonRecover.js에 구현
   },
   // ==================================================
   {
     id: "sunfireCape",
     name: "태양불꽃망토",
-    desc: "피격 시 50% 확률로 적에게 화상을 입힙니다. 매 턴 내 최대 HP의 10%만큼 상대에게 데미지를 입힙니다.",
+    desc: "체력 + 150, 방어 + 50\n상대방에게 접촉 공격을 받았을 때 적에게 화상을 입힙니다. 매 턴 내 최대 HP의 10%만큼 상대에게 데미지를 입힙니다.",
     cost: 2,
-    // onHit.js, turnEnd.js에 구현
+    onApply: function (pokemon) {
+      if (pokemon && !pokemon._sunfireCapeHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
+        pokemon._sunfireCapeHpApplied = true;
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 150);
+      }
+    },
+    // hpCalculate.js, getStat.js, onHit.js, turnEnd.js에 구현
   },
   {
     id: "sunfireAegis",
     name: "태양불꽃방패",
-    desc: "피격 시 50% 확률로 적에게 화상을 입힙니다.\n화상을 입은 상대에게 받는 데미지가 50% 감소합니다.",
+    desc: "체력 + 150, 방어 + 50\n상대방에게 접촉 공격을 받았을 때 적에게 화상을 입힙니다.\n화상을 입은 상대에게 받는 데미지가 50% 감소합니다.",
     cost: 2,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 200 : 30),
-    // onHit.js, damageCalculate.js에 구현
+    onApply: function (pokemon) {
+      if (pokemon && !pokemon._sunfireAegisHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
+        pokemon._sunfireAegisHpApplied = true;
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 150);
+      }
+    },
+    // hpCalculate.js, getStat.js, onHit.js, damageCalculate.js에 구현
   },
   // ====================================================
   // [태양 만세]
@@ -146,7 +184,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "salamandra",
     name: "사라만도라",
-    desc: "공격 시 30% 확률로 적에게 화상을 입힙니다. 불꽃타입 포켓몬일 경우 공격과 특수공격이 추가로 70 증가합니다.",
+    desc: "공격 시 적에게 화상을 입힙니다.\n불꽃타입 포켓몬의 경우 공격과 특수공격이 추가로 100 증가합니다.",
     cost: 1,
     // getStat.js, SkillEffect.js에 구현
   },
@@ -185,9 +223,15 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "mandoocornEndure",
     name: "슬프게 하지 않게 하려고 버텼다!",
-    desc: "기절할 공격을 받을 때 30% 확률로 HP 1로 버팁니다.",
+    statusName: function (pokemon) {
+      const count = Number(pokemon?.agument?.mandoocornEndureCount || 0);
+      const chance = 90 * Math.pow(0.5, count);
+      const pct = Number.isInteger(chance) ? chance : Number(chance.toFixed(2));
+      return `${this.name} (${pct}%)`;
+    },
+    desc: "기절할 공격을 받을 때 90% 확률로 HP 1로 버팁니다.\n발동할 때마다 확률이 절반으로 감소합니다.",
     cost: 1,
-    // damege.js의 attackDamage에 구현
+    // endure.js에 구현
   },
   {
     id: "nothingHappened",
@@ -225,16 +269,11 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "strongestAttackFirst",
     name: "왜 다들 처음부터 강한 공격을 하지 않는지 모르겠다니까.",
-    desc: "매 배틀의 첫번째 턴에 사용하는 기술의 데미지가 2배가 됩니다.",
+    desc: "해당 포켓몬이 맨 처음 사용하는 공격 기술의 위력이 3배가 됩니다.",
     cost: 3,
     shortName: "와! 샌즈!",
-    unlockCondition: "선발 포켓몬에게만 등장",
-    isEligible: (pokemon, battle, team, options) => {
-      if (!options?.isBattleStartAugment) return false;
-      if (!pokemon?.isFirst && pokemon?.originalIndex !== 0) return false;
-      return pokemon.hasAttackSkill();
-    },
-    // damageCalculate.js, battleStart.js에 구현
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
+    // damageCalculate.js, skillUse.js에 구현
   },
   {
     id: "annoyingDog",
@@ -264,7 +303,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "ironWall",
     name: "아이언 월",
-    desc: "배틀이 시작할 때 해당 포켓몬의 최대 HP가 100% 증가하는 버프를 겁니다. (현재 HP는 유지됩니다.)",
+    desc: "매 라운드가 시작될 때 해당 포켓몬에게 최대 HP가 100% 증가하는 버프를 겁니다. (현재 HP는 유지됩니다.)",
     cost: 2,
     onApply: function (pokemon, battle) {
       const buffAug = findAugmentById("ironWallBuff");
@@ -309,7 +348,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "sharpEyes",
     name: "샤프 아이즈",
-    desc: "배틀이 시작할 때 파티 전원의 급소 확률이 15%, 급소 데미지가 40% 증가하는 버프를 겁니다.",
+    desc: "매 라운드가 시작될 때 파티 전원에게 급소 확률이 15%, 급소 데미지가 40% 증가하는 버프를 겁니다.",
     cost: 2,
     onApply: function (pokemon, battle) {
       applyPartyBuff(pokemon, battle, "sharpEyesBuff");
@@ -327,7 +366,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "haste",
     name: "헤이스트",
-    desc: "배틀이 시작할 때 파티 전원의 스피드가 40 증가하는 버프를 겁니다.",
+    desc: "매 라운드가 시작될 때 파티 전원에게 스피드가 40 증가하는 버프를 겁니다.",
     cost: 5,
     onApply: function (pokemon, battle) {
       applyPartyBuff(pokemon, battle, "hasteBuff");
@@ -345,7 +384,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "hyperBody",
     name: "하이퍼 바디",
-    desc: "배틀이 시작할 때 파티 전원의 최대 HP가 60% 증가하는 버프를 겁니다.\n(현재 체력은 유지됩니다.)",
+    desc: "매 라운드가 시작될 때 파티 전원에게 최대 HP가 60% 증가하는 버프를 겁니다.\n(현재 체력은 유지됩니다.)",
     cost: 3,
     onApply: function (pokemon, battle) {
       applyPartyBuff(pokemon, battle, "hyperBodyBuff");
@@ -380,21 +419,21 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "nimbleMoves",
     name: "민첩한 몸놀림",
-    desc: "랜덤한 기술 하나에 우선도 +1을 추가합니다.",
+    desc: "기술 하나를 선택하여 우선도 +1을 추가합니다.",
     selDesc: function () {
-      return "랜덤한 기술 하나에 우선도 +1을 추가합니다.";
+      return "기술 하나를 선택하여 우선도 +1을 추가합니다.";
     },
     screenText: function (target, prevPokeName, options) {
-      const skillName = options?.nimbleSkillName || this?.nimbleSkillName || target?.nimbleSkillName;
-      return skillName ? `[증강] ${skillName}의 우선도가 1 증가했다!` : "[증강] 랜덤한 기술 하나의 우선도가 1 증가했다!";
+      const skillName = options?.nimbleSkillName || options?.chosenSkillName || this?.nimbleSkillName || target?.nimbleSkillName;
+      return skillName ? `[증강] ${skillName}의 우선도가 1 증가했다!` : "[증강] 선택한 기술의 우선도가 1 증가했다!";
     },
     logModalText: function (target, prevPokeName, options) {
-      const skillName = options?.nimbleSkillName || this?.nimbleSkillName || target?.nimbleSkillName;
-      return skillName ? `${skillName}의 우선도가 1 증가했다!` : "랜덤한 기술 하나의 우선도가 1 증가했다!";
+      const skillName = options?.nimbleSkillName || options?.chosenSkillName || this?.nimbleSkillName || target?.nimbleSkillName;
+      return skillName ? `${skillName}의 우선도가 1 증가했다!` : "선택한 기술의 우선도가 1 증가했다!";
     },
     statusModalText: function (pokemon, battle, options) {
-      const skillName = options?.nimbleSkillName || this?.nimbleSkillName || pokemon?.nimbleSkillName;
-      return skillName ? `${skillName}의 우선도가 1 증가했습니다.` : "랜덤한 기술 하나의 우선도가 1 증가합니다.";
+      const skillName = options?.nimbleSkillName || options?.chosenSkillName || this?.nimbleSkillName || pokemon?.nimbleSkillName;
+      return skillName ? `${skillName}의 우선도가 1 증가했습니다.` : "기술 하나를 선택하여 우선도 +1을 추가합니다.";
     },
     cost: 3,
     onApply: function (pokemon, battle, options) {
@@ -402,9 +441,12 @@ export const SYNERGY_AUGMENTS = [
       const validSlots = [1, 2, 3, 4].filter((slot) => pokemon.skill[slot]);
       if (validSlots.length === 0) return;
 
-      const skillName = options?.nimbleSkillName;
+      const skillName = options?.nimbleSkillName || options?.chosenSkillName || options?.replacedSkillName;
+      const chosenSlot = Number(options?.chosenSlot || options?.replaceSlot);
       let targetSkill = null;
-      if (skillName) {
+      if (chosenSlot && pokemon.skill[chosenSlot]) {
+        targetSkill = pokemon.skill[chosenSlot];
+      } else if (skillName) {
         const foundSlot = validSlots.find((s) => pokemon.skill[s]?.name === skillName);
         if (foundSlot) targetSkill = pokemon.skill[foundSlot];
       }
@@ -416,12 +458,15 @@ export const SYNERGY_AUGMENTS = [
 
       pokemon.nimbleSkillName = targetSkill.name;
       this.nimbleSkillName = targetSkill.name;
+      if (options && typeof options === "object") {
+        options.nimbleSkillName = targetSkill.name;
+      }
     },
   },
   {
     id: "recovery",
     name: "회복",
-    desc: "매 턴 최대 HP의 1/16만큼 회복합니다.",
+    desc: "매 턴 최대 HP의 1/5만큼 회복합니다.",
     cost: 1,
   },
   {
@@ -485,6 +530,7 @@ export const SYNERGY_AUGMENTS = [
     name: "용 사냥꾼",
     desc: "드래곤 타입을 상대로 모든 능력치가 2배 증가합니다.",
     cost: 1,
+    weight: (pokemon, battle) => (hasActiveEnemyType(pokemon, battle, "드래곤") ? 300 : 10),
     // speedCheck.js(speedCalculate), damageCalculate.js에 구현
   },
   {
@@ -509,6 +555,7 @@ export const SYNERGY_AUGMENTS = [
     name: "파천신공",
     desc: "비행 타입을 상대로 모든 능력치가 2배 증가합니다.",
     cost: 1,
+    weight: (pokemon, battle) => (hasActiveEnemyType(pokemon, battle, "비행") ? 300 : 10),
     // speedCheck.js(speedCalculate), damageCalculate.js에 구현
   },
   {
@@ -522,6 +569,9 @@ export const SYNERGY_AUGMENTS = [
     id: "standOnTheSky",
     name: "내가 하늘에 서겠다.",
     teraType: "비행",
+    desc: "비행 타입으로 테라스탈합니다.\n비행 타입 기술의 데미지가 2배 상승합니다.",
+    unlockCondition: "테라스탈 가능 및 비행 타입 공격기 보유 시 등장",
+    isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "비행"),
   }),
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] heavenAndEarth (천상천하 유아독존)
   // =============================================================================================================================
@@ -538,6 +588,9 @@ export const SYNERGY_AUGMENTS = [
     id: "heavenlyDemonDescent",
     name: "천마 강림",
     teraType: "악",
+    desc: "악 타입으로 테라스탈합니다.\n악 타입 기술의 데미지가 2배 상승합니다.",
+    unlockCondition: "테라스탈 가능 및 악 타입 공격기 보유 시 등장",
+    isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "악"),
   }),
   {
     id: "cheonmaSingong",
@@ -563,21 +616,21 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "lastManStanding",
     name: "라스트 맨 스탠딩",
-    desc: "해당 포켓몬이 마지막에 홀로 남았을 경우 방어와 특수방어가 2배 증가합니다.",
+    desc: "해당 포켓몬이 마지막에 홀로 남았을 경우 방어와 특수방어가 2.5배 증가합니다.",
     cost: 1,
     // damageCalculate.js에 구현
   },
   {
     id: "lastSamurai",
     name: "라스트 사무라이",
-    desc: "해당 포켓몬이 마지막에 홀로 남았을 경우 공격과 특수공격이 2배 증가합니다.",
+    desc: "해당 포켓몬이 마지막에 홀로 남았을 경우 공격과 특수공격이 2.5배 증가합니다.",
     cost: 2,
     // damageCalculate.js에 구현
   },
   {
     id: "lastWarrior",
     name: "최후의 전사",
-    desc: "해당 포켓몬이 마지막에 홀로 남았을 경우 스피드가 2배 증가합니다.",
+    desc: "해당 포켓몬이 마지막에 홀로 남았을 경우 스피드가 2.5배 증가합니다.",
     cost: 3,
     // speedCheck.js(speedCalculate)에 구현
   },
@@ -610,32 +663,32 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "rabadonsDeathcap",
     name: "라바돈의 죽음모자",
-    desc: "특수공격이 30% 증가합니다.",
+    desc: "특공 + 130\n특수공격이 30% 증가합니다.",
     cost: 1,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
     unlockCondition: "특수형 포켓몬에게만 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon),
-    // damageCalculate.js에 구현
+    // getStat.js에 구현
   },
   {
     id: "voidStaff",
     name: "공허의 지팡이",
-    desc: "상대방의 특수방어를 40% 약하게 만듭니다.",
+    desc: "특공 + 95\n상대방의 특수방어를 40% 약하게 만듭니다.",
     cost: 1,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
     unlockCondition: "특수형 포켓몬에게만 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon),
-    // damageCalculate.js에 구현
+    // getStat.js, damageCalculate.js에 구현
   },
   {
     id: "ludensEcho",
     name: "루덴의 메아리",
-    desc: "공격 후 적에게 특수공격의 5%에 해당하는 추가 고정 데미지를 입힙니다.",
+    desc: "특공 + 100\n공격 후 적에게 특수공격의 5%에 해당하는 추가 고정 데미지를 입힙니다.",
     cost: 1,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
     unlockCondition: "특수형 포켓몬에게만 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon),
-    // SkillEffect.js에 구현
+    // getStat.js, SkillEffect.js에 구현
   },
   // =========================================================================================================================
   {
@@ -673,7 +726,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "bladeOfTheRuinedKing",
     name: "몰락한 왕의 검",
-    desc: "적의 현재 체력의 15% 만큼 추가 데미지를 입힙니다.",
+    desc: "공격 시 적의 현재 체력의 30%만큼 추가 데미지를 입힙니다.",
     cost: 1,
     // damageCalculate.js에 구현
   },
@@ -686,15 +739,6 @@ export const SYNERGY_AUGMENTS = [
     // damage.js에 구현
   },
   // ==========================================================================================================================
-  {
-    id: "millenniumShield",
-    name: "천년 방패",
-    desc: "모든 아군 포켓몬의 방어와 특수방어가 2배가 됩니다.",
-    synergy: true,
-    isRandom: false,
-    weight: "-",
-    // getStat.js에 구현
-  },
   {
     id: "holyElfBlessing",
     name: "홀리엘프의 축복",
@@ -741,7 +785,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "metronome",
     name: "메트로놈",
-    desc: "똑같은 기술을 연속으로 사용하면 위력이 20%씩 최대 5번 증가합니다. 그만두면 위력이 되돌아갑니다.",
+    desc: "똑같은 기술을 연속으로 사용하면 위력이 50%씩 최대 5번 증가합니다. 그만두면 위력이 되돌아갑니다.",
     cost: 1,
     unlockCondition: "공격 기술 보유 시 등장",
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
@@ -758,37 +802,20 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "doubleMetronome",
     name: "더블 메트로놈",
-    shortDesc: "기술이 막히거나 실패하여도 메트로놈 효과가 초기화되지 않습니다.",
-    desc: "지닌 물건을 메트로놈과 교체합니다.\n추가로 기술이 막히거나 실패하여도 메트로놈 효과가 초기화되지 않습니다.",
-    selDesc: function (pokemon) {
-      const isHolding = pokemon.item === "메트로놈";
-      return isHolding ? this.shortDesc : this.desc;
-    },
-    logModalText: function (target, prevPokeName, options) {
-      const isHolding = target.originalItem === "메트로놈";
-      return isHolding ? this.shortDesc : this.desc;
-    },
-    statusModalText: function (pokemon) {
-      const isHolding = pokemon?.originalItem === "메트로놈";
-      return isHolding ? this.shortDesc : this.desc;
-    },
+    desc: "메트로놈 증강으로 인한 기술 위력 증가가 100%가 됩니다.\n추가로 기술이 막히거나 실패하여도 메트로놈 효과가 초기화되지 않습니다.",
     cost: 1,
     unlockCondition: "메트로놈 증강 보유 시 등장",
     isEligible: (pokemon) => pokemon?.hasAugment?.("metronome") && pokemon.hasAttackSkill(),
-    onApply: function (pokemon) {
-      pokemon.item = "메트로놈";
-    },
+    // damageCalculate.js, skillUse.js에 구현
   },
   {
     id: "tripleMetronome",
     name: "트리플 메트로놈",
-    desc: "현재 포켓몬의 특성을 메트로놈으로 변경합니다.\n(똑같은 기술을 연속으로 사용했을 때 위력이 20%씩 최대 5번 증가합니다.)",
+    desc: "메트로놈 증강으로 인한 기술 위력 증가가 150%가 됩니다.",
     cost: 1,
     unlockCondition: "더블 메트로놈 증강 보유 시 등장",
     isEligible: (pokemon) => pokemon?.hasAugment?.("doubleMetronome") && pokemon.hasAttackSkill(),
-    onApply: function (pokemon) {
-      pokemon.changeAbil?.("메트로놈");
-    },
+    // damageCalculate.js에 구현
   },
   // ============================================================================================================================
 
@@ -849,21 +876,21 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "easyToDodge",
     name: "잘 보고 피하면 쉬움",
-    desc: "적의 공격을 30% 확률로 회피합니다.",
+    desc: "적의 공격을 70% 확률로 회피합니다.",
     cost: 1,
     // skillCheck.js에 구현
   },
   {
     id: "easyToBlock",
     name: "잘 보고 막으면 쉬움",
-    desc: "적의 공격을 30% 확률로 막습니다.",
+    desc: "적의 공격을 70% 확률로 막습니다.",
     cost: 1,
     // skillCheck.js에 구현
   },
   {
     id: "easyToSeeThrough",
     name: "잘 보고 간파하면 쉬움",
-    desc: "효과가 대단한 기술의 위력이 3배 증가합니다.",
+    desc: "효과가 대단한 기술의 위력이 5배 증가합니다.",
     cost: 3,
     unlockCondition: "공격 기술 보유 시 등장",
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
@@ -916,7 +943,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "allOrNothing",
     name: "모 아니면 도",
-    desc: "공격과 특수공격 중 하나가 2배가 되고 다른 하나가 절반이 됩니다.",
+    desc: "공격과 특수공격 중 하나가 3배가 되고 다른 하나가 절반이 됩니다.",
     selDesc: function (pokemon, battle) {
       const stat = pokemon?.stat;
       if (stat && typeof stat.atk === "number" && typeof stat.catk === "number") {
@@ -924,17 +951,17 @@ export const SYNERGY_AUGMENTS = [
         const catkRank = Number(pokemon?.tempStatus?.rank?.catk ?? 0);
         const atkVal = Math.floor(getAugmentedStat(pokemon, "atk", battle) * getMultiplier(atkRank));
         const catkVal = Math.floor(getAugmentedStat(pokemon, "catk", battle) * getMultiplier(catkRank));
-        return `공격(${atkVal})과 특수공격(${catkVal}) 중 하나가 2배가 되고 다른 하나가 절반이 됩니다.`;
+        return `공격(${atkVal})과 특수공격(${catkVal}) 중 하나가 3배가 되고 다른 하나가 절반이 됩니다.`;
       }
       return this.desc;
     },
     screenText: function (target, prevPokeName, options) {
       const pick = options?.targetStat || this?.allOrNothingResult;
-      return pick === "atk" ? "[증강] 공격이 2배, 특수공격이 절반이 되었다!" : "[증강] 특수공격이 2배, 공격이 절반이 되었다!";
+      return pick === "atk" ? "[증강] 공격이 3배, 특수공격이 절반이 되었다!" : "[증강] 특수공격이 3배, 공격이 절반이 되었다!";
     },
     logModalText: function (target, prevPokeName, options) {
       const pick = options?.targetStat || this?.allOrNothingResult;
-      return pick === "atk" ? "공격이 2배, 특수공격이 절반이 되었다!" : "특수공격이 2배, 공격이 절반이 되었다!";
+      return pick === "atk" ? "공격이 3배, 특수공격이 절반이 되었다!" : "특수공격이 3배, 공격이 절반이 되었다!";
     },
     statusModalText: function (pokemon, battle, options) {
       const pick = options?.targetStat || pokemon?.augments?.find((a) => a.id === "allOrNothing")?.allOrNothingResult || this?.allOrNothingResult;
@@ -945,17 +972,17 @@ export const SYNERGY_AUGMENTS = [
         const atkVal = Math.floor(getAugmentedStat(pokemon, "atk", battle) * getMultiplier(atkRank));
         const catkVal = Math.floor(getAugmentedStat(pokemon, "catk", battle) * getMultiplier(catkRank));
         if (pick === "atk") {
-          return `공격(${atkVal})이 2배가 되고 특수공격(${catkVal})이 절반이 되었습니다.`;
+          return `공격(${atkVal})이 3배가 되고 특수공격(${catkVal})이 절반이 되었습니다.`;
         }
         if (pick === "catk") {
-          return `특수공격(${catkVal})이 2배가 되고 공격(${atkVal})이 절반이 되었습니다.`;
+          return `특수공격(${catkVal})이 3배가 되고 공격(${atkVal})이 절반이 되었습니다.`;
         }
       }
       if (pick === "atk") {
-        return "공격이 2배가 되고 특수공격이 절반이 되었습니다.";
+        return "공격이 3배가 되고 특수공격이 절반이 되었습니다.";
       }
       if (pick === "catk") {
-        return "특수공격이 2배가 되고 공격이 절반이 되었습니다.";
+        return "특수공격이 3배가 되고 공격이 절반이 되었습니다.";
       }
       return this.desc;
     },
@@ -1123,7 +1150,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "limiterRemoval",
     name: "리미터 해제",
-    desc: "해당 포켓몬의 공격과 특공이 2배가 됩니다. 상대 포켓몬을 공격한 턴 최대 HP의 45% 피해를 입습니다.",
+    desc: "해당 포켓몬의 모든 능력치가 3배가 됩니다. 상대 포켓몬을 공격한 턴 최대 HP의 45% 피해를 입습니다.",
     cost: 5,
     // getStat.js, SkillEffect.js에 구현
   },
@@ -1155,7 +1182,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "mandokbulchim",
     name: "만독불침",
-    desc: "해당 포켓몬은 모든 주요 상태이상으로부터 면역이됩니다.",
+    desc: "모든 상태이상으로부터 면역이 됩니다.\n모든 능력치가 1.3배 증가합니다.",
     cost: 3,
     onApply: function (pokemon) {
       if (!pokemon) return;
@@ -1165,7 +1192,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "muhyeongjidok",
     name: "무형지독",
-    desc: "공격 시 85% 확률로 상대를 독 상태로 만듭니다. 대신 15% 확률로 자신이 중독됩니다.",
+    desc: "공격 시 상대를 독 상태로 만듭니다.",
     cost: 3,
     // SkillEffect.js에 구현
   },
@@ -1228,8 +1255,9 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "oneShotIsEnough",
     name: "한 방이면 충분해",
-    desc: "최대 HP인 적을 한 방에 쓰러뜨리면 공격, 특공, 스피드가 1랭크 상승합니다.",
+    desc: "HP가 최대인 상대를 한 방에 쓰러뜨리면 모든 능력이 3랭크 증가합니다.",
     cost: 3,
+    noFirst: true,
     unlockCondition: "공격 기술 보유 시 등장",
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
     // damage.js에 구현
@@ -1417,10 +1445,10 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "graniteShield",
     name: "화강암 방패",
-    desc: "최대 HP의 30%에 해당하는 보호막을 얻습니다.\n보호막은 손상될 경우 5턴 뒤 회복됩니다.\nHP에 데미지를 입지 않은 턴은 2턴으로 간주합니다.",
+    desc: "최대 HP의 70%에 해당하는 보호막을 얻습니다.\n보호막은 손상될 경우 5턴 뒤 회복됩니다.\nHP에 데미지를 입지 않은 턴은 2턴으로 간주합니다.",
     statusModalText: function (pokemon) {
       if (!pokemon) return this.desc;
-      const fullAmount = Math.max(1, Math.floor((pokemon.maxHp || 1) * 0.3));
+      const fullAmount = Math.max(1, Math.floor((pokemon.maxHp || 1) * 0.7));
       const existing = pokemon.shields?.find((s) => s && s.id === "graniteShield");
       const curAmount = existing ? Math.floor(existing.amount || 0) : 0;
       if (curAmount >= fullAmount) {
@@ -1432,7 +1460,7 @@ export const SYNERGY_AUGMENTS = [
     cost: 3,
     onApply: function (pokemon) {
       if (!pokemon || pokemon.faint) return;
-      const fullAmount = Math.max(1, Math.floor((pokemon.maxHp || 1) * 0.3));
+      const fullAmount = Math.max(1, Math.floor((pokemon.maxHp || 1) * 0.7));
       pokemon.addShield?.({
         id: "graniteShield",
         name: "화강암 방패",
@@ -1452,8 +1480,9 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "brutalStrikes",
     name: "난폭한 일격",
-    desc: "상대를 공격 시 자신의 방어력의 15%만큼 추가 데미지를 입힙니다.",
+    desc: "상대를 공격 시 자신의 방어력만큼 추가 데미지를 입힙니다.",
     cost: 2,
+    weight: (pokemon, battle) => Math.max(0, Math.floor(getAugmentedStat(pokemon, "def", battle) || 0)),
     unlockCondition: "공격 기술 보유 시 등장",
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
     // damageCalculate.js에 구현
@@ -1464,7 +1493,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "adcFound",
     name: "원딜 발견♥",
-    desc: "자신의 최대 HP에서 상대의 최대 HP를 뺀 수치만큼 공격과 특수공격, 스피드가 증가합니다.",
+    desc: "자신의 최대 HP가 상대보다 높을 경우, 최대 HP의 차만큼 공격과 특수공격, 스피드가 증가합니다.",
     synergy: true,
     isRandom: false,
     weight: "-",
@@ -1473,30 +1502,42 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "doransBlade",
     name: "도란의 검",
-    desc: "해당 포켓몬의 공격이 100 상승합니다.",
+    desc: "공격 + 100, 체력 + 100",
     cost: 2,
     unlockCondition: "물리형 포켓몬에게만 등장",
     isEligible: (pokemon) => isPhysicalPokemon(pokemon),
-    // getStat.js에 구현
+    onApply: function (pokemon) {
+      if (pokemon && !pokemon._doransBladeHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
+        pokemon._doransBladeHpApplied = true;
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 100);
+      }
+    },
+    // hpCalculate.js, getStat.js에 구현
   },
   {
     id: "doransRing",
     name: "도란의 반지",
-    desc: "해당 포켓몬의 특수공격이 100 상승합니다.",
+    desc: "특공 + 100, 체력 + 100",
     cost: 2,
     unlockCondition: "특수형 포켓몬에게만 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon),
-    // getStat.js에 구현
+    onApply: function (pokemon) {
+      if (pokemon && !pokemon._doransRingHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
+        pokemon._doransRingHpApplied = true;
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 100);
+      }
+    },
+    // hpCalculate.js, getStat.js에 구현
   },
   {
     id: "doransShield",
     name: "도란의 방패",
-    desc: "해당 포켓몬의 최대 HP가 100 상승합니다.",
+    desc: "체력 + 200",
     cost: 2,
     onApply: function (pokemon) {
       if (pokemon && !pokemon._doransShieldHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
         pokemon._doransShieldHpApplied = true;
-        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 100);
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 200);
       }
     },
     // hpCalculate.js에 구현
@@ -1504,16 +1545,22 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "doransBow",
     name: "도란의 활",
-    desc: "해당 포켓몬의 스피드가 50 상승합니다.",
+    desc: "공격 + 50, 특공 + 50, 스피드 + 50",
     cost: 3,
     // getStat.js에 구현
   },
   {
     id: "doransHelm",
     name: "도란의 투구",
-    desc: "해당 포켓몬의 방어와 특수방어가 100 상승합니다.",
+    desc: "방어 + 100, 특방 + 100, 체력 + 100",
     cost: 2,
-    // getStat.js에 구현
+    onApply: function (pokemon) {
+      if (pokemon && !pokemon._doransHelmHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
+        pokemon._doransHelmHpApplied = true;
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 100);
+      }
+    },
+    // hpCalculate.js, getStat.js에 구현
   },
 ];
 

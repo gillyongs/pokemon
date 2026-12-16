@@ -23,8 +23,8 @@ export function getAccuracy(bt, skill, attacker) {
     return 100;
   }
 
-  // [증강] 억까 방지 : 원래 기술 명중률이 80% 이상이면 필중
-  if (attacker?.hasAugment?.("noUnfairMiss") && typeof skill.accur === "number" && skill.accur >= 80) {
+  // [증강] 억까 방지 : 일격기가 아닌 모든 기술 필중
+  if (attacker?.hasAugment?.("noUnfairMiss") && !skill?.feature?.oneShot) {
     return 100;
   }
 

@@ -13,13 +13,14 @@ const createOnceSpecialAttackAugment = ({ id, name, skillName, type, category = 
   const categoryKor = isSerial ? "연속기" : category === "all" ? "공격기" : category === "natk" || category === "buf" ? "변화기" : category === "atk" ? "물리기" : "특수기";
   const skillDescSuffix = skillDesc ? `\n${skillDesc}` : "";
   const resolvedUnlockCondition = unlockCondition ?? (typeof customIsEligible === "function" ? null : category === "atk" ? "물리형 포켓몬에게만 등장" : category === "catk" ? "특수형 포켓몬에게만 등장" : null);
+  const defaultDesc = !isSerial && !excludeFromOneHitWonder && category !== "buf" && category !== "natk" ? `해당 포켓몬의 기술 중 하나를 위력 500의 강력한 ${type}타입 ${categoryKor}로 강화합니다.\n한번 사용 후 원래 기술로 되돌아갑니다.${skillDescSuffix}` : `해당 포켓몬의 기술 중 하나를 강력한 ${type}타입 ${categoryKor}와 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다.${skillDescSuffix}`;
   return {
     id,
     name,
     replaceSkillName: resolvedSkillName,
     ...(excludeFromOneHitWonder ? { excludeFromOneHitWonder: true } : {}),
     ...(resolvedUnlockCondition ? { unlockCondition: resolvedUnlockCondition } : {}),
-    desc: desc || `해당 포켓몬의 기술 중 하나를 강력한 ${type}타입 ${categoryKor}와 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다.${skillDescSuffix}`,
+    desc: desc || defaultDesc,
     screenText: function (target, prevPokeName, options) {
       const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
       const names = target?.names ? target.names("는") : "포켓몬은";
@@ -40,8 +41,8 @@ const createOnceSpecialAttackAugment = ({ id, name, skillName, type, category = 
     },
     cost,
     weight: (pokemon) => {
-      if (pokemon?.type1 === type || pokemon?.type2 === type) return 120;
-      return 80;
+      if (pokemon?.type1 === type || pokemon?.type2 === type) return 100;
+      return 50;
     },
     isEligible: (pokemon) => {
       const matchesCategory = typeof customIsEligible === "function" ? customIsEligible(pokemon) : category === "all" ? true : category === "atk" ? isPhysicalPokemon(pokemon) : isSpecialPokemon(pokemon);
@@ -78,7 +79,7 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   createOnceSpecialAttackAugment({ id: "unlimitedVoid", name: "무량공처", type: "에스퍼", category: "all" }),
   createOnceSpecialAttackAugment({ id: "galaxyImpact", name: "갤럭시임팩트", type: "노말", category: "all" }),
   createOnceSpecialAttackAugment({ id: "idleTransfiguration", name: "무위전변", type: "고스트", category: "all" }),
-  createOnceSpecialAttackAugment({ id: "honoikazuchi", name: "화뢰신", type: "전기", category: "all", desc: "해당 포켓몬의 기술 중 하나를 강력한 전기타입 베기 기술과 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다." }),
+  createOnceSpecialAttackAugment({ id: "honoikazuchi", name: "화뢰신", type: "전기", category: "all", desc: "해당 포켓몬의 기술 중 하나를 위력 500의 강력한 전기타입 베기 기술로 강화합니다.\n한번 사용 후 원래 기술로 되돌아갑니다." }),
   createOnceSpecialAttackAugment({ id: "finituraFettuccia", name: "피니투라 페투치아", type: "페어리", category: "all" }),
   createOnceSpecialAttackAugment({ id: "centipedeDance", name: "백족사복", type: "벌레", category: "all" }),
   createOnceSpecialAttackAugment({ id: "heavenAndEarth", name: "천상천하 유아독존", type: "비행", category: "all" }),
@@ -89,7 +90,7 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   createOnceSpecialAttackAugment({ id: "tengaiShinsei", name: "천애진성", type: "바위", category: "all" }),
   createOnceSpecialAttackAugment({ id: "maehwaManrihyang", name: "매화만리향", type: "풀", category: "all" }),
   createOnceSpecialAttackAugment({ id: "greatEarthquake", name: "대지진", type: "땅", category: "all" }),
-  createOnceSpecialAttackAugment({ id: "dragonSunHalo", name: "햇무리의용", type: "불꽃", category: "all", desc: "해당 포켓몬의 기술 중 하나를 강력한 불꽃타입 베기 기술과 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다." }),
+  createOnceSpecialAttackAugment({ id: "dragonSunHalo", name: "햇무리의용", type: "불꽃", category: "all", desc: "해당 포켓몬의 기술 중 하나를 위력 500의 강력한 불꽃타입 베기 기술로 강화합니다.\n한번 사용 후 원래 기술로 되돌아갑니다." }),
   createOnceSpecialAttackAugment({ id: "gigaDrillBreak", name: "기가 드릴 브레이크", type: "강철", category: "all" }),
   createOnceSpecialAttackAugment({ id: "venomDemon", name: "베놈 데몬", type: "독", category: "all" }),
 

@@ -22,10 +22,58 @@ export const hpCalculate = (pokemon) => {
     }
   }
 
-  // 도란의 방패: 최대 HP 100 증가
-  if (hasAugmentId(pokemon, "doransShield")) {
+  // 도란의 검: 최대 HP 100 증가
+  if (hasAugmentId(pokemon, "doransBlade")) {
     hp += 100;
-    logText += " + 100 (도란의 방패)";
+    logText += " + 100 (도란의 검)";
+  }
+
+  // 도란의 반지: 최대 HP 100 증가
+  if (hasAugmentId(pokemon, "doransRing")) {
+    hp += 100;
+    logText += " + 100 (도란의 반지)";
+  }
+
+  // 도란의 방패: 최대 HP 200 증가
+  if (hasAugmentId(pokemon, "doransShield")) {
+    hp += 200;
+    logText += " + 200 (도란의 방패)";
+  }
+
+  // 도란의 투구: 최대 HP 100 증가
+  if (hasAugmentId(pokemon, "doransHelm")) {
+    hp += 100;
+    logText += " + 100 (도란의 투구)";
+  }
+
+  // 가시갑옷: 최대 HP 150 증가
+  if (hasAugmentId(pokemon, "thornmail")) {
+    hp += 150;
+    logText += " + 150 (가시갑옷)";
+  }
+
+  // 워모그의 갑옷: 최대 HP 300 증가
+  if (hasAugmentId(pokemon, "warmogsArmor")) {
+    hp += 300;
+    logText += " + 300 (워모그의 갑옷)";
+  }
+
+  // 정령의 형상: 최대 HP 150 증가
+  if (hasAugmentId(pokemon, "spiritVisage")) {
+    hp += 150;
+    logText += " + 150 (정령의 형상)";
+  }
+
+  // 태양불꽃망토: 최대 HP 150 증가
+  if (hasAugmentId(pokemon, "sunfireCape")) {
+    hp += 150;
+    logText += " + 150 (태양불꽃망토)";
+  }
+
+  // 태양불꽃방패: 최대 HP 150 증가
+  if (hasAugmentId(pokemon, "sunfireAegis")) {
+    hp += 150;
+    logText += " + 150 (태양불꽃방패)";
   }
 
   // 곱적용/합적용 증강 =============================================================
@@ -41,10 +89,10 @@ export const hpCalculate = (pokemon) => {
     logText += ` * 1.6 (하이퍼 바디)`;
   }
 
-  // 커져라!: 이번 라운드 동안 체력 1.5배 증가
+  // 커져라!: 이번 라운드 동안 체력 2.5배
   if (hasAugmentId(pokemon, "growUp")) {
-    hp = Math.round(hp * 1.5);
-    logText += ` * 1.5 (커져라!)`;
+    hp = Math.round(hp * 2.5);
+    logText += ` * 2.5 (커져라!)`;
   }
 
   // 강철의 영약: 이번 라운드 동안 체력 1.5배 증가

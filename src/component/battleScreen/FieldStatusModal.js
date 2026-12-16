@@ -362,19 +362,11 @@ export const extractPokemonStatuses = (pokemon, isNpc = false) => {
       tone: "positive",
     });
   }
-  if (ts.rampagingPower) {
-    effects.push({
-      name: "폭주하는 힘",
-      badge: null,
-      desc: "적을 쓰러뜨려 다음 턴까지 모든 능력치가 1.5배로 증가했습니다.",
-      tone: "positive",
-    });
-  }
   if (ts.restAndStrikeReady && hasAugment("restAndStrike")) {
     effects.push({
       name: "쉬었다 때리기",
       badge: null,
-      desc: "이전 턴 공격하지 않아 이번 턴 공격 기술의 데미지가 1.5배로 증가합니다.",
+      desc: "이전 턴 공격하지 않아 이번 턴 공격 기술의 데미지가 2.5배로 증가합니다.",
       tone: "positive",
     });
   }

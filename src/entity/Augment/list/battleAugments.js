@@ -186,22 +186,23 @@ export const BATTLE_AUGMENTS = [
   },
   {
     id: "oneDollar",
-    name: "1달러",
-    desc: "1달러를 얻습니다.",
+    name: "Give me a One Dollar!",
+    desc: "1달러를 획득합니다.",
     selDesc: function () {
       const amount = getUsdKrwRate();
-      return `소지금을 ${amount}원 얻습니다.`;
+      return `소지금을 ${amount}원 획득합니다.`;
     },
     screenText: function (target, prevPokeName, options) {
       const amount = options && options.gainedMoney !== undefined ? options.gainedMoney : this.gainedMoney !== undefined ? this.gainedMoney : getUsdKrwRate();
-      return `[증강 1달러] 소지금을 ${amount}원 얻었다!`;
+      return `[증강 Give me a One Dollar!] 소지금을 ${amount}원 획득했다!`;
     },
     logModalText: function (target, prevPokeName, options) {
       const amount = options && options.gainedMoney !== undefined ? options.gainedMoney : this.gainedMoney !== undefined ? this.gainedMoney : getUsdKrwRate();
-      return `소지금을 ${amount}원 얻었다!`;
+      return `소지금을 ${amount}원 획득했다!`;
     },
     cost: "-",
     noCarryover: true,
+    noFirst: true,
     onApply: function (pokemon, battle, options) {
       const amount = getUsdKrwRate();
       this.gainedMoney = amount;
@@ -214,21 +215,22 @@ export const BATTLE_AUGMENTS = [
   {
     id: "fourDollars",
     name: "4딸라!",
-    desc: "4달러를 얻습니다.",
+    desc: "4달러를 획득합니다.",
     selDesc: function () {
       const amount = getUsdKrwRate() * 4;
-      return `소지금을 ${amount}원 얻습니다.`;
+      return `소지금을 ${amount}원 획득합니다.`;
     },
     screenText: function (target, prevPokeName, options) {
       const amount = options && options.gainedMoney !== undefined ? options.gainedMoney : this.gainedMoney !== undefined ? this.gainedMoney : getUsdKrwRate() * 4;
-      return `[증강 4딸라!] 소지금을 ${amount}원 얻었다!`;
+      return `[증강 4딸라!] 소지금을 ${amount}원 획득했다!`;
     },
     logModalText: function (target, prevPokeName, options) {
       const amount = options && options.gainedMoney !== undefined ? options.gainedMoney : this.gainedMoney !== undefined ? this.gainedMoney : getUsdKrwRate() * 4;
-      return `소지금을 ${amount}원 얻었다!`;
+      return `소지금을 ${amount}원 획득했다!`;
     },
     cost: "-",
     noCarryover: true,
+    noFirst: true,
     onApply: function (pokemon, battle, options) {
       const amount = getUsdKrwRate() * 4;
       this.gainedMoney = amount;
@@ -236,6 +238,18 @@ export const BATTLE_AUGMENTS = [
         options.gainedMoney = amount;
       }
       battle.addMoney(amount);
+    },
+  },
+  {
+    id: "showMeTheMoney",
+    name: "show me the money",
+    desc: "소지금을 10,000원 획득합니다.",
+    screenText: () => "[증강 show me the money] 소지금을 10,000원 획득했다!",
+    logModalText: () => "소지금을 10,000원 획득했다!",
+    cost: "-",
+    noCarryover: true,
+    onApply: function (pokemon, battle) {
+      battle?.addMoney?.(10000);
     },
   },
   {
@@ -336,16 +350,25 @@ export const BATTLE_AUGMENTS = [
   {
     id: "growUp",
     name: "커져라!",
-    desc: "이번 라운드 동안 해당 포켓몬의 체력이 1.5배 증가합니다.",
+    desc: "이번 라운드 동안 해당 포켓몬의 체력이 2.5배가 됩니다.",
     cost: "-",
     buf: true,
     noCarryover: true,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("growUp") && pokemon?.hp >= pokemon?.maxHp,
     onApply: (pokemon) => {
       if (pokemon && typeof pokemon.hp === "number") {
-        pokemon.hp = Math.min(pokemon.maxHp, Math.round(pokemon.hp * 1.5));
+        pokemon.hp = Math.min(pokemon.maxHp, Math.round(pokemon.hp * 2.5));
       }
     },
+  },
+  {
+    id: "millenniumShield",
+    name: "천년 방패",
+    desc: "이번 라운드 동안 모든 아군 포켓몬의 방어와 특수방어가 2배가 됩니다.",
+    cost: "-",
+    buf: true,
+    noCarryover: true,
+    // getStat.js에 구현
   },
   {
     id: "furubeYurayura",
