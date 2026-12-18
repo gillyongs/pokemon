@@ -135,7 +135,7 @@ export const BATTLE_AUGMENTS = [
     },
     cost: "-",
     isEligible: (pokemon, battle) => {
-      if (!battle || pokemon?.hasAugment?.("dieStanding")) return false;
+      if (!battle || pokemon?.hasAugment?.("dieStanding") || battle?.duelActive) return false;
       return Boolean((battle.playerBench1 && !battle.playerBench1.faint) || (battle.playerBench2 && !battle.playerBench2.faint));
     },
     onApply: function (pokemon, battle, options) {
@@ -529,6 +529,21 @@ export const BATTLE_AUGMENTS = [
       if (options && typeof options === "object") {
         options.resolvedStat = chosenStat;
         options.resolvedDelta = chosenDelta;
+      }
+    },
+  },
+  {
+    id: "duel",
+    name: "일기토",
+    desc: "필드 위 두 포켓몬은 한쪽이 쓰러질 때까지 교체할 수 없습니다.\n둘 중 승리한 쪽의 모든 포켓몬의 능력치가 이번 라운드 동안 2배 증가합니다.",
+    screenText: () => "[증강 일기토] 필드 위 두 포켓몬의 일기토가 시작되었다!",
+    logModalText: () => "필드 위 두 포켓몬이 일기토에 돌입했다!",
+    cost: "-",
+    noCarryover: true,
+    isEligible: (pokemon, battle) => !battle?.duelActive,
+    onApply: function (pokemon, battle) {
+      if (battle) {
+        battle.duelActive = true;
       }
     },
   },

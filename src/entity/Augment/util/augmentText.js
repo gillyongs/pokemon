@@ -1,6 +1,7 @@
 import { isMaxMoveAugment } from "../../Skill/DymaxMove";
 import { isZMoveAugment } from "../../Skill/ZMove";
 import { isSynergyComponentAugment, isLinkageAugment } from "./synergy";
+import { findAugmentById } from "./augmentRegistry";
 import {
   AUGMENT_TYPE,
   getAugmentId,
@@ -144,6 +145,7 @@ export const getAugmentTopRightBadge = (augment, { includeSynergyComponent = tru
   if (isMaxMoveAugment(id)) return { label: "다이기술", variant: "orange" };
   if (isZMoveAugment(id)) return { label: "Z기술", variant: "orange" };
   if (isSkillAugment(augment)) return { label: "기술", variant: "orange" };
+  if (augment?.hideBattleBadge || findAugmentById(id)?.hideBattleBadge) return null;
   if (isBattleAugment(id)) return { label: "배틀", variant: "green" };
   return null;
 };

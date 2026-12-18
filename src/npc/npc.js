@@ -46,8 +46,8 @@ export const makeNpcChoice = (battle, actNumber) => {
   if (battle.npcBench1?.faint) arr = arr.filter((v) => v !== "npcBench1");
   if (battle.npcBench2?.faint) arr = arr.filter((v) => v !== "npcBench2");
 
-  if (battle.npc.tempStatus.switchLock !== null || isShadowTagged(battle, "npc") || battle.npc.hasAugment?.("dieStanding")) {
-    // 교체불가 상태 (마그마스톰, 그림자밟기, 엎드려 살지 마라)
+  if (battle.npc.tempStatus.switchLock !== null || isShadowTagged(battle, "npc") || battle.npc.hasAugment?.("dieStanding") || battle.duelActive) {
+    // 교체불가 상태 (마그마스톰, 그림자밟기, 엎드려 살지 마라, 일기토)
     arr = arr.filter((v) => v !== "npcBench1");
     arr = arr.filter((v) => v !== "npcBench2");
   }

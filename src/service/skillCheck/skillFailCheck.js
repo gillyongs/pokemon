@@ -270,7 +270,7 @@ export const getSkillFailResult = (battle, atk, skill, options = {}) => {
   }
 
   // 11. 교대 / 벤치 생존 포켓몬 조건
-  if (skillObj.name === "배턴터치" && (!hasAliveBench(battle, atkSide) || atkPokemon?.hasAugment?.("dieStanding"))) {
+  if (skillObj.name === "배턴터치" && (!hasAliveBench(battle, atkSide) || atkPokemon?.hasAugment?.("dieStanding") || battle?.duelActive)) {
     return { text: "하지만 실패했다!", code: "eff_baton_fail" };
   }
   if (skillObj.name === "치유소원" && !hasAliveBench(battle, atkSide)) {
@@ -279,7 +279,7 @@ export const getSkillFailResult = (battle, atk, skill, options = {}) => {
   if (skillObj.name === "초승달춤" && !hasAliveBench(battle, atkSide)) {
     return { text: "하지만 실패했다!", code: "field_lunar_dance_fail" };
   }
-  if (["날려버리기", "울부짖기"].includes(skillObj.name) && (!hasAliveBench(battle, defSide) || defPokemon.tempStatus?.dynamax > 0)) {
+  if (["날려버리기", "울부짖기"].includes(skillObj.name) && (!hasAliveBench(battle, defSide) || defPokemon.tempStatus?.dynamax > 0 || battle?.duelActive)) {
     return { text: "하지만 실패했다!", code: "eff_force_switch_fail" };
   }
 

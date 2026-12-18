@@ -531,6 +531,14 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     logText += " * 5 (혼란하다 혼란해!)";
   }
 
+  // 일기토 승리: 해당 라운드 동안 승리한 진영의 모든 포켓몬 능력치 2배
+  const duelWins = Number(battle?.duelWinCount?.[pokemon?.team] || 0);
+  if (duelWins > 0) {
+    const mult = 2 ** duelWins;
+    val = Math.round(val * mult);
+    logText += ` * ${mult} (일기토 승리)`;
+  }
+
   // 파워 본드: 모든 아군 강철 포켓몬의 공격과 특공 2배, 방어와 특수방어 절반
   if (hasTeamAug("powerBond") && (pokemon?.type1 === "강철" || pokemon?.type2 === "강철")) {
     if (statKey === "atk" || statKey === "catk") {

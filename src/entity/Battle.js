@@ -61,6 +61,8 @@ class Battle {
     };
     this.roundGimmickAugments = { terastal: false, dynamax: false }; // 해당 라운드 테라스탈/다이맥스 증강 획득 여부
     this.hasKnockoutAugmentThisRound = false; // 해당 라운드 적 처치 증강 획득 여부 (최대 1회)
+    this.duelActive = false; // [증강 일기토] 현재 일기토 진행 여부
+    this.duelWinCount = { player: 0, npc: 0 }; // [증강 일기토] 진영별 일기토 승리 횟수
     this.bag = {}; // 가방 아이템 ({ [itemId]: count })
     this.money = 0; // 보유 돈
 
