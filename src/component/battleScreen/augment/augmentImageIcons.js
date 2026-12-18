@@ -104,6 +104,15 @@ export const IMAGE_AUGMENT_ICONS = {
     border: "#38bdf8",
     borderWidth: 1.8,
   },
+  avoidantPerson: {
+    src: "/pokemon/img/augment/avoidantPerson.jpg",
+    bg: "#0b1526",
+    border: "#60a5fa",
+    x: -2,
+    y: -2,
+    w: 68,
+    h: 68,
+  },
   heartOfWinter: {
     src: "/pokemon/img/augment/heartOfWinter.jpg",
     bg: "#0f172a",

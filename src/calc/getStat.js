@@ -138,6 +138,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
         logText += ` + ${bonusAtk} (검 강화하기)`;
       }
 
+    } else if (augId === "avoidantPerson" && statKey === "speed") {
+      val += 100;
+      logText += " + 100 (회피형 인간)";
+
       // 메자이의 영혼약탈자: 중첩당 특수공격 +100
     } else if (augId === "mejaisSoulstealer" && statKey === "catk") {
       const stack = Number(pokemon?.mejaiStack ?? aug?.mejaiStack ?? 0);

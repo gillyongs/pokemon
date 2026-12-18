@@ -283,6 +283,17 @@ export const afterSkillCheck = (bt, enqueue) => {
     }
   }
 
+  // [증강] 회피형 인간: 상대보다 빠를 경우 70% 확률로 상대의 공격을 회피 (필중기 제외)
+  if (skillType !== "buf" && skill.accur !== "-" && def?.hasAugment?.("avoidantPerson")) {
+    const defSpeed = speedCalculate(def, null, bt);
+    const atkSpeed = speedCalculate(atk, null, bt);
+    if (defSpeed > atkSpeed && random(70)) {
+      enqueue(bt, `[증강 회피형 인간] ${def.names("는")} 상대의 공격을 회피했다!`, "chk_avoidant_person");
+      atk.turn.jumpKickFail = true;
+      return false;
+    }
+  }
+
   // [증강] 잘 보고 막으면 쉬움: 적의 기술을 70% 확률로 막음 (방어가 뚫리는 상황이면 패스)
   if (skillType !== "buf" && def?.hasAugment?.("easyToBlock")) {
     const isUnseenFist = Boolean(atk.abil?.name === "보이지않는주먹" && skill.feature?.touch && atk.item !== "펀치글러브");

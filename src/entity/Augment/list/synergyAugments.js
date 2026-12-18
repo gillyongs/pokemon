@@ -985,15 +985,14 @@ export const SYNERGY_AUGMENTS = [
   // [스탯 단일화 증강 -> special/statSwap.js] specialSwordAndShield (과거의 영광 (특수))
   {
     id: "lostTechnologyPsychic",
-    name: "과거의 영광 (에스퍼)",
+    name: "에스퍼타입을 다시 위대하게",
     desc: "고스트 타입 공격을 무효로 받습니다.\n추가로 강철, 악 타입과 모든 상성 계산이 1배로 적용됩니다.",
     screenText: function (target) {
       return `[증강] 에스퍼타입이 과거의 위상을 되찾았다!`;
     },
     cost: 0,
-    weight: 200,
-    unlockCondition: "뮤츠 전용 증강",
-    isEligible: (pokemon) => hasPokemonName(pokemon, "뮤츠"),
+    unlockCondition: "에스퍼 타입 포켓몬에게만 등장",
+    isEligible: (pokemon) => pokemon?.type1 === "에스퍼" || pokemon?.type2 === "에스퍼",
   },
   {
     id: "lostTechnologyBlizzard",

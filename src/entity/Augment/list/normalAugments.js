@@ -691,6 +691,13 @@ export const NORMAL_AUGMENTS = [
     // skillCheck.js에 구현
   },
   {
+    id: "avoidantPerson",
+    name: "회피형 인간",
+    desc: "해당 포켓몬의 스피드가 100 증가합니다.\n상대 포켓몬보다 빠를 경우 70% 확률로 상대의 공격을 회피합니다.\n엘든링을 잘함.",
+    cost: 3,
+    // getStat.js, skillCheck.js에 구현
+  },
+  {
     id: "allOut",
     name: "총공세",
     desc: "해당 포켓몬의 방어와 특수방어가 1.5배 증가합니다.\n공격기를 사용하면 총공세 상태가 되어 방어와 특수방어가 70% 감소하고 적에게 입히는 데미지가 2배 증가합니다.",
