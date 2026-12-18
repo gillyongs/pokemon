@@ -377,6 +377,11 @@ export const damageCalculate = (battle, num, ai) => {
       defStat *= 0.6;
       defStr += " * 0.6 (공허의 지팡이 마관)";
     }
+    const hasSlickSpoon = attackPokemon?.hasAugment?.("slickSpoon");
+    if (hasSlickSpoon) {
+      defStat *= 0.3;
+      defStr += " * 0.3 (틈새포착스푼)";
+    }
     if (cubeStats?.defIgnore > 0) {
       const defIgnoreMult = Number(Math.max(0.01, (100 - cubeStats.defIgnore) / 100).toFixed(2));
       defStat *= defIgnoreMult;

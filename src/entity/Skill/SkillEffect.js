@@ -48,6 +48,13 @@ function skillEffectSearch(name) {
         }
       }
 
+      // [증강: 치유왕관] 적에게 입힌 공격 데미지의 70%만큼 체력 회복
+      const dealtDamage = Number(atkPokemon?.turn?.recentDamageGive || 0);
+      if (dealtDamage > 0 && atkPokemon?.hasAugment?.("healingCrown") && !atkPokemon.faint && atkPokemon.hp < atkPokemon.maxHp) {
+        const healAmount = Math.max(1, Math.floor(dealtDamage * 0.7));
+        atkPokemon.recover(battle, healAmount, enqueue, `[증강 치유왕관] ${atkPokemon.names("는")} 체력을 회복했다!`);
+      }
+
       // [추가 타격 증강: 달팽이 세마리, 질풍참, 우주류 검술, 루덴의 메아리]
       applyExtraHitAugments({ battle, enqueue, atkPokemon, def, skill });
 

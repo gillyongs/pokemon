@@ -193,7 +193,7 @@ export const isGimmickAugmentBlocked = (pokemon, augOrId, battle = null, team = 
 // =================================================================================================
 
 // 추가 보호막 관련 증강 (팀 내 1종만 보유 가능)
-export const SHIELD_AUGMENT_IDS = ["soundBarrier", "graniteShield", "iAmYourShield", "bestDefense"];
+export const SHIELD_AUGMENT_IDS = ["soundBarrier", "graniteShield", "iAmYourShield", "bestDefense", "overkill"];
 
 // 제아봉침 관련 증강 (동시 추첨 및 중복 보유 불가)
 export const JEABONGCHIM_AUGMENT_IDS = ["jeabongchim", "jeabongchim250000"];

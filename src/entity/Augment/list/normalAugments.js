@@ -269,7 +269,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "overkill",
     name: "오버킬",
-    desc: "적을 공격해 쓰러뜨렸을 때, 상대의 남은 HP를 초과해 입힌 피해량만큼 자신의 HP를 회복합니다.",
+    desc: "적을 공격해 쓰러뜨렸을 때, 상대의 남은 HP를 초과해 입힌 피해량만큼 보호막을 얻습니다.",
     cost: 5,
     noFirst: true,
     unlockCondition: "공격 기술 보유 시 등장",
@@ -1047,6 +1047,32 @@ export const NORMAL_AUGMENTS = [
       if (pokemon) pokemon.spAtkSpecsStack = stack;
       this.spAtkSpecsStack = stack;
     },
+  },
+  {
+    id: "healingCrown",
+    name: "치유왕관",
+    desc: "HP + 200\n적에게 입힌 공격 데미지의 70%만큼 체력을 회복합니다.",
+    cost: 2,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("healingCrown"),
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon || typeof pokemon.hp !== "number" || pokemon.hp <= 0) return;
+      if (options?.isCarryover) {
+        pokemon.hp = pokemon.maxHp;
+      } else if (!pokemon._healingCrownHpApplied) {
+        pokemon._healingCrownHpApplied = true;
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 200);
+      }
+    },
+  },
+  {
+    id: "slickSpoon",
+    name: "틈새포착스푼",
+    desc: "상대방의 특수방어를 70% 무시한다.",
+    cost: 2,
+    weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
+    unlockCondition: "특수형 포켓몬에게만 등장",
+    isEligible: (pokemon) => isSpecialPokemon(pokemon) && !pokemon?.hasAugment?.("slickSpoon"),
+    // damageCalculate.js에 구현
   },
 ];
 

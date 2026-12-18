@@ -152,11 +152,27 @@ export function handleOnKnockout({ battle, enqueue, atkPokemon, defPokemon, useS
     }
   }
 
-  // 오버킬 증강: 적을 공격해 쓰러뜨렸을 때 상대의 남은 HP를 초과해 입힌 피해량만큼 자신의 HP 회복 (추가타 제외)
-  if (!isExtraHit && atkPokemon.hasAugment?.("overkill") && !atkPokemon.faint && atkPokemon.hp < atkPokemon.maxHp) {
+  // 오버킬 증강: 적을 공격해 쓰러뜨렸을 때 상대의 남은 HP를 초과해 입힌 피해량만큼 보호막 획득 (추가타 제외)
+  if (!isExtraHit && atkPokemon.hasAugment?.("overkill") && !atkPokemon.faint) {
     const overkillDamage = Math.max(0, Math.floor(hpDamage - prevHp));
     if (overkillDamage > 0) {
-      atkPokemon.recover(battle, overkillDamage, enqueue, `[증강 오버킬] ${atkPokemon.names("는")} 체력을 회복했다!`);
+      if (!atkPokemon.shields) atkPokemon.shields = [];
+      const existingShield = atkPokemon.shields.find((s) => s && s.id === "overkill");
+      if (existingShield) {
+        existingShield.amount += overkillDamage;
+        existingShield.maxAmount = Math.max(existingShield.maxAmount || 0, existingShield.amount);
+      } else {
+        atkPokemon.shields.push({
+          id: "overkill",
+          name: "오버킬",
+          amount: overkillDamage,
+          maxAmount: overkillDamage,
+          decayPerTurn: 0,
+          damageScale: 1,
+          accepts: "all",
+        });
+      }
+      enqueue(battle, `[증강 오버킬] ${atkPokemon.names("는")} 보호막을 얻었다!`, "ko_overkill", { triggerPokemon: atkPokemon });
     }
   }
 

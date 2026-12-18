@@ -47,6 +47,12 @@ export const hpCalculate = (pokemon) => {
     logText += " + 200 (도란의 반지)";
   }
 
+  // 치유왕관: 최대 HP 200 증가
+  if (hasAugmentId(pokemon, "healingCrown")) {
+    hp += 200;
+    logText += " + 200 (치유왕관)";
+  }
+
   // 도란의 방패: 최대 HP 500 증가
   if (hasAugmentId(pokemon, "doransShield")) {
     hp += 500;
