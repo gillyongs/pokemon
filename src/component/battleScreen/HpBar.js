@@ -3,7 +3,7 @@ import styled from "styled-components";
 
 const darkenHex = (hex, factor = 0.78) => {
   if (typeof hex !== "string" || !hex.startsWith("#") || (hex.length !== 7 && hex.length !== 4)) {
-    return "#0ea5e9";
+    return "#78716c";
   }
   const full = hex.length === 4 ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex;
   const r = Math.max(0, Math.round(parseInt(full.slice(1, 3), 16) * factor));
@@ -13,7 +13,7 @@ const darkenHex = (hex, factor = 0.78) => {
 };
 
 const HpBar = ({ hp, maxHp, shield = 0, shields = [] }) => {
-  const lastShieldMetaRef = useRef({ key: "default", baseColor: "#38bdf8", stripeColor: "#0ea5e9" });
+  const lastShieldMetaRef = useRef({ key: "default", baseColor: "#a8a29e", stripeColor: "#78716c" });
 
   const safeMaxHp = Math.max(1, maxHp || 1);
   const safeHp = Math.max(0, hp || 0);
@@ -21,12 +21,11 @@ const HpBar = ({ hp, maxHp, shield = 0, shields = [] }) => {
   const shieldFromList = activeShields.reduce((sum, s) => sum + Math.floor(Number(s.amount || 0)), 0);
   const safeShield = Math.max(0, shieldFromList > 0 ? shieldFromList : Math.floor(Number(shield || 0)));
 
-  // HP 바는 항상 실제 maxHp 비율로 표시 (보호막이 줄어들 때 체력바가 역으로 늘어나는 현상 방지)
   const hpRatio = Math.max(0, safeHp / safeMaxHp);
-  const hpWidth = Math.min(100, hpRatio * 100);
-  const totalShieldWidth = safeShield > 0 ? Math.min(100, (safeShield / safeMaxHp) * 100) : 0;
-  // HP + 보호막이 maxHp를 넘으면 우측 끝 기준으로 겹쳐 표시, 넘지 않으면 HP 끝에서 이어서 표시
-  const shieldStartLeft = hpWidth + totalShieldWidth > 100 ? Math.max(0, 100 - totalShieldWidth) : hpWidth;
+  const totalDenominator = Math.max(safeMaxHp, safeHp + safeShield);
+  const hpWidth = Math.min(100, (safeHp / totalDenominator) * 100);
+  const totalShieldWidth = safeShield > 0 ? Math.min(100 - hpWidth, (safeShield / totalDenominator) * 100) : 0;
+  const shieldStartLeft = hpWidth;
 
   const segments = [];
   if (activeShields.length > 0 && totalShieldWidth > 0) {
@@ -36,13 +35,13 @@ const HpBar = ({ hp, maxHp, shield = 0, shields = [] }) => {
       const amt = Math.max(0, Math.floor(Number(s.amount || 0)));
       const w = rawTotal > 0 ? (amt / rawTotal) * totalShieldWidth : 0;
       if (w <= 0) continue;
-      const baseColor = s.color || "#38bdf8";
+      const baseColor = s.color || "#a8a29e";
       const stripeColor = s.stripeColor || darkenHex(baseColor);
       segments.push({ key: s.id || "shield", left: cursor, width: w, baseColor, stripeColor, hidden: false });
       cursor += w;
     }
   } else if (safeShield > 0 && totalShieldWidth > 0) {
-    segments.push({ key: "default", left: shieldStartLeft, width: totalShieldWidth, baseColor: "#38bdf8", stripeColor: "#0ea5e9", hidden: false });
+    segments.push({ key: "default", left: shieldStartLeft, width: totalShieldWidth, baseColor: "#a8a29e", stripeColor: "#78716c", hidden: false });
   }
 
   if (segments.length > 0) {
@@ -63,8 +62,8 @@ const HpBar = ({ hp, maxHp, shield = 0, shields = [] }) => {
     });
   }
 
-  const pillColor = segments[0]?.baseColor || "#38bdf8";
-  const pillDark = segments[0]?.stripeColor || "#0284c7";
+  const pillColor = segments[0]?.baseColor || "#a8a29e";
+  const pillDark = segments[0]?.stripeColor || "#78716c";
 
   // 색상 결정 (초록 → 노랑 → 빨강)
   let barColor = "#81ff47"; // 기본: 초록
@@ -156,10 +155,10 @@ const ShieldSegment = styled.div`
   z-index: 1;
   background: ${(p) => `repeating-linear-gradient(
     -45deg,
-    ${p.$baseColor || "#38bdf8"},
-    ${p.$baseColor || "#38bdf8"} 4px,
-    ${p.$stripeColor || "#0ea5e9"} 4px,
-    ${p.$stripeColor || "#0ea5e9"} 8px
+    ${p.$baseColor || "#a8a29e"},
+    ${p.$baseColor || "#a8a29e"} 4px,
+    ${p.$stripeColor || "#78716c"} 4px,
+    ${p.$stripeColor || "#78716c"} 8px
   )`};
   border-left: ${(p) => (p.$hidden ? "0 solid transparent" : "1.5px solid #ffffff")};
   opacity: ${(p) => (p.$hidden ? 0 : 1)};

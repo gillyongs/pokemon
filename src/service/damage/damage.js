@@ -202,11 +202,8 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
         damageScale: 1,
         accepts: "all",
         removeOnAttack: true,
-        color: "#38bdf8",
-        stripeColor: "#0284c7",
       });
     }
-    enqueue(battle, `[증강 최선의 방어는...] ${atkPokemon.names("는")} 보호막을 얻었다!`, "dmg_best_defense");
   }
 
   // [증강 뇌진탕 펀치 강화] 뇌진탕펀치로 적중 시 3턴간 뇌진탕 부여, 이미 뇌진탕 상태인 적은 공격을 받으면 3턴으로 갱신

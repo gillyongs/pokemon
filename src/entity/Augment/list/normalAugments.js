@@ -795,8 +795,6 @@ export const NORMAL_AUGMENTS = [
         decayPerTurn: 0,
         damageScale: 1,
         accepts: "all",
-        color: "#38bdf8",
-        stripeColor: "#0ea5e9",
       };
       targets.forEach((ally) => {
         if (!ally.shields) ally.shields = [];
