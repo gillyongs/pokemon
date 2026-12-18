@@ -380,6 +380,8 @@ class PokemonInstance {
     Object.keys(ts).forEach((key) => {
       if (key === "firstTurn") {
         ts[key] = true;
+      } else if (key === "confuse" && this.hasAugment?.("soConfused") && !this.faint) {
+        ts[key] = ts[key] || 999;
       } else if (key !== "rank") {
         ts[key] = null;
       } else {

@@ -525,6 +525,12 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     }
   }
 
+  // 혼란하다 혼란해!: 모든 능력치 5배
+  if (pokemon?.hasAugment?.("soConfused")) {
+    val = Math.round(val * 5);
+    logText += " * 5 (혼란하다 혼란해!)";
+  }
+
   // 파워 본드: 모든 아군 강철 포켓몬의 공격과 특공 2배, 방어와 특수방어 절반
   if (hasTeamAug("powerBond") && (pokemon?.type1 === "강철" || pokemon?.type2 === "강철")) {
     if (statKey === "atk" || statKey === "catk") {

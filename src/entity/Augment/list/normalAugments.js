@@ -846,6 +846,22 @@ export const NORMAL_AUGMENTS = [
     isEligible: (pokemon) => !pokemon?.hasAugment?.("godfrey"),
     // getStat.js, augmentImageIcons.js에 구현
   },
+  {
+    id: "soConfused",
+    name: "혼란하다 혼란해!",
+    desc: "해당 포켓몬이 혼란 상태가 되고 절대 풀리지 않습니다.\n모든 능력치가 5배 증가합니다.",
+    screenText: function (target) {
+      return `[증강 혼란하다 혼란해!] 혼란하다 혼란해!`;
+    },
+    cost: 2,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("soConfused"),
+    onApply: function (pokemon) {
+      if (pokemon?.tempStatus) {
+        pokemon.tempStatus.confuse = 999;
+      }
+    },
+    // getStat.js, skillCheck.js, PokemonInstance.js, BagItem.js에 구현
+  },
 ];
 
 export const rollGodsProvidenceNailSlots = (pokemon) => {

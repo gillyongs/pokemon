@@ -241,7 +241,6 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
     });
   }
 
-  const imageConfig = IMAGE_AUGMENT_ICONS[id];
   const baseImageConfig = IMAGE_AUGMENT_ICONS[id];
   const matchedVariant = Array.isArray(baseImageConfig?.variants) && pokemon ? baseImageConfig.variants.find((v) => typeof v?.when === "function" && v.when(pokemon)) : null;
   const imageConfig = matchedVariant ? { ...baseImageConfig, ...matchedVariant } : baseImageConfig;

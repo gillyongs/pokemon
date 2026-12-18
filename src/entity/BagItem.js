@@ -239,7 +239,7 @@ export const BAG_ITEMS = {
     apply: (battle, targetPoke, enqueue) => {
       if (!BAG_ITEMS.fullHeal.isTargetEligible(targetPoke)) return false;
       targetPoke.resetAilment?.();
-      if (targetPoke.tempStatus) {
+      if (targetPoke.tempStatus && !targetPoke.hasAugment?.("soConfused")) {
         targetPoke.tempStatus.confuse = null;
       }
       if (enqueue) {
@@ -316,7 +316,7 @@ export const BAG_ITEMS = {
       if (!targetPoke || targetPoke.faint || targetPoke.hp <= 0) return false;
       targetPoke.hp = targetPoke.maxHp;
       targetPoke.resetAilment?.();
-      if (targetPoke.tempStatus) {
+      if (targetPoke.tempStatus && !targetPoke.hasAugment?.("soConfused")) {
         targetPoke.tempStatus.confuse = null;
       }
       if (enqueue) {

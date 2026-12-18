@@ -75,7 +75,16 @@ export const beforeSkillCheck = (bt, enqueue) => {
 
   // 혼란
   // 잠듦, 풀죽음 등으로 행동 하지 못한 턴은 계산 x
-  if (atk.tempStatus.confuse === 0) {
+  if (atk.hasAugment?.("soConfused")) {
+    if (!atk.tempStatus.confuse || atk.tempStatus.confuse <= 0) {
+      atk.tempStatus.confuse = 999;
+    }
+    enqueue(bt, atk.names("는") + " 혼란에 빠져 있다!", "chk_confused");
+    if (!random(67, atk)) {
+      confuseDamage(bt, enqueue);
+      return false;
+    }
+  } else if (atk.tempStatus.confuse === 0) {
     let confuseText = atk.name + "의 혼란이 풀렸다!";
     atk.tempStatus.confuse = null;
     enqueue(bt, confuseText, "chk_confuse_end");
