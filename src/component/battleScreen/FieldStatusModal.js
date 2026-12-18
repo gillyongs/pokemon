@@ -102,17 +102,6 @@ export const extractSideFieldEntries = (sideField, teamMembers = []) => {
     });
   }
 
-  const ampHolders = (teamMembers || []).filter((p) => p && !p.faint && p.hp > 0 && hasPokeAugment(p, "letsPlayProperly") && p.agument?.ampItUpTurns > 0);
-  if (ampHolders.length > 0) {
-    const ampRemain = Math.max(...ampHolders.map((p) => Number(p.agument.ampItUpTurns || 0)));
-    buffs.push({
-      name: "볼륨을 높여라!",
-      badge: `${ampRemain}턴`,
-      desc: `제대로 놀아보자가 강화되어 매 턴 모든 아군의 HP를 52만큼 회복시키거나 스피드를 60% 증가시킵니다. (남은 턴: ${ampRemain}턴)`,
-      tone: "heal",
-    });
-  }
-
   if (sf.sRock) {
     hazards.push({
       name: "스텔스록",

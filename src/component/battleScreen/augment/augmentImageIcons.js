@@ -719,10 +719,14 @@ export const IMAGE_AUGMENT_ICONS = {
     bg: "#14532d",
     border: "#4ade80",
   },
-  letsPlayProperly: {
-    src: "/pokemon/img/augment/soundBarrier.png",
-    bg: "#14532d",
+  ampItUp: {
+    src: "/pokemon/img/augment/ampItUp.jpg",
+    bg: "#071f12",
     border: "#4ade80",
+    x: -2,
+    y: -2,
+    w: 68,
+    h: 68,
   },
   oneShotIsEnough: {
     src: "/pokemon/img/augment/oneShotIsEnough.png?v=3",
@@ -855,6 +859,15 @@ export const IMAGE_AUGMENT_ICONS = {
   },
   mythicalBeastAmber: {
     src: "/pokemon/img/augment/mythicalBeastAmber.jpg",
+    bg: "#071326",
+    border: "#38bdf8",
+    x: -2,
+    y: -2,
+    w: 68,
+    h: 68,
+  },
+  iAmYourShield: {
+    src: "/pokemon/img/augment/iAmYourShield.jpg",
     bg: "#071326",
     border: "#38bdf8",
     x: -2,

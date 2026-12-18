@@ -38,9 +38,9 @@ export const turnEnd = (battle, enqueue) => {
   battle[fastUser].leftOver(battle, enqueue);
   battle[slowUser].leftOver(battle, enqueue);
 
-  // [증강] 제대로 놀아보자! (매 턴 모든 아군 HP 20 회복)
-  applyLetsPlayProperly(battle, enqueue, fastUser);
-  applyLetsPlayProperly(battle, enqueue, slowUser);
+  // [증강] 볼륨을 높여라! (매 턴 모든 아군 HP 50 회복)
+  applyAmpItUp(battle, enqueue, fastUser);
+  applyAmpItUp(battle, enqueue, slowUser);
 
   // [증강] 워모그의 갑옷 (매 턴 최대 HP의 5% 회복, 데미지를 입지 않은 경우 15%)
   applyWarmogsArmor(battle, enqueue, fastUser);
@@ -189,15 +189,6 @@ export const turnEnd = (battle, enqueue) => {
 
   [fastUser, slowUser].forEach((side) => {
     [battle[side], battle[`${side}Bench1`], battle[`${side}Bench2`]].filter(Boolean).forEach((p) => {
-      if (p.agument?.ampItUpTurns > 0) {
-        p.agument.ampItUpTurns -= 1;
-        if (p.agument.ampItUpTurns === 0) {
-          p.agument.ampItUpTurns = null;
-          if (!p.faint && p.hp > 0) {
-            enqueue(battle, `[증강 볼륨을 높여라!] 볼륨을 높여라의 효과가 끝났다!`, "amp_it_up_end", { triggerPokemon: p });
-          }
-        }
-      }
       if (typeof p.agument?.swiftStrikeTurns === "number" && p.agument.swiftStrikeTurns > 0) {
         p.agument.swiftStrikeTurns -= 1;
         if (p.agument.swiftStrikeTurns === 0) {
@@ -628,14 +619,13 @@ function applyToxicZone(battle, enqueue, user) {
   }
 }
 
-function applyLetsPlayProperly(battle, enqueue, user) {
+function applyAmpItUp(battle, enqueue, user) {
   const side = user === "npc" ? "npc" : "player";
   const holder = battle?.[side];
-  if (!holder || holder.faint || holder.hp <= 0 || !holder.hasAugment?.("letsPlayProperly")) return;
+  if (!holder || holder.faint || holder.hp <= 0 || !holder.hasAugment?.("ampItUp")) return;
 
   const team = [battle?.[side], battle?.[`${side}Bench1`], battle?.[`${side}Bench2`]].filter(Boolean);
-  const isAmped = Boolean(holder.agument?.ampItUpTurns > 0);
-  const healAmount = isAmped ? 52 : 20;
+  const healAmount = 50;
 
   let healedAny = false;
   team.forEach((ally) => {
@@ -648,7 +638,6 @@ function applyLetsPlayProperly(battle, enqueue, user) {
   });
 
   if (healedAny) {
-    const label = isAmped ? "볼륨을 높여라!" : "제대로 놀아보자!";
-    enqueue(battle, `[증강 ${label}] ${holder.names("는")} 아군을 회복시켰다!`, "aug_lets_play_properly_heal", { triggerPokemon: holder });
+    enqueue(battle, `[증강 볼륨을 높여라!] ${holder.names("는")} 아군을 회복시켰다!`, "aug_amp_it_up_heal", { triggerPokemon: holder });
   }
 }

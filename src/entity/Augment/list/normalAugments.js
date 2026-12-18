@@ -7,7 +7,6 @@
  *   - revivePiece / maxRevive: 상호 배타 그룹(동시 등장 불가), 기절한 포켓몬에게만 등장
  *   - terastalOrb / dynamaxBand: 일반 파일에 속하지만 기믹 증강 규칙 + terastal/dynamax와 4종 상호 배타 그룹 적용
  *   - lifePartner / soulMinion: 교체 증강 보너스 전용 (isRandom: false, weight: "-")
- *   - letsPlayProperly / ampItUp: ampItUp은 letsPlayProperly 보유 + 버프 비활성 상태일 때만 등장
  */
 import { abilObject, noRandomAbil } from "../../Ability";
 import { josa } from "josa";
@@ -671,34 +670,10 @@ export const NORMAL_AUGMENTS = [
     },
   },
   {
-    id: "letsPlayProperly",
-    name: "제대로 놀아보자!",
-    statusName: function (pokemon) {
-      const turns = pokemon?.agument?.ampItUpTurns;
-      return turns > 0 ? `${this.name} (${turns}턴)` : this.name;
-    },
-    desc: "해당 포켓몬이 필드 위에 있을 경우 매 턴 모든 아군 포켓몬의 HP를 20만큼 회복합니다. 해당 포켓몬이 교체 대기중일 경우 모든 아군 포켓몬의 스피드를 25% 증가시킵니다.",
-    statusModalText: function (pokemon) {
-      if (pokemon?.agument?.ampItUpTurns > 0) {
-        return "볼륨을 높여라로 강화되어 해당 포켓몬이 필드 위에 있을 경우 매 턴 모든 아군 포켓몬의 HP를 52만큼 회복합니다. 해당 포켓몬이 교체 대기중일 경우 모든 아군 포켓몬의 스피드를 60% 증가시킵니다.";
-      }
-      return this.desc;
-    },
-    cost: 7,
-    // turnEnd.js, getStat.js에 구현
-  },
-  {
     id: "ampItUp",
     name: "볼륨을 높여라!",
-    desc: "제대로 놀아보자!의 효과를 3턴동안 강화합니다. HP 회복량이 52로, 스피드 증가량이 60%로 증가합니다.",
-    cost: "-",
-    weight: 200,
-    isEligible: (pokemon) => Boolean(pokemon && !pokemon.faint && pokemon.hp > 0 && pokemon.hasAugment?.("letsPlayProperly") && !(pokemon.agument?.ampItUpTurns > 0)),
-    onApply: function (pokemon) {
-      if (!pokemon) return;
-      if (!pokemon.agument) pokemon.agument = {};
-      pokemon.agument.ampItUpTurns = 3;
-    },
+    desc: "해당 포켓몬이 필드 위에 있을 경우 매 턴 모든 아군 포켓몬의 HP를 50 회복시킵니다.\n해당 포켓몬이 교체 대기중일 경우 모든 아군 포켓몬의 스피드가 30% 증가합니다.",
+    cost: 2,
     // turnEnd.js, getStat.js에 구현
   },
   {
@@ -725,5 +700,39 @@ export const NORMAL_AUGMENTS = [
     cost: 3,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("ksante") && !pokemon?.hasAugment?.("allOut"),
     // getStat.js, damageCalculate.js, skillUse.js에 구현
+  },
+  {
+    id: "iAmYourShield",
+    name: "내가 그대들의 방패라네!",
+    desc: "매 라운드 시작 시 700의 보호막을 얻습니다.\n해당 보호막은 모든 아군이 공유합니다.",
+    cost: 2,
+    noFirst: true,
+    onApply: function (pokemon, battle) {
+      if (!pokemon || !battle) return;
+      const allies = battle.getTeam ? battle.getTeam(pokemon) : [pokemon];
+      const targets = allies.filter((ally) => ally && !ally.faint);
+      if (targets.length === 0) return;
+      const sharedShield = {
+        id: "iAmYourShield",
+        name: "내가 그대들의 방패라네!",
+        amount: 700,
+        maxAmount: 700,
+        decayPerTurn: 0,
+        damageScale: 1,
+        accepts: "all",
+        color: "#38bdf8",
+        stripeColor: "#0ea5e9",
+      };
+      targets.forEach((ally) => {
+        if (!ally.shields) ally.shields = [];
+        const existingIdx = ally.shields.findIndex((s) => s && s.id === "iAmYourShield");
+        if (existingIdx !== -1) {
+          ally.shields[existingIdx] = sharedShield;
+        } else {
+          ally.shields.push(sharedShield);
+        }
+      });
+    },
+    // PokemonGetDamage.js에 구현
   },
 ];

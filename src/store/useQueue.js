@@ -123,9 +123,10 @@ export function useQueue() {
         }
         const sourcePlayerTeam = [curBattle.player, curBattle.playerBench1, curBattle.playerBench2];
         const targetPlayerTeam = [nextItemBattle.player, nextItemBattle.playerBench1, nextItemBattle.playerBench2];
+        const playerTeamSeen = new WeakMap();
         sourcePlayerTeam.forEach((sPoke, pIdx) => {
           if (sPoke && targetPlayerTeam[pIdx]) {
-            const clonedPoke = cloneWithMethods(sPoke);
+            const clonedPoke = cloneWithMethods(sPoke, playerTeamSeen);
             if (pIdx === 0) nextItemBattle.player = clonedPoke;
             else if (pIdx === 1) nextItemBattle.playerBench1 = clonedPoke;
             else if (pIdx === 2) nextItemBattle.playerBench2 = clonedPoke;
@@ -133,9 +134,10 @@ export function useQueue() {
         });
         const sourceNpcTeam = [curBattle.npc, curBattle.npcBench1, curBattle.npcBench2];
         const targetNpcTeam = [nextItemBattle.npc, nextItemBattle.npcBench1, nextItemBattle.npcBench2];
+        const npcTeamSeen = new WeakMap();
         sourceNpcTeam.forEach((sPoke, pIdx) => {
           if (sPoke && targetNpcTeam[pIdx]) {
-            const clonedPoke = cloneWithMethods(sPoke);
+            const clonedPoke = cloneWithMethods(sPoke, npcTeamSeen);
             if (pIdx === 0) nextItemBattle.npc = clonedPoke;
             else if (pIdx === 1) nextItemBattle.npcBench1 = clonedPoke;
             else if (pIdx === 2) nextItemBattle.npcBench2 = clonedPoke;
