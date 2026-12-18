@@ -862,6 +862,14 @@ export const NORMAL_AUGMENTS = [
     },
     // getStat.js, skillCheck.js, PokemonInstance.js, BagItem.js에 구현
   },
+  {
+    id: "seeIn3D",
+    name: "난 3d로 본다",
+    desc: "효과가 별로인 기술의 위력이 4배가 됩니다.\n효과가 매우 별로인 기술의 위력이 16배가 됩니다.",
+    cost: 2,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("seeIn3D"),
+    // damageCalculate.js에 구현
+  },
 ];
 
 export const rollGodsProvidenceNailSlots = (pokemon) => {

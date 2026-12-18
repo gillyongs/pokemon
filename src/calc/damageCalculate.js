@@ -934,6 +934,17 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage2 += " * 2 (색안경)";
   }
 
+  // 난 3d로 본다: 효과가 별로인 기술(0.5배) 4배, 효과가 매우 별로인 기술(0.25배) 16배
+  if (attackPokemon?.hasAugment?.("seeIn3D") && typeDamage > 0 && typeDamage < 1) {
+    if (typeDamage <= 0.25) {
+      damage *= 16;
+      attackPokemon.log.damage2 += " * 16 (난 3d로 본다)";
+    } else {
+      damage *= 4;
+      attackPokemon.log.damage2 += " * 4 (난 3d로 본다)";
+    }
+  }
+
   const noBerryAbil = ["혼연일체(흑)", "혼연일체(백)", "긴장감"];
   if (defensePokemon.item === "슈케열매" && skill.type === "땅" && typeDamage > 1 && !noBerryAbil.includes(atkAbil)) {
     damage *= 0.5;
