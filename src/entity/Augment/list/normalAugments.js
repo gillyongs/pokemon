@@ -912,6 +912,16 @@ export const NORMAL_AUGMENTS = [
     isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("skyscraper")) && !pokemon?.hasAugment?.("graduationDuel"),
     // onKnockout.js에 구현
   },
+  {
+    id: "zanhwataedo",
+    name: "잔화태도",
+    desc: "해당 포켓몬이 필드에 있는 동안 모든 물타입 공격이 무효가 됩니다.\n불꽃 타입 기술의 위력이 15배 증가하지만 사용 시 최대 HP의 70% 데미지를 입고 모든 포켓몬이 화상 상태가 됩니다.",
+    cost: 3,
+    weight: (pokemon) => 50 + (pokemon?.type1 === "불꽃" || pokemon?.type2 === "불꽃" ? 100 : 0),
+    unlockCondition: "불꽃 타입 공격기 보유 시 등장",
+    isEligible: (pokemon) => Boolean(pokemon?.getAttackSkills?.().some((sk) => sk?.type === "불꽃")) && !pokemon?.hasAugment?.("zanhwataedo"),
+    // skillFailCheck.js, typeEffectCalculate.js, damageCalculate.js, skillUse.js에 구현
+  },
 ];
 
 export const rollGodsProvidenceNailSlots = (pokemon) => {

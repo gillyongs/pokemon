@@ -295,6 +295,15 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 76,
     h: 76,
   },
+  zanhwataedo: {
+    src: "/pokemon/img/augment/zanhwataedo.jpg",
+    bg: "#091224",
+    border: "#38bdf8",
+    x: -2,
+    y: -2,
+    w: 68,
+    h: 68,
+  },
   concussionPunch: {
     src: "/pokemon/img/augment/concussionPunch.jpg",
     bg: "#071326",

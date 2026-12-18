@@ -907,6 +907,12 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 3 (신의 안배? 뭐, 그런 거야.)";
   }
 
+  // 잔화태도: 불꽃 타입 기술의 위력 15배
+  if (attackPokemon?.hasAugment?.("zanhwataedo") && skillTypeCalculate(battle, skill, attackPokemon) === "불꽃") {
+    damage *= 15;
+    attackPokemon.log.damage1 += " * 15 (잔화태도)";
+  }
+
   // 불굴의방패: 상대 필드에 불굴의방패가 활성화된 경우 공격 기술 데미지 50% 감소
   if (battle.field?.[battle.turn.def]?.unbreakableShield && (skill.stype === "atk" || skill.stype === "catk")) {
     damage *= 0.5;

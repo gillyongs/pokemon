@@ -111,10 +111,10 @@ export function ailmentAbleCheck(battle, ailment, pokemon, attacker = null) {
 
 // 상태이상 공통 부여 함수
 export const applyAilment = (ailment, battle, get, enqueue, textOption, attacker = null, options = {}) => {
-  const pokemon = get === "player" ? battle.player : battle.npc;
+  const pokemon = typeof get === "object" && get !== null ? get : get === "player" ? battle.player : battle.npc;
 
   // 기절 체크
-  if (pokemon.faint) {
+  if (!pokemon || pokemon.faint) {
     return;
   }
 

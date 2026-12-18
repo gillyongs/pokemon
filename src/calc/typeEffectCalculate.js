@@ -52,6 +52,13 @@ const calculateTypeMultiplier = ({ skillType, t1, t2 = null, skillName = null, a
   if (battle?.isHeavyRain && skillType === "불꽃") return 0;
   if (battle?.isHarshSun && skillType === "물") return 0;
 
+  // 잔화태도: 필드에 있는 동안 모든 물타입 공격 무효
+  const hasZanhwataedoOnField = Boolean(
+    (battle?.player && !battle.player.faint && battle.player.hasAugment?.("zanhwataedo")) ||
+      (battle?.npc && !battle.npc.faint && battle.npc.hasAugment?.("zanhwataedo"))
+  );
+  if (hasZanhwataedoOnField && skillType === "물") return 0;
+
   // [증강: 이 공격 무효일세]
   if (hasNullifyAugment(def, skillType)) return 0;
 

@@ -316,6 +316,21 @@ export const skillUse = (bt, enqueue) => {
       }
     }
 
+    // [증강] 잔화태도: 불꽃 타입 기술 사용 시 최대 HP의 70% 데미지 + 모든 포켓몬(벤치 포함)이 상태이상이 없으면 화상
+    if (skillAttempted && atk.hasAugment?.("zanhwataedo") && calculatedType === "불꽃") {
+      if (!atk.faint) {
+        const recoilDmg = Math.max(1, Math.floor(atk.maxHp * 0.7));
+        atk.getDamage(bt, enqueue, recoilDmg, `[증강 잔화태도] ${atk.names("는")} 데미지를 입었다!`);
+      }
+      [bt.player, bt.playerBench1, bt.playerBench2, bt.npc, bt.npcBench1, bt.npcBench2].forEach((p) => {
+        if (!p || p.faint || p.hp <= 0) return;
+        const hasAnyAilment = Object.values(p.ailment || {}).some((v) => v !== null);
+        if (!hasAnyAilment) {
+          applyAilment("화상", bt, p, enqueue, `[증강 잔화태도] ${p.names("는")} 화상을 입었다!`);
+        }
+      });
+    }
+
     // 해의 호흡 제13형(원무): 사용할 때마다 stack +1(위력 +30) 및 다음 형 이름으로 순환
     if (skillAttempted && skill?.name === "원무" && atk?.skill?.[skillNumber]?.name === "원무") {
       atk.skill[skillNumber] = advanceSunBreathingSkill(atk.skill[skillNumber]);

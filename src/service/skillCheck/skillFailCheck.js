@@ -125,6 +125,19 @@ export const getSkillFailResult = (battle, atk, skill, options = {}) => {
     };
   }
 
+  // 잔화태도: 필드에 있는 동안 모든 물타입 공격 무효화
+  const hasZanhwataedoOnField = Boolean(
+    (battle.player && !battle.player.faint && battle.player.hasAugment?.("zanhwataedo")) ||
+      (battle.npc && !battle.npc.faint && battle.npc.hasAugment?.("zanhwataedo"))
+  );
+  if (hasZanhwataedoOnField && (skillType === "atk" || skillType === "catk") && skillObj.type === "물") {
+    return {
+      text: "[증강 잔화태도] 뜨거운 열기로 물타입의 공격이 증발했다!",
+      code: "chk_zanhwataedo_water",
+      jumpKickFail: true,
+    };
+  }
+
   // 사이코필드: 지상 대상에게 우선도 +1 이상의 공격기 무효화
   if (battle.field?.terrain?.isPsychicField && (skillType === "atk" || skillType === "catk") && priCalculate(battle, atkPokemon, skillObj) > 0 && !defPokemon.isFlying(battle)) {
     return {
