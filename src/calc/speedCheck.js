@@ -241,6 +241,11 @@ export const priCalculate = (battle, pokemon, skill) => {
   if (pokeObj?.hasAugment?.("sandevistan")) {
     prior += 1;
   }
+
+  // 신의 안배? 뭐, 그런 거야.: 모든 기술의 우선도 +1
+  if (pokeObj?.hasAugment?.("godsProvidence")) {
+    prior += 1;
+  }
   const pokeMaxHp = pokeObj.maxHp;
   const isFullHp = Boolean(pokeObj && pokeMaxHp > 0 && pokeObj.hp >= pokeMaxHp);
   const hasHarmfulBird = Boolean(pokeObj?.hasAugment?.("harmfulBird"));

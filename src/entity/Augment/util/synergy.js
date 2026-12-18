@@ -63,6 +63,10 @@ export const AUGMENT_LINKAGE_MAP = {
     name: "뇌진탕 펀치",
     members: ["concussionPunch", "concussionPunchUpgrade", "unbreakableShield"],
   },
+  godsProvidenceLinkage: {
+    name: "신의 안배",
+    members: ["godsProvidence", "rememberPunishment"],
+  },
 };
 
 // 시너지별 활성화 조건값 (기본 3)

@@ -810,4 +810,37 @@ export const NORMAL_AUGMENTS = [
     },
     // PokemonGetDamage.js에 구현
   },
+  {
+    id: "godsProvidence",
+    name: "신의 안배? 뭐, 그런 거야.",
+    desc: "모든 기술의 위력이 3배 증가하고 우선도가 1 증가합니다.\n매 턴 임의의 기술 슬롯 2개에 못이 박히며, 해당 슬롯의 기술 사용 시 최대 HP의 70%의 데미지를 입습니다.",
+    cost: 2,
+    weight: (pokemon) => {
+      const attackCount = pokemon?.getAttackSkills?.()?.length ?? 0;
+      return Math.max(0, (attackCount - 1) * 50);
+    },
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("godsProvidence"),
+    statusModalText: function (pokemon) {
+      const slots = pokemon?.godsProvidenceNailSlots;
+      if (Array.isArray(slots) && slots.length > 0) {
+        return `${this.desc}\n(현재 못 박힌 슬롯: ${slots.join(", ")}번)`;
+      }
+      return this.desc;
+    },
+    onApply: function (pokemon) {
+      rollGodsProvidenceNailSlots(pokemon);
+    },
+    // damageCalculate.js, speedCheck.js, skillUse.js, turnEnd.js, SkillButton.js에 구현
+  },
 ];
+
+export const rollGodsProvidenceNailSlots = (pokemon) => {
+  if (!pokemon) return [];
+  const availableSlots = [1, 2, 3, 4].filter((slot) => Boolean(pokemon?.skill?.[slot]));
+  const pool = availableSlots.length >= 2 ? availableSlots : [1, 2, 3, 4];
+  const targetCount = Math.min(pool.length, 2 + Number(pokemon?.agument?.punishmentStack || 0));
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  const picked = shuffled.slice(0, targetCount).sort((a, b) => a - b);
+  pokemon.godsProvidenceNailSlots = picked;
+  return picked;
+};

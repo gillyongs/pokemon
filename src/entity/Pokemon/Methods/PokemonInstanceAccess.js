@@ -191,6 +191,14 @@ export const PokemonInstanceAccess = {
     this.agument.zeroSumBuffSlots = v;
   },
 
+  get godsProvidenceNailSlots() {
+    return this.agument?.godsProvidenceNailSlots ?? null;
+  },
+  set godsProvidenceNailSlots(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.godsProvidenceNailSlots = v;
+  },
+
   get zeroSumNerfSkillName() {
     return this.agument?.zeroSumNerfSkillName ?? null;
   },

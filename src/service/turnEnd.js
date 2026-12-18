@@ -2,6 +2,7 @@ import { switchNpcAuto } from "./switch";
 import { speedCheck } from "../calc/speedCheck";
 import { applyAilment } from "./ailment";
 import { restoreDynamax } from "../entity/Skill/DymaxMove";
+import { rollGodsProvidenceNailSlots } from "../entity/Augment/list/normalAugments";
 
 export const turnEnd = (battle, enqueue) => {
   // 턴이 종료될때 실행되는 이벤트 모음
@@ -124,6 +125,13 @@ export const turnEnd = (battle, enqueue) => {
   // [증강] 쉬었다 때리기 (이전 턴 공격하지 않았을 경우 다음 턴 공격 데미지 1.5배)
   applyRestAndStrike(battle, fastUser);
   applyRestAndStrike(battle, slowUser);
+
+  // [증강] 신의 안배? 뭐, 그런 거야. (매 턴 임의의 기술 슬롯 2개에 못 재지정)
+  [battle.player, battle.playerBench1, battle.playerBench2, battle.npc, battle.npcBench1, battle.npcBench2].forEach((p) => {
+    if (p && !p.faint && p.hp > 0 && p.hasAugment?.("godsProvidence")) {
+      rollGodsProvidenceNailSlots(p);
+    }
+  });
 
   // 회복봉인 풀리는 턴에 먹밥 발동 안하므로 최대한 뒤에
   healBlock(battle, enqueue, fastUser);

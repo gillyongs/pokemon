@@ -303,6 +303,17 @@ export const skillUse = (bt, enqueue) => {
       applyAfterSkillEffects(bt, enqueue);
     }
 
+    // [증강] 신의 안배? 뭐, 그런 거야.: 못이 박힌 슬롯의 기술 사용 시 최대 HP의 70% (+ 벌 스택당 10%) 데미지
+    if (skillAttempted && !atk.faint && atk.hasAugment?.("godsProvidence")) {
+      const nailSlots = Array.isArray(atk.godsProvidenceNailSlots) ? atk.godsProvidenceNailSlots.map(Number) : [];
+      if (nailSlots.includes(Number(skillNumber))) {
+        const punishmentStack = Number(atk.agument?.punishmentStack || 0);
+        const nailPct = 70 + punishmentStack * 10;
+        const nailDamage = Math.max(1, Math.floor((atk.maxHp * nailPct) / 100));
+        atk.getDamage(bt, enqueue, nailDamage, `[증강 신의 안배? 뭐, 그런 거야.] ${atk.names("는")} 못에 찔려 데미지를 입었다!`);
+      }
+    }
+
     // 해의 호흡 제13형(원무): 사용할 때마다 stack +1(위력 +30) 및 다음 형 이름으로 순환
     if (skillAttempted && skill?.name === "원무" && atk?.skill?.[skillNumber]?.name === "원무") {
       atk.skill[skillNumber] = advanceSunBreathingSkill(atk.skill[skillNumber]);

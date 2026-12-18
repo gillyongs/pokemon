@@ -883,6 +883,12 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
+  // 신의 안배? 뭐, 그런 거야.: 모든 기술의 위력 3배
+  if (attackPokemon?.hasAugment?.("godsProvidence")) {
+    damage *= 3;
+    attackPokemon.log.damage1 += " * 3 (신의 안배? 뭐, 그런 거야.)";
+  }
+
   // 불굴의방패: 상대 필드에 불굴의방패가 활성화된 경우 공격 기술 데미지 50% 감소
   if (battle.field?.[battle.turn.def]?.unbreakableShield && (skill.stype === "atk" || skill.stype === "catk")) {
     damage *= 0.5;

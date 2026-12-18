@@ -156,6 +156,24 @@ export const PokemonGetDamage = {
   },
 
   tryJamung(battle, enqueue) {
+    // [증강] 이봐. 지금 벌 받는 중인 건 기억하지?: HP가 절반 이하가 되면 즉시 최대 회복 & 못 슬롯/데미지 증가
+    if (this.hasAugment?.("rememberPunishment") && !this.faint && this.hp > 0 && !this.tempStatus?.healBlock) {
+      const maxHp = this.maxHp;
+      if (this.hp <= Math.floor(maxHp / 2)) {
+        if (!this.agument) this.agument = {};
+        const nextStack = Number(this.agument.punishmentStack || 0) + 1;
+        this.agument.punishmentStack = nextStack;
+        const targetNailCount = Math.min(4, 2 + nextStack);
+        const curSlots = Array.isArray(this.godsProvidenceNailSlots) ? [...this.godsProvidenceNailSlots].map(Number) : [];
+        const remaining = [1, 2, 3, 4].filter((s) => Boolean(this.skill?.[s]) && !curSlots.includes(s));
+        if (curSlots.length < targetNailCount && remaining.length > 0) {
+          const extraSlot = remaining[Math.floor(Math.random() * remaining.length)];
+          this.godsProvidenceNailSlots = [...curSlots, extraSlot].sort((a, b) => a - b);
+        }
+        this.recover(battle, maxHp, enqueue, `[증강 이봐. 지금 벌 받는 중인 건 기억하지?] ${this.names("는")} 체력을 최대로 회복했다!`);
+      }
+    }
+
     // attackDmage에서도 사용
     const atkTeam = this.team === "npc" ? "player" : "npc";
     const atkPokemon = battle[atkTeam];

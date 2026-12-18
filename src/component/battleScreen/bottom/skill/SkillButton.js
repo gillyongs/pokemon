@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 import { getTypeEffectText } from "../../../../calc/typeEffectCalculate";
 import { skillTypeCalculate } from "../../../../calc/skillTypeCalculate";
 import { getSkillUnusableReason } from "../../../../service/skillCheck/skillDisableCheck";
@@ -37,6 +37,11 @@ const SkillButton = ({ battle, skillNumber, queueObject, setText, battleStartByS
   const shownSkill = zMoveSkill || dynamaxMoveSkill || skill;
   const shownDisplayType = dynamaxMoveSkill ? shownSkill.type : isTeraBurstPreview ? teraType : isMegaSkinPreview ? megaSkinType : displayType;
   const isDynamaxTarget = Boolean(dynamaxMoveSkill);
+  const isNailed = Boolean(
+    battle?.player?.hasAugment?.("godsProvidence") &&
+      Array.isArray(battle?.player?.godsProvidenceNailSlots) &&
+      battle.player.godsProvidenceNailSlots.map(Number).includes(Number(skillNumber))
+  );
   const isOnceSpecialSkill = Boolean(!isUnusable && !isDynamaxTarget && !isZTarget && skill?.feature?.once);
   const zTypeColor = isZTarget
     ? TYPE_COLORS[zCrystal.type] || "#64ffda"
@@ -112,6 +117,7 @@ const SkillButton = ({ battle, skillNumber, queueObject, setText, battleStartByS
       $isUnusable={isUnusable}
       $zTypeColor={zTypeColor}
       $isDynamaxTarget={isDynamaxTarget}
+      $isNailed={isNailed}
       $isFocused={isFocused}
       onPointerDown={handlePressStart}
       onPointerUp={clearPress}
@@ -149,6 +155,27 @@ const SkillButton = ({ battle, skillNumber, queueObject, setText, battleStartByS
       <PP>
         {pp}/{skill.pp}
       </PP>
+      {isNailed && (
+        <NAIL_PIN aria-hidden="true">
+          <NAIL_CRACK />
+          <NAIL_SVG viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id={`nailGold-${skillNumber}`} x1="56" y1="8" x2="12" y2="52" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#fffbeb" />
+                <stop offset="55%" stopColor="#fef08a" />
+                <stop offset="100%" stopColor="#f59e0b" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M42 9 L55 22 L51 25.5 L45.5 20 L40 25.5 L42.5 29.5 L35.5 31.5 L37.5 35.5 L30.5 37.5 L14 51 L12 52 L13 50 L26.5 33.5 L28.5 26.5 L32.5 28.5 L34.5 21.5 L38.5 24 L44 18.5 L38.5 13 Z"
+              fill={`url(#nailGold-${skillNumber})`}
+              stroke="#fef9c3"
+              strokeWidth="1.3"
+              strokeLinejoin="round"
+            />
+          </NAIL_SVG>
+        </NAIL_PIN>
+      )}
     </SKILL>
   );
 };
@@ -175,9 +202,28 @@ const SKILL = styled.div`
   width: 47vw;
   height: 13vh;
   border-radius: 5px;
-  background-color: ${({ $isUnusable, $zTypeColor }) => ($zTypeColor ? $zTypeColor : $isUnusable ? "rgba(127, 29, 29, 0.78)" : "rgba(0, 0, 0, 0.7)")};
-  border: ${({ $isFocused, $zTypeColor, $isDynamaxTarget }) => ($isFocused ? "2px solid #fde047" : $isDynamaxTarget ? "2px solid #f43f5e" : $zTypeColor ? "1px solid rgba(255, 255, 255, 0.65)" : "none")};
-  box-shadow: ${({ $isFocused, $zTypeColor, $isDynamaxTarget }) => ($isFocused ? "0 0 12px rgba(253, 224, 71, 0.6)" : $isDynamaxTarget ? "0 0 10px rgba(244, 63, 94, 0.55)" : $zTypeColor ? `0 0 12px ${$zTypeColor}` : "none")};
+  background-color: ${({ $isUnusable, $zTypeColor, $isNailed }) =>
+    $zTypeColor ? $zTypeColor : $isUnusable ? "rgba(127, 29, 29, 0.78)" : $isNailed ? "rgba(32, 22, 8, 0.84)" : "rgba(0, 0, 0, 0.7)"};
+  border: ${({ $isFocused, $zTypeColor, $isDynamaxTarget, $isNailed }) =>
+    $isFocused
+      ? "2px solid #fde047"
+      : $isDynamaxTarget
+        ? "2px solid #f43f5e"
+        : $zTypeColor
+          ? "1px solid rgba(255, 255, 255, 0.65)"
+          : $isNailed
+            ? "1.5px solid rgba(250, 204, 21, 0.75)"
+            : "none"};
+  box-shadow: ${({ $isFocused, $zTypeColor, $isDynamaxTarget, $isNailed }) =>
+    $isFocused
+      ? "0 0 12px rgba(253, 224, 71, 0.6)"
+      : $isDynamaxTarget
+        ? "0 0 10px rgba(244, 63, 94, 0.55)"
+        : $zTypeColor
+          ? `0 0 12px ${$zTypeColor}`
+          : $isNailed
+            ? "inset 0 0 14px rgba(250, 204, 21, 0.22), 0 0 10px rgba(250, 204, 21, 0.35)"
+            : "none"};
   box-sizing: border-box;
   transition:
     background-color 0.18s ease,
@@ -248,6 +294,46 @@ const PP = styled.div`
   font-size: 15px;
   background-color: #665f5f;
   border-radius: 5px;
+`;
+
+const nailGlow = keyframes`
+  0%, 100% {
+    filter: drop-shadow(0 0 4px rgba(254, 240, 138, 0.9)) drop-shadow(0 0 10px rgba(245, 158, 11, 0.7));
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 7px rgba(254, 249, 195, 1)) drop-shadow(0 0 14px rgba(251, 191, 36, 0.95));
+    transform: translate(-1px, 1px) scale(1.04);
+  }
+`;
+
+const NAIL_PIN = styled.div`
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-19%, -81%);
+  width: min(74px, 11.5vh);
+  height: min(74px, 11.5vh);
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.92;
+`;
+
+const NAIL_CRACK = styled.div`
+  position: absolute;
+  left: 10%;
+  bottom: 10%;
+  width: 22px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(245, 158, 11, 0.55) 55%, transparent 100%);
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.85);
+`;
+
+const NAIL_SVG = styled.svg`
+  width: 100%;
+  height: 100%;
+  animation: ${nailGlow} 1.8s ease-in-out infinite;
 `;
 
 const ENHANCE_BADGES_ROW = styled.div`
