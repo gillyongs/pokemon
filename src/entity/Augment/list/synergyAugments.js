@@ -390,21 +390,19 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "nimbleMoves",
     name: "민첩한 몸놀림",
-    desc: "기술 하나를 선택하여 우선도 +1을 추가합니다.",
-    selDesc: function () {
-      return "기술 하나를 선택하여 우선도 +1을 추가합니다.";
-    },
+    desc: "기술 슬롯 하나 선택합니다.\n해당 슬롯의 기술의 우선도가 1 증가합니다.",
+
     screenText: function (target, prevPokeName, options) {
-      const skillName = options?.nimbleSkillName || options?.chosenSkillName || this?.nimbleSkillName || target?.nimbleSkillName;
-      return skillName ? `[증강] ${skillName}의 우선도가 1 증가했다!` : "[증강] 선택한 기술의 우선도가 1 증가했다!";
+      const slot = Number(options?.nimbleSlot ?? this?.nimbleSlot ?? target?.nimbleSlot ?? 0);
+      return slot > 0 ? `[증강] ${slot}번 기술 슬롯의 우선도가 1 증가했다!` : "[증강] 선택한 기술 슬롯의 우선도가 1 증가했다!";
     },
     logModalText: function (target, prevPokeName, options) {
-      const skillName = options?.nimbleSkillName || options?.chosenSkillName || this?.nimbleSkillName || target?.nimbleSkillName;
-      return skillName ? `${skillName}의 우선도가 1 증가했다!` : "선택한 기술의 우선도가 1 증가했다!";
+      const slot = Number(options?.nimbleSlot ?? this?.nimbleSlot ?? target?.nimbleSlot ?? 0);
+      return slot > 0 ? `${slot}번 기술 슬롯의 우선도가 1 증가했다!` : "선택한 기술 슬롯의 우선도가 1 증가했다!";
     },
     statusModalText: function (pokemon, battle, options) {
-      const skillName = options?.nimbleSkillName || options?.chosenSkillName || this?.nimbleSkillName || pokemon?.nimbleSkillName;
-      return skillName ? `${skillName}의 우선도가 1 증가했습니다.` : "기술 하나를 선택하여 우선도 +1을 추가합니다.";
+      const slot = Number(options?.nimbleSlot ?? this?.nimbleSlot ?? pokemon?.nimbleSlot ?? 0);
+      return slot > 0 ? `${slot}번 기술 슬롯의 우선도가 1 증가했습니다.` : "기술 슬롯 하나를 선택하여 우선도 +1을 추가합니다.";
     },
     cost: 3,
     onApply: function (pokemon, battle, options) {
@@ -413,23 +411,22 @@ export const SYNERGY_AUGMENTS = [
       if (validSlots.length === 0) return;
 
       const skillName = options?.nimbleSkillName || options?.chosenSkillName || options?.replacedSkillName;
-      const chosenSlot = Number(options?.chosenSlot || options?.replaceSlot);
-      let targetSkill = null;
-      if (chosenSlot && pokemon.skill[chosenSlot]) {
-        targetSkill = pokemon.skill[chosenSlot];
-      } else if (skillName) {
-        const foundSlot = validSlots.find((s) => pokemon.skill[s]?.name === skillName);
-        if (foundSlot) targetSkill = pokemon.skill[foundSlot];
+      let targetSlot = Number(options?.nimbleSlot || options?.chosenSlot || options?.replaceSlot);
+      if ((!targetSlot || !pokemon.skill[targetSlot]) && skillName) {
+        targetSlot = validSlots.find((s) => pokemon.skill[s]?.name === skillName) || 0;
       }
-      if (!targetSkill) {
-        const randomSlot = validSlots[Math.floor(Math.random() * validSlots.length)];
-        targetSkill = pokemon.skill[randomSlot];
+      if (!targetSlot || !pokemon.skill[targetSlot]) {
+        targetSlot = validSlots[Math.floor(Math.random() * validSlots.length)];
       }
+      const targetSkill = pokemon.skill[targetSlot];
       if (!targetSkill) return;
 
+      pokemon.nimbleSlot = targetSlot;
       pokemon.nimbleSkillName = targetSkill.name;
+      this.nimbleSlot = targetSlot;
       this.nimbleSkillName = targetSkill.name;
       if (options && typeof options === "object") {
+        options.nimbleSlot = targetSlot;
         options.nimbleSkillName = targetSkill.name;
       }
     },

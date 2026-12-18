@@ -153,9 +153,22 @@ export const PokemonSkillAccess = {
     return this.skill[numSlot];
   },
 
-  // 민첩한몸놀림, 선택과집중 등으로 강화된 기술 여부
-  isEnhancedSkill(augId, field, skill) {
-    return Boolean(skill?.name && this.hasAugment(augId) && this[field] === skill.name);
+  // 민첩한몸놀림, 선택과집중, 제로섬게임 등으로 강화된 기술(슬롯) 여부
+  isEnhancedSkill(augId, slotField, skill, fallbackNameField = null) {
+    if (!skill || !this.hasAugment(augId)) return false;
+    const slot = Number(skill.skillNumber || 0) || this.findSkillSlot((sk) => sk === skill) || 0;
+    const targetVal = this[slotField];
+    if (Array.isArray(targetVal)) {
+      return slot > 0 && targetVal.map(Number).includes(slot);
+    }
+    const targetSlot = Number(targetVal || 0);
+    if (targetSlot > 0 && slot > 0) {
+      return targetSlot === slot;
+    }
+    if (fallbackNameField && this[fallbackNameField]) {
+      return this[fallbackNameField] === skill.name;
+    }
+    return false;
   },
 };
 

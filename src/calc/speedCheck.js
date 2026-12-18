@@ -225,9 +225,16 @@ export const priCalculate = (battle, pokemon, skill) => {
     prior += 1;
   }
 
-  // 민첩한 몸놀림: 증강 보유 중이고 강화 대상으로 선택된 기술과 일치할 때 우선도 +1
-  if (pokeObj?.isEnhancedSkill?.("nimbleMoves", "nimbleSkillName", skill)) {
+  // 민첩한 몸놀림: 증강 보유 중이고 강화 대상으로 선택된 슬롯과 일치할 때 우선도 +1
+  if (pokeObj?.isEnhancedSkill?.("nimbleMoves", "nimbleSlot", skill, "nimbleSkillName")) {
     prior += 1;
+  }
+
+  // 제로섬게임: 강화된 슬롯 2개 우선도 +1, 다른 슬롯 2개 우선도 -1
+  if (pokeObj?.isEnhancedSkill?.("zeroSumGame", "zeroSumBuffSlots", skill)) {
+    prior += 1;
+  } else if (pokeObj?.isEnhancedSkill?.("zeroSumGame", "zeroSumNerfSlots", skill)) {
+    prior -= 1;
   }
   const pokeMaxHp = pokeObj.maxHp;
   const isFullHp = Boolean(pokeObj && pokeMaxHp > 0 && pokeObj.hp >= pokeMaxHp);

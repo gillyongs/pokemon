@@ -286,7 +286,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
         <ReplaceSkillSection $hasIncoming={Boolean(incomingSkill)}>
           <IncomingDividerRow>
             <IncomingDividerLine />
-            <IncomingBadge>{skillSelectAug?.id === "choiceAndFocus" || isNimbleMoves ? "강화할 기술" : "교체할 기술"}</IncomingBadge>
+            <IncomingBadge>{skillSelectAug?.id === "choiceAndFocus" || isNimbleMoves ? "강화할 기술 슬롯" : "교체할 기술"}</IncomingBadge>
             <IncomingDividerLine />
           </IncomingDividerRow>
 

@@ -143,12 +143,28 @@ export const PokemonInstanceAccess = {
     this.agument.nimbleSkillName = v;
   },
 
+  get nimbleSlot() {
+    return this.agument?.nimbleSlot ?? null;
+  },
+  set nimbleSlot(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.nimbleSlot = v;
+  },
+
   get choiceAndFocusSkillName() {
     return this.agument?.choiceAndFocusSkillName ?? null;
   },
   set choiceAndFocusSkillName(v) {
     if (!this.agument) this.agument = {};
     this.agument.choiceAndFocusSkillName = v;
+  },
+
+  get choiceAndFocusSlot() {
+    return this.agument?.choiceAndFocusSlot ?? null;
+  },
+  set choiceAndFocusSlot(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.choiceAndFocusSlot = v;
   },
 
   get zeroSumBuffSkillName() {
@@ -159,12 +175,44 @@ export const PokemonInstanceAccess = {
     this.agument.zeroSumBuffSkillName = v;
   },
 
+  get zeroSumBuffSlot() {
+    return this.agument?.zeroSumBuffSlot ?? null;
+  },
+  set zeroSumBuffSlot(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.zeroSumBuffSlot = v;
+  },
+
+  get zeroSumBuffSlots() {
+    return this.agument?.zeroSumBuffSlots ?? null;
+  },
+  set zeroSumBuffSlots(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.zeroSumBuffSlots = v;
+  },
+
   get zeroSumNerfSkillName() {
     return this.agument?.zeroSumNerfSkillName ?? null;
   },
   set zeroSumNerfSkillName(v) {
     if (!this.agument) this.agument = {};
     this.agument.zeroSumNerfSkillName = v;
+  },
+
+  get zeroSumNerfSlot() {
+    return this.agument?.zeroSumNerfSlot ?? null;
+  },
+  set zeroSumNerfSlot(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.zeroSumNerfSlot = v;
+  },
+
+  get zeroSumNerfSlots() {
+    return this.agument?.zeroSumNerfSlots ?? null;
+  },
+  set zeroSumNerfSlots(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.zeroSumNerfSlots = v;
   },
 
   get focusOneTarget() {

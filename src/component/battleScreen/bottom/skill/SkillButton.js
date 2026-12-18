@@ -275,7 +275,7 @@ export const getSkillEnhanceBadges = (pokemon, skill) => {
   const badges = [];
 
   // 1. 민첩한 몸놀림 (우선도 +1)
-  if (skill.nimbleMoves || pokemon.isEnhancedSkill?.("nimbleMoves", "nimbleSkillName", skill)) {
+  if (skill.nimbleMoves || pokemon.isEnhancedSkill?.("nimbleMoves", "nimbleSlot", skill, "nimbleSkillName")) {
     badges.push({
       id: "nimbleMoves",
       title: "민첩한 몸놀림 (우선도 +1)",
@@ -284,7 +284,7 @@ export const getSkillEnhanceBadges = (pokemon, skill) => {
   }
 
   // 2. 선택과 집중 (위력 3배)
-  if (pokemon.isEnhancedSkill?.("choiceAndFocus", "choiceAndFocusSkillName", skill)) {
+  if (pokemon.isEnhancedSkill?.("choiceAndFocus", "choiceAndFocusSlot", skill, "choiceAndFocusSkillName")) {
     badges.push({
       id: "choiceAndFocus",
       title: "선택과 집중 (위력 3배)",
@@ -292,17 +292,17 @@ export const getSkillEnhanceBadges = (pokemon, skill) => {
     });
   }
 
-  // 3. 제로섬게임 (강화: 위력 5배 (초록 +), 실패: 위력 0.1배 (빨간 -))
-  if (pokemon.isEnhancedSkill?.("zeroSumGame", "zeroSumBuffSkillName", skill)) {
+  // 3. 제로섬게임 (강화: 우선도 +1 (초록 +), 약화: 우선도 -1 (빨간 -))
+  if (pokemon.isEnhancedSkill?.("zeroSumGame", "zeroSumBuffSlots", skill)) {
     badges.push({
       id: "zeroSumGame_buff",
-      title: "제로섬게임 (위력 5배)",
+      title: "제로섬게임 (우선도 +1)",
       render: () => <AugmentIcon key="zeroSumGame_buff" id="zeroSumGame" size={19} sign="+" />,
     });
-  } else if (pokemon.isEnhancedSkill?.("zeroSumGame", "zeroSumNerfSkillName", skill)) {
+  } else if (pokemon.isEnhancedSkill?.("zeroSumGame", "zeroSumNerfSlots", skill)) {
     badges.push({
       id: "zeroSumGame_nerf",
-      title: "제로섬게임 (위력 0.1배)",
+      title: "제로섬게임 (우선도 -1)",
       render: () => <AugmentIcon key="zeroSumGame_nerf" id="zeroSumGame" size={19} sign="-" />,
     });
   }

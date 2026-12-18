@@ -872,24 +872,15 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 0.5 (나노강화제 방어)";
   }
 
-  // 선택과 집중: 선택한 공격기 3배, 다른 기술 0.7배
+  // 선택과 집중: 선택한 슬롯의 기술 3배, 다른 기술 0.7배
   if (attackPokemon?.hasAugment?.("choiceAndFocus")) {
-    if (skill.name === attackPokemon.choiceAndFocusSkillName) {
+    if (attackPokemon?.isEnhancedSkill?.("choiceAndFocus", "choiceAndFocusSlot", skill, "choiceAndFocusSkillName")) {
       damage *= 3;
       attackPokemon.log.damage1 += ` * 3 (선택과 집중+)`;
     } else {
       damage *= 0.7;
       attackPokemon.log.damage1 += " * 0.7 (선택과 집중-)";
     }
-  }
-
-  // 제로섬게임: 랜덤한 기술 하나의 위력이 5배, 다른 기술 하나의 위력이 0.1배
-  if (attackPokemon?.isEnhancedSkill?.("zeroSumGame", "zeroSumBuffSkillName", skill)) {
-    damage *= 5;
-    attackPokemon.log.damage1 += ` * 5 (제로섬게임+)`;
-  } else if (attackPokemon?.isEnhancedSkill?.("zeroSumGame", "zeroSumNerfSkillName", skill)) {
-    damage *= 0.1;
-    attackPokemon.log.damage1 += ` * 0.1 (제로섬게임-)`;
   }
 
   // 한놈만: 맨 처음 공격한 상대에게 3배, 그 외 상대에겐 0.8배

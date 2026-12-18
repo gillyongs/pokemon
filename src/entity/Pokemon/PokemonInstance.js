@@ -209,9 +209,15 @@ class PokemonInstance {
       toothFairyStack: 0, // 이빨요정
       sunThirteenthStack: 0, // 해의 호흡 제13형
       nimbleSkillName: null, // 민첩한 몸놀림으로 강화된 기술명
+      nimbleSlot: null, // 민첩한 몸놀림으로 강화된 슬롯 번호
       choiceAndFocusSkillName: null, // 선택과 집중으로 강화된 기술명
+      choiceAndFocusSlot: null, // 선택과 집중으로 강화된 슬롯 번호
       zeroSumBuffSkillName: null, // 제로섬게임으로 2배 강화된 기술명
+      zeroSumBuffSlot: null, // 제로섬게임으로 5배 강화된 슬롯 번호
+      zeroSumBuffSlots: null, // 제로섬게임으로 우선도 +1 강화된 슬롯 번호 목록
       zeroSumNerfSkillName: null, // 제로섬게임으로 절반 약화된 기술명
+      zeroSumNerfSlot: null, // 제로섬게임으로 0.1배 약화된 슬롯 번호
+      zeroSumNerfSlots: null, // 제로섬게임으로 우선도 -1 약화된 슬롯 번호 목록
       focusOneTarget: null, // [증강] 한놈만: 맨 처음 공격한 상대 이름 (origin name)
       pickedAbility: null, // 특성 야바위 뽑은 특성 (증강 유지시 필요)
       butItRefusedUsed: false, // [증강] 하지만 버텨냈다: 배틀 중 1회 발동 여부

@@ -221,10 +221,15 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
       bg: "#0f172a",
       border: "linear-gradient(135deg, #c084fc 0%, #8b5cf6 50%, #4c1d95 100%)",
       overlay:
-        sign === "+" || sign === "up" ? (
-          <ZeroSumSignOverlay $color="#22c55e">+</ZeroSumSignOverlay>
-        ) : sign === "-" || sign === "down" ? (
-          <ZeroSumSignOverlay $color="#ef4444">−</ZeroSumSignOverlay>
+        sign === "+" || sign === "up" || sign === "-" || sign === "down" ? (
+          <ZeroSumSignOverlay $color={sign === "+" || sign === "up" ? "#22c55e" : "#ef4444"}>
+            <svg viewBox="0 0 24 24" width="68%" height="68%" fill="none" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" stroke="#000000" strokeWidth="6" strokeLinecap="round" />
+              {(sign === "+" || sign === "up") && <line x1="12" y1="5" x2="12" y2="19" stroke="#000000" strokeWidth="6" strokeLinecap="round" />}
+              <line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
+              {(sign === "+" || sign === "up") && <line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />}
+            </svg>
+          </ZeroSumSignOverlay>
         ) : null,
     });
   }
@@ -4657,6 +4662,7 @@ const renderHtmlImageIcon = ({
   rawScale = "106%",
   watermarkCover = null,
   overlay = null,
+  boxShadow = null,
 }) => {
   if (shape === "raw") {
     return (
@@ -4742,7 +4748,7 @@ const renderHtmlImageIcon = ({
   }
 
   return (
-    <HtmlCircleOuter $size={size} $border={resolvedCircleBorder} $borderWidth={resolvedBorderWidth} $noGlow={noGlow}>
+    <HtmlCircleOuter $size={size} $border={resolvedCircleBorder} $borderWidth={resolvedBorderWidth} $noGlow={noGlow} $boxShadow={boxShadow}>
       <HtmlCircleInner $bg={bg}>{innerContent}</HtmlCircleInner>
     </HtmlCircleOuter>
   );
@@ -4759,7 +4765,7 @@ const HtmlCircleOuter = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: ${(props) => (props.$noGlow ? "none" : "0 0 6px rgba(100, 255, 218, 0.3)")};
+  box-shadow: ${(props) => (props.$noGlow ? "none" : props.$boxShadow || "0 0 6px rgba(100, 255, 218, 0.3)")};
 `;
 
 const HtmlCircleInner = styled.div`
@@ -4782,7 +4788,7 @@ const HtmlRoundedOuter = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: ${(props) => (props.$noGlow ? "none" : "0 0 6px rgba(100, 255, 218, 0.3)")};
+  box-shadow: ${(props) => (props.$noGlow ? "none" : props.$boxShadow || "0 0 6px rgba(100, 255, 218, 0.3)")};
 `;
 
 const HtmlRoundedInner = styled.div`
@@ -4801,7 +4807,7 @@ const HtmlRoundedPlain = styled.div`
   border-radius: ${(props) => props.$radius || "12%"};
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: ${(props) => (props.$noGlow ? "none" : "0 0 6px rgba(100, 255, 218, 0.3)")};
+  box-shadow: ${(props) => (props.$noGlow ? "none" : props.$boxShadow || "0 0 6px rgba(100, 255, 218, 0.3)")};
 `;
 
 const HtmlRawFrame = styled.div`
@@ -4834,12 +4840,7 @@ const ZeroSumSignOverlay = styled.span`
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
-  font-weight: 900;
-  line-height: 1;
   color: ${(props) => props.$color};
-  -webkit-text-stroke: 2px #000000;
-  paint-order: stroke fill;
-  text-shadow: 0 0 4px ${(props) => props.$color};
+  filter: drop-shadow(0 0 3px ${(props) => props.$color});
   pointer-events: none;
 `;

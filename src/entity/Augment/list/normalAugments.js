@@ -114,97 +114,93 @@ export const NORMAL_AUGMENTS = [
   {
     id: "choiceAndFocus",
     name: "선택과 집중",
-    desc: "선택한 공격기의 위력이 3배가 됩니다.\n다른 기술의 위력은 0.7배로 감소합니다.",
+    desc: "기술 슬롯을 하나 선택합니다.\n해당 슬롯의 기술의 위력이 3배가 됩니다.\n다른 기술의 위력은 0.7배로 감소합니다.",
     cost: 3,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("choiceAndFocus") && pokemon.hasAttackSkill(),
     screenText: function (target, prevPokeName, options) {
-      const skillName = options?.chosenSkillName || this?.chosenSkillName || target?.choiceAndFocusSkillName;
-      return skillName ? `[증강] ${skillName}의 위력이 증가하였다!` : "[증강] 선택한 기술의 위력이 증가하였다!";
+      const slot = Number(options?.choiceAndFocusSlot ?? options?.chosenSlot ?? this?.choiceAndFocusSlot ?? this?.chosenSlot ?? target?.choiceAndFocusSlot ?? 0);
+      return slot > 0 ? `[증강] ${slot}번 기술 슬롯의 위력이 증가하였다!` : "[증강] 선택한 기술 슬롯의 위력이 증가하였다!";
     },
     logModalText: function (target, prevPokeName, options) {
-      const skillName = options?.chosenSkillName || this?.chosenSkillName || target?.choiceAndFocusSkillName;
-      return skillName ? `${skillName}의 위력이 증가하였다!` : "기술의 위력이 증가하였다!";
+      const slot = Number(options?.choiceAndFocusSlot ?? options?.chosenSlot ?? this?.choiceAndFocusSlot ?? this?.chosenSlot ?? target?.choiceAndFocusSlot ?? 0);
+      return slot > 0 ? `${slot}번 기술 슬롯의 위력이 증가하였다!` : "선택한 기술 슬롯의 위력이 증가하였다!";
     },
     statusModalText: function (pokemon, battle, options) {
-      const skillName = options?.chosenSkillName || this?.chosenSkillName || pokemon?.choiceAndFocusSkillName;
-      return skillName ? `${skillName}의 위력이 증가하였습니다.\n다른 기술의 위력은 0.7배로 감소합니다.` : "선택한 공격기의 위력이 3배가 됩니다.\n다른 기술의 위력은 0.7배로 감소합니다.";
+      const slot = Number(options?.choiceAndFocusSlot ?? options?.chosenSlot ?? this?.choiceAndFocusSlot ?? this?.chosenSlot ?? pokemon?.choiceAndFocusSlot ?? 0);
+      return slot > 0 ? `${slot}번 기술 슬롯의 위력이 3배로 증가하였습니다.\n다른 슬롯의 위력은 0.7배로 감소합니다.` : "선택한 기술 슬롯의 위력이 3배가 됩니다.\n다른 슬롯의 위력은 0.7배로 감소합니다.";
     },
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
       const chosenSkillName = options?.chosenSkillName || options?.choiceAndFocusSkillName || options?.replacedSkillName;
-      let slot = Number(options?.chosenSlot || options?.replaceSlot);
-      if (!slot && chosenSkillName) {
+      let slot = Number(options?.choiceAndFocusSlot || options?.chosenSlot || options?.replaceSlot);
+      if ((!slot || !pokemon.skill[slot]) && chosenSkillName) {
         slot = [1, 2, 3, 4].find((s) => pokemon.skill[s]?.name === chosenSkillName);
       }
-      if (!slot) {
+      if (!slot || !pokemon.skill[slot]) {
         slot = [1, 2, 3, 4].find((s) => pokemon.skill[s] && (pokemon.skill[s].stype === "atk" || pokemon.skill[s].stype === "catk"));
       }
       const targetSkill = pokemon.skill[slot];
       const finalSkillName = targetSkill?.name || chosenSkillName || "공격기";
       this.chosenSkillName = finalSkillName;
       this.chosenSlot = slot;
+      this.choiceAndFocusSlot = slot;
       pokemon.choiceAndFocusSkillName = finalSkillName;
       pokemon.choiceAndFocusSlot = slot;
       if (options && typeof options === "object") {
         options.chosenSkillName = finalSkillName;
         options.chosenSlot = slot;
+        options.choiceAndFocusSlot = slot;
       }
     },
   },
   {
     id: "zeroSumGame",
     name: "제로섬게임",
-    desc: "랜덤한 기술 하나의 위력이 5배가 됩니다.\n다른 기술 하나의 위력이 0.1배가 됩니다.",
+    desc: "기술 슬롯 2개가 강화되어 해당 슬롯의 기술의 우선도가 1 증가합니다.\n다른 슬롯 2개의 기술은 우선도가 1 감소합니다.",
     cost: 0,
-    unlockCondition: "공격 기술을 2개 이상 보유 시 등장",
-    isEligible: (pokemon) => !pokemon?.hasAugment?.("zeroSumGame") && pokemon.getAttackSkills().length >= 2,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("zeroSumGame"),
     screenText: function (target, prevPokeName, options) {
-      const buff = options?.zeroSumBuffSkillName || this?.zeroSumBuffSkillName || target?.zeroSumBuffSkillName;
-      const nerf = options?.zeroSumNerfSkillName || this?.zeroSumNerfSkillName || target?.zeroSumNerfSkillName;
-      if (buff && nerf) {
-        return `[증강] ${buff}의 위력이 5배, ${nerf}의 위력이 0.1배가 되었다!`;
+      const buffSlots = options?.zeroSumBuffSlots || this?.zeroSumBuffSlots || target?.zeroSumBuffSlots;
+      const nerfSlots = options?.zeroSumNerfSlots || this?.zeroSumNerfSlots || target?.zeroSumNerfSlots;
+      if (Array.isArray(buffSlots) && buffSlots.length > 0 && Array.isArray(nerfSlots) && nerfSlots.length > 0) {
+        return `[증강] ${buffSlots.join(", ")}번 슬롯의 우선도가 1 증가, ${nerfSlots.join(", ")}번 슬롯의 우선도가 1 감소했다!`;
       }
       return "[증강] 제로섬게임의 효과가 적용되었다!";
     },
     logModalText: function (target, prevPokeName, options) {
-      const buff = options?.zeroSumBuffSkillName || this?.zeroSumBuffSkillName || target?.zeroSumBuffSkillName;
-      const nerf = options?.zeroSumNerfSkillName || this?.zeroSumNerfSkillName || target?.zeroSumNerfSkillName;
-      if (buff && nerf) {
-        return `${buff}의 위력이 5배, ${nerf}의 위력이 0.1배가 되었다!`;
+      const buffSlots = options?.zeroSumBuffSlots || this?.zeroSumBuffSlots || target?.zeroSumBuffSlots;
+      const nerfSlots = options?.zeroSumNerfSlots || this?.zeroSumNerfSlots || target?.zeroSumNerfSlots;
+      if (Array.isArray(buffSlots) && buffSlots.length > 0 && Array.isArray(nerfSlots) && nerfSlots.length > 0) {
+        return `${buffSlots.join(", ")}번 슬롯의 우선도가 1 증가, ${nerfSlots.join(", ")}번 슬롯의 우선도가 1 감소했다!`;
       }
-      return "랜덤한 기술 하나의 위력이 5배, 다른 기술 하나의 위력이 0.1배가 되었다!";
+      return "기술 슬롯 2개의 우선도가 1 증가하고, 다른 슬롯 2개의 우선도가 1 감소했다!";
     },
     statusModalText: function (pokemon, battle, options) {
-      const buff = options?.zeroSumBuffSkillName || this?.zeroSumBuffSkillName || pokemon?.zeroSumBuffSkillName;
-      const nerf = options?.zeroSumNerfSkillName || this?.zeroSumNerfSkillName || pokemon?.zeroSumNerfSkillName;
-      if (buff && nerf) {
-        return `${buff}의 위력이 5배가 됩니다.\n${nerf}의 위력은 0.1배로 감소합니다.`;
+      const buffSlots = options?.zeroSumBuffSlots || this?.zeroSumBuffSlots || pokemon?.zeroSumBuffSlots;
+      const nerfSlots = options?.zeroSumNerfSlots || this?.zeroSumNerfSlots || pokemon?.zeroSumNerfSlots;
+      if (Array.isArray(buffSlots) && buffSlots.length > 0 && Array.isArray(nerfSlots) && nerfSlots.length > 0) {
+        return `${buffSlots.join(", ")}번 슬롯 기술의 우선도가 1 증가합니다.\n${nerfSlots.join(", ")}번 슬롯 기술의 우선도는 1 감소합니다.`;
       }
-      return "랜덤한 기술 하나의 위력이 5배가 됩니다.\n다른 기술 하나의 위력이 0.1배가 됩니다.";
+      return "기술 슬롯 2개가 강화되어 해당 슬롯의 기술의 우선도가 1 증가합니다.\n다른 슬롯 2개의 기술은 우선도가 1 감소합니다.";
     },
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
-      let buffSkillName = options?.zeroSumBuffSkillName;
-      let nerfSkillName = options?.zeroSumNerfSkillName;
+      let buffSlots = Array.isArray(options?.zeroSumBuffSlots) && options.zeroSumBuffSlots.length === 2 ? options.zeroSumBuffSlots.map(Number) : null;
+      let nerfSlots = Array.isArray(options?.zeroSumNerfSlots) && options.zeroSumNerfSlots.length === 2 ? options.zeroSumNerfSlots.map(Number) : null;
 
-      if (!buffSkillName || !nerfSkillName) {
-        const attackSkills = pokemon.getAttackSkills();
-        if (attackSkills.length >= 2) {
-          const shuffled = [...attackSkills].sort(() => Math.random() - 0.5);
-          buffSkillName = shuffled[0].name;
-          nerfSkillName = shuffled[1].name;
-        } else if (attackSkills.length === 1) {
-          buffSkillName = attackSkills[0].name;
-        }
+      if (!buffSlots || !nerfSlots) {
+        const shuffled = [1, 2, 3, 4].sort(() => Math.random() - 0.5);
+        buffSlots = shuffled.slice(0, 2).sort((a, b) => a - b);
+        nerfSlots = shuffled.slice(2, 4).sort((a, b) => a - b);
       }
 
-      this.zeroSumBuffSkillName = buffSkillName;
-      this.zeroSumNerfSkillName = nerfSkillName;
-      pokemon.zeroSumBuffSkillName = buffSkillName;
-      pokemon.zeroSumNerfSkillName = nerfSkillName;
+      this.zeroSumBuffSlots = buffSlots;
+      this.zeroSumNerfSlots = nerfSlots;
+      pokemon.zeroSumBuffSlots = buffSlots;
+      pokemon.zeroSumNerfSlots = nerfSlots;
       if (options && typeof options === "object") {
-        options.zeroSumBuffSkillName = buffSkillName;
-        options.zeroSumNerfSkillName = nerfSkillName;
+        options.zeroSumBuffSlots = buffSlots;
+        options.zeroSumNerfSlots = nerfSlots;
       }
     },
   },

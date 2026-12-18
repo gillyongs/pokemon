@@ -1060,8 +1060,9 @@ export const IMAGE_AUGMENT_ICONS = {
   rainbowAllOutAttack: {
     src: "/pokemon/img/augment/rainbowAllOutAttack.jpg?v=2",
     bg: "#13233e",
-    border: "#facc15",
-    borderWidth: 1.8,
+    border: "conic-gradient(from 0deg, #ff2a6d, #ff7b00, #ffe600, #22ff88, #00e5ff, #3b82f6, #a855f7, #ec4899, #ff2a6d)",
+    borderWidth: 3,
+    boxShadow: "0 0 8px rgba(255, 42, 109, 0.75), 0 0 14px rgba(0, 229, 255, 0.65), 0 0 20px rgba(168, 85, 247, 0.55)",
     x: 5,
     y: 1,
     w: 54,
