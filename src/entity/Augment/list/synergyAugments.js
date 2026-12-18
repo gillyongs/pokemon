@@ -922,6 +922,8 @@ export const SYNERGY_AUGMENTS = [
       return this.desc;
     },
     cost: 3,
+    buf: true,
+    noCarryover: true,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
     onApply: function (pokemon, battle, options) {
       if (!pokemon) return;
@@ -951,6 +953,8 @@ export const SYNERGY_AUGMENTS = [
       return result === "success" ? `공격과 특수공격이 ${mult}배 증가하였습니다.` : `실패하여 아무 변화가 없습니다.`;
     },
     cost: 2,
+    buf: true,
+    permanent: true,
     onApply: function (pokemon, battle, options) {
       const rawProb = options?.revolutionProbability ?? this?.revolutionProbability ?? (options?.revolutionCost ? getRevolutionSuccessProbability(options.revolutionCost) : 100);
       const probability = Math.max(10, Math.min(100, Math.round(Number(rawProb) / 10) * 10 || 10));

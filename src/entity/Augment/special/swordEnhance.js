@@ -70,6 +70,8 @@ export const SWORD_ENHANCE_AUGMENTS = [
       return `검 강화에 성공하여 공격과 특수공격을 ${bonusAtk} 획득하였습니다.`;
     },
     cost: 1,
+    buf: true,
+    permanent: true,
     onApply: function (pokemon, battle, options) {
       const level = Number(options?.swordLevel ?? 0);
       const failed = Boolean(options?.swordFailed ?? false);

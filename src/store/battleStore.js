@@ -992,15 +992,6 @@ export const useBattleStore = createStore((set, get) => ({
 
   openCarryoverOrProceed: ({ nextTeam = null, locationState, gameOption, queueObject, navigate }) => {
     set({ pendingNextTeam: nextTeam, gameResult: null });
-    const { mayhemMode = gameOption.mayhemMode } = locationState || {};
-    const isMayhem = mayhemMode !== undefined ? mayhemMode : gameOption.mayhemMode;
-    const currentBattle = get().battleLive || get().battle;
-    const teamHasSelectableAugments = [currentBattle?.player, currentBattle?.playerBench1, currentBattle?.playerBench2].some((p) => (p?.augments || []).some((a) => getAugmentType(a) === AUGMENT_TYPE.NORMAL));
-
-    if (isMayhem && teamHasSelectableAugments) {
-      set({ isAugmentCarryModalOpen: true });
-      return;
-    }
     get().proceedNextRound({ customTeam1: nextTeam, carriedMap: null, locationState, gameOption, queueObject, navigate });
   },
 
@@ -1043,18 +1034,64 @@ export const useBattleStore = createStore((set, get) => ({
         const isPermBuf = augType === AUGMENT_TYPE.BUFF && isPerm;
         const isPermCurse = augType === AUGMENT_TYPE.CURSE && isPerm;
         const isSyn = augType === AUGMENT_TYPE.SYNERGY;
+        const isAutoNormal = !carriedMap && augType === AUGMENT_TYPE.NORMAL;
         if (aug.noCarryover) return;
-        if ((isPermBuf || isPermCurse || isSyn) && !effectiveCarriedMap[pIdx].some((a) => (a.id || a) === aug.id)) {
+        if ((isPermBuf || isPermCurse || isSyn || isAutoNormal) && !effectiveCarriedMap[pIdx].some((a) => (a.id || a) === aug.id)) {
           const isArcaneSword = aug.id === "arcaneShadeSword";
+          const isSwordEnhance = aug.id === "swordEnhance";
+          const isFatalStrike = aug.id === "fatalStrike";
+          const fatalStrikeSkillNames = isFatalStrike
+            ? Array.from(
+                new Set([
+                  ...Object.values(p?.skill || {})
+                    .filter((s) => s?.fatalStrike && s?.name)
+                    .map((s) => s.name),
+                  ...(Array.isArray(aug?.fatalStrikeSkillNames) ? aug.fatalStrikeSkillNames : []),
+                ])
+              )
+            : undefined;
           effectiveCarriedMap[pIdx].push({
             id: aug.id,
-            name: aug.name,
+            name: isArcaneSword ? aug.arcaneSwordName || p.arcaneSwordName || aug.name : isSwordEnhance ? aug.swordName || aug.name : aug.name,
             cost: aug.cost,
             buf: isPermBuf,
             permanent: isPermBuf || isPermCurse,
             curse: isPermCurse,
             synergy: isSyn,
             isForced: Boolean(aug.isForced),
+            replacedSlot: aug.replacedSlot,
+            selectedType: aug.selectedType,
+            targetStat: aug.targetStat ?? aug.allOrNothingResult,
+            allOrNothingResult: aug.allOrNothingResult,
+            replacedSkillName: aug.replacedSkillName,
+            selectedSkillName: aug.selectedSkillName,
+            nailPunchHits: aug.nailPunchHits,
+            nailPunchPp: aug.nailPunchPp,
+            swordLevel: isSwordEnhance ? aug.swordLevel : undefined,
+            swordFailed: isSwordEnhance ? aug.swordFailed : undefined,
+            swordBonusAtk: isSwordEnhance ? aug.swordBonusAtk : undefined,
+            swordName: isSwordEnhance ? aug.swordName : undefined,
+            pickedAbility: aug.pickedAbility || (aug.id === "randomAbility" ? p?.abil?.name || p?.abil : undefined),
+            nimbleSkillName: aug.nimbleSkillName || p?.nimbleSkillName,
+            nimbleSlot: aug.nimbleSlot ?? p?.nimbleSlot,
+            choiceAndFocusSkillName: aug.choiceAndFocusSkillName || p?.choiceAndFocusSkillName,
+            choiceAndFocusSlot: aug.choiceAndFocusSlot ?? aug.chosenSlot ?? p?.choiceAndFocusSlot,
+            zeroSumBuffSkillName: aug.zeroSumBuffSkillName || p?.zeroSumBuffSkillName,
+            zeroSumBuffSlot: aug.zeroSumBuffSlot ?? p?.zeroSumBuffSlot,
+            zeroSumBuffSlots: aug.zeroSumBuffSlots ?? p?.zeroSumBuffSlots,
+            zeroSumNerfSkillName: aug.zeroSumNerfSkillName || p?.zeroSumNerfSkillName,
+            zeroSumNerfSlot: aug.zeroSumNerfSlot ?? p?.zeroSumNerfSlot,
+            zeroSumNerfSlots: aug.zeroSumNerfSlots ?? p?.zeroSumNerfSlots,
+            soulDiceStats: aug.soulDiceStats || p?.soulDiceStats,
+            kingTargetKills: aug.kingTargetKills ?? p?.kingTargetKills,
+            kingCurrentKills: aug.kingCurrentKills ?? p?.kingCurrentKills ?? 0,
+            kingStatBonus: aug.kingStatBonus ?? p?.kingStatBonus,
+            revolutionProbability: aug.revolutionProbability ?? p?.revolutionProbability,
+            revolutionMultiplier: aug.revolutionMultiplier ?? p?.revolutionMultiplier,
+            revolutionResult: aug.revolutionResult ?? p?.revolutionResult,
+            jeabongchimMultiplier: aug.jeabongchimMultiplier ?? p?.jeabongchimMultiplier,
+            jeabongchimRecoilPct: aug.jeabongchimRecoilPct ?? p?.jeabongchimRecoilPct,
+            fatalStrikeSkillNames,
             ...extractSynergyStacks(aug, p),
             smashDownStage: aug.smashDownStage ?? p.smashDownStage ?? 0,
             ...(isArcaneSword
