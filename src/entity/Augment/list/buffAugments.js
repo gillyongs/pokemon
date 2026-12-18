@@ -25,7 +25,7 @@ export const BUFF_AUGMENTS = [
   {
     id: "rush",
     name: "돌진",
-    desc: "몬스터의 공격과 특수공격, 스피드를 라운드 종료시까지 70 올린다.",
+    desc: "몬스터의 공격과 특수공격, 스피드를 라운드 종료시까지 70% 올린다.",
     cost: "-",
     buf: true,
     noCarryover: true,

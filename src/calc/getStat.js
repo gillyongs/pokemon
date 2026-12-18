@@ -126,7 +126,7 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     } else if (augId === "swordEnhance" && (statKey === "atk" || statKey === "catk")) {
       const failed = Boolean(aug?.swordFailed ?? pokemon?.swordFailed);
       const level = Number(aug?.swordLevel ?? pokemon?.swordLevel ?? 0);
-      const bonusAtk = aug?.swordBonusAtk !== undefined ? Number(aug.swordBonusAtk) : pokemon?.swordBonusAtk !== undefined ? Number(pokemon.swordBonusAtk) : failed ? 0 : 20 + level * 20;
+      const bonusAtk = aug?.swordBonusAtk !== undefined ? Number(aug.swordBonusAtk) : pokemon?.swordBonusAtk !== undefined ? Number(pokemon.swordBonusAtk) : failed ? 0 : 20 + level * 50;
       if (bonusAtk > 0) {
         val += bonusAtk;
         logText += ` + ${bonusAtk} (검 강화하기)`;
@@ -150,9 +150,6 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     } else if (augId === "axeOfDespair" && statKey === "atk") {
       val += 100;
       logText += ` + 100 (데몬의 도끼)`;
-    } else if (augId === "rush" && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
-      val += 70;
-      logText += ` + 70 (돌진)`;
     } else if (augId === "powerOfKing" && (statKey === "atk" || statKey === "catk")) {
       const targetKills = Number(aug?.kingTargetKills ?? pokemon?.kingTargetKills ?? 0);
       const currentKills = Number(aug?.kingCurrentKills ?? pokemon?.kingCurrentKills ?? 0);
@@ -428,6 +425,11 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     else if (augId === "mapleWarriorBuff") {
       val = Math.round(val * 1.3);
       logText += " * 1.3 (메이플 용사)";
+    }
+    // 돌진: 공격·특공·스피드 70% 증가
+    else if (augId === "rush" && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
+      val = Math.round(val * 1.7);
+      logText += " * 1.7 (돌진)";
     }
   }
 

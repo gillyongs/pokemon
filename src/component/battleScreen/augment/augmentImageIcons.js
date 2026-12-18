@@ -1208,6 +1208,12 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 68,
     h: 68,
   },
+  speedIsWeight: {
+    src: "/pokemon/img/augment/speedIsWeight.jpg",
+    bg: "#0f172a",
+    border: "#38bdf8",
+    borderWidth: 1.8,
+  },
   seismicShard: {
     src: "/pokemon/img/augment/seismicShard.jpg",
     bg: "#1c1205",

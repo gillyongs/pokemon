@@ -38,7 +38,7 @@ export const getSwordEnhanceProb = (level = 0) => {
 };
 
 export const getSwordEnhanceBonusAtk = (level = 0, failed = false) => {
-  return failed ? 0 : 20 + (Number(level) || 0) * 20;
+  return failed ? 0 : 20 + (Number(level) || 0) * 50;
 };
 
 const resolveSwordEnhanceState = (pokemon, aug, options) => {

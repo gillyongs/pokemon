@@ -53,12 +53,12 @@ export const STAT_SWAP_AUGMENTS = [
     desc: function (pokemon, battle) {
       const highest = getHighestStatInfo(pokemon, battle);
       if (highest) {
-        return `항상 가장 높은 값의 능력치를 사용합니다. (${highest.label} ${highest.displayValue})`;
+        return `모든 공격과 방어, 스피드 계산에 항상 가장 높은 값의 능력치를 사용합니다.\n(${highest.label} ${highest.displayValue})`;
       }
       return "항상 가장 높은 값의 능력치를 사용합니다.";
     },
     cost: 10,
-    weight: 20,
+    weight: 30,
     isEligible: canPickStatSwapAugment,
     // damageCalculate.js, speedCheck.js에 구현
   },

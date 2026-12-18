@@ -1365,6 +1365,16 @@ export const SYNERGY_AUGMENTS = [
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
     // damageCalculate.js에 구현
   },
+  {
+    id: "speedIsWeight",
+    name: "속도는 곧 무게",
+    desc: "상대를 공격 시 자신의 스피드만큼 추가 데미지를 입힙니다.",
+    cost: 2,
+    weight: getHalfStatWeight("speed"),
+    unlockCondition: "공격 기술 보유 시 등장",
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
+    // damageCalculate.js에 구현
+  },
   // [기술교체 증강 -> skillChangeAugments.js] seismicShard (지진의파편)
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] unstoppableForce (멈출수없는힘)
   // ============================================================================
