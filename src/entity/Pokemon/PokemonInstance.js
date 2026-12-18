@@ -211,6 +211,9 @@ class PokemonInstance {
       toothFairyStack: 0, // 이빨요정
       driveLensStack: 0, // 드라이브렌즈
       accelListStack: 0, // 액샐리스트
+      aeosCookieStack: 0, // 에오스비스킷
+      attackWeightStack: 0, // 맹공덤벨
+      spAtkSpecsStack: 0, // 진격안경
       sunThirteenthStack: 0, // 해의 호흡 제13형
       nimbleSkillName: null, // 민첩한 몸놀림으로 강화된 기술명
       nimbleSlot: null, // 민첩한 몸놀림으로 강화된 슬롯 번호

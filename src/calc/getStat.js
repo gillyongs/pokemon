@@ -150,6 +150,20 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
         val += bonusCatk;
         logText += ` + ${bonusCatk} (메자이 ${stack}중첩)`;
       }
+    } else if (augId === "attackWeight" && statKey === "atk") {
+      const stack = Number(pokemon?.attackWeightStack ?? aug?.attackWeightStack ?? 0);
+      const bonusAtk = stack * 50;
+      if (bonusAtk > 0) {
+        val += bonusAtk;
+        logText += ` + ${bonusAtk} (맹공덤벨 ${stack}중첩)`;
+      }
+    } else if (augId === "spAtkSpecs" && statKey === "catk") {
+      const stack = Number(pokemon?.spAtkSpecsStack ?? aug?.spAtkSpecsStack ?? 0);
+      const bonusCatk = stack * 50;
+      if (bonusCatk > 0) {
+        val += bonusCatk;
+        logText += ` + ${bonusCatk} (진격안경 ${stack}중첩)`;
+      }
     } else if (augId === "soulDice") {
       const diceStats = aug?.soulDiceStats;
       const bonus = Number(diceStats?.[statKey] ?? 0);

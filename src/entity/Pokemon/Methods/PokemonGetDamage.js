@@ -168,9 +168,11 @@ export const PokemonGetDamage = {
       const delta = isKo ? 2 : 1;
       if (pokemon.hasAugment?.("driveLens")) {
         addStack(pokemon, "driveLens", "driveLensStack", delta);
+        enqueue(battle, `[증강 드라이브렌즈] ${pokemon.name}의 특수공격이 증가했다!`, isKo ? "ko_drive_lens" : "assist_drive_lens", { triggerPokemon: pokemon });
       }
       if (pokemon.hasAugment?.("accelList")) {
         addStack(pokemon, "accelList", "accelListStack", delta);
+        enqueue(battle, `[증강 액샐리스트] ${pokemon.name}의 공격이 증가했다!`, isKo ? "ko_accel_list" : "assist_accel_list", { triggerPokemon: pokemon });
       }
     });
     this.damagedBy = [];

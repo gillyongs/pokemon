@@ -944,6 +944,7 @@ export const NORMAL_AUGMENTS = [
       return `상대 팀의 포켓몬을 KO 시키면 중첩을 2개 얻습니다. 어시스트하면 중첩을 1개 얻습니다.\n중첩당 특수공격이 15% 증가합니다.\n(현재 중첩: ${stack} / 특수공격 +${stack * 15}%)`;
     },
     cost: 2,
+    noFirst: true,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
     unlockCondition: "특수형 포켓몬에게만 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon) && !pokemon?.hasAugment?.("driveLens"),
@@ -967,6 +968,7 @@ export const NORMAL_AUGMENTS = [
       return `상대 팀의 포켓몬을 KO 시키면 중첩을 2개 얻습니다. 어시스트하면 중첩을 1개 얻습니다.\n중첩당 공격이 15% 증가합니다.\n(현재 중첩: ${stack} / 공격 +${stack * 15}%)`;
     },
     cost: 2,
+    noFirst: true,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
     unlockCondition: "물리형 포켓몬에게만 등장",
     isEligible: (pokemon) => isPhysicalPokemon(pokemon) && !pokemon?.hasAugment?.("accelList"),
@@ -974,6 +976,76 @@ export const NORMAL_AUGMENTS = [
       const stack = Number(options?.accelListStack ?? pokemon?.accelListStack ?? this.accelListStack ?? 0);
       if (pokemon) pokemon.accelListStack = stack;
       this.accelListStack = stack;
+    },
+  },
+  {
+    id: "aeosCookie",
+    name: "에오스비스킷",
+    desc: "적을 쓰러뜨릴 때마다 최대 HP가 200 증가합니다. 최대 6번 증가합니다.",
+    statusModalText: function (pokemon) {
+      const stack = Math.min(6, Number(pokemon?.aeosCookieStack ?? this?.aeosCookieStack ?? 0));
+      return `${this.desc}\n(현재 중첩: ${stack}/6, 최대 HP +${stack * 200})`;
+    },
+    cost: 2,
+    noFirst: true,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("aeosCookie"),
+    onApply: function (pokemon, battle, options) {
+      const stack = Math.min(6, Number(options?.aeosCookieStack ?? pokemon?.aeosCookieStack ?? this.aeosCookieStack ?? 0));
+      if (pokemon) {
+        pokemon.aeosCookieStack = stack;
+        if (options?.isCarryover && typeof pokemon.hp === "number" && pokemon.hp > 0) {
+          pokemon.hp = pokemon.maxHp;
+        }
+      }
+      this.aeosCookieStack = stack;
+    },
+  },
+  {
+    id: "attackWeight",
+    name: "맹공덤벨",
+    desc: "적을 쓰러뜨릴 때마다 공격이 50 증가합니다.",
+    statusModalText: function (pokemon) {
+      const stack = Number(pokemon?.attackWeightStack ?? this?.attackWeightStack ?? 0);
+      return `${this.desc}\n(현재 중첩: ${stack} / 공격 +${stack * 50})`;
+    },
+    getDesc: (pokemon) => {
+      const aug = pokemon?.augments?.find((a) => a.id === "attackWeight");
+      const stack = Number(pokemon?.attackWeightStack ?? aug?.attackWeightStack ?? 0);
+      return `적을 쓰러뜨릴 때마다 공격이 50 증가합니다.\n(현재 중첩: ${stack} / 공격 +${stack * 50})`;
+    },
+    cost: 2,
+    noFirst: true,
+    weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
+    unlockCondition: "물리형 포켓몬에게만 등장",
+    isEligible: (pokemon) => isPhysicalPokemon(pokemon) && !pokemon?.hasAugment?.("attackWeight"),
+    onApply: function (pokemon, battle, options) {
+      const stack = Number(options?.attackWeightStack ?? pokemon?.attackWeightStack ?? this.attackWeightStack ?? 0);
+      if (pokemon) pokemon.attackWeightStack = stack;
+      this.attackWeightStack = stack;
+    },
+  },
+  {
+    id: "spAtkSpecs",
+    name: "진격안경",
+    desc: "적을 쓰러뜨릴 때마다 특수공격이 50 증가합니다.",
+    statusModalText: function (pokemon) {
+      const stack = Number(pokemon?.spAtkSpecsStack ?? this?.spAtkSpecsStack ?? 0);
+      return `${this.desc}\n(현재 중첩: ${stack} / 특수공격 +${stack * 50})`;
+    },
+    getDesc: (pokemon) => {
+      const aug = pokemon?.augments?.find((a) => a.id === "spAtkSpecs");
+      const stack = Number(pokemon?.spAtkSpecsStack ?? aug?.spAtkSpecsStack ?? 0);
+      return `적을 쓰러뜨릴 때마다 특수공격이 50 증가합니다.\n(현재 중첩: ${stack} / 특수공격 +${stack * 50})`;
+    },
+    cost: 2,
+    noFirst: true,
+    weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
+    unlockCondition: "특수형 포켓몬에게만 등장",
+    isEligible: (pokemon) => isSpecialPokemon(pokemon) && !pokemon?.hasAugment?.("spAtkSpecs"),
+    onApply: function (pokemon, battle, options) {
+      const stack = Number(options?.spAtkSpecsStack ?? pokemon?.spAtkSpecsStack ?? this.spAtkSpecsStack ?? 0);
+      if (pokemon) pokemon.spAtkSpecsStack = stack;
+      this.spAtkSpecsStack = stack;
     },
   },
 ];

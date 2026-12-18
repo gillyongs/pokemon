@@ -474,19 +474,8 @@ export function getAugmentWeight(aug, pokemon = null, battle = null, options = {
     if (!Number.isFinite(baseWeight) || baseWeight <= 0) return 0;
     let weight = baseWeight;
     if (aug.noFirst && !options?.ignoreNoFirst) {
-      const teamMembers = Array.isArray(battle)
-        ? battle
-        : battle?.getTeam && pokemon
-          ? battle.getTeam(pokemon)
-          : battle
-            ? [battle.player, battle.playerBench1, battle.playerBench2].filter(Boolean)
-            : pokemon
-              ? [pokemon]
-              : [];
-      const totalOwnedCount = teamMembers.reduce((sum, member) => sum + (Array.isArray(member?.augments) ? member.augments.length : 0), 0);
-      const difficulty = (!Array.isArray(battle) && battle?.difficulty) || "이지";
-      const maxTeamAugments = { 이지: 9, 노말: 12, 하드: 15 }[difficulty] ?? 9;
-      weight = (weight * totalOwnedCount * 2) / maxTeamAugments;
+      const ownedCount = Array.isArray(pokemon?.augments) ? pokemon.augments.length : 0;
+      weight = (weight * ownedCount) / 2;
       if (weight <= 0) return 0;
     }
     const rejectedCount = battle?.rejectedAugmentCounts?.[aug.id] || 0;

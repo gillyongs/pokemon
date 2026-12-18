@@ -30,6 +30,7 @@ export function handleOnKnockout({ battle, enqueue, atkPokemon, defPokemon, useS
     if (mejaiAug) {
       mejaiAug.mejaiStack = nextStack;
     }
+    enqueue(battle, `[증강 메자이의 영혼약탈자] ${atkPokemon.name}의 특수공격이 증가했다!`, "ko_mejai", { triggerPokemon: atkPokemon });
   }
 
   // 공격기로 적 포켓몬을 쓰러뜨린 경우 기록 (턴 종료까지 해당 포켓몬 생존 시 증강 선택용)
@@ -102,6 +103,37 @@ export function handleOnKnockout({ battle, enqueue, atkPokemon, defPokemon, useS
   // 폭주하는 힘 증강: 적을 쓰러뜨릴 때마다 모든 능력이 2랭크 상승
   if (atkPokemon.hasAugment?.("rampagingPower") && !atkPokemon.faint) {
     atkPokemon.rankUp(battle, enqueue, "all", 2, "[증강 폭주하는 힘]");
+  }
+
+  // 에오스비스킷 증강: 적을 쓰러뜨릴 때마다 최대 HP 200 증가 (최대 6번)
+  if (atkPokemon.hasAugment?.("aeosCookie") && !atkPokemon.faint) {
+    const cookieAug = atkPokemon.augments?.find((a) => a && a.id === "aeosCookie");
+    const curStack = Number(atkPokemon.aeosCookieStack ?? cookieAug?.aeosCookieStack ?? 0);
+    if (curStack < 6) {
+      const nextStack = curStack + 1;
+      atkPokemon.aeosCookieStack = nextStack;
+      if (cookieAug) cookieAug.aeosCookieStack = nextStack;
+      atkPokemon.hp = Math.min(atkPokemon.maxHp, atkPokemon.hp + 200);
+      enqueue(battle, `[증강 에오스비스킷] ${atkPokemon.name}의 최대 HP가 증가했다!`, "ko_aeos_cookie", { triggerPokemon: atkPokemon });
+    }
+  }
+
+  // 맹공덤벨 증강: 적을 쓰러뜨릴 때마다 공격 50 증가
+  if (atkPokemon.hasAugment?.("attackWeight") && !atkPokemon.faint) {
+    const weightAug = atkPokemon.augments?.find((a) => a && a.id === "attackWeight");
+    const nextStack = Number(atkPokemon.attackWeightStack ?? weightAug?.attackWeightStack ?? 0) + 1;
+    atkPokemon.attackWeightStack = nextStack;
+    if (weightAug) weightAug.attackWeightStack = nextStack;
+    enqueue(battle, `[증강 맹공덤벨] ${atkPokemon.name}의 공격이 증가했다!`, "ko_attack_weight", { triggerPokemon: atkPokemon });
+  }
+
+  // 진격안경 증강: 적을 쓰러뜨릴 때마다 특수공격 50 증가
+  if (atkPokemon.hasAugment?.("spAtkSpecs") && !atkPokemon.faint) {
+    const specsAug = atkPokemon.augments?.find((a) => a && a.id === "spAtkSpecs");
+    const nextStack = Number(atkPokemon.spAtkSpecsStack ?? specsAug?.spAtkSpecsStack ?? 0) + 1;
+    atkPokemon.spAtkSpecsStack = nextStack;
+    if (specsAug) specsAug.spAtkSpecsStack = nextStack;
+    enqueue(battle, `[증강 진격안경] ${atkPokemon.name}의 특수공격이 증가했다!`, "ko_sp_atk_specs", { triggerPokemon: atkPokemon });
   }
 
   // 그 힘이야말로 왕인 까닭이다 증강: 지정한 마릿수만큼 적을 쓰러뜨리면 공/특공 증가

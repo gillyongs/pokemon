@@ -24,6 +24,17 @@ export const hpCalculate = (pokemon) => {
     }
   }
 
+  // 에오스비스킷: 적을 쓰러뜨릴 때마다 최대 HP +200 (최대 6회)
+  if (hasAugmentId(pokemon, "aeosCookie")) {
+    const aug = pokemon.augments?.find((a) => (typeof a === "string" ? a === "aeosCookie" : a?.id === "aeosCookie"));
+    const stack = Math.min(6, Number(pokemon.aeosCookieStack ?? aug?.aeosCookieStack ?? 0));
+    if (stack > 0) {
+      const bonusHp = stack * 200;
+      hp += bonusHp;
+      logText += ` + ${bonusHp} (에오스비스킷[${stack}])`;
+    }
+  }
+
   // 도란의 검: 최대 HP 200 증가
   if (hasAugmentId(pokemon, "doransBlade")) {
     hp += 200;

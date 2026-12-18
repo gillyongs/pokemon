@@ -127,6 +127,30 @@ export const PokemonInstanceAccess = {
     this.agument.accelListStack = v;
   },
 
+  get aeosCookieStack() {
+    return this.agument?.aeosCookieStack ?? 0;
+  },
+  set aeosCookieStack(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.aeosCookieStack = v;
+  },
+
+  get attackWeightStack() {
+    return this.agument?.attackWeightStack ?? 0;
+  },
+  set attackWeightStack(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.attackWeightStack = v;
+  },
+
+  get spAtkSpecsStack() {
+    return this.agument?.spAtkSpecsStack ?? 0;
+  },
+  set spAtkSpecsStack(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.spAtkSpecsStack = v;
+  },
+
   get practiceCritStack() {
     return this.agument?.practiceCritStack ?? 0;
   },
