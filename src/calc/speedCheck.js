@@ -236,6 +236,11 @@ export const priCalculate = (battle, pokemon, skill) => {
   } else if (pokeObj?.isEnhancedSkill?.("zeroSumGame", "zeroSumNerfSlots", skill)) {
     prior -= 1;
   }
+
+  // 산데비스탄: 이번 라운드 동안 모든 기술의 우선도 +1
+  if (pokeObj?.hasAugment?.("sandevistan")) {
+    prior += 1;
+  }
   const pokeMaxHp = pokeObj.maxHp;
   const isFullHp = Boolean(pokeObj && pokeMaxHp > 0 && pokeObj.hp >= pokeMaxHp);
   const hasHarmfulBird = Boolean(pokeObj?.hasAugment?.("harmfulBird"));

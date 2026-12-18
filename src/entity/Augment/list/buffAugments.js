@@ -32,6 +32,16 @@ export const BUFF_AUGMENTS = [
     isEligible: (pokemon) => !pokemon?.hasAugment?.("rush"),
   },
   {
+    id: "sandevistan",
+    name: "산데비스탄",
+    desc: "이번 라운드 동안 해당 포켓몬의 모든 기술의 우선도가 1 증가합니다.",
+    cost: "-",
+    buf: true,
+    noCarryover: true,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("sandevistan"),
+    // speedCheck.js에 구현
+  },
+  {
     id: "growUp",
     name: "커져라!",
     desc: "이번 라운드 동안 해당 포켓몬의 체력이 2.5배가 됩니다.",
