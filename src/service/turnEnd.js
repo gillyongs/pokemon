@@ -87,6 +87,18 @@ export const turnEnd = (battle, enqueue) => {
   magnetRiseTurnEnd(battle, enqueue, fastUser);
   magnetRiseTurnEnd(battle, enqueue, slowUser);
 
+  // [증강 뇌진탕 펀치 강화] 뇌진탕 지속 턴 차감
+  [battle[fastUser], battle[slowUser]].forEach((p) => {
+    if (!p || p.faint || p.hp <= 0) return;
+    if (p.tempStatus?.concussion > 0) {
+      p.tempStatus.concussion -= 1;
+      if (p.tempStatus.concussion <= 0) {
+        p.tempStatus.concussion = null;
+        enqueue(battle, `${p.name}의 뇌진탕이 나았다!`, "end_concussion");
+      }
+    }
+  });
+
   // 상태이상 처리 ============================================================================
   applyStatusDamage(battle, enqueue, fastUser);
   applyStatusDamage(battle, enqueue, slowUser);

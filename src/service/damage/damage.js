@@ -209,16 +209,13 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
     enqueue(battle, `[증강 최선의 방어는...] ${atkPokemon.names("는")} 보호막을 얻었다!`, "dmg_best_defense");
   }
 
-  // [증강 뇌진탕 펀치 강화] 뇌진탕펀치로 적중 시 뇌진탕 1스택 부여, 이미 뇌진탕 상태인 적은 어떤 공격을 받아도 중첩 증가 (최대 3스택)
+  // [증강 뇌진탕 펀치 강화] 뇌진탕펀치로 적중 시 3턴간 뇌진탕 부여, 이미 뇌진탕 상태인 적은 공격을 받으면 3턴으로 갱신
   if (actualGiveDamage > 0 && !defPokemon.faint) {
     const isConcussionPunchHit = Boolean(useSkill?.name === "뇌진탕펀치" && atkPokemon.hasAugment?.("concussionPunchUpgrade"));
     if (defPokemon.tempStatus.concussion > 0) {
-      if (defPokemon.tempStatus.concussion < 3) {
-        defPokemon.tempStatus.concussion += 1;
-        enqueue(battle, `[증강 뇌진탕 펀치] ${defPokemon.names("는")} 뇌진탕이 심해졌다!`, "dmg_concussion_stack");
-      }
+      defPokemon.tempStatus.concussion = 3;
     } else if (isConcussionPunchHit) {
-      defPokemon.tempStatus.concussion = 1;
+      defPokemon.tempStatus.concussion = 3;
       enqueue(battle, `[증강 뇌진탕 펀치] ${defPokemon.names("는")} 뇌진탕 상태가 되었다!`, "dmg_concussion_apply");
     }
   }

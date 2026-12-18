@@ -164,7 +164,7 @@ class PokemonInstance {
       turnsOnField: 0, // 필드에 나온 턴 수 (슬로스타트)
       unburden: false, // 곡예: 도구 소모/상실 시 true, 교체 시 초기화
       armorBreak: null, // [증강 방어구 부수기] 피격 시 누적 스택 (기본값 null, 첫 피격 시 1, 최대 3)
-      concussion: null, // [증강 뇌진탕 펀치 강화] 뇌진탕 누적 스택 (기본값 null, 최대 3)
+      concussion: null, // [증강 뇌진탕 펀치 강화] 뇌진탕 남은 턴 (기본값 null, 3턴)
       restAndStrikeReady: null, // [증강 쉬었다 때리기] 다음 턴 공격 데미지 1.5배
       trishulaFrost: 0, // [증강 빙룡창 트리슈라] 서리 중첩
       seismicShardLost: null, // [기술 지진의파편] 빼앗긴 스피드량 (둔화)

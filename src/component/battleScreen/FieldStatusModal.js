@@ -376,11 +376,10 @@ export const extractPokemonStatuses = (pokemon, isNpc = false, opponent = null) 
     });
   }
   if (ts.concussion > 0) {
-    const pct = Math.min(90, ts.concussion * 30);
     effects.push({
       name: "뇌진탕",
-      badge: `${ts.concussion}중첩`,
-      desc: `공격을 받을 때마다 모든 능력치가 약화됩니다. (모든 능력치 -${pct}%)`,
+      badge: `${ts.concussion}턴`,
+      desc: "모든 능력치가 70% 감소합니다. 공격을 받으면 지속 턴이 3턴으로 갱신됩니다.",
       tone: "negative",
     });
   }

@@ -540,6 +540,10 @@ export const SYNERGY_AUGMENTS = [
     name: "천마 군림보",
     desc: "악 타입 포켓몬의 스피드가 2배로 증가합니다.\n악 타입 기술의 우선도가 1 증가합니다.",
     cost: 2,
+    unlockCondition: "악 타입 포켓몬이 악 타입 공격기 보유 시 등장",
+    isEligible: (pokemon) =>
+      (pokemon?.type1 === "악" || pokemon?.type2 === "악") &&
+      Boolean(pokemon?.getAttackSkills?.().some((sk) => sk.type === "악")),
     // getStat.js, speedCheck.js(priCalculate)에 구현
   },
   createFixedTerastalAugment({
@@ -1263,7 +1267,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "concussionPunchUpgrade",
     name: "뇌진탕 펀치 강화",
-    desc: "뇌진탕 펀치가 적을 뇌진탕 상태로 만듭니다.\n뇌진탕 상태인 적은 공격을 받을 때마다 모든 능력치가 30% 감소합니다. (최대 3중첩)",
+    desc: "뇌진탕 펀치가 적을 3턴간 뇌진탕 상태로 만듭니다.\n뇌진탕 상태인 적은 모든 능력치가 70% 감소하며, 공격을 받으면 뇌진탕 지속 턴이 3턴으로 갱신됩니다.",
     cost: "-",
     buf: true,
     permanent: true,
