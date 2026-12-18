@@ -7,6 +7,7 @@ import { getAugmentedStat } from "../../calc/getStat";
 import { getMultiplier } from "../../calc/rankStat";
 import { checkPassiveEndure } from "../../service/damage/endure";
 import { speedCalculate } from "../../calc/speedCheck";
+import { applyExtraHitAugments } from "../../service/damage/extraHitAugments";
 
 function isTargetSubstituteBlocked(battle) {
   const defPokemon = battle?.[battle?.turn?.def];
@@ -47,64 +48,8 @@ function skillEffectSearch(name) {
         }
       }
 
-      // [증강: 달팽이 세마리] 공격 후 적에게 추가 고정 데미지 (10/25/40)
-      const hasThreeSnails = atkPokemon?.hasAugment?.("threeSnails");
-      if (hasThreeSnails && def && !def.faint && (def.hp === undefined || def.hp > 0)) {
-        if (skill && (skill.stype === "atk" || skill.stype === "catk")) {
-          const roll = Math.random();
-          let shellColor = "초록";
-          let shellDamage = 10;
-          if (roll < 1 / 3) {
-            shellColor = "초록";
-            shellDamage = 10;
-          } else if (roll < 2 / 3) {
-            shellColor = "파란";
-            shellDamage = 25;
-          } else {
-            shellColor = "빨간";
-            shellDamage = 40;
-          }
-          const text = `[증강 달팽이세마리] ${def.names("는")} ${shellColor} 달팽이 껍질에 맞았다!`;
-          def.getDamage(battle, enqueue, shellDamage, text);
-        }
-      }
-
-      // [증강: 질풍참] 3턴에 한번 공격 후 적에게 120의 추가 고정 데미지 (적 처치 시 재사용 대기시간 초기화)
-      const hasSwiftStrike = atkPokemon?.hasAugment?.("swiftStrike");
-      if (hasSwiftStrike && atkPokemon.agument?.swiftStrikeTurns === "ready" && def && !def.faint && (def.hp === undefined || def.hp > 0)) {
-        if (skill && (skill.stype === "atk" || skill.stype === "catk")) {
-          if (!atkPokemon.agument) atkPokemon.agument = {};
-          atkPokemon.agument.swiftStrikeTurns = 3;
-          const text = `[증강 질풍참] ${def.names("는")} 질풍참에 베였다!`;
-          def.getDamage(battle, enqueue, 120, text);
-          if ((def.faint || def.hp <= 0) && !atkPokemon.faint) {
-            atkPokemon.agument.swiftStrikeTurns = "ready";
-          }
-        }
-      }
-
-      // [버프: 우주류 검술] 공격 후 적에게 30의 추가 고정 데미지
-      const hasWujuStyle = atkPokemon?.hasAugment?.("wujuStyle");
-      if (hasWujuStyle && def && !def.faint && (def.hp === undefined || def.hp > 0)) {
-        if (skill && (skill.stype === "atk" || skill.stype === "catk")) {
-          const text = `[버프 우주류 검술] ${def.name}에게 추가 데미지를 입혔다!`;
-          def.getDamage(battle, enqueue, 30, text);
-        }
-      }
-
-      // [증강: 루덴의 메아리] 공격 후 적에게 특수공격의 5%에 해당하는 추가 데미지
-      const hasLudensEcho = atkPokemon?.hasAugment?.("ludensEcho");
-      if (hasLudensEcho && def && !def.faint && (def.hp === undefined || def.hp > 0)) {
-        if (skill && (skill.stype === "atk" || skill.stype === "catk")) {
-          const rankCatk = Number(atkPokemon?.tempStatus?.rank?.catk ?? 0);
-          const curCatk = Math.floor(getAugmentedStat(atkPokemon, "catk", battle) * getMultiplier(rankCatk));
-          const ludenDamage = Math.floor(curCatk * 0.05);
-          if (ludenDamage > 0) {
-            const text = `[증강 루덴의 메아리] ${def.names("는")} 메아리에 맞았다!`;
-            def.getDamage(battle, enqueue, ludenDamage, text);
-          }
-        }
-      }
+      // [추가 타격 증강: 달팽이 세마리, 질풍참, 우주류 검술, 루덴의 메아리]
+      applyExtraHitAugments({ battle, enqueue, atkPokemon, def, skill });
 
       // [증강: 거인의 흡수] 공격 시 내 최대 HP의 5% 추가 피해의 절반만큼 최대 HP 증가 (상대 포켓몬당 1회, 교체 후 재등장해도 유지)
       const hasGiantAbsorption = atkPokemon?.hasAugment?.("giantAbsorption");
