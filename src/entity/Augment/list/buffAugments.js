@@ -132,6 +132,37 @@ export const BUFF_AUGMENTS = [
     },
   },
   {
+    id: "montyHall",
+    name: "몬티 홀 문제",
+    desc: "3개의 문 중 하나를 선택합니다. 선택시 한번 바꿀 기회를 얻습니다. 올바른 문을 고르면 모든 능력치가 1.5배 증가하는 영구 버프를 획득합니다.",
+    cost: "-",
+    isEligible: (pokemon) => {
+      if (!pokemon) return false;
+      return !pokemon.hasAugment?.("montyHallSuccess") && !pokemon.hasAugment?.("montyHallFail") && !pokemon.hasAugment?.("montyHall");
+    },
+    screenText: function (target, prevPokeName, options) {
+      const targetName = typeof target?.names === "function" ? target.names("는") : `${target?.name || "포켓몬"}은`;
+      if (options?.isSuccess) {
+        return `[증강] ${targetName} 정답을 맞춰 영구 버프를 획득했다!`;
+      }
+      return `[증강] ${targetName} 정답을 맞추는데 실패했다...`;
+    },
+    logModalText: function (target, prevPokeName, options) {
+      if (options?.isSuccess) {
+        return "정답을 맞춰 모든 능력치가 1.5배 증가하는 영구 버프를 획득했습니다.";
+      }
+      return "정답을 맞추는데 실패하였다...";
+    },
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon) return;
+      const grantedId = options?.isSuccess ? "montyHallSuccess" : "montyHallFail";
+      const grantedAug = findAugmentById(grantedId);
+      if (grantedAug) {
+        pokemon.applyAugment(grantedAug, battle, options);
+      }
+    },
+  },
+  {
     id: "highRiskHighReturn",
     name: "하이리스크 하이리턴",
     desc: "모든 공격의 데미지가 3배가 되는 영구 버프 또는 절반이 되는 영구 디버프를 얻습니다.",
@@ -206,6 +237,24 @@ export const BUFF_EFFECT_AUGMENTS = [
     name: "하이 리스크",
     desc: "모든 공격의 데미지가 절반이 됩니다.",
     curse: true,
+    permanent: true,
+    isRandom: false,
+    weight: "-",
+  },
+  {
+    id: "montyHallSuccess",
+    name: "몬티 홀",
+    desc: "모든 능력치가 1.5배 증가합니다.",
+    buf: true,
+    permanent: true,
+    isRandom: false,
+    weight: "-",
+  },
+  {
+    id: "montyHallFail",
+    name: "몬티 홀",
+    desc: "아무런 효과가 없습니다.",
+    buf: true,
     permanent: true,
     isRandom: false,
     weight: "-",

@@ -378,6 +378,12 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += " * 1.3 (포잘알)";
     }
 
+    // 몬티 홀: 모든 능력치 1.5배
+    if (augId === "montyHallSuccess") {
+      val = Math.round(val * 1.5);
+      logText += " * 1.5 (몬티 홀)";
+    }
+
     // 만독불침: 모든 능력치 1.3배
     if (augId === "mandokbulchim") {
       val = Math.round(val * 1.3);

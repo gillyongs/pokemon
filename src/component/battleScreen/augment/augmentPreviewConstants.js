@@ -80,7 +80,7 @@ export const AUGMENT_GRANT_PREVIEW_MAP = {
   },
 };
 
-export const PERM_BUFF_GRANTING_AUGMENTS = new Set(["rudePureLove", "pokemonQuiz", "highRiskHighReturn", "sacrificeGod"]);
+export const PERM_BUFF_GRANTING_AUGMENTS = new Set(["rudePureLove", "pokemonQuiz", "highRiskHighReturn", "sacrificeGod", "montyHall"]);
 export const BUFF_GRANTING_AUGMENTS = new Set(["youArePoweredUp", "bewareOneSoldier"]);
 
 export const getAugmentGrantInfo = (augId) => {

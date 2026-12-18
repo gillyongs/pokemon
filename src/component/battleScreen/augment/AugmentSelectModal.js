@@ -33,6 +33,7 @@ import AugmentSwitchSelectView from "./select/AugmentSwitchSelectView";
 import AugmentAllySelectView from "./select/AugmentAllySelectView";
 import AugmentTypeSelectView from "./select/AugmentTypeSelectView";
 import AugmentQuizView from "./select/AugmentQuizView";
+import AugmentMontyHallView from "./select/AugmentMontyHallView";
 import AugmentScoutView from "./select/AugmentScoutView";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 import { fetchUsdKrwRate, getUsdKrwRate, subscribeUsdKrwRate } from "../../../util/exchangeRate";
@@ -143,6 +144,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
   const [soulDiceAug, setSoulDiceAug] = useState(null);
   const [rouletteAug, setRouletteAug] = useState(null);
   const [quizAug, setQuizAug] = useState(null);
+  const [montyHallAug, setMontyHallAug] = useState(null);
   const [scoutAug, setScoutAug] = useState(null);
   const [jeabongchimAug, setJeabongchimAug] = useState(null);
 
@@ -360,6 +362,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     setSoulDiceAug(null);
     setRouletteAug(null);
     setQuizAug(null);
+    setMontyHallAug(null);
     setScoutAug(null);
   };
 
@@ -483,6 +486,11 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       return;
     }
 
+    if (targetAug.id === "montyHall") {
+      setMontyHallAug(targetAug);
+      return;
+    }
+
     if (targetAug.id === "scout") {
       setScoutAug(targetAug);
       return;
@@ -533,7 +541,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     return Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
   };
 
-  const hasActiveSubOverlay = Boolean(isStatusOpen || shopAug || detailPokemon || previewInfo || synergyPreviewInfo || grantPreviewInfo || noUnfairMissPreviewOpen || allSkillSelectAug || scoutAug || quizAug || revolutionAug || jeabongchimAug || rouletteAug || allySelectAug || switchSelectAug || soulDiceAug || swordEnhanceAug || cubeAug || cleanSlateAug || starforceAug || arcaneShadeSwordAug || powerOfKingAug || ninjaAppearedAug || threeThousandYearsAug || typeSelectAug || skillSelectAug);
+  const hasActiveSubOverlay = Boolean(isStatusOpen || shopAug || detailPokemon || previewInfo || synergyPreviewInfo || grantPreviewInfo || noUnfairMissPreviewOpen || allSkillSelectAug || scoutAug || quizAug || montyHallAug || revolutionAug || jeabongchimAug || rouletteAug || allySelectAug || switchSelectAug || soulDiceAug || swordEnhanceAug || cubeAug || cleanSlateAug || starforceAug || arcaneShadeSwordAug || powerOfKingAug || ninjaAppearedAug || threeThousandYearsAug || typeSelectAug || skillSelectAug);
 
   useKeyboardLayer(
     KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL,
@@ -787,6 +795,16 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                   setQuizAug(null);
                 }}
                 onCancel={() => setQuizAug(null)}
+              />
+            ) : montyHallAug ? (
+              <AugmentMontyHallView
+                montyHallAug={montyHallAug}
+                activePokemon={activePokemon}
+                onSelect={(aug, opts) => {
+                  emitSelect(aug, opts);
+                  setMontyHallAug(null);
+                }}
+                onCancel={() => setMontyHallAug(null)}
               />
             ) : revolutionAug ? (
               <AugmentRevolutionView
