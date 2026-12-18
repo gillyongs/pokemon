@@ -84,6 +84,7 @@ export const SYNERGY_STACK_FIELDS = [
   { synergyId: "giantAbsorption", key: "giantBonusHp", defaultValue: 0 },
   { synergyId: "airmanGaTaosenai", key: "airmanRemainCount", defaultValue: 20, restoreMode: "assign" },
   { synergyId: "justEasy", key: "justEasyCount", defaultValue: 0 },
+  { synergyId: "toothFairy", key: "toothFairyStack", defaultValue: 0 },
 ];
 
 // 증강/포켓몬 객체에서 시너지 누적 스택 6종 값 추출

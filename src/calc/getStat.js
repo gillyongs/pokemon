@@ -327,6 +327,16 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += " * 2 (엎드려 살지 마라, 일어나 죽는 거다.)";
     }
 
+    // 이빨요정: 이빨 1개당 모든 능력치 10% 상승
+    if (augId === "toothFairy") {
+      const stack = Number(pokemon?.toothFairyStack ?? aug?.toothFairyStack ?? 0);
+      if (stack > 0) {
+        const mult = 1 + stack * 0.1;
+        val = Math.round(val * mult);
+        logText += ` * ${mult.toFixed(1)} (이빨요정 ${stack}개)`;
+      }
+    }
+
     // [시너지 버프] 거석신앙: 방어력 15% 증가 (화강암 방패 활성화 중 3배 -> 45%)
     if (augId === "monolithFaith" && statKey === "def") {
       const isShieldActive = Boolean(pokemon?.shields?.some((s) => s && s.id === "graniteShield" && Number(s.amount || 0) > 0));

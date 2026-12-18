@@ -698,6 +698,25 @@ export const NORMAL_AUGMENTS = [
     // getStat.js, skillCheck.js에 구현
   },
   {
+    id: "toothFairy",
+    name: "이빨요정",
+    desc: "한번의 공격으로 적의 HP를 70% 이상 깎으면 이빨을 1개 획득합니다.\n이빨 1개당 모든 능력치가 10% 상승합니다.",
+    statusModalText: function (pokemon) {
+      const stack = Number(pokemon?.toothFairyStack ?? this?.toothFairyStack ?? 0);
+      return `${this.desc}\n(현재 이빨: ${stack}개 / 모든 능력치 +${stack * 10}%)`;
+    },
+    cost: 2,
+    noFirst: true,
+    onApply: function (pokemon, battle, options) {
+      const stack = Number(options?.toothFairyStack ?? pokemon?.toothFairyStack ?? this.toothFairyStack ?? 0);
+      if (pokemon) {
+        pokemon.toothFairyStack = stack;
+      }
+      this.toothFairyStack = stack;
+    },
+    // damage.js, getStat.js에 구현
+  },
+  {
     id: "allOut",
     name: "총공세",
     desc: "해당 포켓몬의 방어와 특수방어가 1.5배 증가합니다.\n공격기를 사용하면 총공세 상태가 되어 방어와 특수방어가 70% 감소하고 적에게 입히는 데미지가 2배 증가합니다.",

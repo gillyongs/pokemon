@@ -103,6 +103,14 @@ export const PokemonInstanceAccess = {
     this.agument.mejaiStack = v;
   },
 
+  get toothFairyStack() {
+    return this.agument?.toothFairyStack ?? 0;
+  },
+  set toothFairyStack(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.toothFairyStack = v;
+  },
+
   get practiceCritStack() {
     return this.agument?.practiceCritStack ?? 0;
   },

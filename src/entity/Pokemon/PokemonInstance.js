@@ -206,6 +206,7 @@ class PokemonInstance {
       mejaiStack: 0, // 메자이
       practiceCritStack: 0, // 윤탈
       giantBonusHp: 0, // 거인의 흡수
+      toothFairyStack: 0, // 이빨요정
       sunThirteenthStack: 0, // 해의 호흡 제13형
       nimbleSkillName: null, // 민첩한 몸놀림으로 강화된 기술명
       choiceAndFocusSkillName: null, // 선택과 집중으로 강화된 기술명

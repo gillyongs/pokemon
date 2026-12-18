@@ -234,6 +234,17 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
     }
   }
 
+  // [증강] 이빨요정: 한번의 공격으로 적의 HP를 70% 이상 깎으면 이빨 1개 획득
+  if (atkPokemon.hasAugment?.("toothFairy") && !atkPokemon.faint && defPokemon.maxHp > 0 && prevHp - defPokemon.hp >= defPokemon.maxHp * 0.7) {
+    const nextStack = Number(atkPokemon.toothFairyStack || 0) + 1;
+    atkPokemon.toothFairyStack = nextStack;
+    const toothAug = atkPokemon.augments?.find((a) => a && a.id === "toothFairy");
+    if (toothAug) {
+      toothAug.toothFairyStack = nextStack;
+    }
+    enqueue(battle, `[증강 이빨요정] ${atkPokemon.names("는")} 이빨을 1개 획득했다!`, "dmg_tooth_fairy", { triggerPokemon: atkPokemon });
+  }
+
   if (defPokemon.hp <= 0) {
     if (useSkill?.feature?.oneShot && !executedByCollector) {
       //일격기 성공 텍스트
