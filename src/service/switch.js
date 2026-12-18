@@ -12,6 +12,15 @@ const applyAfterYouAugment = (battle, side, leavingPokemon, enqueue) => {
   incomingPokemon.rankUp(battle, enqueue, "all", 1);
 };
 
+const applyConcussionPunchBuff = (battle, side, enqueue) => {
+  if (!battle.field?.[side]?.concussionPunch) return;
+  battle.field[side].concussionPunch = null;
+  const incomingPokemon = battle[side];
+  if (!incomingPokemon || incomingPokemon.faint) return;
+  incomingPokemon.rankUp(battle, enqueue, "def", 2, "[증강 뇌진탕펀치]");
+  incomingPokemon.rankUp(battle, enqueue, "cdef", 2, "[증강 뇌진탕펀치]");
+};
+
 export const switchPlayer = (battle, actNumber, enqueue, options = {}) => {
   // 플레이어 교체 함수
   // 사용자가 교체를 골랐을 때 (BattleStart.js)
@@ -32,6 +41,7 @@ export const switchPlayer = (battle, actNumber, enqueue, options = {}) => {
 
   applyFieldEffects(battle, "player", enqueue); // 장판 효과가 특성보다 먼저임
   if (!battle.player.faint) {
+    applyConcussionPunchBuff(battle, "player", enqueue);
     // 장판 데미지에 기절하면 특성 발동 안함
     applyAbilityEffects(battle, "player", enqueue);
     if (options?.batonPass && !battle.player.faint) {
@@ -82,6 +92,7 @@ export const switchNpc = (battle, actNumber, enqueue, force, options = {}) => {
   }
   applyFieldEffects(battle, "npc", enqueue);
   if (!battle.npc.faint) {
+    applyConcussionPunchBuff(battle, "npc", enqueue);
     applyAbilityEffects(battle, "npc", enqueue);
     if (options?.batonPass && !battle.npc.faint) {
       battle.npc.checkWhiteHerb?.(battle, enqueue);

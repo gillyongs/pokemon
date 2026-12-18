@@ -68,6 +68,14 @@ export const extractSideFieldEntries = (sideField, teamMembers = []) => {
       tone: "auroraVeil",
     });
   }
+  if (sf.unbreakableShield != null) {
+    buffs.push({
+      name: "불굴의방패",
+      badge: `${sf.unbreakableShield}턴`,
+      desc: `물리 및 특수 공격으로 받는 피해를 절반으로 줄입니다. (남은 턴: ${sf.unbreakableShield}턴)`,
+      tone: "auroraVeil",
+    });
+  }
   if (sf.tailwind != null) {
     buffs.push({
       name: "순풍",
@@ -364,6 +372,15 @@ export const extractPokemonStatuses = (pokemon, isNpc = false, opponent = null) 
       name: "방어구 부수기",
       badge: `${ts.armorBreak}중첩`,
       desc: `피격 누적으로 방어와 특수방어가 약화된 상태입니다. (${ts.armorBreak}중첩)`,
+      tone: "negative",
+    });
+  }
+  if (ts.concussion > 0) {
+    const pct = Math.min(90, ts.concussion * 30);
+    effects.push({
+      name: "뇌진탕",
+      badge: `${ts.concussion}중첩`,
+      desc: `공격을 받을 때마다 모든 능력치가 약화됩니다. (모든 능력치 -${pct}%)`,
       tone: "negative",
     });
   }

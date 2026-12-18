@@ -173,6 +173,20 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
     }
   }
 
+  // [증강 뇌진탕 펀치 강화] 뇌진탕펀치로 적중 시 뇌진탕 1스택 부여, 이미 뇌진탕 상태인 적은 어떤 공격을 받아도 중첩 증가 (최대 3스택)
+  if (actualGiveDamage > 0 && !defPokemon.faint) {
+    const isConcussionPunchHit = Boolean(useSkill?.name === "뇌진탕펀치" && atkPokemon.hasAugment?.("concussionPunchUpgrade"));
+    if (defPokemon.tempStatus.concussion > 0) {
+      if (defPokemon.tempStatus.concussion < 3) {
+        defPokemon.tempStatus.concussion += 1;
+        enqueue(battle, `[증강 뇌진탕 펀치] ${defPokemon.names("는")} 뇌진탕이 심해졌다!`, "dmg_concussion_stack");
+      }
+    } else if (isConcussionPunchHit) {
+      defPokemon.tempStatus.concussion = 1;
+      enqueue(battle, `[증강 뇌진탕 펀치] ${defPokemon.names("는")} 뇌진탕 상태가 되었다!`, "dmg_concussion_apply");
+    }
+  }
+
   // ================= 텍스트 처리 =================
   let defaultText = true;
   if (talTrigger) {

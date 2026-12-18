@@ -136,6 +136,7 @@ export const atkSkills = [
   // 유턴
   new Skill("유턴", "벌레", 70, 100, 20, 0, "atk", "공격 후 다른 포켓몬과 교체한다.", [{ name: "유턴" }], { touch: true, uturn: true }),
   new Skill("퀵턴", "물", 60, 100, 20, 0, "atk", "공격 후 다른 포켓몬과 교체한다.", [{ name: "유턴" }], { touch: true, uturn: true }),
+  new Skill("뇌진탕펀치", "얼음", 70, 100, 20, 0, "atk", "공격과 특수공격 중 높은 쪽으로 공격 후 다른 포켓몬과 교체한다. 교체하여 나온 포켓몬의 방어와 특수방어가 2랭크 증가한다.", [{ name: "유턴", switchBuff: "concussionPunch" }], { touch: true, punch: true, uturn: true, adaptiveAtk: true, fromAugment: true }),
 
   // 벽파괴
   new Skill("사이코팽", "에스퍼", 85, 100, 10, 0, "atk", "상대 진영에 빛의장막이나 리플렉터가 존재한다면 파괴할 수 있다.", [{ name: "벽부수기" }], { touch: true, bite: true, wallBreaker: true }),

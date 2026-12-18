@@ -474,25 +474,34 @@ function skillEffectSearch(name) {
         const faint2 = battle.playerBench2.faint;
         if (faint1 && faint2) {
           //둘다 기절헀으면 생략
-        } else if (!faint1 && faint2) {
-          // 첫번째 포켓몬만 기절하지 않은 경우
-          switchPlayer(battle, "playerBench1", enqueue);
-        } else if (faint1 && !faint2) {
-          switchPlayer(battle, "playerBench2", enqueue);
         } else {
-          // 둘다 기절하지 않았으면 교체 화면을 보여준다
-          battle.turn.switchBySkill = true;
-          // battlStart.js에서 이를 기준으로 함수를 끊고
-          // battleScrren.js에서 useEffect(setBottom("switchBySkill"))으로 교체화면을 띄운다
+          if (skillEffect?.switchBuff === "concussionPunch" && battle.field?.player) {
+            battle.field.player.concussionPunch = true;
+          }
+          if (!faint1 && faint2) {
+            // 첫번째 포켓몬만 기절하지 않은 경우
+            switchPlayer(battle, "playerBench1", enqueue);
+          } else if (faint1 && !faint2) {
+            switchPlayer(battle, "playerBench2", enqueue);
+          } else {
+            // 둘다 기절하지 않았으면 교체 화면을 보여준다
+            battle.turn.switchBySkill = true;
+            // battlStart.js에서 이를 기준으로 함수를 끊고
+            // battleScrren.js에서 useEffect(setBottom("switchBySkill"))으로 교체화면을 띄운다
 
-          battle.turn.textFreeze = true; // 텍스트가 넘어가지 않게 처리
-          enqueue(battle, "누구로 교체할까?", "eff_uturn_prompt", {
-            allowAct: true, // 교체 가능하게
-            bottomMode: "switchBySkill",
-            waitInput: true,
-          });
+            battle.turn.textFreeze = true; // 텍스트가 넘어가지 않게 처리
+            enqueue(battle, "누구로 교체할까?", "eff_uturn_prompt", {
+              allowAct: true, // 교체 가능하게
+              bottomMode: "switchBySkill",
+              waitInput: true,
+            });
+          }
         }
       } else if (battle.turn.atk === "npc") {
+        const npcCanSwitch = Boolean((battle.npcBench1 && !battle.npcBench1.faint) || (battle.npcBench2 && !battle.npcBench2.faint));
+        if (npcCanSwitch && skillEffect?.switchBuff === "concussionPunch" && battle.field?.npc) {
+          battle.field.npc.concussionPunch = true;
+        }
         switchNpcAuto(battle, enqueue);
       }
     },
@@ -896,6 +905,15 @@ function skillEffectSearch(name) {
       if (skillUser.item === "빛의점토") num = 8;
       field.auroraVeil = num;
       enqueue(battle, battle.common[user].teamKr + " 편은 오로라베일로 물리공격과 특수공격에 강해졌다!", "eff_aveil_set");
+    },
+
+    불굴의방패: (battle, enqueue) => {
+      const user = battle.turn.atk;
+      const field = battle.field[user];
+      if (!field.unbreakableShield) {
+        field.unbreakableShield = 5;
+        enqueue(battle, battle.common[user].teamKr + " 편은 불굴의방패로 물리공격과 특수공격에 강해졌다!", "eff_unbreakable_shield_set");
+      }
     },
 
     순풍: (battle, enqueue, skillEffect) => {

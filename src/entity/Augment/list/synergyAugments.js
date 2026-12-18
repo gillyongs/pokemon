@@ -1260,6 +1260,17 @@ export const SYNERGY_AUGMENTS = [
     isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("tengaiShinsei")) && !pokemon?.hasAugment?.("funJustice"),
     // damageCalculate.js, damage.js에 구현
   },
+  {
+    id: "concussionPunchUpgrade",
+    name: "뇌진탕 펀치 강화",
+    desc: "뇌진탕 펀치가 적을 뇌진탕 상태로 만듭니다.\n뇌진탕 상태인 적은 공격을 받을 때마다 모든 능력치가 30% 감소합니다. (최대 3중첩)",
+    cost: "-",
+    buf: true,
+    permanent: true,
+    unlockCondition: "뇌진탕펀치 기술 보유 시 등장",
+    isEligible: (pokemon) => Boolean(pokemon?.hasSkill?.("뇌진탕펀치")) && !pokemon?.hasAugment?.("concussionPunchUpgrade"),
+    // damage.js, getStat.js, FieldStatusModal.js에 구현
+  },
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] tengaiShinsei (천애진성), unstoppableForce (멈출수없는힘)
   // ============================================================================
 

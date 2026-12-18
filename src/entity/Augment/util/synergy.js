@@ -59,6 +59,10 @@ export const AUGMENT_LINKAGE_MAP = {
     name: "재미있게 가는 정의",
     members: ["tengaiShinsei", "funJustice"],
   },
+  concussionPunchLinkage: {
+    name: "뇌진탕 펀치",
+    members: ["concussionPunch", "concussionPunchUpgrade", "unbreakableShield"],
+  },
 };
 
 // 시너지별 활성화 조건값 (기본 3)

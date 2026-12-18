@@ -209,6 +209,39 @@ export const SKILL_CHANGE_AUGMENTS = [
     isEligible: (pokemon) => !pokemon.hasSkill("파이어펀치"),
   }),
 
+  createSkillChangeAugment({
+    id: "concussionPunch",
+    name: "뇌진탕 펀치",
+    skillName: "뇌진탕펀치",
+    desc: "기술 중 하나를 뇌진탕펀치와 교체합니다.\n위력 70의 얼음타입 기술로 공격 후 다른 포켓몬과 교체합니다. 교체하여 나온 포켓몬의 방어와 특수방어가 2랭크 증가합니다.",
+    cost: 2,
+    weight: (pokemon) => {
+      let w = 40;
+      if (pokemon?.type1 === "얼음" || pokemon?.type2 === "얼음") w += 30;
+      const skills = pokemon?.getSkills?.() || [];
+      if (skills.some((sk) => sk?.feature?.uturn)) w += 30;
+      if (pokemon?.role === "기점잡이") w += 100;
+      return w;
+    },
+    isEligible: (pokemon) => !pokemon.hasSkill("뇌진탕펀치"),
+  }),
+
+  createSkillChangeAugment({
+    id: "unbreakableShield",
+    name: "불굴의 방패",
+    skillName: "불굴의방패",
+    desc: "해당 포켓몬의 기술 중 하나를 불굴의방패와 교체합니다.\n상대의 공격을 막고 5턴 동안 상대 기술의 위력을 50% 감소시킵니다.",
+    cost: 2,
+    weight: (pokemon) => {
+      let w = 30;
+      const skills = pokemon?.getSkills?.() || [];
+      if (skills.some((sk) => sk?.feature?.protect)) w += 100;
+      if (pokemon?.role === "기점잡이") w += 100;
+      return w;
+    },
+    isEligible: (pokemon) => !pokemon.hasSkill("불굴의방패"),
+  }),
+
   // 다이기술
   ...createMaxMoveAugments(),
 

@@ -883,6 +883,12 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
+  // 불굴의방패: 상대 필드에 불굴의방패가 활성화된 경우 공격 기술 데미지 50% 감소
+  if (battle.field?.[battle.turn.def]?.unbreakableShield && (skill.stype === "atk" || skill.stype === "catk")) {
+    damage *= 0.5;
+    attackPokemon.log.damage1 += " * 0.5 (불굴의방패)";
+  }
+
   // 한놈만: 맨 처음 공격한 상대에게 3배, 그 외 상대에겐 0.8배
   if (attackPokemon?.hasAugment?.("focusOne")) {
     const isTarget = defensePokemon.baseName === attackPokemon.focusOneTarget;

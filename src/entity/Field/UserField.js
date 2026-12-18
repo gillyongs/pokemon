@@ -8,6 +8,7 @@ export const NO_CLEAN_FIELD_KEYS = new Set([
   "reflect",
   "lightScreen",
   "auroraVeil",
+  "unbreakableShield",
   "tailwind",
   "dragonStrikeTurns",
 ]);
@@ -26,6 +27,7 @@ export class userField {
     this.reflect = null; // 리플렉터
     this.lightScreen = null; // 빛의장막
     this.auroraVeil = null; // 오로라베일
+    this.unbreakableShield = null; // 불굴의방패
     this.tailwind = null; // 순풍 (남은 턴 수)
     this.dragonStrikeTurns = null; // 용의일격 (남은 턴 수)
   }
@@ -83,6 +85,7 @@ export class userField {
       { key: "reflect", name: "리플렉터" },
       { key: "lightScreen", name: "빛의장막" },
       { key: "auroraVeil", name: "오로라베일" },
+      { key: "unbreakableShield", name: "불굴의방패" },
     ];
     walls.forEach(({ key, name }) => {
       if (this[key] === null) return;

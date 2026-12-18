@@ -527,6 +527,14 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     logText += ` * ${(1 - reductionPercent / 100).toFixed(2)} (방어구 부수기 -${reductionPercent}%)`;
   }
 
+  // 뇌진탕: 뇌진탕 상태인 포켓몬의 모든 능력치 스택당 30% 감소 (최대 3스택 = 90%)
+  const concussionStacks = Number(pokemon?.tempStatus?.concussion || 0);
+  if (concussionStacks > 0) {
+    const reductionPercent = Math.min(90, concussionStacks * 30);
+    val = Math.max(1, Math.round(val * (1 - reductionPercent / 100)));
+    logText += ` * ${(1 - reductionPercent / 100).toFixed(2)} (뇌진탕 -${reductionPercent}%)`;
+  }
+
   // 무형지독: 필드에 무형지독 증강을 지닌 상대가 있을 때 독/맹독 상태인 포켓몬의 모든 능력치 30% 감소 (* 0.7)
   if (battle && (pokemon?.ailment?.poison || pokemon?.ailment?.mpoison)) {
     const opponent = battle.player === pokemon ? battle.npc : battle.npc === pokemon ? battle.player : null;
