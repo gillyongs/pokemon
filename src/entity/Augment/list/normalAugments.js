@@ -215,7 +215,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "allInDefense",
     name: "아픈 건 싫으니까 방어력에 올인하려고 합니다.",
-    desc: "공격과 특수공격, 스피드가 절반이 됩니다.\n방어와 특수방어가 2배가 됩니다.",
+    desc: "공격과 특수공격, 스피드가 절반이 됩니다.\n방어와 특수방어가 2.5배가 됩니다.",
     cost: 2,
     isEligible: (pokemon) => isTankPokemon(pokemon),
     // getStat.js에 구현
@@ -240,7 +240,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "believeInMyself",
     name: "나를 믿는 내가 최강이다!",
-    desc: "아군의 남은 포켓몬 수가 상대보다 적을 때, 해당 포켓몬의 모든 능력치가 2.5배로 증가합니다.",
+    desc: "남은 아군 포켓몬 수가 상대보다 적을 때, 해당 포켓몬의 모든 능력치가 2.5배로 증가합니다.",
     cost: 0,
     // damageCalculate.js, speedCheck.js에 구현
   },
@@ -871,10 +871,10 @@ export const NORMAL_AUGMENTS = [
   {
     id: "particleBarrier",
     name: "입자 방벽",
-    desc: "적으로부터 받는 공격 데미지가 50% 감소합니다. 해당 수치만큼 공격과 특수공격이 증가합니다.",
+    desc: "적으로부터 받는 공격의 데미지가 50% 감소합니다. 해당 수치만큼 공격과 특수공격이 증가합니다.",
     statusModalText: function (pokemon) {
       const bonus = Number(pokemon?.agument?.particleBarrierBonus || 0);
-      return `${this.desc}\n(현재 누적 공/특공: +${bonus})`;
+      return `${this.desc}\n(현재 누적 수치: +${bonus})`;
     },
     cost: 3,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("particleBarrier"),
@@ -921,6 +921,14 @@ export const NORMAL_AUGMENTS = [
     unlockCondition: "불꽃 타입 공격기 보유 시 등장",
     isEligible: (pokemon) => Boolean(pokemon?.getAttackSkills?.().some((sk) => sk?.type === "불꽃")) && !pokemon?.hasAugment?.("zanhwataedo"),
     // skillFailCheck.js, typeEffectCalculate.js, damageCalculate.js, skillUse.js에 구현
+  },
+  {
+    id: "bringItOn",
+    name: "다 쳐내줄게 얼마든지",
+    desc: "모든 능력치가 0.1배 증가합니다.\n생존한 상대 포켓몬 하나 당 모든 능력치가 0.3배 추가로 증가합니다.",
+    cost: 2,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("bringItOn"),
+    // getStat.js에 구현
   },
 ];
 

@@ -384,6 +384,16 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += " * 1.5 (몬티 홀)";
     }
 
+    // 다 쳐내줄게 얼마든지: 기본 1.1배 + 생존한 상대 포켓몬 1마리당 +0.3배
+    if (augId === "bringItOn") {
+      const isNpcSide = pokemon?.team === "npc" || [battle?.npc, battle?.npcBench1, battle?.npcBench2].includes(pokemon);
+      const enemyTeam = isNpcSide ? [battle?.player, battle?.playerBench1, battle?.playerBench2] : [battle?.npc, battle?.npcBench1, battle?.npcBench2];
+      const aliveEnemyCount = enemyTeam.filter((p) => p && !p.faint && p.hp > 0).length;
+      const mult = Number((1.1 + 0.3 * aliveEnemyCount).toFixed(2));
+      val = Math.round(val * mult);
+      logText += ` * ${mult} (다 쳐내줄게 얼마든지[${aliveEnemyCount}])`;
+    }
+
     // 만독불침: 모든 능력치 1.3배
     if (augId === "mandokbulchim") {
       val = Math.round(val * 1.3);
@@ -428,8 +438,8 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     // 아픈 건 싫으니까 방어력에 올인하려고 합니다.
     else if (augId === "allInDefense") {
       if (statKey === "def" || statKey === "cdef") {
-        val = Math.round(val * 2);
-        logText += " * 2 (방어력 올인)";
+        val = Math.round(val * 2.5);
+        logText += " * 2.5 (방어력 올인)";
       } else if (statKey === "atk" || statKey === "catk" || statKey === "speed") {
         val = Math.max(1, Math.floor(val / 2));
         logText += " / 2 (방어력 올인)";

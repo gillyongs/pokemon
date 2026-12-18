@@ -71,6 +71,11 @@ export const IMAGE_AUGMENT_ICONS = {
     bg: "#0f172a",
     border: "#64748b",
   },
+  bringItOn: {
+    src: "/pokemon/img/augment/bringItOn.jpg",
+    bg: "#1e6b34",
+    border: "#22c55e",
+  },
   luckyRecovery: {
     src: "/pokemon/img/augment/luckyRecovery.png?v=3",
     bg: "#0f172a",
@@ -377,15 +382,18 @@ export const IMAGE_AUGMENT_ICONS = {
   },
   brionac: {
     src: "/pokemon/img/augment/brionac.png",
-    shape: "rounded",
+    shape: "raw",
+    rawScale: "100%",
   },
   gungnir: {
     src: "/pokemon/img/augment/gungnir.png",
-    shape: "rounded",
+    shape: "raw",
+    rawScale: "100%",
   },
   trishula: {
     src: "/pokemon/img/augment/trishula.png",
-    shape: "rounded",
+    shape: "raw",
+    rawScale: "100%",
   },
   readyToDie: {
     src: "/pokemon/img/augment/readyToDie.png",
