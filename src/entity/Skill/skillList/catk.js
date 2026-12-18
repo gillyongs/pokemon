@@ -138,7 +138,7 @@ export const catkSkills = [
   new Skill("천상천하유아독존", "비행", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
   new Skill("무량공처", "에스퍼", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
   // new Skill("초절맹호살격난참", "격투", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, once: true, adaptiveAtk: true }),
-  new Skill("실장권법", "격투", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
+  new Skill("로켓펀치", "격투", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, punch: true, once: true, adaptiveAtk: true }),
   new Skill("화뢰신", "전기", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, once: true, adaptiveAtk: true }),
   new Skill("천마데스빔", "악", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
   new Skill("무위전변", "고스트", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
@@ -155,6 +155,7 @@ export const catkSkills = [
   new Skill("기가드릴브레이크", "강철", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
   new Skill("베놈데몬", "독", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 상대를 반드시 맹독 상태로 만든다.", [{ name: "맹독", probability: 100 }], { once: true, adaptiveAtk: true }),
   // 연속기
+  new Skill("실장권법", "격투", 100, "-", 1, 0, "catk", "5회 연속으로 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, serial: "five", once: true, adaptiveAtk: true }),
   new Skill("만천화우", "독", 100, "-", 1, 0, "catk", "5회 연속으로 상대를 공격하며 반드시 맹독 상태로 만든다. 공격과 특수공격 중 높은 쪽을 사용한다.", [{ name: "맹독", probability: 100 }], { serial: "five", once: true, adaptiveAtk: true }),
   new Skill("에볼루션리절트버스트", "강철", 100, "-", 1, 0, "catk", "5회 연속으로 강철의 폭격을 쏟아 붓는다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
   new Skill("포화", "불꽃", 100, "-", 1, 0, "catk", "5회 연속으로 미사일을 퍼부어 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),

@@ -54,6 +54,9 @@ export const PokemonGetDamage = {
       const shieldCost = scale === 1 ? absorbed : Math.min(shield.amount, Math.ceil(absorbed * scale));
 
       shield.amount = Math.max(0, shield.amount - shieldCost);
+      if (shield.removeOnAttack && context?.source === "attack") {
+        shield.amount = 0;
+      }
       remaining -= absorbed;
       totalAbsorbed += absorbed;
     }

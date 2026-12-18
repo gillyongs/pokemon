@@ -185,6 +185,30 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
     }
   }
 
+  // [증강 최선의 방어는...] 상대에게 입힌 데미지만큼 보호막 획득
+  if (actualGiveDamage > 0 && atkPokemon.hasAugment?.("bestDefense") && !atkPokemon.faint) {
+    if (!atkPokemon.shields) atkPokemon.shields = [];
+    const existingShield = atkPokemon.shields.find((s) => s && s.id === "bestDefense");
+    if (existingShield) {
+      existingShield.amount += actualGiveDamage;
+      existingShield.maxAmount = Math.max(existingShield.maxAmount || 0, existingShield.amount);
+    } else {
+      atkPokemon.shields.push({
+        id: "bestDefense",
+        name: "최선의 방어는...",
+        amount: actualGiveDamage,
+        maxAmount: actualGiveDamage,
+        decayPerTurn: 0,
+        damageScale: 1,
+        accepts: "all",
+        removeOnAttack: true,
+        color: "#38bdf8",
+        stripeColor: "#0284c7",
+      });
+    }
+    enqueue(battle, `[증강 최선의 방어는...] ${atkPokemon.names("는")} 보호막을 얻었다!`, "dmg_best_defense");
+  }
+
   // [증강 뇌진탕 펀치 강화] 뇌진탕펀치로 적중 시 뇌진탕 1스택 부여, 이미 뇌진탕 상태인 적은 어떤 공격을 받아도 중첩 증가 (최대 3스택)
   if (actualGiveDamage > 0 && !defPokemon.faint) {
     const isConcussionPunchHit = Boolean(useSkill?.name === "뇌진탕펀치" && atkPokemon.hasAugment?.("concussionPunchUpgrade"));

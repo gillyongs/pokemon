@@ -882,6 +882,14 @@ export const NORMAL_AUGMENTS = [
     isEligible: (pokemon) => !pokemon?.hasAugment?.("particleBarrier"),
     // damage.js, getStat.js에 구현
   },
+  {
+    id: "bestDefense",
+    name: "최선의 방어는...",
+    desc: "상대에게 입힌 데미지만큼 보호막을 얻습니다.\n적에게 공격을 받으면 남은 수치와 상관없이 보호막이 제거됩니다.",
+    cost: 2,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("bestDefense"),
+    // damage.js, PokemonGetDamage.js, augmentRules.js에 구현
+  },
 ];
 
 export const rollGodsProvidenceNailSlots = (pokemon) => {
