@@ -4803,6 +4803,12 @@ const HtmlImg = styled.img`
   -webkit-user-drag: none;
   backface-visibility: hidden;
   transform: translateZ(0);
+
+  @media (hover: none), (pointer: coarse), (max-width: 768px) {
+    backface-visibility: visible;
+    transform: none;
+    image-rendering: -webkit-optimize-contrast;
+  }
 `;
 
 const WatermarkPatch = styled.span`

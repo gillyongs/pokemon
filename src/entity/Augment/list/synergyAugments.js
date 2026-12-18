@@ -48,8 +48,6 @@ export const SYNERGY_AUGMENTS = [
     onApply: function (pokemon, battle, options) {
       const bonusHp = Number(options?.giantBonusHp ?? pokemon?.giantBonusHp ?? this.giantBonusHp ?? 0);
       if (pokemon) {
-        const hadPrevApplied = Number(pokemon._appliedGiantBonusHp ?? 0) > 0;
-        const prevMaxHp = pokemon.maxHp;
         pokemon.giantBonusHp = bonusHp;
         this.giantBonusHp = bonusHp;
         const existingAug = pokemon.augments?.find((a) => a.id === "giantAbsorption");
@@ -57,11 +55,12 @@ export const SYNERGY_AUGMENTS = [
           existingAug.giantBonusHp = bonusHp;
         }
         const newMaxHp = pokemon.maxHp;
-        if (!pokemon._giantAbsorptionHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
+        if (options?.isCarryover && typeof pokemon.hp === "number" && pokemon.hp > 0) {
+          pokemon._giantAbsorptionHpApplied = true;
+          pokemon.hp = newMaxHp;
+        } else if (!pokemon._giantAbsorptionHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
           pokemon._giantAbsorptionHpApplied = true;
           pokemon.hp = Math.min(newMaxHp, pokemon.hp + 300);
-        } else if (options?.isCarryover && !hadPrevApplied && bonusHp > 0 && pokemon.hp === prevMaxHp) {
-          pokemon.hp = newMaxHp;
         }
         pokemon._appliedGiantBonusHp = bonusHp;
       } else {

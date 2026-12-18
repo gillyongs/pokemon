@@ -245,6 +245,15 @@ export const damageCalculate = (battle, num, ai) => {
       atkStat *= 1.3;
       atkStr += " * 1.3 (진홍빛고동)";
     }
+
+    if (attackPokemon?.hasAugment?.("skyscraper")) {
+      const myAtk = getAugmentedStat(attackPokemon, "atk", battle);
+      const targetAtk = getAugmentedStat(defensePokemon, "atk", battle);
+      if (targetAtk > myAtk) {
+        atkStat += 1000;
+        atkStr += " + 1000 (히어로의 무대)";
+      }
+    }
   }
 
   // 특공 (catk) ===================================
@@ -265,6 +274,15 @@ export const damageCalculate = (battle, num, ai) => {
       if (noTggAtk) {
         atkStat *= 0.75;
         atkStr += " * 0.75 (재앙의그릇)";
+      }
+    }
+
+    if (attackPokemon?.hasAugment?.("skyscraper")) {
+      const myCatk = getAugmentedStat(attackPokemon, "catk", battle);
+      const targetCatk = getAugmentedStat(defensePokemon, "catk", battle);
+      if (targetCatk > myCatk) {
+        atkStat += 1000;
+        atkStr += " + 1000 (히어로의 무대)";
       }
     }
 

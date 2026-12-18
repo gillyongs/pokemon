@@ -172,4 +172,14 @@ export function handleOnKnockout({ battle, enqueue, atkPokemon, defPokemon, useS
       }
     }
   }
+
+  // 그때와 똑같네요.: 상대를 쓰러뜨렸을 경우 해당 포켓몬의 원래 공격력만큼 상대의 다른 포켓몬에게 데미지
+  if (atkPokemon.hasAugment?.("graduationDuel") && !atkPokemon.faint) {
+    const aliveEnemies = (battle.getTeam?.(defPokemon) || []).filter((p) => p && p !== defPokemon && !p.faint && p.hp > 0);
+    const dmg = Math.max(0, Math.floor(defPokemon.stat?.atk ?? 0));
+    if (aliveEnemies.length > 0 && dmg > 0) {
+      const victim = aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
+      victim.getDamage(battle, enqueue, dmg, `[증강 그때와 똑같네요.] ${victim.names("는")} 데미지를 입었다!`);
+    }
+  }
 }

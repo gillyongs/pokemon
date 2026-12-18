@@ -67,6 +67,10 @@ export const AUGMENT_LINKAGE_MAP = {
     name: "신의 안배",
     members: ["godsProvidence", "rememberPunishment"],
   },
+  skyscraperLinkage: {
+    name: "히어로의 무대",
+    members: ["skyscraper", "graduationDuel"],
+  },
 };
 
 // 시너지별 활성화 조건값 (기본 3)

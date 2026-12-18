@@ -13,7 +13,7 @@ import { josa } from "josa";
 import { isDynamaxAble } from "../../Skill/DymaxMove";
 import { isTeraAble } from "../../Skill/Terastal";
 import { findAugmentById } from "../util/augmentRegistry";
-import { hasPokemonName, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, canInflictBurn, getHalfStatWeight, isAbilityChangeEligible } from "../util/augmentUtils";
+import { hasPokemonName, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, isSpecialPokemon, canInflictBurn, getHalfStatWeight, isAbilityChangeEligible } from "../util/augmentUtils";
 import { TYPE_CHART } from "../../TypeData";
 import { typeCheck } from "../../../calc/typeEffectCalculate";
 
@@ -887,6 +887,30 @@ export const NORMAL_AUGMENTS = [
     cost: 2,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("bestDefense"),
     // damage.js, PokemonGetDamage.js, augmentRules.js에 구현
+  },
+  {
+    id: "skyscraper",
+    name: "히어로의 무대",
+    desc: (pokemon) => {
+      const isPhys = pokemon ? isPhysicalPokemon(pokemon) : false;
+      const isSpec = pokemon ? isSpecialPokemon(pokemon) : false;
+      const statLabel = isSpec && !isPhys ? "특수공격" : isPhys && !isSpec ? "공격력" : (pokemon?.stat?.catk ?? 0) > (pokemon?.stat?.atk ?? 0) ? "특수공격" : "공격력";
+      return `해당 몬스터의 ${statLabel}은, 자신의 ${statLabel}보다 높은 ${statLabel}을 가지는 몬스터에게 공격하는 데미지 계산시에만 1000 올린다.`;
+    },
+    cost: 2,
+    unlockCondition: "물리형 또는 특수형 포켓몬에게만 등장",
+    isEligible: (pokemon) => (isPhysicalPokemon(pokemon) || isSpecialPokemon(pokemon)) && !pokemon?.hasAugment?.("skyscraper"),
+    // damageCalculate.js에 구현
+  },
+  {
+    id: "graduationDuel",
+    name: "그때와 똑같네요.",
+    desc: "상대를 쓰러뜨렸을 경우 해당 포켓몬의 원래 공격력만큼 상대의 다른 포켓몬에게 데미지를 줍니다.",
+    cost: 2,
+    noFirst: true,
+    unlockCondition: "히어로의 무대 보유 시 등장",
+    isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("skyscraper")) && !pokemon?.hasAugment?.("graduationDuel"),
+    // onKnockout.js에 구현
   },
 ];
 
