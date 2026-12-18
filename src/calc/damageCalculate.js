@@ -1414,21 +1414,6 @@ const powerCalculate = (battle, skill, num, ai) => {
 // ==============================================================================
 
 function applyStatSwapAugments(stats, pokemon) {
-  if (pokemon?.hasAugment?.("swordAndShield")) {
-    const maxVal = Math.max(stats.atk, stats.def);
-    stats.atk = maxVal;
-    stats.def = maxVal;
-  }
-  if (pokemon?.hasAugment?.("specialSwordAndShield")) {
-    const maxVal = Math.max(stats.catk, stats.cdef);
-    stats.catk = maxVal;
-    stats.cdef = maxVal;
-  }
-  if (pokemon?.hasAugment?.("ksante")) {
-    const maxVal = Math.max(stats.def, stats.cdef);
-    stats.def = maxVal;
-    stats.cdef = maxVal;
-  }
   if (pokemon?.hasAugment?.("hhgghgg")) {
     const maxVal = Math.max(stats.atk, stats.def, stats.catk, stats.cdef);
     stats.atk = maxVal;

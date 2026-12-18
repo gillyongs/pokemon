@@ -2,7 +2,13 @@ import { getMultiplier } from "./rankStat";
 import { getBearMultiplier } from "../entity/Augment/special/threeBears";
 import { getBagItemCount } from "../entity/BagItem";
 
-export const getAugmentedStat = (pokemon, statKey, battle = null) => {
+const STAT_SUM_AUGMENTS = [
+  { id: "swordAndShield", name: "오른손엔 방패 왼손엔 검", keys: ["atk", "def"] },
+  { id: "specialSwordAndShield", name: "로스트 테크놀로지", keys: ["catk", "cdef"] },
+  { id: "ksante", name: "그 긴거", keys: ["def", "cdef"] },
+];
+
+export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) => {
   const baseStatObj = pokemon?.stat;
   let val = baseStatObj?.[statKey] ?? 0;
   if (typeof val !== "number") return 0;
@@ -508,8 +514,21 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     }
   }
 
+  // 스탯 합산 증강 (오른손엔 방패 왼손엔 검 / 로스트 테크놀로지): 무한 재귀 방지
+  const skipStatSum = Boolean(options?.skipStatSum || options?.skipSwordAndShield);
+  if (!skipStatSum) {
+    for (const aug of STAT_SUM_AUGMENTS) {
+      if (pokemon?.hasAugment?.(aug.id) && aug.keys.includes(statKey)) {
+        const otherKey = aug.keys[0] === statKey ? aug.keys[1] : aug.keys[0];
+        const otherVal = getAugmentedStat(pokemon, otherKey, battle, { ...options, skipStatSum: true });
+        val += otherVal;
+        logText += ` + ${otherVal} (${otherKey}: ${aug.name})`;
+      }
+    }
+  }
+
   logText += ` = ${val}`;
-  if (pokemon?.log?.getStat) {
+  if (!skipStatSum && pokemon?.log?.getStat) {
     pokemon.log.getStat[statKey] = logText;
   }
 
