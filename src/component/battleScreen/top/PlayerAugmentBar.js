@@ -103,15 +103,8 @@ const PlayerAugmentBar = ({ battle }) => {
       )}
       <IconRow>
         {resolvedAugments.map((aug, idx) => (
-          <IconButton
-            key={aug.key}
-            type="button"
-            title={aug.isActive ? aug.name : `${aug.name} (비활성화)`}
-            $selected={selectedIdx === idx}
-            $inactive={!aug.isActive}
-            onClick={() => setSelectedIdx((prev) => (prev === idx ? null : idx))}
-          >
-            <AugmentIcon id={aug.id} size={21} noGlow />
+          <IconButton key={aug.key} type="button" title={aug.isActive ? aug.name : `${aug.name} (비활성화)`} $selected={selectedIdx === idx} $inactive={!aug.isActive} onClick={() => setSelectedIdx((prev) => (prev === idx ? null : idx))}>
+            <AugmentIcon id={aug.id} size={21} pokemon={pokemon} noGlow />
           </IconButton>
         ))}
       </IconRow>
@@ -153,7 +146,10 @@ const IconButton = styled.button`
   background: transparent;
   border: 1.5px solid ${({ $selected }) => ($selected ? "#64ffda" : "transparent")};
   filter: ${({ $inactive }) => ($inactive ? "grayscale(100%)" : "none")};
-  transition: transform 0.12s ease, border-color 0.12s ease, filter 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    border-color 0.12s ease,
+    filter 0.12s ease;
 
   &:hover {
     transform: translateY(-1px);

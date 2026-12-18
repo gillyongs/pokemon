@@ -832,6 +832,20 @@ export const NORMAL_AUGMENTS = [
     },
     // damageCalculate.js, speedCheck.js, skillUse.js, turnEnd.js, SkillButton.js에 구현
   },
+  {
+    id: "godfrey",
+    name: "첫 왕 고드프리",
+    desc: "해당 포켓몬의 모든 능력치가 1.5배 증가합니다.\nHP가 절반 이하면 방어와 특수방어가 0.5배가 되고 공격, 특수공격, 스피드가 3배가 됩니다.",
+    statusName: function (pokemon) {
+      if (pokemon && pokemon.maxHp > 0 && pokemon.hp <= pokemon.maxHp / 2) {
+        return "위대한 전사 호라 루";
+      }
+      return this.name;
+    },
+    cost: 3,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("godfrey"),
+    // getStat.js, augmentImageIcons.js에 구현
+  },
 ];
 
 export const rollGodsProvidenceNailSlots = (pokemon) => {

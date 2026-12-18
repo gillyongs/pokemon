@@ -508,6 +508,23 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     }
   }
 
+  // 첫 왕 고드프리 / 위대한 전사 호라 루: 기본 모든 능력치 1.5배, HP 절반 이하 시 방어/특방 0.5배 & 공/특공/스피드 3배
+  if (pokemon?.hasAugment?.("godfrey")) {
+    const isHoarahLoux = Boolean(pokemon.maxHp > 0 && pokemon.hp <= pokemon.maxHp / 2);
+    if (isHoarahLoux) {
+      if (statKey === "def" || statKey === "cdef") {
+        val = Math.max(1, Math.round(val * 0.5));
+        logText += " * 0.5 (위대한 전사 호라 루)";
+      } else {
+        val = Math.round(val * 3);
+        logText += " * 3 (위대한 전사 호라 루)";
+      }
+    } else {
+      val = Math.round(val * 1.5);
+      logText += " * 1.5 (첫 왕 고드프리)";
+    }
+  }
+
   // 파워 본드: 모든 아군 강철 포켓몬의 공격과 특공 2배, 방어와 특수방어 절반
   if (hasTeamAug("powerBond") && (pokemon?.type1 === "강철" || pokemon?.type2 === "강철")) {
     if (statKey === "atk" || statKey === "catk") {

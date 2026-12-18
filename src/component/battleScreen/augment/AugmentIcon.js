@@ -121,12 +121,7 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
   if (id === "nanoEnhancer") {
     return (
       <HtmlRawFrame $size={size}>
-        <HtmlImg
-          src="/pokemon/img/augment/nanoEnhancer.png"
-          alt=""
-          draggable={false}
-          style={{ width: "168%", height: "168%", objectFit: "contain" }}
-        />
+        <HtmlImg src="/pokemon/img/augment/nanoEnhancer.png" alt="" draggable={false} style={{ width: "168%", height: "168%", objectFit: "contain" }} />
       </HtmlRawFrame>
     );
   }
@@ -247,6 +242,9 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
   }
 
   const imageConfig = IMAGE_AUGMENT_ICONS[id];
+  const baseImageConfig = IMAGE_AUGMENT_ICONS[id];
+  const matchedVariant = Array.isArray(baseImageConfig?.variants) && pokemon ? baseImageConfig.variants.find((v) => typeof v?.when === "function" && v.when(pokemon)) : null;
+  const imageConfig = matchedVariant ? { ...baseImageConfig, ...matchedVariant } : baseImageConfig;
   if (imageConfig) {
     return renderHtmlImageIcon({ size, noGlow, ...imageConfig });
   }
@@ -4573,7 +4571,6 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
             <circle cx="32" cy="32" r="28.2" fill="none" stroke="#bae6fd" strokeWidth="0.5" strokeOpacity="0.8" />
           </g>
         )}
-
       </svg>
     </IconFrame>
   );
@@ -4643,27 +4640,7 @@ const DedicatedRing = styled.div`
   z-index: 2;
 `;
 
-
-const renderHtmlImageIcon = ({
-  size,
-  noGlow = false,
-  src,
-  bg = "#0f172a",
-  border = null,
-  borderWidth = null,
-  x = 1,
-  y = 1,
-  w = 62,
-  h = 62,
-  fit = "cover",
-  shape = "circle",
-  radius = "12%",
-  padPct = 0,
-  rawScale = "106%",
-  watermarkCover = null,
-  overlay = null,
-  boxShadow = null,
-}) => {
+const renderHtmlImageIcon = ({ size, noGlow = false, src, bg = "#0f172a", border = null, borderWidth = null, x = 1, y = 1, w = 62, h = 62, fit = "cover", shape = "circle", radius = "12%", padPct = 0, rawScale = "106%", watermarkCover = null, overlay = null, boxShadow = null }) => {
   if (shape === "raw") {
     return (
       <HtmlRawFrame $size={size}>
@@ -4679,38 +4656,39 @@ const renderHtmlImageIcon = ({
 
   const isDefaultFullBleed = padPct === 0 && ((x === 1 && y === 1 && w === 62 && h === 62) || (x === 3 && y === 3 && w === 58 && h === 58));
   const shouldCircleBleed = isDefaultFullBleed && shape === "circle" && fit === "cover";
-  const imgStyle = padPct > 0
-    ? {
-        position: "absolute",
-        inset: `${padPct}%`,
-        width: `${100 - padPct * 2}%`,
-        height: `${100 - padPct * 2}%`,
-        objectFit: fit,
-      }
-    : shouldCircleBleed
+  const imgStyle =
+    padPct > 0
       ? {
           position: "absolute",
-          inset: "-6%",
-          width: "112%",
-          height: "112%",
+          inset: `${padPct}%`,
+          width: `${100 - padPct * 2}%`,
+          height: `${100 - padPct * 2}%`,
           objectFit: fit,
         }
-      : isDefaultFullBleed
+      : shouldCircleBleed
         ? {
             position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
+            inset: "-6%",
+            width: "112%",
+            height: "112%",
             objectFit: fit,
           }
-        : {
-            position: "absolute",
-            left: `${((x - 2) / 60) * 100}%`,
-            top: `${((y - 2) / 60) * 100}%`,
-            width: `${(w / 60) * 100}%`,
-            height: `${(h / 60) * 100}%`,
-            objectFit: fit,
-          };
+        : isDefaultFullBleed
+          ? {
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: fit,
+            }
+          : {
+              position: "absolute",
+              left: `${((x - 2) / 60) * 100}%`,
+              top: `${((y - 2) / 60) * 100}%`,
+              width: `${(w / 60) * 100}%`,
+              height: `${(h / 60) * 100}%`,
+              objectFit: fit,
+            };
 
   const innerContent = (
     <>

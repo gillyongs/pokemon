@@ -195,6 +195,22 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 72,
     h: 72,
   },
+  godfrey: {
+    src: "/pokemon/img/augment/godfrey.jpg",
+    bg: "#090f1e",
+    border: "#fbbf24",
+    x: -4,
+    y: -4,
+    w: 72,
+    h: 72,
+    variants: [
+      {
+        when: (pokemon) => Boolean(pokemon && pokemon.maxHp > 0 && pokemon.hp <= pokemon.maxHp / 2),
+        src: "/pokemon/img/augment/hoarahLoux.jpg",
+        border: "#ef4444",
+      },
+    ],
+  },
   concussionPunch: {
     src: "/pokemon/img/augment/concussionPunch.jpg",
     bg: "#071326",
