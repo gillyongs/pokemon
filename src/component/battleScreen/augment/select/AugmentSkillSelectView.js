@@ -8,14 +8,22 @@ import { isOnceSpecialAttackAugment } from "../../../../entity/Augment/AugmentDa
 import { getMaxMoveConfig, isEligibleBaseSkillForMaxMove, buildMaxMoveFromSkill } from "../../../../entity/Skill/DymaxMove";
 import { getZMoveConfig, isEligibleBaseSkillForZMove, buildZMoveFromSkill } from "../../../../entity/Skill/ZMove";
 import skillList from "../../../../entity/Skill/skillList";
+import { NAIL_PUNCH_OPTIONS } from "../../../../entity/Augment/list/skillChangeAugments";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, CloseButton, ButtonGroup, ActionButton } from "./selectStyles";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
 const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selectedType, selectedChangeSkillName, isPeekMode, setIsPeekMode, onSelect, onBack }) => {
   const showFocus = useKeyboardFocus();
   const [selectedSlot, setSelectedSlot] = useState(null);
+  const [selectedNailHits, setSelectedNailHits] = useState(NAIL_PUNCH_OPTIONS[0].hits);
   const [previewSkill, setPreviewSkill] = useState(null);
   const [focusState, setFocusState] = useState({ zone: "slots", idx: 0 }); // zone: "slots" (idx 0..3) | "back" | "confirm" | "skip"
+  const isNailPunch = skillSelectAug?.id === "nailPunch";
+  const currentNailOption = NAIL_PUNCH_OPTIONS.find((opt) => opt.hits === selectedNailHits) || NAIL_PUNCH_OPTIONS[0];
+  const getNailPunchDesc = (opt) => {
+    const atkDesc = opt.hits === 1 ? "공격과 특수공격 중 높은 쪽으로 공격한다." : `공격과 특수공격 중 높은 쪽으로 ${opt.hits}회 연속 공격한다.`;
+    return `위력 120 · 명중 100 · PP ${opt.pp}\n${atkDesc}`;
+  };
   const maxMoveConfig = getMaxMoveConfig(skillSelectAug);
   const zMoveConfig = getZMoveConfig(skillSelectAug);
   const specialMoveConfig = maxMoveConfig || zMoveConfig;
@@ -87,7 +95,17 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
       return base ? { ...base, type: selectedType || "노말" } : null;
     }
     if (skillSelectAug?.replaceSkillName) {
-      return skillList.search(skillSelectAug.replaceSkillName);
+      const base = skillList.search(skillSelectAug.replaceSkillName);
+      if (isNailPunch && base) {
+        const hitText = getNailPunchDesc(currentNailOption);
+        return {
+          ...base,
+          pp: currentNailOption.pp,
+          text: hitText,
+          originText: hitText,
+        };
+      }
+      return base;
     }
     if ((skillSelectAug?.id === "changeSkill" || skillSelectAug?.id === "oneHitWonder") && selectedChangeSkillName) {
       return skillList.search(selectedChangeSkillName);
@@ -111,6 +129,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
       selectedType: selectedType || "노말",
       replacedSkillName: prevSkill?.name || "기존 기술",
       ...(skillSelectAug?.id === "changeSkill" || skillSelectAug?.id === "oneHitWonder" ? { selectedSkillName: selectedChangeSkillName } : {}),
+      ...(isNailPunch ? { nailPunchHits: currentNailOption.hits, nailPunchPp: currentNailOption.pp } : {}),
     });
     setSelectedSlot(null);
   };
@@ -239,7 +258,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
               <IncomingDividerLine />
             </IncomingDividerRow>
 
-            <IncomingCardWrapper>
+            <IncomingCardWrapper $sideBySide={isNailPunch}>
               <IncomingSkillCard
                 $isSelected={Boolean(specialMoveConfig && selectedSlot)}
                 $isFocused={showFocus && focusState.zone === "incoming"}
@@ -279,6 +298,32 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
                   )}
                 </SkillEffectText>
               </IncomingSkillCard>
+
+              {isNailPunch && (
+                <NailOptionGrid>
+                  {NAIL_PUNCH_OPTIONS.map((opt) => {
+                    const active = opt.hits === currentNailOption.hits;
+                    return (
+                      <NailOptionButton
+                        key={opt.hits}
+                        type="button"
+                        $active={active}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedNailHits(opt.hits);
+                          setPreviewSkill({
+                            name: "대못펀치",
+                            text: getNailPunchDesc(opt),
+                          });
+                        }}
+                      >
+                        <span>{opt.hits}회</span>
+                        <NailPpText $active={active}>PP {opt.pp}</NailPpText>
+                      </NailOptionButton>
+                    );
+                  })}
+                </NailOptionGrid>
+              )}
             </IncomingCardWrapper>
           </IncomingSkillSection>
         )}
@@ -423,7 +468,9 @@ const IncomingBadge = styled.span`
 
 const IncomingCardWrapper = styled.div`
   display: flex;
-  justify-content: center;
+  justify-content: ${({ $sideBySide }) => ($sideBySide ? "space-between" : "center")};
+  align-items: ${({ $sideBySide }) => ($sideBySide ? "stretch" : "center")};
+  gap: ${({ $sideBySide }) => ($sideBySide ? "10px" : "0")};
   width: 100%;
 `;
 
@@ -572,6 +619,7 @@ const SkillDescText = styled.div`
   font-size: 0.74rem;
   line-height: 1.4;
   color: #e2e8f0;
+  white-space: pre-line;
   word-break: keep-all;
   overflow-wrap: anywhere;
 `;
@@ -608,4 +656,41 @@ const SkipTeraButton = styled(ActionButton)`
   &:active {
     transform: translateY(1px);
   }
+`;
+
+const NailOptionGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+`;
+
+const NailOptionButton = styled.button`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px 3px;
+  border-radius: 7px;
+  border: 1px solid ${({ $active }) => ($active ? "#38bdf8" : "rgba(255, 255, 255, 0.16)")};
+  background: ${({ $active }) => ($active ? "rgba(56, 189, 248, 0.22)" : "rgba(15, 23, 42, 0.85)")};
+  color: ${({ $active }) => ($active ? "#e0f2fe" : "#cbd5e1")};
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+
+  &:hover {
+    border-color: #38bdf8;
+  }
+`;
+
+const NailPpText = styled.span`
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: ${({ $active }) => ($active ? "#7dd3fc" : "#94a3b8")};
 `;

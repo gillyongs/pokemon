@@ -225,6 +225,8 @@ export const skillUse = (bt, enqueue) => {
         } else if (serialType === "triple") {
           //최대 3회 공격. 본인 명중률에 따라 결정 (트리플악셀)
           num = randomTriple(bt, atk.item, getAccuracy(bt, skill, atk));
+        } else if (typeof serialType === "number" && serialType > 0) {
+          num = serialType;
         }
         if (num === 9999999) {
           console.error("연속기 횟수 에러");

@@ -145,6 +145,8 @@ const AugmentCarryoverModal = ({ battle, onConfirm }) => {
           allOrNothingResult: item.augment.allOrNothingResult,
           replacedSkillName: item.augment.replacedSkillName,
           selectedSkillName: item.augment.selectedSkillName,
+          nailPunchHits: item.augment.nailPunchHits,
+          nailPunchPp: item.augment.nailPunchPp,
           swordLevel: isSwordEnhance ? item.augment.swordLevel : undefined,
           swordFailed: isSwordEnhance ? item.augment.swordFailed : undefined,
           swordBonusAtk: isSwordEnhance ? item.augment.swordBonusAtk : undefined,

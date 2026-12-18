@@ -238,6 +238,15 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 72,
     h: 72,
   },
+  nailPunch: {
+    src: "/pokemon/img/augment/nailPunch.jpg",
+    bg: "#090f1e",
+    border: "#38bdf8",
+    x: -4,
+    y: -4,
+    w: 72,
+    h: 72,
+  },
   concussionPunch: {
     src: "/pokemon/img/augment/concussionPunch.jpg",
     bg: "#071326",

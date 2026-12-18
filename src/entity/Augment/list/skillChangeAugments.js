@@ -5,6 +5,15 @@ import { createMaxMoveAugments } from "../../Skill/DymaxMove";
 import { createZMoveAugments } from "../../Skill/ZMove";
 import { isSpecialPokemon, createSkillChangeAugment } from "../util/augmentUtils";
 
+export const NAIL_PUNCH_OPTIONS = [
+  { hits: 1, pp: 12 },
+  { hits: 2, pp: 6 },
+  { hits: 3, pp: 4 },
+  { hits: 4, pp: 3 },
+  { hits: 6, pp: 2 },
+  { hits: 12, pp: 1 },
+];
+
 export const SKILL_CHANGE_AUGMENTS = [
   // 전용 ui 존재 ==============================================================================
   {
@@ -240,6 +249,45 @@ export const SKILL_CHANGE_AUGMENTS = [
       return w;
     },
     isEligible: (pokemon) => !pokemon.hasSkill("불굴의방패"),
+  }),
+
+  createSkillChangeAugment({
+    id: "nailPunch",
+    name: "대못펀치",
+    skillName: "대못펀치",
+    desc: "해당 포켓몬의 기술 중 하나를 대못펀치와 교체합니다.\n위력 120의 격투타입 연속기이며 공격 횟수에 반비례하여 PP가 정해집니다.",
+    cost: 2,
+    isEligible: (pokemon) => !pokemon.hasSkill("대못펀치"),
+    afterReplace: function (pokemon, battle, options, slot) {
+      const requestedHits = Number(options?.nailPunchHits ?? this?.nailPunchHits ?? 1);
+      const found = NAIL_PUNCH_OPTIONS.find((opt) => opt.hits === requestedHits) || NAIL_PUNCH_OPTIONS[0];
+      this.nailPunchHits = found.hits;
+      this.nailPunchPp = found.pp;
+      if (options && typeof options === "object") {
+        options.nailPunchHits = found.hits;
+        options.nailPunchPp = found.pp;
+      }
+      const augOnPoke = pokemon?.augments?.find((a) => a && a.id === "nailPunch");
+      if (augOnPoke) {
+        augOnPoke.nailPunchHits = found.hits;
+        augOnPoke.nailPunchPp = found.pp;
+      }
+      const hitText = found.hits === 1 ? "공격과 특수공격 중 높은 쪽으로 공격한다." : `공격과 특수공격 중 높은 쪽으로 ${found.hits}회 연속 공격한다.`;
+      pokemon.replaceBaseSkill(slot, "대못펀치", {
+        overrides: {
+          pp: found.pp,
+          text: hitText,
+          originText: hitText,
+          feature: {
+            touch: true,
+            punch: true,
+            adaptiveAtk: true,
+            fromAugment: true,
+            ...(found.hits > 1 ? { serial: found.hits } : {}),
+          },
+        },
+      });
+    },
   }),
 
   // 다이기술
