@@ -930,6 +930,52 @@ export const NORMAL_AUGMENTS = [
     isEligible: (pokemon) => !pokemon?.hasAugment?.("bringItOn"),
     // getStat.js에 구현
   },
+  {
+    id: "driveLens",
+    name: "드라이브렌즈",
+    desc: "상대 팀의 포켓몬을 KO 시키면 중첩을 2개 얻습니다. 어시스트하면 중첩을 1개 얻습니다.\n중첩당 특수공격이 15% 증가합니다.",
+    statusModalText: function (pokemon) {
+      const stack = Number(pokemon?.driveLensStack ?? this?.driveLensStack ?? 0);
+      return `${this.desc}\n(현재 중첩: ${stack} / 특수공격 +${stack * 15}%)`;
+    },
+    getDesc: (pokemon) => {
+      const aug = pokemon?.augments?.find((a) => a.id === "driveLens");
+      const stack = Number(pokemon?.driveLensStack ?? aug?.driveLensStack ?? 0);
+      return `상대 팀의 포켓몬을 KO 시키면 중첩을 2개 얻습니다. 어시스트하면 중첩을 1개 얻습니다.\n중첩당 특수공격이 15% 증가합니다.\n(현재 중첩: ${stack} / 특수공격 +${stack * 15}%)`;
+    },
+    cost: 2,
+    weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
+    unlockCondition: "특수형 포켓몬에게만 등장",
+    isEligible: (pokemon) => isSpecialPokemon(pokemon) && !pokemon?.hasAugment?.("driveLens"),
+    onApply: function (pokemon, battle, options) {
+      const stack = Number(options?.driveLensStack ?? pokemon?.driveLensStack ?? this.driveLensStack ?? 0);
+      if (pokemon) pokemon.driveLensStack = stack;
+      this.driveLensStack = stack;
+    },
+  },
+  {
+    id: "accelList",
+    name: "액샐리스트",
+    desc: "상대 팀의 포켓몬을 KO 시키면 중첩을 2개 얻습니다. 어시스트하면 중첩을 1개 얻습니다.\n중첩당 공격이 15% 증가합니다.",
+    statusModalText: function (pokemon) {
+      const stack = Number(pokemon?.accelListStack ?? this?.accelListStack ?? 0);
+      return `${this.desc}\n(현재 중첩: ${stack} / 공격 +${stack * 15}%)`;
+    },
+    getDesc: (pokemon) => {
+      const aug = pokemon?.augments?.find((a) => a.id === "accelList");
+      const stack = Number(pokemon?.accelListStack ?? aug?.accelListStack ?? 0);
+      return `상대 팀의 포켓몬을 KO 시키면 중첩을 2개 얻습니다. 어시스트하면 중첩을 1개 얻습니다.\n중첩당 공격이 15% 증가합니다.\n(현재 중첩: ${stack} / 공격 +${stack * 15}%)`;
+    },
+    cost: 2,
+    weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
+    unlockCondition: "물리형 포켓몬에게만 등장",
+    isEligible: (pokemon) => isPhysicalPokemon(pokemon) && !pokemon?.hasAugment?.("accelList"),
+    onApply: function (pokemon, battle, options) {
+      const stack = Number(options?.accelListStack ?? pokemon?.accelListStack ?? this.accelListStack ?? 0);
+      if (pokemon) pokemon.accelListStack = stack;
+      this.accelListStack = stack;
+    },
+  },
 ];
 
 export const rollGodsProvidenceNailSlots = (pokemon) => {

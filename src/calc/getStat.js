@@ -394,6 +394,26 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += ` * ${mult} (다 쳐내줄게 얼마든지[${aliveEnemyCount}])`;
     }
 
+    // 드라이브렌즈: 중첩당 특수공격 15% 증가
+    if (augId === "driveLens" && statKey === "catk") {
+      const stack = Number(aug?.driveLensStack ?? pokemon?.driveLensStack ?? 0);
+      if (stack > 0) {
+        const mult = Number((1 + 0.15 * stack).toFixed(2));
+        val = Math.round(val * mult);
+        logText += ` * ${mult} (드라이브렌즈[${stack}])`;
+      }
+    }
+
+    // 액샐리스트: 중첩당 공격 15% 증가
+    if (augId === "accelList" && statKey === "atk") {
+      const stack = Number(aug?.accelListStack ?? pokemon?.accelListStack ?? 0);
+      if (stack > 0) {
+        const mult = Number((1 + 0.15 * stack).toFixed(2));
+        val = Math.round(val * mult);
+        logText += ` * ${mult} (액샐리스트[${stack}])`;
+      }
+    }
+
     // 만독불침: 모든 능력치 1.3배
     if (augId === "mandokbulchim") {
       val = Math.round(val * 1.3);

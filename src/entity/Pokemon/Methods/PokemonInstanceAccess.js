@@ -111,6 +111,22 @@ export const PokemonInstanceAccess = {
     this.agument.toothFairyStack = v;
   },
 
+  get driveLensStack() {
+    return this.agument?.driveLensStack ?? 0;
+  },
+  set driveLensStack(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.driveLensStack = v;
+  },
+
+  get accelListStack() {
+    return this.agument?.accelListStack ?? 0;
+  },
+  set accelListStack(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.accelListStack = v;
+  },
+
   get practiceCritStack() {
     return this.agument?.practiceCritStack ?? 0;
   },

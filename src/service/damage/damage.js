@@ -175,6 +175,10 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
     defPokemon.turn.damagedThisTurn = true; // 워모그, 화강암 방패 (보호막으로 막지 못하고 실제 HP가 깎인 경우만)
   }
   defPokemon.tempStatus.hitCount = (defPokemon.tempStatus.hitCount || 0) + 1; // 분노의주먹
+  if (actualGiveDamage > 0 && atkPokemon.team !== defPokemon.team) {
+    if (!Array.isArray(defPokemon.damagedBy)) defPokemon.damagedBy = [];
+    if (!defPokemon.damagedBy.includes(atkPokemon)) defPokemon.damagedBy.push(atkPokemon);
+  }
 
   // [증강 방어구 부수기] 적을 공격하여 데미지를 줄 때마다 적의 방어와 특수방어 30% 감소 (최대 3스택)
   if (actualGiveDamage > 0 && atkPokemon.hasAugment?.("armorBreak")) {

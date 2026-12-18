@@ -192,6 +192,7 @@ class PokemonInstance {
      * - stripeColor: string | null (스트라이프 색상 hex, 미지정 시 color 기반 자동 어둡게 처리)
      */
     this.shields = []; // 확장형 일시적 추가 HP(보호막) 레이어
+    this.damagedBy = []; // 공격으로 데미지를 입힌 상대 포켓몬 목록 (어시스트 판정용)
     this.faint = null; //기절 여부
     this.isFirst = false; // 라운드 시작 시 선봉(맨 처음 나오는) 포켓몬 여부
     this.isMega = false; //메가진화 여부
@@ -208,6 +209,8 @@ class PokemonInstance {
       practiceCritStack: 0, // 윤탈
       giantBonusHp: 0, // 거인의 흡수
       toothFairyStack: 0, // 이빨요정
+      driveLensStack: 0, // 드라이브렌즈
+      accelListStack: 0, // 액샐리스트
       sunThirteenthStack: 0, // 해의 호흡 제13형
       nimbleSkillName: null, // 민첩한 몸놀림으로 강화된 기술명
       nimbleSlot: null, // 민첩한 몸놀림으로 강화된 슬롯 번호

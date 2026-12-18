@@ -154,6 +154,27 @@ export const PokemonGetDamage = {
     }
     enqueue(battle, `${this.names("는")} 쓰러졌다!`, "poke_faint");
 
+    const opposingActive = this === battle?.npc ? battle?.player : this === battle?.player ? battle?.npc : null;
+    const damagedList = Array.isArray(this.damagedBy) ? this.damagedBy.filter(Boolean) : [];
+    const addStack = (poke, augId, stackKey, delta) => {
+      const aug = poke.augments?.find((a) => a && a.id === augId);
+      const next = Number(poke[stackKey] ?? aug?.[stackKey] ?? 0) + delta;
+      poke[stackKey] = next;
+      if (aug) aug[stackKey] = next;
+      return next;
+    };
+    damagedList.forEach((pokemon) => {
+      const isKo = pokemon === opposingActive;
+      const delta = isKo ? 2 : 1;
+      if (pokemon.hasAugment?.("driveLens")) {
+        addStack(pokemon, "driveLens", "driveLensStack", delta);
+      }
+      if (pokemon.hasAugment?.("accelList")) {
+        addStack(pokemon, "accelList", "accelListStack", delta);
+      }
+    });
+    this.damagedBy = [];
+
     if (battle?.duelActive && (this === battle.player || this === battle.npc)) {
       battle.duelActive = false;
       const winnerSide = this === battle.npc ? "player" : "npc";
@@ -161,11 +182,7 @@ export const PokemonGetDamage = {
       if (winnerPoke && !winnerPoke.faint && winnerPoke.hp > 0) {
         if (!battle.duelWinCount) battle.duelWinCount = { player: 0, npc: 0 };
         battle.duelWinCount[winnerSide] = (battle.duelWinCount[winnerSide] || 0) + 1;
-        enqueue(
-          battle,
-          `[증강 일기토] ${winnerSide === "player" ? "우리" : "상대"} 편이 일기토에서 승리하여 이번 라운드 동안 모든 능력치가 2배가 되었다!`,
-          "aug_duel_win"
-        );
+        enqueue(battle, `[증강 일기토] ${winnerSide === "player" ? "우리" : "상대"} 편이 일기토에서 승리하여 이번 라운드 동안 모든 능력치가 2배가 되었다!`, "aug_duel_win");
       }
     }
 
