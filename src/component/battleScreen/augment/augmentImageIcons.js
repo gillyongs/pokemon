@@ -150,6 +150,15 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 68,
     h: 68,
   },
+  godsGrace: {
+    src: "/pokemon/img/augment/godsGrace.jpg",
+    bg: "#071326",
+    border: "#38bdf8",
+    x: -2,
+    y: -2,
+    w: 68,
+    h: 68,
+  },
   heartOfWinter: {
     src: "/pokemon/img/augment/heartOfWinter.jpg",
     bg: "#0f172a",

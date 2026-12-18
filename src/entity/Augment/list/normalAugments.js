@@ -713,6 +713,14 @@ export const NORMAL_AUGMENTS = [
     // damage.js, getStat.js에 구현
   },
   {
+    id: "godsGrace",
+    name: "신의 은총",
+    desc: "상대 포켓몬을 쓰러뜨리면 모든 아군 포켓몬의 HP를 500 회복시킵니다.",
+    cost: 2,
+    noFirst: true,
+    // onKnockout.js에 구현
+  },
+  {
     id: "allOut",
     name: "총공세",
     desc: "해당 포켓몬의 방어와 특수방어가 1.5배 증가합니다.\n공격기를 사용하면 총공세 상태가 되어 방어와 특수방어가 70% 감소하고 적에게 입히는 데미지가 2배 증가합니다.",

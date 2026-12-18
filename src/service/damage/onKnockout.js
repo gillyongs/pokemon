@@ -128,6 +128,23 @@ export function handleOnKnockout({ battle, enqueue, atkPokemon, defPokemon, useS
     }
   }
 
+  // 신의 은총 증강: 상대 포켓몬을 쓰러뜨리면 모든 아군 포켓몬의 HP를 500 회복
+  if (atkPokemon.hasAugment?.("godsGrace") && !atkPokemon.faint) {
+    const team = battle.getTeam ? battle.getTeam(atkPokemon) : [atkPokemon];
+    let healedAny = false;
+    team.forEach((ally) => {
+      if (!ally || ally.faint || ally.hp <= 0 || ally.hp >= ally.maxHp) return;
+      const beforeHp = ally.hp;
+      ally.recoverNoText(battle, 500, enqueue);
+      if (ally.hp > beforeHp) {
+        healedAny = true;
+      }
+    });
+    if (healedAny) {
+      enqueue(battle, `[증강 신의 은총] 모든 아군 포켓몬의 HP를 회복했다!`, "gods_grace_heal", { triggerPokemon: atkPokemon });
+    }
+  }
+
   // 총알값 아까울 놈들은 아닌갑네? 증강: 적을 쓰러뜨릴 때마다 맹호표탄 3개 추가 획득
   // (호랭이를 잡을라 그랬으믄! 보유 시 +4개 합산하여 총 7개 획득)
   if (atkPokemon.team === "player" && atkPokemon.hasAugment?.("worthTheBullets") && !atkPokemon.faint) {
