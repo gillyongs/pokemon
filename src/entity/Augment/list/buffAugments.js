@@ -42,6 +42,17 @@ export const BUFF_AUGMENTS = [
     // speedCheck.js에 구현
   },
   {
+    id: "jeabongchim250000",
+    name: "제아봉침 이십 오만배",
+    desc: "이번 라운드 동안 해당 포켓몬의 모든 능력치가 25만배 증가합니다.",
+    cost: "-",
+    buf: true,
+    noCarryover: true,
+    weight: 10,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("jeabongchim250000"),
+    // getStat.js에 구현
+  },
+  {
     id: "growUp",
     name: "커져라!",
     desc: "이번 라운드 동안 해당 포켓몬의 체력이 2.5배가 됩니다.",

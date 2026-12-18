@@ -281,6 +281,8 @@ export const useBattleStore = createStore((set, get) => ({
                     revolutionProbability: savedAug?.revolutionProbability,
                     revolutionMultiplier: savedAug?.revolutionMultiplier,
                     revolutionResult: savedAug?.revolutionResult,
+                    jeabongchimMultiplier: savedAug?.jeabongchimMultiplier,
+                    jeabongchimRecoilPct: savedAug?.jeabongchimRecoilPct,
                     kingCost: savedAug?.cost,
                     isForced: true,
                     isCarryover: true,
@@ -335,6 +337,8 @@ export const useBattleStore = createStore((set, get) => ({
                   revolutionProbability: savedAug?.revolutionProbability,
                   revolutionMultiplier: savedAug?.revolutionMultiplier,
                   revolutionResult: savedAug?.revolutionResult,
+                  jeabongchimMultiplier: savedAug?.jeabongchimMultiplier,
+                  jeabongchimRecoilPct: savedAug?.jeabongchimRecoilPct,
                   kingCost: savedAug?.cost,
                   isCarryover: true,
                   acquiredOrder: savedAug?.acquiredOrder ?? augIdx,
@@ -1142,6 +1146,8 @@ export const useBattleStore = createStore((set, get) => ({
           revolutionProbability: aug.revolutionProbability,
           revolutionMultiplier: aug.revolutionMultiplier,
           revolutionResult: aug.revolutionResult,
+          jeabongchimMultiplier: aug.jeabongchimMultiplier,
+          jeabongchimRecoilPct: aug.jeabongchimRecoilPct,
           cost: aug.cost,
         };
       });

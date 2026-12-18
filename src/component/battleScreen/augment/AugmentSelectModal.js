@@ -22,6 +22,7 @@ import AugmentStarforceView from "./select/AugmentStarforceView";
 import AugmentCubeView from "./select/AugmentCubeView";
 import AugmentPowerOfKingView from "./select/AugmentPowerOfKingView";
 import AugmentRevolutionView from "./select/AugmentRevolutionView";
+import AugmentJeabongchimView from "./select/AugmentJeabongchimView";
 import AugmentThreeThousandYearsView from "./select/AugmentThreeThousandYearsView";
 import AugmentNinjaAppearedView from "./select/AugmentNinjaAppearedView";
 import AugmentSoulDiceView from "./select/AugmentSoulDiceView";
@@ -143,6 +144,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
   const [rouletteAug, setRouletteAug] = useState(null);
   const [quizAug, setQuizAug] = useState(null);
   const [scoutAug, setScoutAug] = useState(null);
+  const [jeabongchimAug, setJeabongchimAug] = useState(null);
 
   const getPokeKey = (p, idx) => p?.originalIndex ?? p?.sampleName ?? p?.id ?? idx;
 
@@ -352,6 +354,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     setCubeAug(null);
     setPowerOfKingAug(null);
     setRevolutionAug(null);
+    setJeabongchimAug(null);
     setThreeThousandYearsAug(null);
     setNinjaAppearedAug(null);
     setSoulDiceAug(null);
@@ -485,6 +488,11 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       return;
     }
 
+    if (targetAug.id === "jeabongchim") {
+      setJeabongchimAug(targetAug);
+      return;
+    }
+
     if (targetAug.id === "youArePoweredUp" || targetAug.id === "bewareOneSoldier" || targetAug.id === "monsterReborn") {
       setAllySelectAug(targetAug);
       return;
@@ -525,7 +533,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     return Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
   };
 
-  const hasActiveSubOverlay = Boolean(isStatusOpen || shopAug || detailPokemon || previewInfo || synergyPreviewInfo || grantPreviewInfo || noUnfairMissPreviewOpen || allSkillSelectAug || scoutAug || quizAug || revolutionAug || rouletteAug || allySelectAug || switchSelectAug || soulDiceAug || swordEnhanceAug || cubeAug || cleanSlateAug || starforceAug || arcaneShadeSwordAug || powerOfKingAug || ninjaAppearedAug || threeThousandYearsAug || typeSelectAug || skillSelectAug);
+  const hasActiveSubOverlay = Boolean(isStatusOpen || shopAug || detailPokemon || previewInfo || synergyPreviewInfo || grantPreviewInfo || noUnfairMissPreviewOpen || allSkillSelectAug || scoutAug || quizAug || revolutionAug || jeabongchimAug || rouletteAug || allySelectAug || switchSelectAug || soulDiceAug || swordEnhanceAug || cubeAug || cleanSlateAug || starforceAug || arcaneShadeSwordAug || powerOfKingAug || ninjaAppearedAug || threeThousandYearsAug || typeSelectAug || skillSelectAug);
 
   useKeyboardLayer(
     KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL,
@@ -786,6 +794,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                 activePokemon={activePokemon}
                 onSelect={(aug, options) => {
                   setRevolutionAug(null);
+    setJeabongchimAug(null);
                   if (options?.revolutionProbability === 100) {
                     emitSelect(aug, { ...options, revolutionResult: "success" });
                     return;
@@ -797,6 +806,16 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                   });
                 }}
                 onCancel={() => setRevolutionAug(null)}
+              />
+            ) : jeabongchimAug ? (
+              <AugmentJeabongchimView
+                jeabongchimAug={jeabongchimAug}
+                activePokemon={activePokemon}
+                onSelect={(aug, options) => {
+                  setJeabongchimAug(null);
+                  emitSelect(aug, options);
+                }}
+                onCancel={() => setJeabongchimAug(null)}
               />
             ) : rouletteAug ? (
               <AugmentRouletteView

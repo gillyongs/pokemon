@@ -21,6 +21,7 @@ const CustomScreen = () => {
   const location = useLocation();
   const [selectedTeam, setSelectedTeam] = useState(() => location.state?.team1 || [null, null, null]);
   const [npcTeam, setNpcTeam] = useState(() => location.state?.team2 || [null, null, null]);
+  const quickSetupAppliedRef = useRef(false);
   const [activeTab, setActiveTab] = useState("player");
   const [draggedIndex, setDraggedIndex] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -300,6 +301,13 @@ const CustomScreen = () => {
   };
 
   const handleTestSetup = () => {
+    if (quickSetupAppliedRef.current) {
+      setSelectedTeam(npcTeam);
+      setNpcTeam(selectedTeam);
+      return;
+    }
+    quickSetupAppliedRef.current = true;
+
     const staraptorRaw = sampleList.getDataBySampleName("찌르호크");
     const customStats = {
       hp: staraptorRaw.hp,

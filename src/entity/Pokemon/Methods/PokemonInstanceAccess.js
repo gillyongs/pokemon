@@ -215,6 +215,22 @@ export const PokemonInstanceAccess = {
     this.agument.zeroSumNerfSlots = v;
   },
 
+  get jeabongchimMultiplier() {
+    return this.agument?.jeabongchimMultiplier ?? null;
+  },
+  set jeabongchimMultiplier(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.jeabongchimMultiplier = v;
+  },
+
+  get jeabongchimRecoilPct() {
+    return this.agument?.jeabongchimRecoilPct ?? null;
+  },
+  set jeabongchimRecoilPct(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.jeabongchimRecoilPct = v;
+  },
+
   get focusOneTarget() {
     return this.agument.focusOneTarget ?? null;
   },

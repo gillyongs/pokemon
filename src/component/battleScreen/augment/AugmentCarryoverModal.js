@@ -177,6 +177,8 @@ const AugmentCarryoverModal = ({ battle, onConfirm }) => {
           revolutionProbability: item.augment.revolutionProbability ?? item.pokemon?.revolutionProbability,
           revolutionMultiplier: item.augment.revolutionMultiplier ?? item.pokemon?.revolutionMultiplier,
           revolutionResult: item.augment.revolutionResult ?? item.pokemon?.revolutionResult,
+          jeabongchimMultiplier: item.augment.jeabongchimMultiplier ?? item.pokemon?.jeabongchimMultiplier,
+          jeabongchimRecoilPct: item.augment.jeabongchimRecoilPct ?? item.pokemon?.jeabongchimRecoilPct,
           smashDownStage: item.augment.smashDownStage ?? item.pokemon?.smashDownStage ?? 0,
           fatalStrikeSkillNames,
         });

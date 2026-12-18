@@ -333,6 +333,21 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += " * 2 (병사 한 명을 조심하라고?)";
     }
 
+    // 제아봉침 이십 오만배: 이번 라운드 동안 모든 능력치 25만배
+    if (augId === "jeabongchim250000") {
+      val = Math.round(val * 250000);
+      logText += " * 250000 (제아봉침 이십 오만배)";
+    }
+
+    // 제아봉침: 선택한 배율만큼 공격, 특공, 스피드 증가
+    if (augId === "jeabongchim" && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
+      const mult = Number(aug?.jeabongchimMultiplier ?? pokemon?.jeabongchimMultiplier ?? 1);
+      if (mult > 1) {
+        val = Math.round(val * mult);
+        logText += ` * ${mult} (제아봉침)`;
+      }
+    }
+
     // 이빨요정: 이빨 1개당 모든 능력치 10% 상승
     if (augId === "toothFairy") {
       const stack = Number(pokemon?.toothFairyStack ?? aug?.toothFairyStack ?? 0);

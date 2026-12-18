@@ -17,6 +17,14 @@ import { hasPokemonName, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPoke
 import { TYPE_CHART } from "../../TypeData";
 import { typeCheck } from "../../../calc/typeEffectCalculate";
 
+export const JEABONGCHIM_LEVELS = [
+  { multiplier: 1.5, recoilPct: 20 },
+  { multiplier: 2, recoilPct: 40 },
+  { multiplier: 3, recoilPct: 60 },
+  { multiplier: 4, recoilPct: 80 },
+  { multiplier: 5, recoilPct: 100 },
+];
+
 export const NORMAL_AUGMENTS = [
   {
     id: "restAndStrike",
@@ -719,6 +727,43 @@ export const NORMAL_AUGMENTS = [
     cost: 2,
     noFirst: true,
     // onKnockout.js에 구현
+  },
+  {
+    id: "jeabongchim",
+    name: "제아봉침",
+    desc: "해당 포켓몬의 공격과 특수공격, 스피드가 선택한 배율만큼 증가합니다.\n상대를 공격 시 증가한 능력치에 비례한 데미지를 입습니다.",
+    screenText: function (target, prevPokeName, options) {
+      const mult = Number(options?.jeabongchimMultiplier ?? this?.jeabongchimMultiplier ?? target?.jeabongchimMultiplier ?? 3);
+      return `[증강 제아봉침] ${target?.name || "포켓몬"}의 공격, 특수공격, 스피드가 ${mult}배 증가했다!`;
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const mult = Number(options?.jeabongchimMultiplier ?? this?.jeabongchimMultiplier ?? target?.jeabongchimMultiplier ?? 3);
+      return `${target?.name || "포켓몬"}의 공격, 특수공격, 스피드가 ${mult}배 증가했다!`;
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const mult = Number(options?.jeabongchimMultiplier ?? this?.jeabongchimMultiplier ?? pokemon?.jeabongchimMultiplier ?? 0);
+      const pct = Number(options?.jeabongchimRecoilPct ?? this?.jeabongchimRecoilPct ?? pokemon?.jeabongchimRecoilPct ?? 0);
+      if (mult > 0 && pct > 0) {
+        return `공격과 특수공격, 스피드가 ${mult}배 증가합니다.\n상대를 공격 시 최대 HP의 ${pct}% 데미지를 입습니다.`;
+      }
+      return this.desc;
+    },
+    cost: 2,
+    onApply: function (pokemon, battle, options) {
+      const mult = Number(options?.jeabongchimMultiplier ?? this?.jeabongchimMultiplier ?? pokemon?.jeabongchimMultiplier ?? 3);
+      const found = JEABONGCHIM_LEVELS.find((lv) => lv.multiplier === mult) || JEABONGCHIM_LEVELS[2];
+      this.jeabongchimMultiplier = found.multiplier;
+      this.jeabongchimRecoilPct = found.recoilPct;
+      if (pokemon) {
+        pokemon.jeabongchimMultiplier = found.multiplier;
+        pokemon.jeabongchimRecoilPct = found.recoilPct;
+      }
+      if (options && typeof options === "object") {
+        options.jeabongchimMultiplier = found.multiplier;
+        options.jeabongchimRecoilPct = found.recoilPct;
+      }
+    },
+    // getStat.js, SkillEffect.js에 구현
   },
   {
     id: "allOut",
