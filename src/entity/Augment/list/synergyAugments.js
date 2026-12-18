@@ -528,6 +528,14 @@ export const SYNERGY_AUGMENTS = [
     unlockCondition: "테라스탈 가능 및 비행 타입 공격기 보유 시 등장",
     isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "비행"),
   }),
+  createFixedTerastalAugment({
+    id: "mythicalBeastAmber",
+    name: "볼륨을 높여라! 생전 장례식이다!",
+    teraType: "전기",
+    desc: "전기 타입으로 테라스탈합니다.\n전기 타입 기술의 데미지가 2배 상승합니다.",
+    unlockCondition: "테라스탈 가능 및 전기 타입 공격기 보유 시 등장",
+    isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "전기"),
+  }),
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] heavenAndEarth (천상천하 유아독존)
   // =============================================================================================================================
   {

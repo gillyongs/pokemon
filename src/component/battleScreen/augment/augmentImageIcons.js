@@ -853,6 +853,15 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 72,
     h: 72,
   },
+  mythicalBeastAmber: {
+    src: "/pokemon/img/augment/mythicalBeastAmber.jpg",
+    bg: "#071326",
+    border: "#38bdf8",
+    x: -2,
+    y: -2,
+    w: 68,
+    h: 68,
+  },
   centipedeDance: {
     src: "/pokemon/img/augment/centipedeDance.jpg",
     bg: "#1b0e2e",

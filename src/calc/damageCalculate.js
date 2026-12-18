@@ -811,16 +811,20 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 999 (진심펀치)";
   }
 
-  // 내가 하늘에 서겠다.: 비행 타입 기술 데미지 2배
-  if (attackPokemon?.hasAugment?.("standOnTheSky") && (skill.stype === "atk" || skill.stype === "catk") && skillTypeCalculate(battle, skill, attackPokemon) === "비행") {
-    damage *= 2;
-    attackPokemon.log.damage1 += " * 2 (내가 하늘에 서겠다.)";
-  }
-
-  // 천마 강림: 악 타입 기술 데미지 2배
-  if (attackPokemon?.hasAugment?.("heavenlyDemonDescent") && (skill.stype === "atk" || skill.stype === "catk") && skillTypeCalculate(battle, skill, attackPokemon) === "악") {
-    damage *= 2;
-    attackPokemon.log.damage1 += " * 2 (천마 강림)";
+  // 고정 타입 테라스탈 증강 (내가 하늘에 서겠다., 천마 강림, 환수호박): 해당 타입 기술 데미지 2배
+  const fixedTeraDamageAugments = [
+    { id: "standOnTheSky", name: "내가 하늘에 서겠다.", type: "비행" },
+    { id: "heavenlyDemonDescent", name: "천마 강림", type: "악" },
+    { id: "mythicalBeastAmber", name: "볼륨을 높여라! 생전 장례식이다!", type: "전기" },
+  ];
+  if (skill.stype === "atk" || skill.stype === "catk") {
+    const usedSkillType = skillTypeCalculate(battle, skill, attackPokemon);
+    for (const teraAug of fixedTeraDamageAugments) {
+      if (attackPokemon?.hasAugment?.(teraAug.id) && usedSkillType === teraAug.type) {
+        damage *= 2;
+        attackPokemon.log.damage1 += ` * 2 (${teraAug.name})`;
+      }
+    }
   }
 
   // "파이어 펀치가 되어줘": 불꽃 타입 기술 위력 1.5배, 펀치 기술 위력 1.5배
