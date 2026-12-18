@@ -247,6 +247,16 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 72,
     h: 72,
   },
+  particleBarrier: {
+    src: "/pokemon/img/augment/particleBarrier.jpg",
+    bg: "#090f1e",
+    border: "#38bdf8",
+    borderWidth: 1,
+    x: 0,
+    y: 0,
+    w: 64,
+    h: 64,
+  },
   concussionPunch: {
     src: "/pokemon/img/augment/concussionPunch.jpg",
     bg: "#071326",

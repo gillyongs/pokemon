@@ -221,6 +221,7 @@ class PokemonInstance {
       zeroSumNerfSlots: null, // 제로섬게임으로 우선도 -1 약화된 슬롯 번호 목록
       godsProvidenceNailSlots: null, // 신의 안배? 뭐, 그런 거야. 못이 박힌 슬롯 번호 목록
       punishmentStack: 0, // 이봐. 지금 벌 받는 중인 건 기억하지? 발동 횟수 (라운드 내 누적)
+      particleBarrierBonus: 0, // 입자 방벽 흡수 누적 공격/특공 증가량 (라운드 내 누적)
       jeabongchimMultiplier: null, // 제아봉침 능력치 배율
       jeabongchimRecoilPct: null, // 제아봉침 공격 시 반동 비율(%)
       focusOneTarget: null, // [증강] 한놈만: 맨 처음 공격한 상대 이름 (origin name)

@@ -539,6 +539,15 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     logText += ` * ${mult} (일기토 승리)`;
   }
 
+  // 입자 방벽: 이번 라운드 동안 흡수한 데미지만큼 공격과 특수공격 증가
+  if (pokemon?.hasAugment?.("particleBarrier") && (statKey === "atk" || statKey === "catk")) {
+    const barrierBonus = Number(pokemon?.agument?.particleBarrierBonus || 0);
+    if (barrierBonus > 0) {
+      val += barrierBonus;
+      logText += ` + ${barrierBonus} (입자 방벽)`;
+    }
+  }
+
   // 파워 본드: 모든 아군 강철 포켓몬의 공격과 특공 2배, 방어와 특수방어 절반
   if (hasTeamAug("powerBond") && (pokemon?.type1 === "강철" || pokemon?.type2 === "강철")) {
     if (statKey === "atk" || statKey === "catk") {

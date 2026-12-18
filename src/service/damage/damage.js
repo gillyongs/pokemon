@@ -111,6 +111,18 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
 
   defPokemon.turn.lastHitSubstitute = false;
 
+  // [증강 입자 방벽] 적으로부터 받는 공격 데미지 50% 감소 및 감소 수치만큼 공/특공 누적 증가
+  let particleBarrierAbsorbed = 0;
+  if (defPokemon.hasAugment?.("particleBarrier") && skDamage > 0) {
+    particleBarrierAbsorbed = Math.floor(skDamage / 2);
+    if (particleBarrierAbsorbed > 0) {
+      skDamage -= particleBarrierAbsorbed;
+      actualGiveDamage = skDamage;
+      if (!defPokemon.agument) defPokemon.agument = {};
+      defPokemon.agument.particleBarrierBonus = Number(defPokemon.agument.particleBarrierBonus || 0) + particleBarrierAbsorbed;
+    }
+  }
+
   // 특성 "탈" 처리
   let talTrigger = false;
   if (defPokemon.abil?.name === "탈" && !defPokemon.abil?.usedOnce) {

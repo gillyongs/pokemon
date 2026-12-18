@@ -870,6 +870,18 @@ export const NORMAL_AUGMENTS = [
     isEligible: (pokemon) => !pokemon?.hasAugment?.("seeIn3D"),
     // damageCalculate.js에 구현
   },
+  {
+    id: "particleBarrier",
+    name: "입자 방벽",
+    desc: "적으로부터 받는 공격 데미지가 50% 감소합니다. 해당 수치만큼 공격과 특수공격이 증가합니다.",
+    statusModalText: function (pokemon) {
+      const bonus = Number(pokemon?.agument?.particleBarrierBonus || 0);
+      return `${this.desc}\n(현재 누적 공/특공: +${bonus})`;
+    },
+    cost: 3,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("particleBarrier"),
+    // damage.js, getStat.js에 구현
+  },
 ];
 
 export const rollGodsProvidenceNailSlots = (pokemon) => {
