@@ -254,16 +254,8 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
       battle.turn.destinyBondUser = defPokemon.names("는");
     }
 
-    // 용용 죽겠지 버프: 드래곤 타입 포켓몬 처치 횟수 누적 (handleFaint 스냅샷에 즉시 반영되도록 직전에 처리)
+    // 드래곤 타입 여부 (드래곤 슬레이어 등)
     const isDefDragon = defPokemon.type1 === "드래곤" || defPokemon.type2 === "드래곤";
-    if (atkPokemon.hasAugment?.("dragonDie") && isDefDragon && !atkPokemon.faint) {
-      const nextCount = Number(atkPokemon.dragonKillCount ?? atkPokemon.augments?.find((a) => a.id === "dragonDie")?.dragonKillCount ?? 0) + 1;
-      atkPokemon.dragonKillCount = nextCount;
-      const dragonDieAug = atkPokemon.augments?.find((a) => a.id === "dragonDie");
-      if (dragonDieAug) {
-        dragonDieAug.dragonKillCount = nextCount;
-      }
-    }
 
     // 메자이의 영혼약탈자 버프: 적을 직접 쓰러뜨릴 때마다 중첩 1 증가 (handleFaint 스냅샷에 즉시 반영되도록 직전에 처리)
     if (atkPokemon.hasAugment?.("mejaisSoulstealer") && !atkPokemon.faint) {
@@ -346,6 +338,22 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
       atkPokemon.rankUp(battle, enqueue, "all", 2, "[증강 폭주하는 힘]");
     }
 
+    // 그 힘이야말로 왕인 까닭이다 증강: 지정한 마릿수만큼 적을 쓰러뜨리면 공/특공 증가
+    if (atkPokemon.hasAugment?.("powerOfKing") && !atkPokemon.faint) {
+      const kingAug = atkPokemon.augments?.find((a) => a && a.id === "powerOfKing");
+      const targetKills = Number(kingAug?.kingTargetKills ?? atkPokemon.kingTargetKills ?? 0);
+      const prevKills = Number(kingAug?.kingCurrentKills ?? atkPokemon.kingCurrentKills ?? 0);
+      if (targetKills > 0 && prevKills < targetKills) {
+        const nextKills = prevKills + 1;
+        atkPokemon.kingCurrentKills = nextKills;
+        if (kingAug) kingAug.kingCurrentKills = nextKills;
+        if (nextKills >= targetKills) {
+          const bonus = targetKills * 100;
+          enqueue(battle, `[증강 그 힘이야말로 왕인 까닭이다] 공격과 특수공격이 ${bonus} 증가했다!`, "augment_power_of_king_complete");
+        }
+      }
+    }
+
     // 오버킬 증강: 적을 공격해 쓰러뜨렸을 때 상대의 남은 HP를 초과해 입힌 피해량만큼 자신의 HP 회복
     if (atkPokemon.hasAugment?.("overkill") && !atkPokemon.faint && atkPokemon.hp < atkPokemon.maxHp) {
       const overkillDamage = Math.max(0, Math.floor(hpDamage - prevHp));
@@ -354,15 +362,15 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
       }
     }
 
-    // "총알값 아까울 놈들은 아닌갑네?" 증강: 적을 쓰러뜨릴 때마다 맹호표탄 1개 추가 획득
-    // ("고라고 서 있음 목 떨어진다잉!" 보유 시 +4개 합산하여 총알값에서 바로 5개 획득)
+    // 총알값 아까울 놈들은 아닌갑네? 증강: 적을 쓰러뜨릴 때마다 맹호표탄 3개 추가 획득
+    // (호랭이를 잡을라 그랬으믄! 보유 시 +4개 합산하여 총 7개 획득)
     if (atkPokemon.team === "player" && atkPokemon.hasAugment?.("worthTheBullets") && !atkPokemon.faint) {
-      const gain = 1 + (atkPokemon.hasAugment?.("loseYourHead") ? 4 : 0);
+      const gain = 3 + (atkPokemon.hasAugment?.("tigerSlash") ? 4 : 0);
       addBagItem(battle, "tigerMarkBullet", gain);
       enqueue(battle, `[증강 총알값 아까울 놈들은 아닌갑네?] 맹호표탄 ${gain}개를 얻었다!`, "worth_the_bullets_ko");
-    } else if (atkPokemon.team === "player" && atkPokemon.hasAugment?.("loseYourHead") && !atkPokemon.faint) {
+    } else if (atkPokemon.team === "player" && atkPokemon.hasAugment?.("tigerSlash") && !atkPokemon.faint) {
       addBagItem(battle, "tigerMarkBullet", 4);
-      enqueue(battle, `[증강 고라고 서 있음 목 떨어진다잉!] 맹호표탄 4개를 얻었다!`, "lose_your_head_ko");
+      enqueue(battle, `[증강 호랭이를 잡을라 그랬으믄!] 맹호표탄 4개를 얻었다!`, "tiger_slash_ko");
     }
 
     // 재미있게 가는 정의 시너지: 바위타입 기술로 적을 쓰러뜨렸을 경우, 적과 아군 포켓몬 중 하나가 추가로 기절

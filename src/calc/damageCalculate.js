@@ -215,7 +215,7 @@ export const damageCalculate = (battle, num, ai) => {
       atkStr += " * 1.3 (쿼크차지)";
     }
 
-    if (attackPokemon.ailment.burn !== null && attackStat === "atk" && atkAbil !== "근성" && !attackPokemon.hasAugment?.("iWillBecomeFirePunch")) {
+    if (attackPokemon.ailment.burn !== null && attackStat === "atk" && atkAbil !== "근성") {
       // 화상 상태이면 공격력 절반
       atkStat *= 0.5;
       atkStr += " * 0.5 (화상)";
@@ -366,49 +366,40 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
-  // 용 사냥꾼: 드래곤 타입을 상대로 모든 능력치가 2배 증가
+  // 드래곤 슬레이어: 드래곤 타입을 상대로 모든 능력치가 2배 증가
   const isDefDragon = defensePokemon?.type1 === "드래곤" || defensePokemon?.type2 === "드래곤";
-  if (attackPokemon?.hasAugment?.("dragonHunter") && isDefDragon) {
+  if (attackPokemon?.hasAugment?.("dragonSlayer") && isDefDragon) {
     atkStat *= 2;
-    atkStr += " * 2 (용 사냥꾼)";
+    atkStr += " * 2 (드래곤 슬레이어)";
   }
   const isAtkDragon = attackPokemon?.type1 === "드래곤" || attackPokemon?.type2 === "드래곤";
-  if (defensePokemon?.hasAugment?.("dragonHunter") && isAtkDragon) {
+  if (defensePokemon?.hasAugment?.("dragonSlayer") && isAtkDragon) {
     defStat *= 2;
-    defStr += " * 2 (용 사냥꾼)";
+    defStr += " * 2 (드래곤 슬레이어)";
   }
 
-  // 파천신공: 비행 타입을 상대로 모든 능력치가 2배 증가
+  // 역천개명: 비행 타입을 상대로 모든 능력치가 2배 증가
   const isDefFlying = defensePokemon?.type1 === "비행" || defensePokemon?.type2 === "비행";
-  if (attackPokemon?.hasAugment?.("pacheonSingong") && isDefFlying) {
+  if (attackPokemon?.hasAugment?.("yeokcheonGaemyeong") && isDefFlying) {
     atkStat *= 2;
-    atkStr += " * 2 (파천신공)";
+    atkStr += " * 2 (역천개명)";
   }
   const isAtkFlying = attackPokemon?.type1 === "비행" || attackPokemon?.type2 === "비행";
-  if (defensePokemon?.hasAugment?.("pacheonSingong") && isAtkFlying) {
+  if (defensePokemon?.hasAugment?.("yeokcheonGaemyeong") && isAtkFlying) {
     defStat *= 2;
-    defStr += " * 2 (파천신공)";
+    defStr += " * 2 (역천개명)";
   }
 
-  // 용용 죽겠지: 드래곤 타입 포켓몬을 2마리 쓰러뜨릴 때마다 모든 능력치가 0.1배 상승
-  if (attackPokemon?.hasAugment?.("dragonDie")) {
-    const atkDragonKills = Number(attackPokemon.dragonKillCount);
-    const atkStacks = Math.floor(atkDragonKills / 2);
-    if (atkStacks > 0) {
-      const atkMult = Number((1 + atkStacks * 0.1).toFixed(2));
-      atkStat *= atkMult;
-      atkStr += ` * ${atkMult} (용용 죽겠지)`;
-    }
+  // 고독: 중독된 포켓몬을 상대로 모든 능력치가 2배 증가
+  const isDefPoisoned = Boolean(defensePokemon?.ailment?.poison || defensePokemon?.ailment?.mpoison);
+  if (attackPokemon?.hasAugment?.("godok") && isDefPoisoned) {
+    atkStat *= 2;
+    atkStr += " * 2 (고독)";
   }
-
-  if (defensePokemon?.hasAugment?.("dragonDie")) {
-    const defDragonKills = Number(defensePokemon.dragonKillCount);
-    const defStacks = Math.floor(defDragonKills / 2);
-    if (defStacks > 0) {
-      const defMult = Number((1 + defStacks * 0.1).toFixed(2));
-      defStat *= defMult;
-      defStr += ` * ${defMult} (용용 죽겠지)`;
-    }
+  const isAtkPoisoned = Boolean(attackPokemon?.ailment?.poison || attackPokemon?.ailment?.mpoison);
+  if (defensePokemon?.hasAugment?.("godok") && isAtkPoisoned) {
+    defStat *= 2;
+    defStr += " * 2 (고독)";
   }
 
   // 인생의 동반자: 모든 능력치가 1.1배 증가
@@ -608,9 +599,9 @@ export const damageCalculate = (battle, num, ai) => {
   }
 
   // 메트로놈 =========================================================
-  const hasSymphony = Boolean(attackPokemon?.hasAugment?.("symphonyFor100Metronomes"));
+  const hasTripleMetronome = Boolean(attackPokemon?.hasAugment?.("tripleMetronome"));
   const skillUseCount = Number(skill?.useCount ?? 0);
-  const metronomeStack = hasSymphony ? skillUseCount : attackPokemon.tempStatus.sameSkillCount;
+  const metronomeStack = hasTripleMetronome ? skillUseCount : attackPokemon.tempStatus.sameSkillCount;
 
   // 메트로놈 (도구)
   if (attackPokemon.item === "메트로놈") {
@@ -820,12 +811,6 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 999 (진심펀치)";
   }
 
-  // 용살자 증강: 드래곤 타입에게 2배 데미지
-  if (attackPokemon?.hasAugment?.("dragonKiller") && isDefDragon && (skill.stype === "atk" || skill.stype === "catk")) {
-    damage *= 2;
-    attackPokemon.log.damage1 += " * 2 (용살자)";
-  }
-
   // 내가 하늘에 서겠다.: 비행 타입 기술 데미지 2배
   if (attackPokemon?.hasAugment?.("standOnTheSky") && (skill.stype === "atk" || skill.stype === "catk") && skillTypeCalculate(battle, skill, attackPokemon) === "비행") {
     damage *= 2;
@@ -838,27 +823,28 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 2 (천마 강림)";
   }
 
-  // 천마 신공: 악 타입 기술 위력 2배
-  if (attackPokemon?.hasAugment?.("cheonmaSingong") && (skill.stype === "atk" || skill.stype === "catk") && skill.type === "악") {
-    damage *= 2;
-    attackPokemon.log.damage1 += " * 2 (천마 신공)";
-  }
-
-  // 번개의 호흡: 전기 타입 베기 기술 위력 1.5배
-  if (attackPokemon?.hasAugment?.("thunderBreathing") && (skill.stype === "atk" || skill.stype === "catk") && skill.feature?.slice && skill.type === "전기") {
-    damage *= 1.5;
-    attackPokemon.log.damage1 += " * 1.5 (번개의 호흡)";
-  }
-
-  // 해의 호흡 제13형: 스택당 불꽃 타입 베기 기술 위력 +10%
-  if (attackPokemon?.hasAugment?.("sunBreathingThirteenthForm") && (skill.stype === "atk" || skill.stype === "catk") && skill.feature?.slice && skill.type === "불꽃") {
-    const aug = attackPokemon.augments?.find((a) => a && a.id === "sunBreathingThirteenthForm");
-    const stack = Number(attackPokemon.sunThirteenthStack ?? aug?.sunThirteenthStack ?? 0);
-    if (stack > 0) {
-      const mult = 1 + stack * 0.1;
-      damage *= mult;
-      attackPokemon.log.damage1 += ` * ${Number(mult.toFixed(2))} (해의 호흡 제13형 ${stack}스택)`;
+  // "파이어 펀치가 되어줘": 불꽃 타입 기술 위력 1.5배, 펀치 기술 위력 1.5배
+  if (attackPokemon?.hasAugment?.("becomeFirePunch") && (skill.stype === "atk" || skill.stype === "catk")) {
+    if (skillTypeCalculate(battle, skill, attackPokemon) === "불꽃") {
+      damage *= 1.5;
+      attackPokemon.log.damage1 += ' * 1.5 ("파이어 펀치가 되어줘"-불꽃)';
     }
+    if (skill.feature?.punch) {
+      damage *= 1.5;
+      attackPokemon.log.damage1 += ' * 1.5 ("파이어 펀치가 되어줘"-펀치)';
+    }
+  }
+
+  // "내가 파이어펀치가 될게": 불꽃 타입 기술 위력 2배
+  if (attackPokemon?.hasAugment?.("iWillBecomeFirePunch") && (skill.stype === "atk" || skill.stype === "catk") && skillTypeCalculate(battle, skill, attackPokemon) === "불꽃") {
+    damage *= 2;
+    attackPokemon.log.damage1 += ' * 2 ("내가 파이어펀치가 될게")';
+  }
+
+  // 벽력일섬 「신속」: 전기 타입 베기 기술 위력 1.5배
+  if (attackPokemon?.hasAugment?.("thunderclapAndFlashGodspeed") && (skill.stype === "atk" || skill.stype === "catk") && skill.feature?.slice && skill.type === "전기") {
+    damage *= 1.5;
+    attackPokemon.log.damage1 += " * 1.5 (벽력일섬 「신속」)";
   }
 
   // 하이리스크 하이리턴 (버프: 3배, 저주: 0.5배)
@@ -961,10 +947,10 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage2 += " * 5 (잘 보고 간파하면 쉬움)";
   }
 
-  // [시너지] 시간역행: 벌레타입 기술의 위력이 10% 증가
-  if (attackPokemon.hasAugment?.("timeRewind") && skill.type === "벌레") {
+  // [시너지] 겐트위한: 벌레타입 기술의 위력이 10% 증가
+  if (attackPokemon.hasAugment?.("gentwihan") && skill.type === "벌레") {
     damage *= 1.1;
-    attackPokemon.log.damage2 += " * 1.1 (시간역행)";
+    attackPokemon.log.damage2 += " * 1.1 (겐트위한)";
   }
 
   // 생명의 구슬 ================================================================
@@ -1006,8 +992,8 @@ export const damageCalculate = (battle, num, ai) => {
 
     const hasSE = Boolean(attackPokemon?.hasAugment?.("sharpEyesBuff"));
     if (hasSE) {
-      damage *= 1.4;
-      attackPokemon.log.damage2 += " * 1.4 (샤프 아이즈)";
+      damage *= 1.5;
+      attackPokemon.log.damage2 += " * 1.5 (샤프 아이즈)";
     }
   }
 
@@ -1021,14 +1007,14 @@ export const damageCalculate = (battle, num, ai) => {
 
   // 증강 =====================================================================
 
-  // [시너지] 버서크: 현재 HP가 절반 이하일 때 적에게 입히는 데미지가 2배로 증가
-  if (attackPokemon?.hasAugment?.("berserk")) {
+  // [증강] 드래곤 로어: 현재 HP가 절반 이하일 때 적에게 입히는 데미지가 2배로 증가
+  if (attackPokemon?.hasAugment?.("dragonRoar")) {
     const curHp = attackPokemon.hp;
     const maxHp = attackPokemon.maxHp;
     const halfHp = Math.round(maxHp / 2);
     if (curHp <= halfHp) {
       damage *= 2;
-      attackPokemon.log.damage2 += " * 2 (버서크)";
+      attackPokemon.log.damage2 += " * 2 (드래곤 로어)";
     }
   }
 
@@ -1036,6 +1022,12 @@ export const damageCalculate = (battle, num, ai) => {
   if (attackPokemon.hasAugment("aThousandBlazingSuns") && Boolean(defensePokemon?.ailment?.burn)) {
     damage *= 2;
     attackPokemon.log.damage2 += " * 2 (타오르는 천 개의 태양)";
+  }
+
+  // [증강] 빙룡창 브류나크: 얼어붙은 상대에게 입히는 데미지가 2배로 증가
+  if (attackPokemon.hasAugment("brionac") && Boolean(defensePokemon?.ailment?.freeze || defensePokemon?.ailment?.freezeBug)) {
+    damage *= 2;
+    attackPokemon.log.damage2 += " * 2 (빙룡창 브류나크)";
   }
 
   // [증강] 태양불꽃방패: 화상 상태인 상대에게 받는 데미지 50% 감소
@@ -1058,20 +1050,25 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage2 += ` * ${mult} (거석신앙${isShieldActive ? "-화강암방패" : ""})`;
   }
 
-  // [증강] 더블 업 찬스!: 빗나가거나 방어에 막힌 뒤 재공격 시 데미지 2배
-  if (attackPokemon?.turn?.doubleUpActive) {
+  // [영구버프] 재미있게 가는 정의: 바위타입 기술 위력 2배
+  if (attackPokemon.hasAugment?.("funJustice") && skillTypeCalculate(battle, skill, attackPokemon) === "바위") {
     damage *= 2;
-    attackPokemon.log.damage2 += " * 2 (더블 업 찬스!)";
+    attackPokemon.log.damage2 += " * 2 (재미있게 가는 정의)";
   }
 
-  // [증강] 총알값 아까울 놈들은 아닌갑네?: 맹호표탄 소모 시 기본 데미지 +30%
-  // + "한번 벌인 판인디, 끝은 보고 가야제.": 상대보다 빠르면 스피드 차이만큼 +% 추가
-  // + [시너지] "후... 씨바 잘 놀다 갑니다잉.": 잃은 체력 비율(%)의 절반만큼 +% 추가
-  if (attackPokemon?.turn?.tigerMarkBulletUsed) {
-    let bulletBonusPct = 30;
-    const logParts = ["기본 30%"];
+  // [증강] 더블 업 찬스!: 빗나가거나 방어에 막힌 뒤 재공격 시 데미지 10배
+  if (attackPokemon?.turn?.doubleUpActive) {
+    damage *= 10;
+    attackPokemon.log.damage2 += " * 10 (더블 업 찬스!)";
+  }
 
-    if (attackPokemon.hasAugment?.("huntTheTiger")) {
+  // [증강] 총알값 아까울 놈들은 아닌갑네?: 맹호표탄 소모 시 기본 데미지 +100%
+  // + 호랭이를 잡을라 그랬으믄! 느그도 잡아먹힐 각오를 했어야제!: 상대보다 빠르면 스피드 차이만큼 +% 추가
+  if (attackPokemon?.turn?.tigerMarkBulletUsed) {
+    let bulletBonusPct = 100;
+    const logParts = ["기본 100%"];
+
+    if (attackPokemon.hasAugment?.("tigerSlash")) {
       const atkSpeed = speedCalculate(attackPokemon, null, battle);
       const defSpeed = speedCalculate(defensePokemon, null, battle);
       const speedDiff = Math.max(0, atkSpeed - defSpeed);
@@ -1079,17 +1076,6 @@ export const damageCalculate = (battle, num, ai) => {
         const speedBonusPct = (speedDiff / atkSpeed) * 100;
         bulletBonusPct += speedBonusPct;
         logParts.push(`스피드차 +${Number(speedBonusPct.toFixed(1))}%`);
-      }
-    }
-
-    if (attackPokemon.hasAugment?.("hadAGoodTime")) {
-      const maxHp = Math.max(1, Number(attackPokemon.maxHp || 1));
-      const curHp = Math.max(0, Math.min(maxHp, Number(attackPokemon.hp || 0)));
-      const missingHpPct = ((maxHp - curHp) / maxHp) * 100;
-      const missingBonus = missingHpPct / 2;
-      if (missingBonus > 0) {
-        bulletBonusPct += missingBonus;
-        logParts.push(`잃은체력 +${Number(missingBonus.toFixed(1))}%`);
       }
     }
 
@@ -1112,12 +1098,12 @@ export const damageCalculate = (battle, num, ai) => {
   }
 
   if (attackPokemon.hasAugment?.("readyToDie")) {
-    damage *= 2;
-    attackPokemon.log.damage2 += " * 2 (레투다 공격)";
+    damage *= 3;
+    attackPokemon.log.damage2 += " * 3 (레투다 공격)";
   }
   if (defensePokemon.hasAugment?.("readyToDie")) {
-    damage *= 1.4;
-    attackPokemon.log.damage2 += " * 1.4 (레투다 피격)";
+    damage *= 2;
+    attackPokemon.log.damage2 += " * 2 (레투다 피격)";
   }
 
   // [증강] 땅따먹기: 땅타입 무효 수단당 피격 데미지 20% 감소 + 비행 테라스탈 시 20% 추가 감소
@@ -1179,6 +1165,16 @@ export const damageCalculate = (battle, num, ai) => {
       if (attackPokemon?.log) {
         attackPokemon.log.damage2 += ` + ${brutalBonus} (난폭한 일격) = ${finalDamage}`;
       }
+    }
+  }
+
+  // [증강] 거인의 흡수: 내 최대 HP의 5% 만큼 추가 데미지 (상대 포켓몬당 1회, 교체 후 재등장해도 유지)
+  const giantAtkKey = attackPokemon?.originalIndex ?? attackPokemon?.id ?? attackPokemon?.name;
+  if (attackPokemon?.hasAugment?.("giantAbsorption") && finalDamage > 0 && !defensePokemon?._giantAbsorbedBy?.includes?.(giantAtkKey)) {
+    const absorbBonus = Math.max(1, Math.floor(attackPokemon.maxHp * 0.05));
+    finalDamage += absorbBonus;
+    if (attackPokemon?.log) {
+      attackPokemon.log.damage2 += ` + ${absorbBonus} (거인의 흡수) = ${finalDamage}`;
     }
   }
 
@@ -1334,9 +1330,9 @@ const powerCalculate = (battle, skill, num, ai) => {
     power = Math.min(350, power + hitCount * 50);
   }
   if (skill.name === "원무") {
-    // 해의 호흡: 사용할 때마다 위력 +10
+    // 해의 호흡 제13형: 사용할 때마다 위력 +30
     const stack = Number(skill.stack || 0);
-    power += stack * 10;
+    power += stack * 30;
   }
   if (skill.name === "성묘") {
     // 쓰러진 아군 수만큼 위력 +50
@@ -1391,14 +1387,6 @@ const powerCalculate = (battle, skill, num, ai) => {
   }
   if (skill.feature?.weight) {
     power = 110;
-  }
-
-  const resolvedType = skillTypeCalculate(battle, skill, atk);
-  if (atk?.hasAugment?.("becomeFirePunch") && skill.feature?.punch && resolvedType === "불꽃") {
-    power *= 2;
-  }
-  if (atk?.hasAugment?.("iWillBecomeFirePunch") && skill.feature?.punch) {
-    power *= 2;
   }
 
   return Math.floor(power);

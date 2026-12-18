@@ -1,29 +1,31 @@
 import React, { useState } from "react";
 import styled from "styled-components";
 import { AugmentIcon } from "../AugmentIcon";
-import { getRevolutionSuccessProbability } from "../../../../entity/Augment/AugmentData";
+import { getRevolutionMultiplier } from "../../../../entity/Augment/AugmentData";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, ActionButton } from "./selectStyles";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
-const MIN_COST = 1;
-const MAX_COST = 10;
+const MIN_PROB = 10;
+const MAX_PROB = 100;
+const PROB_STEP = 10;
 
 const AugmentRevolutionView = ({ revolutionAug, activePokemon, onSelect, onCancel }) => {
   const showFocus = useKeyboardFocus();
-  const [cost, setCost] = useState(MIN_COST);
+  const [probability, setProbability] = useState(50);
   const [focusZone, setFocusZone] = useState("slider"); // "slider" | "back" | "confirm"
-  const successProbability = getRevolutionSuccessProbability(cost);
+  const multiplier = getRevolutionMultiplier(probability);
 
-  const handleCostChange = (nextCost) => {
-    setCost(Math.max(MIN_COST, Math.min(MAX_COST, Number(nextCost) || 0)));
+  const handleProbChange = (nextProb) => {
+    const snapped = Math.round(Number(nextProb) / PROB_STEP) * PROB_STEP;
+    setProbability(Math.max(MIN_PROB, Math.min(MAX_PROB, snapped || MIN_PROB)));
   };
 
   const handleConfirm = (e) => {
     e?.stopPropagation();
     onSelect?.(revolutionAug, {
       targetPokemon: activePokemon,
-      revolutionCost: cost,
-      revolutionProbability: successProbability,
+      revolutionProbability: probability,
+      revolutionMultiplier: multiplier,
     });
   };
 
@@ -42,11 +44,11 @@ const AugmentRevolutionView = ({ revolutionAug, activePokemon, onSelect, onCance
       }
       if (e.key === "ArrowLeft") {
         e.preventDefault();
-        if (focusZone === "slider") handleCostChange(cost - 1);
+        if (focusZone === "slider") handleProbChange(probability - PROB_STEP);
         else if (focusZone === "confirm") setFocusZone("back");
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        if (focusZone === "slider") handleCostChange(cost + 1);
+        if (focusZone === "slider") handleProbChange(probability + PROB_STEP);
         else if (focusZone === "back") setFocusZone("confirm");
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
@@ -60,7 +62,7 @@ const AugmentRevolutionView = ({ revolutionAug, activePokemon, onSelect, onCance
         else handleConfirm();
       }
     },
-    true,
+    true
   );
 
   return (
@@ -72,11 +74,7 @@ const AugmentRevolutionView = ({ revolutionAug, activePokemon, onSelect, onCance
             성공하면 혁명 아닙니까!
           </Title>
         </HeaderTopRow>
-        <SubTitleText>
-          코스트 1당 성공 확률이 10% 증가합니다.
-          <br />
-          성공시 모든 능력치가 2배, 실패시 0.5배가 됩니다.
-        </SubTitleText>
+        <SubTitleText>성공 확률을 지정하세요. 확률이 낮을수록 배율이 커집니다.</SubTitleText>
       </RevolutionHeaderArea>
 
       <ContentBody>
@@ -85,30 +83,33 @@ const AugmentRevolutionView = ({ revolutionAug, activePokemon, onSelect, onCance
           <SummaryDetails>
             <SummaryTitleRow>
               <SummaryLabel>성공 확률</SummaryLabel>
-              <CostTag>{cost} Cost</CostTag>
+              <SummaryLabel>공/특공 배율</SummaryLabel>
             </SummaryTitleRow>
-            <ProbabilityNumber>{successProbability}%</ProbabilityNumber>
+            <SummaryValueRow>
+              <ProbabilityNumber>{probability}%</ProbabilityNumber>
+              <MultiplierNumber>{multiplier}배</MultiplierNumber>
+            </SummaryValueRow>
           </SummaryDetails>
         </InfoSummaryCard>
 
         <CostControl style={{ outline: showFocus && focusZone === "slider" ? "2px solid #fde047" : "none", outlineOffset: "4px", borderRadius: "10px" }}>
-          <ControlButton type="button" onClick={() => handleCostChange(MIN_COST)} aria-label="최소 코스트">
+          <ControlButton type="button" onClick={() => handleProbChange(MIN_PROB)} aria-label="최소 확률">
             MIN
           </ControlButton>
-          <ControlButton type="button" onClick={() => handleCostChange(cost - 1)} disabled={cost <= MIN_COST} aria-label="코스트 감소">
+          <ControlButton type="button" onClick={() => handleProbChange(probability - PROB_STEP)} disabled={probability <= MIN_PROB} aria-label="확률 감소">
             −
           </ControlButton>
           <RangeArea>
             <RangeLabels>
-              <span>코스트 {cost}</span>
-              <span>성공 {successProbability}%</span>
+              <span>성공 {probability}%</span>
+              <span>공/특공 {multiplier}배</span>
             </RangeLabels>
-            <CostRange type="range" min={MIN_COST} max={MAX_COST} step="1" value={cost} onChange={(e) => handleCostChange(e.target.value)} aria-label="혁명 성공 확률 코스트" />
+            <CostRange type="range" min={MIN_PROB} max={MAX_PROB} step={PROB_STEP} value={probability} onChange={(e) => handleProbChange(e.target.value)} aria-label="혁명 성공 확률" />
           </RangeArea>
-          <ControlButton type="button" onClick={() => handleCostChange(cost + 1)} disabled={cost >= MAX_COST} aria-label="코스트 증가">
+          <ControlButton type="button" onClick={() => handleProbChange(probability + PROB_STEP)} disabled={probability >= MAX_PROB} aria-label="확률 증가">
             +
           </ControlButton>
-          <ControlButton type="button" onClick={() => handleCostChange(MAX_COST)} aria-label="최대 코스트">
+          <ControlButton type="button" onClick={() => handleProbChange(MAX_PROB)} aria-label="최대 확률">
             MAX
           </ControlButton>
         </CostControl>
@@ -119,7 +120,7 @@ const AugmentRevolutionView = ({ revolutionAug, activePokemon, onSelect, onCance
           취소
         </ActionButton>
         <ActionButton type="button" $isFocused={showFocus && focusZone === "confirm"} onClick={handleConfirm}>
-          선택 완료 ({cost} Cost)
+          선택 완료
         </ActionButton>
       </FooterArea>
     </ViewContainer>
@@ -183,14 +184,13 @@ const SummaryLabel = styled.span`
   color: #94a3b8;
 `;
 
-const CostTag = styled.span`
-  font-size: 0.78rem;
-  font-weight: 800;
-  color: #fbbf24;
-  background: rgba(251, 191, 36, 0.15);
-  border: 1px solid rgba(251, 191, 36, 0.4);
-  padding: 2px 8px;
-  border-radius: 12px;
+const SummaryValueRow = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-top: 2px;
 `;
 
 const ProbabilityNumber = styled.span`
@@ -198,8 +198,15 @@ const ProbabilityNumber = styled.span`
   font-weight: 900;
   color: #ffffff;
   line-height: 1.2;
-  margin-top: 2px;
   text-shadow: 0 0 10px rgba(96, 165, 250, 0.5);
+`;
+
+const MultiplierNumber = styled.span`
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #fbbf24;
+  line-height: 1.2;
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
 `;
 
 const OutcomeRow = styled.div`

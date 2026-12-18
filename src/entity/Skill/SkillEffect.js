@@ -6,7 +6,6 @@ import { switchNpc, switchNpcAuto, switchPlayer, switchPlayerForce } from "../..
 import { getAugmentedStat } from "../../calc/getStat";
 import { getMultiplier } from "../../calc/rankStat";
 import { checkPassiveEndure } from "../../service/damage/endure";
-import { skillTypeCalculate } from "../../calc/skillTypeCalculate";
 import { speedCalculate } from "../../calc/speedCheck";
 
 function isTargetSubstituteBlocked(battle) {
@@ -70,14 +69,14 @@ function skillEffectSearch(name) {
         }
       }
 
-      // [증강: 질풍참] 3턴에 한번 공격 후 적에게 70의 추가 고정 데미지 (적 처치 시 재사용 대기시간 초기화)
+      // [증강: 질풍참] 3턴에 한번 공격 후 적에게 120의 추가 고정 데미지 (적 처치 시 재사용 대기시간 초기화)
       const hasSwiftStrike = atkPokemon?.hasAugment?.("swiftStrike");
       if (hasSwiftStrike && atkPokemon.agument?.swiftStrikeTurns === "ready" && def && !def.faint && (def.hp === undefined || def.hp > 0)) {
         if (skill && (skill.stype === "atk" || skill.stype === "catk")) {
           if (!atkPokemon.agument) atkPokemon.agument = {};
           atkPokemon.agument.swiftStrikeTurns = 3;
           const text = `[증강 질풍참] ${def.names("는")} 질풍참에 베였다!`;
-          def.getDamage(battle, enqueue, 70, text);
+          def.getDamage(battle, enqueue, 120, text);
           if ((def.faint || def.hp <= 0) && !atkPokemon.faint) {
             atkPokemon.agument.swiftStrikeTurns = "ready";
           }
@@ -93,17 +92,6 @@ function skillEffectSearch(name) {
         }
       }
 
-      // [증강: 파워 스트라이크] 공격 후 적에게 입힌 데미지의 10%에 해당하는 추가 고정 데미지
-      const hasPowerStrike = atkPokemon?.hasAugment?.("powerStrike");
-      const recentDamage = Number(atkPokemon?.turn?.recentDamageGive || 0);
-      if (hasPowerStrike && recentDamage > 0 && def && !def.faint && (def.hp === undefined || def.hp > 0)) {
-        if (skill && (skill.stype === "atk" || skill.stype === "catk")) {
-          const extraDamage = Math.max(1, Math.floor(recentDamage * 0.1));
-          const text = `[증강 파워 스트라이크] ${def.name}에게 추가 데미지를 입혔다!`;
-          def.getDamage(battle, enqueue, extraDamage, text);
-        }
-      }
-
       // [증강: 루덴의 메아리] 공격 후 적에게 특수공격의 5%에 해당하는 추가 데미지
       const hasLudensEcho = atkPokemon?.hasAugment?.("ludensEcho");
       if (hasLudensEcho && def && !def.faint && (def.hp === undefined || def.hp > 0)) {
@@ -115,6 +103,29 @@ function skillEffectSearch(name) {
             const text = `[증강 루덴의 메아리] ${def.names("는")} 메아리에 맞았다!`;
             def.getDamage(battle, enqueue, ludenDamage, text);
           }
+        }
+      }
+
+      // [증강: 거인의 흡수] 공격 시 내 최대 HP의 5% 추가 피해의 절반만큼 최대 HP 증가 (상대 포켓몬당 1회, 교체 후 재등장해도 유지)
+      const hasGiantAbsorption = atkPokemon?.hasAugment?.("giantAbsorption");
+      const giantAtkKey = atkPokemon?.originalIndex ?? atkPokemon?.id ?? atkPokemon?.name;
+      if (hasGiantAbsorption && def && !def._giantAbsorbedBy?.includes?.(giantAtkKey)) {
+        if (skill && (skill.stype === "atk" || skill.stype === "catk")) {
+          if (!Array.isArray(def._giantAbsorbedBy)) def._giantAbsorbedBy = [];
+          def._giantAbsorbedBy.push(giantAtkKey);
+          const absorbDamage = Math.max(1, Math.floor(atkPokemon.maxHp * 0.05));
+          const absorbGain = Math.max(1, Math.floor(absorbDamage / 2));
+          const prevMaxHp = atkPokemon.maxHp;
+          const giantAug = atkPokemon.augments?.find((a) => a && a.id === "giantAbsorption");
+          const nextBonus = Number(atkPokemon.giantBonusHp ?? giantAug?.giantBonusHp ?? 0) + absorbGain;
+          atkPokemon.giantBonusHp = nextBonus;
+          atkPokemon._appliedGiantBonusHp = nextBonus;
+          if (giantAug) {
+            giantAug.giantBonusHp = nextBonus;
+          }
+          const maxHpGain = Math.max(absorbGain, atkPokemon.maxHp - prevMaxHp);
+          atkPokemon.hp = Math.min(atkPokemon.maxHp, atkPokemon.hp + maxHpGain);
+          enqueue(battle, `[증강 거인의 흡수] ${atkPokemon.names("는")} 최대 HP가 ${maxHpGain} 증가했다!`, "giant_absorption");
         }
       }
 
@@ -139,35 +150,27 @@ function skillEffectSearch(name) {
         }
       }
 
-      // [증강: "내가 파이어펀치가 될게"] 불꽃타입 기술이 적에게 화상을 입힘
-      if (atkPokemon.hasAugment("iWillBecomeFirePunch") && !def.faint) {
-        const resolvedType = skillTypeCalculate(battle, skill, atkPokemon);
-        if (resolvedType === "불꽃" && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
-          applyAilment("화상", battle, battle.turn.def, enqueue, `[증강 "내가 파이어펀치가 될게"] ${def.names("는")} 화상을 입었다!`);
-        }
-      }
-
-      // [증강: 빙룡창 브류나크] 공격 시 15% 확률로 적을 얼림
+      // [증강: 빙룡창 브류나크] 공격 시 50% 확률로 적을 얼림
       const hasBrionac = atkPokemon.hasAugment("brionac");
       if (hasBrionac && !def.faint) {
         if ((skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
-          if (Math.random() < 0.15) {
+          if (Math.random() < 0.5) {
             applyAilment("얼음", battle, battle.turn.def, enqueue, `[증강 빙룡창 브류나크] ${def.names("는")} 얼어붙었다!`);
           }
         }
       }
 
-      // [증강: 빙룡창 트리슈라] 서리 3중첩은 다른 상태이상이 없을 때 얼림
+      // [증강: 빙룡창 트리슈라] 서리 3중첩은 다른 상태이상이 없을 때 3턴 빙결
       const hasTrishula = atkPokemon.hasAugment("trishula");
       if (hasTrishula && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
         const frostStacks = Number(def.tempStatus.trishulaFrost || 0);
         const isFireOrIceType = def.type1 === "불꽃" || def.type2 === "불꽃" || def.type1 === "얼음" || def.type2 === "얼음";
         const isFrozen = Boolean(def.ailment.freeze || def.ailment.freezeBug);
-        const canStackFrostOnFrozen = atkPokemon.hasAugment("ekzahar") && Number(def.ailment.freeze) > 0 && !def.ailment.freezeBug;
+        const canStackFrostOnFrozen = atkPokemon.hasAugment("gungnir") && Number(def.ailment.freeze) > 0 && !def.ailment.freezeBug;
         if (!isFireOrIceType && (!isFrozen || canStackFrostOnFrozen)) {
           if (isAilmentCheck(def)) {
             if (canStackFrostOnFrozen && frostStacks >= 2) {
-              def.ailment.freeze += 1;
+              def.ailment.freeze += 3;
               def.tempStatus.trishulaFrost = 0;
               enqueue(battle, `[증강 빙룡창 트리슈라] ${def.names("는")} 한층 더 깊게 얼어붙었다!`, "augment_trishula_freeze");
             } else if (frostStacks < 3) {
@@ -175,8 +178,9 @@ function skillEffectSearch(name) {
               enqueue(battle, `[증강 빙룡창 트리슈라] ${def.names("는")} 서리가 쌓여 움직임이 둔해졌다!`, "augment_trishula_frost");
             }
           } else if (frostStacks >= 2) {
-            // 상태이상이 없으면 스택이 쌓이고 3스택 이상이면 얼어붙음
-            applyAilment("얼음", battle, battle.turn.def, enqueue, `[증강 빙룡창 트리슈라] ${def.names("는")} 서리가 쌓여 얼어붙었다!`);
+            // 상태이상이 없으면 스택이 쌓이고 3스택 이상이면 스택 초기화 후 3턴간 얼어붙음
+            def.tempStatus.trishulaFrost = 0;
+            applyAilment("얼음", battle, battle.turn.def, enqueue, `[증강 빙룡창 트리슈라] ${def.names("는")} 서리가 쌓여 얼어붙었다!`, null, { freezeDuration: 3 });
           } else {
             def.tempStatus.trishulaFrost = frostStacks + 1;
             enqueue(battle, `[증강 빙룡창 트리슈라] ${def.names("는")} 서리가 쌓여 움직임이 둔해졌다!`, "augment_trishula_frost");
@@ -184,41 +188,27 @@ function skillEffectSearch(name) {
         }
       }
 
-      // [증강: 빙룡창 궁니르] 공격 시 50% 확률로 적 또는 자신을 얼림
+      // [증강: 빙룡창 궁니르] 공격 시 30% 확률로 상대를 얼림
       const hasGungnir = atkPokemon.hasAugment("gungnir");
-      if (hasGungnir && (skill.stype === "atk" || skill.stype === "catk")) {
-        if (Math.random() < 0.5) {
-          if (Math.random() < 0.5) {
-            if (!def.faint && !isTargetSubstituteBlocked(battle)) {
-              applyAilment("얼음", battle, battle.turn.def, enqueue, `[증강 빙룡창 궁니르] ${def.names("는")} 얼어붙었다!`);
-            }
-          } else if (!atkPokemon.faint) {
-            applyAilment("얼음", battle, battle.turn.atk, enqueue, `[증강 빙룡창 궁니르] ${atkPokemon.names("는")} 얼어붙었다!`, atkPokemon);
-          }
+      if (hasGungnir && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
+        if (Math.random() < 0.3) {
+          applyAilment("얼음", battle, battle.turn.def, enqueue, `[증강 빙룡창 궁니르] ${def.names("는")} 얼어붙었다!`);
         }
       }
 
-      // [증강: 화염의 카타나] 공격 시 50% 확률로 적 또는 자신이 화상을 입음
+      // [증강: 화염의 카타나] 공격 시 상대에게 화상을 입힘
       const hasFlamingKatana = atkPokemon.hasAugment("flamingKatana");
-      if (hasFlamingKatana && (skill.stype === "atk" || skill.stype === "catk")) {
-        if (Math.random() < 0.5) {
-          if (Math.random() < 0.5) {
-            if (!def.faint && !isTargetSubstituteBlocked(battle)) {
-              applyAilment("화상", battle, battle.turn.def, enqueue, `[증강 화염의 카타나] ${def.names("는")} 화상을 입었다!`);
-            }
-          } else {
-            if (!atkPokemon.faint) {
-              applyAilment("화상", battle, battle.turn.atk, enqueue, `[증강 화염의 카타나] ${atkPokemon.names("는")} 화상을 입었다!`, atkPokemon);
-            }
-          }
-        }
+      if (hasFlamingKatana && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
+        applyAilment("화상", battle, battle.turn.def, enqueue, `[증강 화염의 카타나] ${def.names("는")} 화상을 입었다!`);
       }
 
-      // [증강: 무형지독] 공격 시 상대를 독 상태로 만듦
+      // [증강: 무형지독 / 고독] 공격 시 상대를 독 상태로 만듦
       const hasMuhyeongjidok = atkPokemon.hasAugment("muhyeongjidok");
-      if (hasMuhyeongjidok && (skill.stype === "atk" || skill.stype === "catk")) {
+      const hasGodok = atkPokemon.hasAugment("godok");
+      if ((hasMuhyeongjidok || hasGodok) && (skill.stype === "atk" || skill.stype === "catk")) {
         if (!def.faint && !isTargetSubstituteBlocked(battle)) {
-          applyAilment("독", battle, battle.turn.def, enqueue, `[증강 무형지독] ${def.names("는")} 독에 걸렸다!`);
+          const tag = hasMuhyeongjidok ? "무형지독" : "고독";
+          applyAilment("독", battle, battle.turn.def, enqueue, `[증강 ${tag}] ${def.names("는")} 독에 걸렸다!`);
         }
       }
 
@@ -383,7 +373,7 @@ function skillEffectSearch(name) {
         return;
       }
       const def = battle[battle.turn.def];
-      if (def.ailment.burn && !def.faint && !def.hasAugment?.("iWillBecomeFirePunch")) {
+      if (def.ailment.burn && !def.faint) {
         def.ailment.burn = null;
         enqueue(battle, def.name + "의 화상이 나았다!", "eff_cure_burn");
       }

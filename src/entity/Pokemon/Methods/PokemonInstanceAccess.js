@@ -531,7 +531,7 @@ export const PokemonInstanceAccess = {
 
   // [메트로놈] 연속 사용 기술 스택 초기화
   resetConsecutiveSkill() {
-    if (this.hasAugment?.("symphonyFor100Metronomes")) return;
+    if (this.hasAugment?.("tripleMetronome")) return;
     this.tempStatus.sameSkillName = null;
     this.tempStatus.sameSkillCount = null;
   },

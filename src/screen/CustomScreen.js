@@ -336,7 +336,7 @@ const CustomScreen = () => {
 
     const teamPreset = ["가이오가", staraptorEntry, "사마자르"].map(withExplosionSlot4);
     setSelectedTeam(teamPreset);
-    setNpcTeam([...teamPreset]);
+    setNpcTeam(["칠색조", "에이스번", "다투곰"]);
     setActiveTab("player");
   };
 

@@ -6,6 +6,7 @@ import { isTeraAble, applyTerastal } from "../../Skill/Terastal";
 import { getUsdKrwRate } from "../../../util/exchangeRate";
 import { findAugmentById } from "../util/augmentRegistry";
 import { isPhysicalPokemon } from "../util/augmentUtils";
+import { STAT_LABELS } from "../../../calc/getStat";
 
 export const BATTLE_AUGMENTS = [
   {
@@ -248,6 +249,7 @@ export const BATTLE_AUGMENTS = [
     logModalText: () => "소지금을 10,000원 획득했다!",
     cost: "-",
     noCarryover: true,
+    noFirst: true,
     onApply: function (pokemon, battle) {
       battle?.addMoney?.(10000);
     },
@@ -292,30 +294,9 @@ export const BATTLE_AUGMENTS = [
     },
   },
   {
-    id: "nanoEnhancer",
-    name: "나노강화제",
-    desc: "해당 포켓몬의 체력을 250 회복하고\n입히는 피해량이 50% 증가,\n받는 피해량이 50% 감소합니다.",
-    screenText: function (pokemon) {
-      return `[증강 나노강화제] ${pokemon?.names?.("는")} 나노강화 효과를 받았다!`;
-    },
-    statusModalText: function () {
-      return "이번 라운드 동안 입히는 피해량이 50% 증가하고 받는 피해량이 50% 감소합니다.";
-    },
-    cost: "-",
-    buf: true,
-    isRandom: false,
-    weight: "-",
-    noCarryover: true,
-    isEligible: (pokemon) => !pokemon?.hasAugment?.("nanoEnhancer"),
-    onApply: function (pokemon) {
-      if (!pokemon || pokemon.faint || pokemon.hp <= 0) return;
-      pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 250);
-    },
-  },
-  {
     id: "youArePoweredUp",
     name: "넌 강해졌다 돌격해!",
-    desc: "아군 포켓몬 하나를 지정하여 나노강화제를 부여합니다. 해당 포켓몬의 체력을 250 회복하고 입히는 피해량이 50% 증가, 받는 피해량이 50% 감소합니다.",
+    desc: "아군 포켓몬 하나를 지정하여 나노강화제를 부여합니다. 해당 포켓몬의 체력을 250 회복시키고 입히는 피해량을 50% 증가, 받는 피해량을 50% 감소시킵니다.",
     screenText: function (pokemon) {
       const targetName = typeof pokemon?.names === "function" ? pokemon.names("는") : `${pokemon?.name || "포켓몬"}은`;
       return `[증강 넌 강해졌다 돌격해!] ${targetName} 나노강화 효과를 받았다!`;
@@ -337,38 +318,6 @@ export const BATTLE_AUGMENTS = [
         pokemon.applyAugment(nanoAug, battle, options);
       }
     },
-  },
-  {
-    id: "rush",
-    name: "돌진",
-    desc: "몬스터의 공격력을 라운드 종료시까지 70 올린다.",
-    cost: "-",
-    buf: true,
-    noCarryover: true,
-    isEligible: (pokemon) => isPhysicalPokemon(pokemon) && !pokemon?.hasAugment?.("rush"),
-  },
-  {
-    id: "growUp",
-    name: "커져라!",
-    desc: "이번 라운드 동안 해당 포켓몬의 체력이 2.5배가 됩니다.",
-    cost: "-",
-    buf: true,
-    noCarryover: true,
-    isEligible: (pokemon) => !pokemon?.hasAugment?.("growUp") && pokemon?.hp >= pokemon?.maxHp,
-    onApply: (pokemon) => {
-      if (pokemon && typeof pokemon.hp === "number") {
-        pokemon.hp = Math.min(pokemon.maxHp, Math.round(pokemon.hp * 2.5));
-      }
-    },
-  },
-  {
-    id: "millenniumShield",
-    name: "천년 방패",
-    desc: "이번 라운드 동안 모든 아군 포켓몬의 방어와 특수방어가 2배가 됩니다.",
-    cost: "-",
-    buf: true,
-    noCarryover: true,
-    // getStat.js에 구현
   },
   {
     id: "furubeYurayura",
@@ -469,6 +418,82 @@ export const BATTLE_AUGMENTS = [
           this.replacedSkillName = prevSkillName;
           pokemon.replaceBaseSkill(slot, baseTeraBurst, { overrides: { type: chosenType }, resetPp: true });
         }
+      }
+    },
+  },
+  {
+    id: "russianRoulette",
+    name: "러시안룰렛",
+    desc: "현재 필드에 나와있는 두 포켓몬 중 하나가 기절합니다.",
+    screenText: function (target, prevPokeName, options) {
+      const faintedName = options?.resolvedFaintTargetName || options?.faintedPokemonName;
+      return faintedName ? josa(`[증강] 러시안룰렛의 총구는 ${faintedName}#{를} 향했다!`) : "[증강] 러시안룰렛의 총구가 멈췄다!";
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const faintedName = options?.resolvedFaintTargetName || options?.faintedPokemonName;
+      return faintedName ? josa(`필드의 두 포켓몬 중 ${faintedName}#{이} 기절했습니다.`) : this.desc;
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const faintedName = options?.resolvedFaintTargetName || options?.faintedPokemonName;
+      return faintedName ? josa(`필드의 두 포켓몬 중 ${faintedName}#{이} 기절했습니다.`) : this.desc;
+    },
+    cost: "-",
+    isEligible: (pokemon, battle) => Boolean(battle?.npc && !battle.npc.faint && battle.npc.hp > 0),
+    onApply: function (pokemon, battle, options) {
+      if (!battle) return;
+      const side = options?.faintTarget === "player" || options?.faintTarget === "npc" ? options.faintTarget : Math.random() < 0.5 ? "player" : "npc";
+      const faintPoke = side === "npc" ? battle.npc : battle.player;
+      if (faintPoke) {
+        faintPoke.hp = 0;
+        if (!options?.deferFaint) {
+          faintPoke.handleFaint?.(battle, options?.enqueue || (() => {}));
+        }
+      }
+      if (options && typeof options === "object") {
+        options.resolvedFaintSide = side;
+        options.resolvedFaintTarget = faintPoke;
+        options.resolvedFaintTargetName = faintPoke?.name || "";
+      }
+    },
+  },
+  {
+    id: "oddEven",
+    name: "홀짝",
+    desc: "랜덤한 수치의 긍정적인 랭크업을 얻습니다.",
+    logModalText: function (target, prevPokeName, options) {
+      const statKey = options?.resolvedStat || options?.statKey;
+      const delta = options?.resolvedDelta ?? options?.delta;
+      const statLabel = STAT_LABELS[statKey];
+      if (statLabel && typeof delta === "number" && !Number.isNaN(delta)) {
+        const signed = delta > 0 ? `+${delta}` : `${delta}`;
+        return `랜덤한 수치의 긍정적인 랭크업을 얻습니다. (${statLabel} ${signed})`;
+      }
+      return this.desc;
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const statKey = options?.resolvedStat || options?.statKey;
+      const delta = options?.resolvedDelta ?? options?.delta;
+      const statLabel = STAT_LABELS[statKey];
+      if (statLabel && typeof delta === "number" && !Number.isNaN(delta)) {
+        const signed = delta > 0 ? `+${delta}` : `${delta}`;
+        return `랜덤한 수치의 긍정적인 랭크업을 얻습니다. (${statLabel} ${signed})`;
+      }
+      return this.desc;
+    },
+    cost: "-",
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon) return;
+      const statPool = ["atk", "catk", "cdef", "def", "speed"];
+      const deltaPool = [1, 2, 3, 4, 5, 6];
+      const chosenStat = statPool.includes(options?.statKey) ? options.statKey : statPool[Math.floor(Math.random() * statPool.length)];
+      let chosenDelta = Number(options?.delta);
+      if (!deltaPool.includes(chosenDelta)) {
+        chosenDelta = deltaPool[Math.floor(Math.random() * deltaPool.length)];
+      }
+      pokemon.rankUp?.(battle, options?.enqueue || (() => {}), chosenStat, chosenDelta, null, false);
+      if (options && typeof options === "object") {
+        options.resolvedStat = chosenStat;
+        options.resolvedDelta = chosenDelta;
       }
     },
   },

@@ -54,6 +54,7 @@ export const ARCANE_SWORD_AUGMENTS = [
     id: "arcaneShadeSword",
     name: "아케인셰이드 투핸드소드",
     cost: 3,
+    noFirst: true,
     desc: "검을 원하는 주문서로 강화할 수 있습니다.\n이후 추가 강화 증강이 등장합니다.",
     screenText: function (target, prevPokeName, options) {
       const { atk, catk, speed, starBonus, name } = getArcaneSwordData(target, this, options);

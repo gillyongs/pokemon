@@ -10,7 +10,7 @@
 import { josa } from "josa";
 import { addBagItem, getBagItemCount, GEM_BAG_ITEM_IDS } from "../../BagItem";
 
-const createBagItemAugment = ({ id, name, itemId, itemDesc, count = 1, minCount = null, maxCount = null, weight }) => {
+const createBagItemAugment = ({ id, name, itemId, itemDesc, count = 1, minCount = null, maxCount = null, weight, ...rest }) => {
   const isRange = minCount !== null && maxCount !== null;
   const descAcquireText = isRange ? josa(`${name}#{을} ${minCount}~${maxCount}개`) : josa(`${name}#{을} ${count}개`);
   return {
@@ -38,6 +38,7 @@ const createBagItemAugment = ({ id, name, itemId, itemDesc, count = 1, minCount 
       }
       addBagItem(battle, itemId, resolvedCount);
     },
+    ...rest,
   };
 };
 
@@ -72,6 +73,7 @@ export const ITEM_AUGMENTS = [
     itemId: "goldenOrb",
     itemDesc: "상점에서 판매 시 5,000원을 획득할 수 있습니다.",
     weight: 80,
+    noFirst: true,
   }),
   createBagItemAugment({
     id: "bagMerchantTicket",
@@ -79,6 +81,7 @@ export const ITEM_AUGMENTS = [
     itemId: "merchantTicket",
     itemDesc: "원하는 타이밍에 아이템을 구매할 수 있습니다.",
     weight: 80,
+    noFirst: true,
   }),
   {
     id: "refillablePotion",

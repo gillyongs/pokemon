@@ -168,7 +168,7 @@ export const extractSideFieldEntries = (sideField, teamMembers = []) => {
   return { buffs, hazards };
 };
 
-export const extractPokemonStatuses = (pokemon, isNpc = false) => {
+export const extractPokemonStatuses = (pokemon, isNpc = false, opponent = null) => {
   if (!pokemon) return { ranks: [], effects: [] };
   const isOpponent = Boolean(isNpc || pokemon.team === "npc");
   const ranks = [];
@@ -378,6 +378,16 @@ export const extractPokemonStatuses = (pokemon, isNpc = false) => {
       tone: "negative",
     });
   }
+  const isPoisoned = Boolean(pokemon.ailment?.poison || pokemon.ailment?.mpoison);
+  const opponentHasMuhyeongjidok = Boolean(opponent && !opponent.faint && (opponent.hasAugment?.("muhyeongjidok") || opponent.augments?.some((a) => (typeof a === "string" ? a : a?.id) === "muhyeongjidok")));
+  if (isPoisoned && opponentHasMuhyeongjidok) {
+    effects.push({
+      name: "무형지독",
+      badge: "-30%",
+      desc: "상대 무형지독 효과로 중독 상태인 동안 모든 능력치가 30% 감소합니다.",
+      tone: "negative",
+    });
+  }
   if (ts.trishulaFrost > 0) {
     effects.push({
       name: "서리",
@@ -439,8 +449,8 @@ export const hasAnyFieldOrStatusActive = (battle) => {
     return true;
   }
 
-  const pStat = extractPokemonStatuses(battle.player);
-  const nStat = extractPokemonStatuses(battle.npc);
+  const pStat = extractPokemonStatuses(battle.player, false, battle.npc);
+  const nStat = extractPokemonStatuses(battle.npc, true, battle.player);
   return pStat.ranks.length > 0 || pStat.effects.length > 0 || nStat.ranks.length > 0 || nStat.effects.length > 0;
 };
 
@@ -468,8 +478,8 @@ const FieldStatusModal = ({ battle, onClose }) => {
 
   const playerSide = extractSideFieldEntries(battle?.field?.player, [battle?.player, battle?.playerBench1, battle?.playerBench2]);
   const npcSide = extractSideFieldEntries(battle?.field?.npc, [battle?.npc, battle?.npcBench1, battle?.npcBench2]);
-  const playerStatuses = battle?.player ? extractPokemonStatuses(battle.player, false) : { ranks: [], effects: [] };
-  const npcStatuses = battle?.npc ? extractPokemonStatuses(battle.npc, true) : { ranks: [], effects: [] };
+  const playerStatuses = battle?.player ? extractPokemonStatuses(battle.player, false, battle?.npc) : { ranks: [], effects: [] };
+  const npcStatuses = battle?.npc ? extractPokemonStatuses(battle.npc, true, battle?.player) : { ranks: [], effects: [] };
 
   const fieldItems = [];
   if (weatherType || isWeatherSuppressed) {

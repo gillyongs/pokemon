@@ -8,9 +8,8 @@ import { skillTypeCalculate } from "../calc/skillTypeCalculate";
 import { criticalCalculate } from "../calc/criticalCalculate";
 import { applyAilment } from "./ailment";
 import { josa } from "josa";
-import { getSkillDisplayName, advanceSunBreathingSkill, isAttackSkill as isPowerAttackSkill } from "../entity/Skill/Skill";
+import { getSkillDisplayName, advanceSunBreathingSkill, resetSunBreathingSkill, isAttackSkill as isPowerAttackSkill } from "../entity/Skill/Skill";
 import { consumeBagItem, getBagItemCount } from "../entity/BagItem";
-import { addSunThirteenthStack, resetSunThirteenthStack } from "../entity/Augment/util/synergy";
 
 export const skillUse = (bt, enqueue) => {
   const skillNumber = bt.turn.atkSN;
@@ -45,10 +44,13 @@ export const skillUse = (bt, enqueue) => {
 
     skillAttempted = true;
 
-    // [시너지: 해의 호흡 제13형] 불꽃타입 베기 기술 외의 기술 사용 시 스택 초기화
-    const isFireSliceSkill = Boolean(skill?.feature?.slice && calculatedType === "불꽃");
-    if (!isFireSliceSkill) {
-      resetSunThirteenthStack(atk);
+    // 해의 호흡 제13형(원무): 다른 기술 사용 시 스택 초기화
+    if (skill?.name !== "원무" && atk?.skill) {
+      [1, 2, 3, 4].forEach((s) => {
+        if (atk.skill[s]?.name === "원무" && atk.skill[s]?.stack) {
+          atk.skill[s] = resetSunBreathingSkill(atk.skill[s]);
+        }
+      });
     }
 
     // 다른 기술 사용 시 이전 연속 사용 스택 초기화
@@ -179,12 +181,12 @@ export const skillUse = (bt, enqueue) => {
       // [특성 내용물분출] 공격 받기 전 체력 기록 (연속기는 1타 시작 전 체력)
       def.turn.hpBeforeAttack = def.hp;
 
-      // [시너지: 초고열 글라디우스] 공격 시 상대에게 화상을 입힌 후 공격
+      // [증강: 초고열 글라디우스] 공격 시 상대에게 화상을 입힌 후 공격
       if (atk.hasAugment("superheatedGladius") && !def.faint) {
         const hitSub = Boolean(def.turn?.substitute || def.tempStatus?.substitute);
         const penetrates = atk.abil?.name === "틈새포착" || Boolean(skill?.feature?.sound);
         if (!hitSub || penetrates) {
-          applyAilment("화상", bt, bt.turn.def, enqueue, `[버프 초고열 글라디우스] ${def.names("는")} 화상을 입었다!`);
+          applyAilment("화상", bt, bt.turn.def, enqueue, `[증강 초고열 글라디우스] ${def.names("는")} 화상을 입었다!`);
           if (def.faint) {
             if (def.team === "npc" && bt.turn.atk === "player") {
               atk.turn.knockedOutNpcThisTurn = true;
@@ -294,12 +296,7 @@ export const skillUse = (bt, enqueue) => {
       applyAfterSkillEffects(bt, enqueue);
     }
 
-    // [시너지: 해의 호흡 제13형] 불꽃타입 베기 기술 사용 시 스택 +1
-    if (skillAttempted && skill?.feature?.slice && calculatedType === "불꽃") {
-      addSunThirteenthStack(atk, 1);
-    }
-
-    // 해의 호흡(원무): 사용할 때마다 stack +1 및 다음 형 이름으로 순환
+    // 해의 호흡 제13형(원무): 사용할 때마다 stack +1(위력 +30) 및 다음 형 이름으로 순환
     if (skillAttempted && skill?.name === "원무" && atk?.skill?.[skillNumber]?.name === "원무") {
       atk.skill[skillNumber] = advanceSunBreathingSkill(atk.skill[skillNumber]);
     }

@@ -8,7 +8,7 @@
 import { josa } from "josa";
 import { getAugmentedStat, getHighestStatInfo } from "../../../calc/getStat";
 import { getMultiplier } from "../../../calc/rankStat";
-import { isPhysicalPokemon, isSpecialPokemon, isTankPokemon } from "../util/augmentUtils";
+import { isPhysicalPokemon, isSpecialPokemon } from "../util/augmentUtils";
 
 // 스탯 치환 증강 4종 중 이미 보유 중인 항목이 없는지 확인
 const canPickStatSwapAugment = (pokemon) => !STAT_SWAP_AUGMENT_IDS.some((id) => pokemon.hasAugment?.(id));
@@ -42,7 +42,7 @@ export const STAT_SWAP_AUGMENTS = [
       return getStatCompareDesc(pokemon, "def", "cdef", battle);
     },
     cost: 3,
-    weight: (pokemon) => (isTankPokemon(pokemon) ? 200 : 30),
+    weight: (pokemon, battle) => Math.max(0, Math.floor(Math.abs((getAugmentedStat(pokemon, "def", battle) || 0) - (getAugmentedStat(pokemon, "cdef", battle) || 0)))),
     shortName: "그 긴거",
     isEligible: (pokemon, battle) => canPickStatSwapAugment(pokemon) && hasStatRatioDiff(pokemon, "def", "cdef", 1.5, battle),
     // damageCalculate.js에 구현

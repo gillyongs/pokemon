@@ -1,8 +1,9 @@
 import React from "react";
 import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
+import { PERM_BUFF_GRANTING_AUGMENTS, BUFF_GRANTING_AUGMENTS } from "./augmentPreviewConstants";
 import { getAugmentDesc } from "../../../entity/Augment/AugmentData";
-import { AUGMENT_LIST, MUTUALLY_EXCLUSIVE_MAP, getBlockedAugmentIdsForPokemon, hasPokemonAnyGimmick, isGimmickAugmentBlocked } from "../../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isItemAugment, isShopAugment, MUTUALLY_EXCLUSIVE_MAP, getBlockedAugmentIdsForPokemon, hasPokemonAnyGimmick, isGimmickAugmentBlocked } from "../../../entity/Augment/AugmentData";
 import { getAugmentWeight } from "../../../entity/Augment/util/augmentRoll";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
@@ -52,7 +53,7 @@ const getSynergyAugmentUnobtainableReason = (aug, pokemon, battle = null, team =
   if (fullAug.isRandom === false) {
     return fullAug.unlockCondition || "랜덤 증강 선택지에서는 등장하지 않습니다.";
   }
-  if (getAugmentWeight(fullAug, pokemon, battle) <= 0) {
+  if (getAugmentWeight(fullAug, pokemon, battle, { ignoreNoFirst: true }) <= 0) {
     return fullAug.unlockCondition || "등장 가중치 조건을 충족해야 등장합니다.";
   }
 
@@ -141,14 +142,15 @@ const AugmentSynergyPreviewModal = ({ synergy, activeAugmentId = null, activePok
 
   const synergyList = Array.isArray(synergy.synergies) && synergy.synergies.length > 0 ? synergy.synergies : [synergy];
   const currentSynergy = synergyList[activeTabIdx] || synergyList[0];
-  const { buffAugment, requiredAugments = [], threshold = requiredAugments.length, title } = currentSynergy;
+  const { kind = "synergy", buffAugment, requiredAugments = [], threshold = requiredAugments.length, title } = currentSynergy;
+  const isLinkage = kind === "linkage";
 
   const activeAugmentObj = activeAugmentId ? AUGMENT_LIST.find((a) => a.id === activeAugmentId) : null;
   const headerTitle = activeAugmentObj?.name || title;
 
   // Count how many required augments activePokemon currently owns
   const ownedCount = requiredAugments.filter((a) => Boolean(activePokemon?.hasAugment?.(a.id))).length;
-  const isSynergyActive = Boolean(activePokemon?.hasAugment?.(buffAugment?.id) || ownedCount >= threshold);
+  const isSynergyActive = Boolean(buffAugment && (activePokemon?.hasAugment?.(buffAugment?.id) || ownedCount >= threshold));
 
   // 선택 중 -> 보유 중 -> 미보유 -> 획득 불가 순으로 정렬
   const sortedRequiredAugments = [...requiredAugments].sort((a, b) => {
@@ -164,6 +166,8 @@ const AugmentSynergyPreviewModal = ({ synergy, activeAugmentId = null, activePok
     return getPriority(a) - getPriority(b);
   });
 
+  const subtitleText = isLinkage ? "해당 증강 보유 시 높은 확률로 연계 증강이 등장합니다." : `시너지 증강 1개 보유 시 50%, 2개 이상 보유 시 30% 확률로 다른 증강이 등장하며, ${threshold}개 보유 시 시너지 버프가 활성화됩니다.`;
+
   return (
     <ModalOverlay
       onClick={(e) => {
@@ -176,7 +180,8 @@ const AugmentSynergyPreviewModal = ({ synergy, activeAugmentId = null, activePok
           <HeaderTopRow>
             <TitleRow>
               <TitleCol>
-                <SynergyTitle>시너지 상세정보</SynergyTitle>
+                <SynergyTitle>{isLinkage ? "연계 상세정보" : "시너지 상세정보"}</SynergyTitle>
+                <HeaderNotice>{subtitleText}</HeaderNotice>
               </TitleCol>
             </TitleRow>
           </HeaderTopRow>
@@ -189,11 +194,15 @@ const AugmentSynergyPreviewModal = ({ synergy, activeAugmentId = null, activePok
             const unobtainableReason = !isOwned && !isViewing ? getSynergyAugmentUnobtainableReason(aug, activePokemon, battle, team) : null;
             const isUnobtainable = Boolean(unobtainableReason);
             const statusLabel = isOwned ? "보유 중" : isViewing ? "선택 중" : isUnobtainable ? "획득 불가" : "미보유";
+            const augType = getAugmentType(aug);
+            const isCurse = augType === AUGMENT_TYPE.CURSE;
+            const isBuff = augType === AUGMENT_TYPE.BUFF;
 
             return (
               <AugmentRowCard key={aug.id} $isOwned={isOwned} $isViewing={isViewing} $isUnobtainable={isUnobtainable} title={unobtainableReason || undefined}>
                 <IconCol>
                   <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
+                  {isCurse ? <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentAugment(aug) ? "영구버프" : "버프"}</BuffBadge> : PERM_BUFF_GRANTING_AUGMENTS.has(aug.id) ? <BuffBadge>영구버프</BuffBadge> : BUFF_GRANTING_AUGMENTS.has(aug.id) ? <BuffBadge>버프</BuffBadge> : isItemAugment(aug) ? <ItemBadge>아이템</ItemBadge> : isShopAugment(aug) ? <ShopBadge>상점</ShopBadge> : null}
                 </IconCol>
                 <AugmentMeta>
                   <AugNameRow>
@@ -211,27 +220,29 @@ const AugmentSynergyPreviewModal = ({ synergy, activeAugmentId = null, activePok
         </RequiredGrid>
 
         <FixedFooterArea>
-          <ConnectorRow>
-            <ConnectorLine />
-            <ConnectorBadge>✨ 증강 3개 이상 보유시 활성화 ✨</ConnectorBadge>
-            <ConnectorLine />
-          </ConnectorRow>
-
           {buffAugment && (
-            <BuffRewardCard $active={isSynergyActive}>
-              <BuffPill>시너지</BuffPill>
-              <BuffHeader>
-                <IconCol>
-                  <AugmentIcon id={buffAugment.id} size={36} pokemon={activePokemon} shiftUp={buffAugment.shiftUp} imageOptions={buffAugment.imageOptions} />
-                </IconCol>
-                <BuffMeta>
-                  <BuffNameRow>
-                    <BuffName>{buffAugment.name}</BuffName>
-                  </BuffNameRow>
-                  <BuffDesc>{getAugmentDesc(buffAugment)}</BuffDesc>
-                </BuffMeta>
-              </BuffHeader>
-            </BuffRewardCard>
+            <>
+              <ConnectorRow>
+                <ConnectorLine />
+                <ConnectorBadge>✨ 증강 {threshold}개 이상 보유시 활성화 ✨</ConnectorBadge>
+                <ConnectorLine />
+              </ConnectorRow>
+
+              <BuffRewardCard $active={isSynergyActive}>
+                <BuffPill>시너지</BuffPill>
+                <BuffHeader>
+                  <IconCol>
+                    <AugmentIcon id={buffAugment.id} size={36} pokemon={activePokemon} shiftUp={buffAugment.shiftUp} imageOptions={buffAugment.imageOptions} />
+                  </IconCol>
+                  <BuffMeta>
+                    <BuffNameRow>
+                      <BuffName>{buffAugment.name}</BuffName>
+                    </BuffNameRow>
+                    <BuffDesc>{getAugmentDesc(buffAugment)}</BuffDesc>
+                  </BuffMeta>
+                </BuffHeader>
+              </BuffRewardCard>
+            </>
           )}
 
           <FooterRow>
@@ -454,6 +465,62 @@ const IconCol = styled.div`
   width: 44px;
   min-width: 44px;
   flex-shrink: 0;
+`;
+
+const BuffBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  border-radius: 4px;
+  white-space: nowrap;
+`;
+
+const CurseBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  border-radius: 4px;
+  white-space: nowrap;
+`;
+
+const ItemBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #facc15;
+  background: rgba(234, 179, 8, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  border-radius: 4px;
+  white-space: nowrap;
+`;
+
+const ShopBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #a5b4fc;
+  background: rgba(49, 46, 129, 0.45);
+  border: 1px solid rgba(129, 140, 248, 0.6);
+  border-radius: 4px;
+  white-space: nowrap;
 `;
 
 const CostTag = styled.span`

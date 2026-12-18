@@ -2,7 +2,7 @@ import { isMaxMoveAugment } from "../../Skill/DymaxMove";
 import { isZMoveAugment } from "../../Skill/ZMove";
 import { isTeraOrbItem, isDynamaxBandItem, isZCrystalItem, hasMegaCapability } from "../../Item";
 import { getAugmentList, findAugmentById, getCategorySets } from "./augmentRegistry";
-import { AUGMENT_SYNERGY_MAP, getSynergiesForAugment, isCrossSynergyAugment } from "./synergy";
+import { AUGMENT_SYNERGY_MAP, getSynergiesForAugment, getLinkagesForAugment, isCrossSynergyAugment } from "./synergy";
 import { isSamePokemonRef, resolveTeamMembers } from "./augmentUtils";
 import { STAT_SWAP_AUGMENT_IDS } from "../special/statSwap";
 
@@ -57,11 +57,11 @@ export const isSkillAugment = (augmentOrId) => {
   return getCategorySets().skillIdSet.has(id) || isMaxMoveAugment(id) || isZMoveAugment(id);
 };
 
-// 도박 증강 여부 판별
-export const isGambleAugment = (augmentOrId) => getCategorySets().gambleIdSet.has(getAugmentId(augmentOrId));
-
 // 배틀(필드 포켓몬 전용) 증강 여부 판별
 export const isBattleAugment = (augmentOrId) => getCategorySets().battleIdSet.has(getAugmentId(augmentOrId));
+
+// 버프 증강(buffAugments) 여부 판별
+export const isBuffAugment = (augmentOrId) => getCategorySets().buffIdSet.has(getAugmentId(augmentOrId));
 
 // 아이템 지급 증강 여부 판별
 export const isItemAugment = (augmentOrId) => getCategorySets().itemIdSet.has(getAugmentId(augmentOrId));
@@ -217,9 +217,11 @@ export const getBlockedAugmentIdsForPokemon = (pokemon, teamOrBattle = null) => 
       if (isSelf) {
         selfOwnedIds.add(ownedId);
         getSynergiesForAugment(ownedId).forEach((synId) => selfSynergies.add(synId));
+        getLinkagesForAugment(ownedId).forEach((linkId) => selfSynergies.add(`linkage:${linkId}`));
       } else {
         otherOwnedIds.add(ownedId);
         getSynergiesForAugment(ownedId).forEach((synId) => otherBlockedSynergies.add(synId));
+        getLinkagesForAugment(ownedId).forEach((linkId) => otherBlockedSynergies.add(`linkage:${linkId}`));
       }
     });
   });
@@ -239,7 +241,10 @@ export const getBlockedAugmentIdsForPokemon = (pokemon, teamOrBattle = null) => 
       return;
     }
 
-    const augSynergies = getSynergiesForAugment(augId);
+    const augSynergies = [
+      ...getSynergiesForAugment(augId),
+      ...getLinkagesForAugment(augId).map((linkId) => `linkage:${linkId}`),
+    ];
     const matchesSelfSynergy = augSynergies.some((synId) => selfSynergies.has(synId));
 
     if (matchesSelfSynergy) {
@@ -259,7 +264,7 @@ export const getBlockedAugmentIdsForPokemon = (pokemon, teamOrBattle = null) => 
 
 // 1회 추첨에 동시 등장 불가한 상호 배타 증강 그룹을 O(1) 조회 맵으로 생성
 export const buildMutuallyExclusiveMap = (replacementIds, fixedTeraIds = []) => {
-  const groups = [[...replacementIds], [...STAT_SWAP_AUGMENT_IDS], ["terastal", "terastalOrb", ...fixedTeraIds, "dynamax", "dynamaxBand"], ["nanoEnhancer", "youArePoweredUp"]];
+  const groups = [[...replacementIds], [...STAT_SWAP_AUGMENT_IDS], ["terastal", "terastalOrb", ...fixedTeraIds, "dynamax", "dynamaxBand"], ["nanoEnhancer", "youArePoweredUp"], ["easyToDodge", "easyToBlock", "easyToSeeThrough", "justEasy"]];
 
   return groups.reduce((acc, group) => {
     group.forEach((id) => {

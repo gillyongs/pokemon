@@ -86,22 +86,17 @@ export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = 
   }
   if (battle) {
     const opponent = pokemon.team === "player" ? battle.npc : pokemon.team === "npc" ? battle.player : battle.player === pokemon ? battle.npc : battle.player;
-    if (opponent && pokemon?.hasAugment?.("dragonHunter") && (opponent.type1 === "드래곤" || opponent.type2 === "드래곤")) {
+    if (opponent && pokemon?.hasAugment?.("dragonSlayer") && (opponent.type1 === "드래곤" || opponent.type2 === "드래곤")) {
       speed *= 2;
-      pokemon.log.speedCalc += " * 2 (용 사냥꾼)";
+      pokemon.log.speedCalc += " * 2 (드래곤 슬레이어)";
     }
-    if (opponent && pokemon?.hasAugment?.("pacheonSingong") && (opponent.type1 === "비행" || opponent.type2 === "비행")) {
+    if (opponent && pokemon?.hasAugment?.("yeokcheonGaemyeong") && (opponent.type1 === "비행" || opponent.type2 === "비행")) {
       speed *= 2;
-      pokemon.log.speedCalc += " * 2 (파천신공)";
+      pokemon.log.speedCalc += " * 2 (역천개명)";
     }
-  }
-  if (pokemon?.hasAugment?.("dragonDie")) {
-    const dragonKills = Number(pokemon.dragonKillCount ?? pokemon.augments?.find((a) => a.id === "dragonDie")?.dragonKillCount ?? 0);
-    const stacks = Math.floor(dragonKills / 2);
-    if (stacks > 0) {
-      const mult = Number((1 + stacks * 0.1).toFixed(2));
-      speed *= mult;
-      pokemon.log.speedCalc += ` * ${mult} (용용 죽겠지)`;
+    if (opponent && pokemon?.hasAugment?.("godok") && (opponent.ailment?.poison || opponent.ailment?.mpoison)) {
+      speed *= 2;
+      pokemon.log.speedCalc += " * 2 (고독)";
     }
   }
   if (pokemon?.hasAugment?.("lifePartner")) {
@@ -132,17 +127,9 @@ export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = 
     speed *= mult;
     pokemon.log.speedCalc += ` * ${mult} (혼자인 편이 더 강하다고?)`;
   }
-  const currentTurnSkill = pokemon?.turn?.useSkill;
-  if (pokemon?.hasAugment?.("waltzFlash") && currentTurnSkill?.feature?.slice) {
-    const turnSkillType = battle ? skillTypeCalculate(battle, currentTurnSkill, pokemon) : currentTurnSkill.type;
-    if (turnSkillType === "불꽃") {
-      speed *= 2;
-      pokemon.log.speedCalc += " * 2 (원무일섬)";
-    }
-  }
   const trishulaFrost = Number(pokemon?.tempStatus?.trishulaFrost || 0);
   if (trishulaFrost > 0) {
-    const frostMultiplier = Math.max(0, 1 - trishulaFrost * 0.15);
+    const frostMultiplier = Math.max(0, 1 - trishulaFrost * 0.3);
     speed = Math.round(speed * frostMultiplier);
     pokemon.log.speedCalc += ` * ${frostMultiplier} (트리슈라 서리 ${trishulaFrost}중첩)`;
   }

@@ -121,10 +121,6 @@ export const turnEnd = (battle, enqueue) => {
   applySunfireCape(battle, enqueue, fastUser);
   applySunfireCape(battle, enqueue, slowUser);
 
-  // [증강] 거인의 흡수 (매 턴 상대에게 내 최대 HP의 3% 데미지 + 해당 수치의 절반만큼 추가 HP 획득, 회복 X)
-  applyGiantAbsorption(battle, enqueue, fastUser);
-  applyGiantAbsorption(battle, enqueue, slowUser);
-
   // [증강] 쉬었다 때리기 (이전 턴 공격하지 않았을 경우 다음 턴 공격 데미지 1.5배)
   applyRestAndStrike(battle, fastUser);
   applyRestAndStrike(battle, slowUser);
@@ -328,7 +324,8 @@ function applySunfireCape(battle, enqueue, user) {
   const opponent = battle[opponentSide];
   if (!opponent || opponent.faint) return;
 
-  const damage = Math.max(1, Math.floor(p.maxHp * 0.1));
+  const baseDamage = Math.max(1, Math.floor(p.maxHp * 0.1));
+  const damage = opponent?.ailment?.burn ? baseDamage * 2 : baseDamage;
   const text = `[증강 태양불꽃망토] ${opponent.names("는")} 불사르기 데미지를 입었다!`;
   opponent.getDamage(battle, enqueue, damage, text);
 }
@@ -341,42 +338,9 @@ function applyAThousandBlazingSuns(battle, enqueue, user) {
   const opponentSide = user === "player" ? "npc" : "player";
   const opponent = battle[opponentSide];
 
-  if (!p.faint && p.hp > 0) {
-    applyAilment("화상", battle, user, enqueue, `[증강 타오르는 천 개의 태양] ${p.names("는")} 화상을 입었다!`, p);
-  }
   if (opponent && !opponent.faint && opponent.hp > 0) {
     applyAilment("화상", battle, opponentSide, enqueue, `[증강 타오르는 천 개의 태양] ${opponent.names("는")} 화상을 입었다!`, p);
   }
-}
-
-function applyGiantAbsorption(battle, enqueue, user) {
-  const p = battle[user];
-  if (!p || p.faint || p.hp <= 0) return;
-  if (!p.hasAugment?.("giantAbsorption")) return;
-
-  const opponentSide = user === "player" ? "npc" : "player";
-  const opponent = battle[opponentSide];
-  if (!opponent || opponent.faint || opponent.hp <= 0) return;
-
-  const damage = Math.max(1, Math.floor(p.maxHp * 0.03));
-  const gain = Math.max(1, Math.floor(damage / 2));
-
-  // 최대 HP(giantBonusHp) 증가 및 증가한 최대 HP만큼 현재 HP 회복 (텍스트 enqueue 스냅샷에 즉시 반영되도록 데미지 전 처리)
-  if (gain > 0) {
-    const prevMaxHp = p.maxHp;
-    const giantAug = p.augments?.find((a) => a.id === "giantAbsorption");
-    const nextBonus = Number(p.giantBonusHp ?? giantAug?.giantBonusHp ?? 0) + gain;
-    p.giantBonusHp = nextBonus;
-    p._appliedGiantBonusHp = nextBonus;
-    if (giantAug) {
-      giantAug.giantBonusHp = nextBonus;
-    }
-    const maxHpGain = Math.max(gain, p.maxHp - prevMaxHp);
-    p.hp = Math.min(p.maxHp, p.hp + maxHpGain);
-  }
-
-  const text = `[증강 거인의흡수] ${p.names("는")} ${opponent.name}의 체력을 흡수했다!`;
-  opponent.getDamage(battle, enqueue, damage, text);
 }
 
 function applyWarmogsArmor(battle, enqueue, user) {
@@ -658,9 +622,9 @@ function applyToxicZone(battle, enqueue, user) {
 
   if (p.ailment?.mpoison) {
     const damage = Math.max(1, Math.floor((p.maxHp * zoneCount) / 16));
-    p.getDamage(battle, enqueue, damage, `[시너지 만독신군] ${p.names("는")} 맹독지대에 의해 데미지를 입었다!`);
+    p.getDamage(battle, enqueue, damage, `[증강 만독신군] ${p.names("는")} 맹독지대에 의해 데미지를 입었다!`);
   } else {
-    applyAilment("맹독", battle, user, enqueue, `[시너지 만독신군] ${p.names("는")} 맹독에 걸렸다!`);
+    applyAilment("맹독", battle, user, enqueue, `[증강 만독신군] ${p.names("는")} 맹독에 걸렸다!`);
   }
 }
 

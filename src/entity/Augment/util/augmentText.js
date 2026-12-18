@@ -1,6 +1,6 @@
 import { isMaxMoveAugment } from "../../Skill/DymaxMove";
 import { isZMoveAugment } from "../../Skill/ZMove";
-import { isSynergyComponentAugment } from "./synergy";
+import { isSynergyComponentAugment, isLinkageAugment } from "./synergy";
 import {
   AUGMENT_TYPE,
   getAugmentId,
@@ -8,10 +8,7 @@ import {
   isPermanentAugment,
   isReplacementAugment,
   isSkillAugment,
-  isGambleAugment,
   isBattleAugment,
-  isItemAugment,
-  isShopAugment,
 } from "./augmentRules";
 
 // selectModal 설명문
@@ -132,6 +129,7 @@ export const TOP_RIGHT_BADGE_STYLES = {
   green: { color: "#34d399", bg: "rgba(16, 185, 129, 0.2)", border: "rgba(52, 211, 153, 0.55)" },
   lime: { color: "#a3e635", bg: "rgba(132, 204, 22, 0.2)", border: "rgba(163, 230, 53, 0.55)" },
   red: { color: "#f87171", bg: "rgba(239, 68, 68, 0.2)", border: "rgba(248, 113, 113, 0.55)" },
+  cyan: { color: "#22d3ee", bg: "rgba(6, 182, 212, 0.18)", border: "rgba(34, 211, 238, 0.55)" },
   yellow: { color: "#ffd700", bg: "rgba(255, 215, 0, 0.18)", border: "rgba(255, 215, 0, 0.5)" },
 };
 
@@ -141,13 +139,11 @@ export const getAugmentTopRightBadge = (augment, { includeSynergyComponent = tru
   const id = getAugmentId(augment);
   if (getAugmentType(augment) === AUGMENT_TYPE.SYNERGY) return { label: "시너지", variant: "yellow" };
   if (includeSynergyComponent && isSynergyComponentAugment(augment)) return { label: "시너지", variant: "blue" };
+  if (includeSynergyComponent && isLinkageAugment(augment)) return { label: "연계", variant: "cyan" };
   if (isReplacementAugment(augment)) return { label: "교체", variant: "purple" };
   if (isMaxMoveAugment(id)) return { label: "다이기술", variant: "orange" };
   if (isZMoveAugment(id)) return { label: "Z기술", variant: "orange" };
   if (isSkillAugment(augment)) return { label: "기술", variant: "orange" };
-  if (isShopAugment(id)) return { label: "상점", variant: "blue" };
-  if (isItemAugment(id)) return { label: "아이템", variant: "pink" };
-  if (isGambleAugment(id)) return { label: "도박", variant: "lime" };
   if (isBattleAugment(id)) return { label: "배틀", variant: "green" };
   return null;
 };

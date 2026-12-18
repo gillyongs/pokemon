@@ -24,10 +24,15 @@ export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = fa
     enqueue(battle, text, "hit_balloon_pop");
   }
 
-  // [버프] 연습이 치명타를 낳는다: 공격 시마다 스택 1 누적
+  // [증강] 연습이 치명타를 낳는다: 공격 시마다 스택 1 누적, 급소 적중 시 스피드 1랭크 상승
   if (atkPokemon.hasAugment("practiceMakesCritical")) {
     const nextStack = Number(atkPokemon.practiceCritStack ?? 0) + 1;
     atkPokemon.practiceCritStack = nextStack;
+    const practiceAug = atkPokemon.augments?.find((a) => a && a.id === "practiceMakesCritical");
+    if (practiceAug) practiceAug.practiceCritStack = nextStack;
+    if (atkPokemon.turn?.critical && !atkPokemon.faint) {
+      atkPokemon.rankUp(battle, enqueue, "speed", 1, "[증강 연습이 치명타를 낳는다]");
+    }
   }
 
   if (substitute) return;
@@ -163,15 +168,15 @@ export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = fa
     atkPokemon.getDamage(battle, enqueue, atkMaxHp / 6, text);
     // 철가시 1/8, 울멧 1/6 맞음
   }
-  // [증강] 태양불꽃망토: 접촉 공격을 받을 때 적에게 화상을 입힌다
-  if (defPokemon.hasAugment?.("sunfireCape") && touch && !atkPokemon.faint) {
+  // 증강 관련 (접촉 여부 무관) ===========================================================
+  // [증강] 태양불꽃망토: 피격 시 적에게 화상을 입힌다
+  if (defPokemon.hasAugment?.("sunfireCape") && !atkPokemon.faint) {
     applyAilment("화상", battle, battle.turn.atk, enqueue, `[증강 태양불꽃망토] ${atkPokemon.names("는")} 화상을 입었다!`);
   }
-  // [증강] 태양불꽃방패: 접촉 공격을 받을 때 적에게 화상을 입힌다
-  if (defPokemon.hasAugment?.("sunfireAegis") && touch && !atkPokemon.faint) {
+  // [증강] 태양불꽃방패: 피격 시 적에게 화상을 입힌다
+  if (defPokemon.hasAugment?.("sunfireAegis") && !atkPokemon.faint) {
     applyAilment("화상", battle, battle.turn.atk, enqueue, `[증강 태양불꽃방패] ${atkPokemon.names("는")} 화상을 입었다!`);
   }
-  // 증강 관련 (접촉 여부 무관) ===========================================================
   // [증강] 가시갑옷: 적에게 공격을 받을 때 상대방에게 자신의 방어의 10%에 해당하는 데미지를 준다
   if (defPokemon.hasAugment?.("thornmail") && !atkPokemon.faint) {
     const baseDef = getAugmentedStat(defPokemon, "def", battle);

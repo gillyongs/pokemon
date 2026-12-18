@@ -1,0 +1,192 @@
+import { findAugmentById } from "../util/augmentRegistry";
+
+// 버프 증강 (필드 위 포켓몬이 아니어도 등장)
+export const BUFF_AUGMENTS = [
+  {
+    id: "nanoEnhancer",
+    name: "나노강화제",
+    desc: "해당 포켓몬의 체력을 250 회복시키고\n입히는 피해량을 50% 증가, 받는 피해량이 50% 감소시킵니다.",
+    screenText: function (pokemon) {
+      return `[증강 나노강화제] ${pokemon?.names?.("는")} 나노강화 효과를 받았다!`;
+    },
+    statusModalText: function () {
+      return "이번 라운드 동안 입히는 피해량이 50% 증가하고 받는 피해량이 50% 감소합니다.";
+    },
+    cost: "-",
+    buf: true,
+    weight: 100,
+    noCarryover: true,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("nanoEnhancer"),
+    onApply: function (pokemon) {
+      if (!pokemon || pokemon.faint || pokemon.hp <= 0) return;
+      pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 250);
+    },
+  },
+  {
+    id: "rush",
+    name: "돌진",
+    desc: "몬스터의 공격과 특수공격, 스피드를 라운드 종료시까지 70 올린다.",
+    cost: "-",
+    buf: true,
+    noCarryover: true,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("rush"),
+  },
+  {
+    id: "growUp",
+    name: "커져라!",
+    desc: "이번 라운드 동안 해당 포켓몬의 체력이 2.5배가 됩니다.",
+    cost: "-",
+    buf: true,
+    noCarryover: true,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("growUp") && pokemon?.hp >= pokemon?.maxHp,
+    onApply: (pokemon) => {
+      if (pokemon && typeof pokemon.hp === "number") {
+        pokemon.hp = Math.min(pokemon.maxHp, Math.round(pokemon.hp * 2.5));
+      }
+    },
+  },
+  {
+    id: "millenniumShield",
+    name: "천년 방패",
+    desc: "이번 라운드 동안 해당 포켓몬의 방어와 특수방어, 체력이 2배가 됩니다.",
+    cost: "-",
+    buf: true,
+    noCarryover: true,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("millenniumShield"),
+    onApply: (pokemon) => {
+      if (pokemon && typeof pokemon.hp === "number") {
+        pokemon.hp = Math.min(pokemon.maxHp, Math.round(pokemon.hp * 2));
+      }
+    },
+    // getStat.js / hpCalculate.js에 구현
+  },
+  {
+    id: "rudePureLove",
+    name: "무례하긴, 순애야.",
+    desc: "모든 능력치가 1.3배 증가하는 영구적인 버프를 얻습니다. 해당 포켓몬은 엔트리에서 교체할 수 없습니다.",
+    cost: "-",
+    isEligible: (pokemon, battle) => {
+      if (battle?.teamOption !== "트레이드") return false;
+      return !battle.hasAugmentOnTeam?.(pokemon, "jinanSangae");
+    },
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon) return;
+      const buffAug = findAugmentById("jinanSangae");
+      pokemon.applyAugment(buffAug, battle, options);
+    },
+  },
+  {
+    id: "pokemonQuiz",
+    name: "포켓몬 퀴즈",
+    desc: "퀴즈를 맞출 경우 모든 능력치가 1.3배 증가하는 영구적인 버프를 얻습니다.",
+    cost: "-",
+    isEligible: (pokemon) => {
+      if (!pokemon) return false;
+      const hasExpertOrQuiz =
+        typeof pokemon.hasAugment === "function"
+          ? pokemon.hasAugment("pokemonQuizExpert") || pokemon.hasAugment("pokemonQuiz")
+          : (pokemon.augments || []).some((a) => {
+              const id = typeof a === "string" ? a : a?.id;
+              return id === "pokemonQuizExpert" || id === "pokemonQuiz";
+            });
+      return !hasExpertOrQuiz;
+    },
+    screenText: function (target, prevPokeName, options) {
+      const targetName = typeof target?.names === "function" ? target.names("는") : `${target?.name || "포켓몬"}은`;
+      if (options?.isCorrect) {
+        return ["정답!", `[증강] ${targetName} 퀴즈를 맞추고 영구 버프를 획득하였다!`];
+      }
+      return ["오답!", `[증강] ${targetName} 퀴즈를 틀려 아무런 효과도 얻지 못했다...`];
+    },
+    logModalText: function (target, prevPokeName, options) {
+      if (options?.isCorrect) {
+        return `퀴즈를 맞추고 모든 능력치가 1.3배 증가하는 영구 버프를 획득했습니다.`;
+      }
+      return `퀴즈를 맞추지 못해 버프를 획득하지 못했습니다.`;
+    },
+    onApply: function (pokemon, battle, options) {
+      if (options?.isCorrect) {
+        pokemon.applyAugment("pokemonQuizExpert", battle);
+      }
+    },
+  },
+  {
+    id: "highRiskHighReturn",
+    name: "하이리스크 하이리턴",
+    desc: "모든 공격의 데미지가 3배가 되는 영구 버프 또는 절반이 되는 영구 디버프를 얻습니다.",
+    screenText: function (target, prevPokeName, options) {
+      const res = options?.resolvedHighRiskResult || options?.highRiskResult;
+      const names = target ? target.names("는") : "포켓몬은";
+      if (res === "buff") return `[증강] ${names} "하이 리턴" 영구 버프를 얻었다!`;
+      if (res === "curse") return `[증강] ${names} "하이 리스크" 영구 디버프를 얻었다!`;
+      return `[증강] ${names} "하이리스크 하이리턴" 효과를 얻었다!`;
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const res = options?.resolvedHighRiskResult || options?.highRiskResult;
+      if (res === "buff") return "모든 공격의 데미지가 3배가 됩니다.";
+      if (res === "curse") return "모든 공격의 데미지가 절반이 됩니다.";
+      return this.desc;
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const res = options?.resolvedHighRiskResult || options?.highRiskResult;
+      if (res === "buff") return "모든 공격의 데미지가 3배가 됩니다.";
+      if (res === "curse") return "모든 공격의 데미지가 절반이 됩니다.";
+      return this.desc;
+    },
+    cost: "-",
+    weight: (pokemon) => 1 + (Array.isArray(pokemon?.augments) ? pokemon.augments.length : 0) * 30,
+    isEligible: (pokemon) => !pokemon.hasAugment?.("highRiskBuff") && !pokemon.hasAugment?.("highRiskCurse"),
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon) return;
+      const pickedResult = options?.highRiskResult === "buff" || options?.highRiskResult === "curse" ? options.highRiskResult : Math.random() < 0.5 ? "buff" : "curse";
+      const grantedId = pickedResult === "buff" ? "highRiskBuff" : "highRiskCurse";
+      const grantedAug = findAugmentById(grantedId);
+      if (grantedAug) {
+        pokemon.applyAugment(grantedAug, battle, options);
+      }
+      options.resolvedHighRiskResult = pickedResult;
+      options.resolvedGrantedId = grantedId;
+      options.resolvedGrantedAug = grantedAug;
+    },
+  },
+];
+
+export const BUFF_EFFECT_AUGMENTS = [
+  {
+    id: "jinanSangae",
+    name: "진안상애",
+    desc: "모든 능력치가 1.3배 증가합니다.\n해당 포켓몬은 엔트리에서 교체할 수 없습니다.",
+    buf: true,
+    permanent: true,
+    isRandom: false,
+    weight: "-",
+    isEligible: () => false,
+  },
+  {
+    id: "pokemonQuizExpert",
+    name: "포켓몬을 잘 아는",
+    desc: "모든 능력치가 1.3배 증가합니다.",
+    buf: true,
+    permanent: true,
+    isRandom: false,
+    weight: "-",
+  },
+  {
+    id: "highRiskBuff",
+    name: "하이 리턴",
+    desc: "모든 공격의 데미지가 3배가 됩니다.",
+    buf: true,
+    permanent: true,
+    isRandom: false,
+    weight: "-",
+  },
+  {
+    id: "highRiskCurse",
+    name: "하이 리스크",
+    desc: "모든 공격의 데미지가 절반이 됩니다.",
+    curse: true,
+    permanent: true,
+    isRandom: false,
+    weight: "-",
+  },
+];

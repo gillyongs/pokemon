@@ -110,25 +110,16 @@ export const SKILL_CHANGE_AUGMENTS = [
     id: "timeWizard",
     name: "시간의 마술사",
     skillName: "타임룰렛",
-    desc: "기술 중 하나를 타임룰렛과 교체합니다. 타임룰렛 사용 시 필드의 두 포켓몬 중 하나가 기절합니다.",
+    desc: "기술 중 하나를 타임룰렛과 교체합니다. 타임룰렛 사용 시 필드의 두 포켓몬 중 하나가 기절합니다. (우선도 +10)",
     cost: 2,
     isEligible: (pokemon) => !pokemon.hasSkill("타임룰렛"),
   }),
 
   createSkillChangeAugment({
-    id: "reverseCursedTechnique",
-    name: "반전술식",
-    skillName: "반전술식",
-    desc: "기술 중 하나를 반전술식과 교체합니다.\n체력을 반전시켜 최대 HP에서 현재 HP를 뺀 수치가 됩니다. 현재 체력이 절반 이상이면 실패합니다.",
-    cost: 1,
-    isEligible: (pokemon) => !pokemon.hasSkill("반전술식"),
-  }),
-
-  createSkillChangeAugment({
-    id: "breathingOfTheSun",
-    name: "해의 호흡",
+    id: "sunBreathingThirteenthForm",
+    name: "해의 호흡 제13형",
     skillName: "원무",
-    desc: "기술 중 하나를 원무와 교체합니다.\n위력 100의 불꽃 타입 베기 기술이며, 공격과 특수공격 중 높은 쪽을 사용합니다. 기술을 사용할 때마다 위력이 10 증가합니다.",
+    desc: "기술 중 하나를 원무와 교체합니다.\n해당 기술을 사용할 때마다 위력이 영구적으로 30 증가합니다.\n다른 기술을 사용하면 초기화됩니다.",
     cost: 2,
     isEligible: (pokemon) => !pokemon.hasSkill("원무"),
   }),
@@ -143,7 +134,7 @@ export const SKILL_CHANGE_AUGMENTS = [
   }),
 
   // =================================================================================
-  // 번개의 호흡 시너지
+  // 벽력일섬 연계
   createSkillChangeAugment({
     id: "thunderclapAndFlash",
     name: "벽력일섬",
@@ -201,41 +192,21 @@ export const SKILL_CHANGE_AUGMENTS = [
     id: "cheonmaPunch",
     name: "천마 펀치",
     skillName: "천마펀치",
-    desc: "기술 중 하나를 천마펀치와 교체합니다.\n위력 100의 악 타입 공격기이며, 공격과 특수공격 중 높은 쪽을 사용합니다.",
+    desc: "기술 중 하나를 천마펀치와 교체합니다.\n위력 150의 악 타입 공격기이며, 공격과 특수공격 중 높은 쪽을 사용합니다.",
     cost: 1,
     isEligible: (pokemon) => !pokemon.hasSkill("천마펀치"),
   }),
 
   // =================================================================================
-  // 파이어펀치 시너지
+  // 파이어펀치 연계
   createSkillChangeAugment({
     id: "becomeFirePunch",
     name: '"파이어 펀치가 되어줘"',
     skillName: "파이어펀치",
-    desc: "기술 중 하나를 파이어펀치와 교체합니다.\n불꽃타입 펀치 기술의 위력이 2배가 됩니다.",
-    extraEffectDesc: "불꽃타입 펀치 기술의 위력이 2배 증가합니다.",
+    desc: "기술 중 하나를 파이어펀치와 교체합니다.\n불꽃타입 기술의 위력이 1.5배, 펀치 기술의 위력이 1.5배 증가합니다.",
+    extraEffectDesc: "불꽃타입 기술의 위력이 1.5배, 펀치 기술의 위력이 1.5배 증가합니다.",
     cost: 3,
-  }),
-  createSkillChangeAugment({
-    id: "iWillBecomeFirePunch",
-    name: '"내가 파이어펀치가 될게"',
-    skillName: "파이어펀치",
-    desc: "기술 중 하나를 파이어펀치와 교체합니다.\n화상 상태가 되며 절대 낫지 않습니다.\n근성을 보여 펀치 기술의 위력이 2배가 되고 불꽃타입 기술이 적에게 화상을 입힙니다.",
-    extraEffectDesc: "화상을 입는 대신 펀치 기술의 위력이 2배, 불꽃타입 기술이 적에게 화상을 입힙니다.",
-    cost: 3,
-    beforeReplace: function (pokemon) {
-      if (!pokemon) return;
-      if (!pokemon.ailment) pokemon.ailment = {};
-      pokemon.ailment.burn = pokemon.ailment.burn || 1;
-    },
-  }),
-  createSkillChangeAugment({
-    id: "firePunchThreeTimes",
-    name: '"파이어 펀치!" "파이어 펀치!"',
-    skillName: "파이어펀치",
-    desc: "기술 중 하나를 파이어펀치와 교체합니다.\n불꽃타입 펀치 기술이 연속으로 2번 공격하게 바뀝니다.",
-    extraEffectDesc: "불꽃타입 펀치 기술이 적을 2번 연속 공격합니다.",
-    cost: 3,
+    isEligible: (pokemon) => !pokemon.hasSkill("파이어펀치"),
   }),
 
   // 다이기술

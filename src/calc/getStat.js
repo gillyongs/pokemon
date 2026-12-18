@@ -132,10 +132,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
         logText += ` + ${bonusAtk} (검 강화하기)`;
       }
 
-      // 메자이의 영혼약탈자: 중첩당 특수공격 +20
+      // 메자이의 영혼약탈자: 중첩당 특수공격 +100
     } else if (augId === "mejaisSoulstealer" && statKey === "catk") {
       const stack = Number(pokemon?.mejaiStack ?? aug?.mejaiStack ?? 0);
-      const bonusCatk = stack * 20;
+      const bonusCatk = stack * 100;
       if (bonusCatk > 0) {
         val += bonusCatk;
         logText += ` + ${bonusCatk} (메자이 ${stack}중첩)`;
@@ -150,12 +150,14 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     } else if (augId === "axeOfDespair" && statKey === "atk") {
       val += 100;
       logText += ` + 100 (데몬의 도끼)`;
-    } else if (augId === "rush" && statKey === "atk") {
+    } else if (augId === "rush" && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
       val += 70;
       logText += ` + 70 (돌진)`;
     } else if (augId === "powerOfKing" && (statKey === "atk" || statKey === "catk")) {
-      const bonus = Number(aug?.kingStatBonus ?? pokemon?.kingStatBonus ?? 50);
-      if (bonus > 0) {
+      const targetKills = Number(aug?.kingTargetKills ?? pokemon?.kingTargetKills ?? 0);
+      const currentKills = Number(aug?.kingCurrentKills ?? pokemon?.kingCurrentKills ?? 0);
+      const bonus = targetKills > 0 ? targetKills * 100 : Number(aug?.kingStatBonus ?? pokemon?.kingStatBonus ?? 0);
+      if (bonus > 0 && (targetKills === 0 || currentKills >= targetKills)) {
         val += bonus;
         logText += ` + ${bonus} (그 힘이야말로 왕인 까닭이다)`;
       }
@@ -165,9 +167,6 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     } else if (augId === "salamandra" && (pokemon?.type1 === "불꽃" || pokemon?.type2 === "불꽃") && (statKey === "atk" || statKey === "catk")) {
       val += 100;
       logText += ` + 100 (사라만도라)`;
-    } else if (augId === "brionac" && (pokemon?.type1 === "얼음" || pokemon?.type2 === "얼음" || pokemon?.type1 === "드래곤" || pokemon?.type2 === "드래곤") && (statKey === "atk" || statKey === "catk")) {
-      val += 70;
-      logText += ` + 70 (빙룡창 브류나크)`;
     } else if (augId === "flamingKatana") {
       if (statKey === "atk") {
         val += 65;
@@ -187,10 +186,7 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
         val += 100;
         logText += ` + 100 (테미 갑빠옷)`;
       }
-    } else if (augId === "hasteBuff" && statKey === "speed") {
-      val += 40;
-      logText += ` + 40 (헤이스트)`;
-    } else if (augId === "huntTheTiger" && statKey === "speed" && pokemon?.team !== "npc") {
+    } else if (augId === "tigerSlash" && statKey === "speed" && pokemon?.team !== "npc") {
       const bulletCount = getBagItemCount(battle, "tigerMarkBullet");
       if (bulletCount > 0) {
         const bonus = bulletCount * 3;
@@ -198,11 +194,11 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
         logText += ` + ${bonus} (맹호표탄 ${bulletCount}개)`;
       }
     } else if (augId === "doransBlade" && statKey === "atk") {
-      val += 100;
-      logText += " + 100 (도란의 검)";
+      val += 200;
+      logText += " + 200 (도란의 검)";
     } else if (augId === "doransRing" && statKey === "catk") {
-      val += 100;
-      logText += " + 100 (도란의 반지)";
+      val += 200;
+      logText += " + 200 (도란의 반지)";
     } else if (augId === "ludensEcho" && statKey === "catk") {
       val += 100;
       logText += " + 100 (루덴의 메아리)";
@@ -212,24 +208,15 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     } else if (augId === "rabadonsDeathcap" && statKey === "catk") {
       val += 130;
       logText += " + 130 (라바돈의 죽음모자)";
-    } else if (augId === "doransBow" && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
-      val += 50;
-      logText += " + 50 (도란의 활)";
-    } else if (augId === "doransHelm" && (statKey === "def" || statKey === "cdef")) {
-      val += 100;
-      logText += " + 100 (도란의 투구)";
     } else if (augId === "thornmail" && statKey === "def") {
       val += 75;
       logText += " + 75 (가시갑옷)";
     } else if (augId === "spiritVisage" && statKey === "cdef") {
       val += 100;
       logText += " + 100 (정령의 형상)";
-    } else if (augId === "sunfireCape" && statKey === "def") {
-      val += 50;
-      logText += " + 50 (태양불꽃망토)";
     } else if (augId === "sunfireAegis" && statKey === "def") {
-      val += 50;
-      logText += " + 50 (태양불꽃방패)";
+      val += 100;
+      logText += " + 100 (태양불꽃방패)";
     } else if (augId === "adcFound" && battle && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
       const opponent = battle.player === pokemon ? battle.npc : battle.npc === pokemon ? battle.player : null;
       const hpDiff = Math.max(0, Number(pokemon?.maxHp ?? 0) - Number(opponent?.maxHp ?? 0));
@@ -298,12 +285,14 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
       }
     }
 
-    if (augId === "revolution" && STAT_KEYS.includes(statKey)) {
+    if (augId === "revolution" && (statKey === "atk" || statKey === "catk")) {
       const result = aug?.revolutionResult ?? pokemon?.revolutionResult;
-      const multiplier = result === "success" ? 2 : result === "failure" ? 0.5 : null;
-      if (multiplier !== null) {
-        val = Math.round(val * multiplier);
-        logText += ` * ${multiplier} (혁명 ${result === "success" ? "성공" : "실패"})`;
+      if (result === "success") {
+        const multiplier = Number(aug?.revolutionMultiplier ?? pokemon?.revolutionMultiplier ?? 1);
+        if (multiplier > 0 && multiplier !== 1) {
+          val = Math.round(val * multiplier);
+          logText += ` * ${multiplier} (혁명 성공)`;
+        }
       }
     }
 
@@ -311,6 +300,18 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     if (augId === "soulMinion") {
       val = Math.round(val * 1.5);
       logText += " * 1.5 (영혼의 심복)";
+    }
+
+    // 천마 신공: 악 타입 포켓몬의 모든 능력치 2배
+    if (augId === "cheonmaSingong" && (pokemon?.type1 === "악" || pokemon?.type2 === "악")) {
+      val = Math.round(val * 2);
+      logText += " * 2 (천마 신공)";
+    }
+
+    // 천마 군림보: 악 타입 포켓몬의 스피드 2배
+    if (augId === "cheonmaGunrimbo" && statKey === "speed" && (pokemon?.type1 === "악" || pokemon?.type2 === "악")) {
+      val = Math.round(val * 2);
+      logText += " * 2 (천마 군림보)";
     }
 
     // 엎드려 살지 마라, 일어나 죽는 거다.: 모든 능력치 2배
@@ -343,16 +344,6 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     if (augId === "mandokbulchim") {
       val = Math.round(val * 1.3);
       logText += " * 1.3 (만독불침)";
-    }
-
-    // [시너지 버프] 그냥 쉬움: 모든 포켓몬이 생존한 상태로 승리 시 모든 능력치가 0.5배 증가
-    if (augId === "justEasy") {
-      const count = Number(aug?.justEasyCount ?? pokemon?.justEasyCount ?? 0);
-      if (count > 0) {
-        const mult = 1 + 0.5 * count;
-        val = Math.round(val * mult);
-        logText += ` * ${mult} (그냥 쉬움 ${count}회)`;
-      }
     }
 
     // 곰 세마리가 한 집에 있어
@@ -428,6 +419,16 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
         }
       }
     }
+    // 헤이스트 버프: 스피드 1.3배 증가
+    else if (augId === "hasteBuff" && statKey === "speed") {
+      val = Math.round(val * 1.3);
+      logText += " * 1.3 (헤이스트)";
+    }
+    // 메이플 용사 버프: 모든 능력치 30% 증가
+    else if (augId === "mapleWarriorBuff") {
+      val = Math.round(val * 1.3);
+      logText += " * 1.3 (메이플 용사)";
+    }
   }
 
   // 영웅의 메아리: 아군 모든 포켓몬의 공격과 특공 40% 상승
@@ -436,14 +437,19 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     logText += " * 1.4 (영웅의 메아리)";
   }
 
-  // 메이플 용사: 파티 전원의 모든 능력치 15% 증가
-  if (hasTeamAug("mapleWarrior")) {
-    val = Math.round(val * 1.15);
-    logText += " * 1.15 (메이플 용사)";
+  // 그냥 쉬움: 모든 포켓몬이 생존한 상태로 승리할 때마다 해당 포켓몬의 능력치가 0.7배 증가
+  if (pokemon?.hasAugment?.("justEasy")) {
+    const augObj = pokemon.augments?.find((a) => (typeof a === "string" ? a === "justEasy" : a?.id === "justEasy"));
+    const count = Number(pokemon.justEasyCount ?? augObj?.justEasyCount ?? 0);
+    if (count > 0) {
+      const mult = Number((1 + 0.7 * count).toFixed(2));
+      val = Math.round(val * mult);
+      logText += ` * ${mult} (그냥 쉬움 ${count}회)`;
+    }
   }
 
-  // 천년 방패: 모든 아군 포켓몬의 방어와 특수방어 2배
-  if (hasTeamAug("millenniumShield") && (statKey === "def" || statKey === "cdef")) {
+  // 천년 방패: 해당 포켓몬의 방어와 특수방어 2배
+  if (pokemon?.hasAugment?.("millenniumShield") && (statKey === "def" || statKey === "cdef")) {
     val = Math.round(val * 2);
     logText += " * 2 (천년방패)";
   }
@@ -467,12 +473,12 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     logText += ` * ${(1 - reductionPercent / 100).toFixed(2)} (방어구 부수기 -${reductionPercent}%)`;
   }
 
-  // 고독: 필드에 고독 증강을 지닌 상대가 있을 때 독/맹독 상태인 포켓몬의 모든 능력치 0.3배 감소 (* 0.7)
+  // 무형지독: 필드에 무형지독 증강을 지닌 상대가 있을 때 독/맹독 상태인 포켓몬의 모든 능력치 30% 감소 (* 0.7)
   if (battle && (pokemon?.ailment?.poison || pokemon?.ailment?.mpoison)) {
     const opponent = battle.player === pokemon ? battle.npc : battle.npc === pokemon ? battle.player : null;
-    if (opponent?.hasAugment?.("godok")) {
+    if (opponent?.hasAugment?.("muhyeongjidok")) {
       val = Math.max(1, Math.round(val * 0.7));
-      logText += " * 0.7 (고독)";
+      logText += " * 0.7 (무형지독)";
     }
   }
 

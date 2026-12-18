@@ -42,7 +42,7 @@ const createOnceSpecialAttackAugment = ({ id, name, skillName, type, category = 
     cost,
     weight: (pokemon) => {
       if (pokemon?.type1 === type || pokemon?.type2 === type) return 100;
-      return 50;
+      return 20;
     },
     isEligible: (pokemon) => {
       const matchesCategory = typeof customIsEligible === "function" ? customIsEligible(pokemon) : category === "all" ? true : category === "atk" ? isPhysicalPokemon(pokemon) : isSpecialPokemon(pokemon);
@@ -75,7 +75,8 @@ const createOnceSpecialAttackAugment = ({ id, name, skillName, type, category = 
 
 export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   // 단발 화력 기술 (기본 코스트 2)
-  createOnceSpecialAttackAugment({ id: "tigerSlash", name: '"호랭이를 잡을라 그랬으믄! 느그도 잡아먹힐 각오를 했어야제!"', skillName: "초절맹호살격난참", type: "격투", category: "all" }),
+  // createOnceSpecialAttackAugment({ id: "tigerSlash", name: '"호랭이를 잡을라 그랬으믄! 느그도 잡아먹힐 각오를 했어야제!"', skillName: "초절맹호살격난참", type: "격투", category: "all" }),
+  createOnceSpecialAttackAugment({ id: "siljangGwonbeop", name: "실장권법", type: "격투", category: "all" }),
   createOnceSpecialAttackAugment({ id: "unlimitedVoid", name: "무량공처", type: "에스퍼", category: "all" }),
   createOnceSpecialAttackAugment({ id: "galaxyImpact", name: "갤럭시임팩트", type: "노말", category: "all" }),
   createOnceSpecialAttackAugment({ id: "idleTransfiguration", name: "무위전변", type: "고스트", category: "all" }),
@@ -90,7 +91,7 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   createOnceSpecialAttackAugment({ id: "tengaiShinsei", name: "천애진성", type: "바위", category: "all" }),
   createOnceSpecialAttackAugment({ id: "maehwaManrihyang", name: "매화만리향", type: "풀", category: "all" }),
   createOnceSpecialAttackAugment({ id: "greatEarthquake", name: "대지진", type: "땅", category: "all" }),
-  createOnceSpecialAttackAugment({ id: "dragonSunHalo", name: "햇무리의용", type: "불꽃", category: "all", desc: "해당 포켓몬의 기술 중 하나를 위력 500의 강력한 불꽃타입 베기 기술로 강화합니다.\n한번 사용 후 원래 기술로 되돌아갑니다." }),
+  createOnceSpecialAttackAugment({ id: "dragonSunHalo", name: "히노카미 카구라", type: "불꽃", category: "all", desc: "해당 포켓몬의 기술 중 하나를 위력 500의 강력한 불꽃타입 베기 기술로 강화합니다.\n한번 사용 후 원래 기술로 되돌아갑니다." }),
   createOnceSpecialAttackAugment({ id: "gigaDrillBreak", name: "기가 드릴 브레이크", type: "강철", category: "all" }),
   createOnceSpecialAttackAugment({ id: "venomDemon", name: "베놈 데몬", type: "독", category: "all" }),
 
@@ -99,7 +100,6 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   createOnceSpecialAttackAugment({ id: "mancheonhwau", name: "만천화우", type: "독", category: "all", isSerial: true, cost: 3, isEligible: () => true }),
   createOnceSpecialAttackAugment({ id: "gworenda", name: "궈렌다!!!!", skillName: "에볼루션리절트버스트", type: "강철", category: "all", isSerial: true, cost: 3, isEligible: () => true }),
   createOnceSpecialAttackAugment({ id: "chaosThunderSword", name: "카오스번개검", type: "전기", category: "all", isSerial: true, cost: 3 }),
-  createOnceSpecialAttackAugment({ id: "meteor", name: "메테오", type: "바위", category: "all", isSerial: true, cost: 3 }),
   createOnceSpecialAttackAugment({ id: "worldCuttingSlash", name: "용린(龍鱗), 반발(反発), 한 쌍의 유성", skillName: "세계를가르는참격", type: "노말", category: "all", isSerial: true, cost: 3 }),
 
   // 특수 효과 1회용 공격기 (원 히트 원더 제외)
@@ -109,7 +109,7 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
     type: "바위",
     category: "all",
     cost: 3,
-    skillDesc: "상대를 100% 확률로 풀죽게 만듭니다.",
+    skillDesc: "위력 300, 우선도 +1이며 상대를 100% 확률로 풀죽게 만듭니다.",
     excludeFromOneHitWonder: true,
   }),
 
@@ -129,7 +129,7 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   {
     id: "oneHitWonder",
     name: "원 히트 원더",
-    desc: "해당 포켓몬의 기술 중 하나를 강력한 공격기와 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다.",
+    desc: "해당 포켓몬의 기술 중 하나를 위력 500의 강력한 공격기로 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다.",
     screenText: function (target, prevPokeName, options) {
       const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
       const nextSkillName = options?.selectedSkillName || this?.selectedSkillName || "단발 고위력기";

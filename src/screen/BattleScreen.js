@@ -254,9 +254,7 @@ const Battle = () => {
   const activeBattle = battleLive || battle;
   const activeTriggerBanner = queueObject.queue?.[0]?.text === text ? queueObject.queue?.[0]?.triggerBanner || null : null;
   const hasAnnoyingDog = [activeBattle?.player, activeBattle?.playerBench1, activeBattle?.playerBench2].some((p) => p?.hasAugment?.("annoyingDog"));
-  const smallCuteIds = ["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3"].filter((id) =>
-    [activeBattle?.player, activeBattle?.playerBench1, activeBattle?.playerBench2].some((p) => p?.hasAugment?.(id))
-  );
+  const hasSomehowWorkOut = [activeBattle?.player, activeBattle?.playerBench1, activeBattle?.playerBench2].some((p) => p?.hasAugment?.("somehowWorkOut"));
 
   return (
     <>
@@ -321,7 +319,7 @@ const Battle = () => {
           <TriggerBanner banner={activeTriggerBanner} />
         </TOP>
         <BOTTOM>
-          {smallCuteIds.length > 0 && <SmallCuteWalker ids={smallCuteIds} />}
+          {hasSomehowWorkOut && <SmallCuteWalker ids={["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3"]} />}
           {bottom === "skill" && (
             <BottomSectionSkill
               battle={battle}

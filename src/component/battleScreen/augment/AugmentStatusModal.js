@@ -1,14 +1,14 @@
 import React, { useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { AugmentIcon } from "./AugmentIcon";
-import { AUGMENT_POKEMON_PREVIEW_MAP, getAugmentGrantInfo } from "./augmentPreviewConstants";
+import { AUGMENT_POKEMON_PREVIEW_MAP, PERM_BUFF_GRANTING_AUGMENTS, BUFF_GRANTING_AUGMENTS, getAugmentGrantInfo } from "./augmentPreviewConstants";
 import AugmentGrantPreviewModal from "./AugmentGrantPreviewModal";
 import AugmentNoUnfairMissPreviewModal from "./AugmentNoUnfairMissPreviewModal";
 import AugmentPokemonPreviewModal from "./AugmentPokemonPreviewModal";
 import AugmentSynergyPreviewModal from "./AugmentSynergyPreviewModal";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
 import TradeInfoModal from "../TradeInfoModal";
-import { getAugmentStatusName, getAugmentStatusModalText, AUGMENT_TYPE, getAugmentType, isPermanentAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, hasAnvilStats, getAnvilStatsStatusDesc, getMaxAugmentSlots, getNormalAugmentCount } from "../../../entity/Augment/AugmentData";
+import { getAugmentStatusName, getAugmentStatusModalText, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isBuffAugment, isReplacementAugment, isItemAugment, isShopAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, hasAnvilStats, getAnvilStatsStatusDesc, getMaxAugmentSlots, getNormalAugmentCount } from "../../../entity/Augment/AugmentData";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
 const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose }) => {
@@ -225,6 +225,7 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
               const isCurse = augType === AUGMENT_TYPE.CURSE;
               const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
               const isBuff = augType === AUGMENT_TYPE.BUFF;
+              const isInstant = augType === AUGMENT_TYPE.NORMAL && aug?.cost === "-";
               const topRightBadge = getAugmentTopRightBadge(aug, { includeSynergyComponent: false });
               const sampleKey = AUGMENT_POKEMON_PREVIEW_MAP[aug.id];
               const previewSample = sampleKey ? sampleList.getDataBySampleName(sampleKey) : null;
@@ -233,17 +234,17 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
               const isNoUnfairMiss = aug.id === "noUnfairMiss";
               const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
               return (
-                <AugmentCard key={aug.id || index} $isSelected={isCardSelected} $isBuff={isBuff} $isCurse={isCurse} $isSynergy={isSynergy} onClick={(e) => handleCardClick(e, aug)}>
+                <AugmentCard key={aug.id || index} $isSelected={isCardSelected} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $isInstant={isInstant} onClick={(e) => handleCardClick(e, aug)}>
                   {topRightBadge && <TopRightSynergyBadge $variant={topRightBadge.variant}>{topRightBadge.label}</TopRightSynergyBadge>}
                   <IconCol>
                     <IconWrapper>
                       <AugmentIcon id={aug.id} size={38} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
                     </IconWrapper>
+                    {isCurse ? <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentAugment(aug) ? "영구버프" : "버프"}</BuffBadge> : PERM_BUFF_GRANTING_AUGMENTS.has(aug.id) ? <BuffBadge>영구버프</BuffBadge> : BUFF_GRANTING_AUGMENTS.has(aug.id) ? <BuffBadge>버프</BuffBadge> : isItemAugment(aug) ? <ItemBadge>아이템</ItemBadge> : isShopAugment(aug) ? <ShopBadge>상점</ShopBadge> : null}
                   </IconCol>
                   <CardContent>
                     <CardTitleRow>
                       <CardTitle>{getAugmentStatusName(aug, activePokemon, battle)}</CardTitle>
-                      {isCurse ? <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentAugment(aug) ? "영구 버프" : "버프"}</BuffBadge> : null}
                     </CardTitleRow>
                     <CardDescription>{getAugmentStatusModalText(aug, activePokemon, battle, { showCurrentStats: true })}</CardDescription>
                   </CardContent>
@@ -591,9 +592,9 @@ const AugmentCard = styled.div`
   width: 100%;
   cursor: pointer;
   user-select: none;
-  background: ${(props) => (props.$isCurse ? (props.$isSelected ? "rgba(68, 22, 26, 0.96)" : "rgba(239, 68, 68, 0.12)") : props.$isSynergy ? (props.$isSelected ? "rgba(50, 42, 16, 0.98)" : "rgba(255, 215, 0, 0.12)") : props.$isBuff ? (props.$isSelected ? "rgba(14, 45, 68, 0.98)" : "rgba(56, 189, 248, 0.12)") : props.$isSelected ? "rgba(22, 45, 64, 0.98)" : "rgba(0, 0, 0, 0.45)")};
-  border: ${(props) => (props.$isCurse ? (props.$isSelected ? "1.5px solid #ef4444" : "1px solid rgba(239, 68, 68, 0.45)") : props.$isSynergy ? (props.$isSelected ? "1.5px solid #ffd700" : "1px solid rgba(255, 215, 0, 0.4)") : props.$isBuff ? (props.$isSelected ? "1.5px solid #38bdf8" : "1px solid rgba(56, 189, 248, 0.45)") : props.$isSelected ? "1.5px solid #64ffda" : "1px solid rgba(255, 255, 255, 0.1)")};
-  border-left: 4px solid ${(props) => (props.$isCurse ? "#ef4444" : props.$isSynergy ? "#ffd700" : props.$isBuff ? "#38bdf8" : props.$isSelected ? "#38bdf8" : "#64ffda")};
+  background: ${(props) => (props.$isCurse ? (props.$isSelected ? "rgba(68, 22, 26, 0.96)" : "rgba(239, 68, 68, 0.12)") : props.$isSynergy ? (props.$isSelected ? "rgba(50, 42, 16, 0.98)" : "rgba(255, 215, 0, 0.12)") : props.$isBuff ? (props.$isSelected ? "rgba(14, 45, 68, 0.98)" : "rgba(56, 189, 248, 0.12)") : props.$isBuffGrant ? (props.$isSelected ? "rgba(20, 48, 92, 0.98)" : "rgba(37, 99, 235, 0.22)") : props.$isReplacement ? (props.$isSelected ? "rgba(48, 22, 74, 0.98)" : "rgba(168, 85, 247, 0.14)") : props.$isItem ? (props.$isSelected ? "rgba(62, 50, 14, 0.98)" : "rgba(234, 179, 8, 0.14)") : props.$isShop ? (props.$isSelected ? "rgba(23, 32, 84, 0.98)" : "rgba(30, 41, 107, 0.35)") : props.$isInstant ? (props.$isSelected ? "rgba(16, 56, 32, 0.98)" : "rgba(34, 197, 94, 0.14)") : props.$isSelected ? "rgba(22, 45, 64, 0.98)" : "rgba(0, 0, 0, 0.45)")};
+  border: ${(props) => (props.$isCurse ? (props.$isSelected ? "1.5px solid #ef4444" : "1.5px solid rgba(239, 68, 68, 0.68)") : props.$isSynergy ? (props.$isSelected ? "1.5px solid #ffd700" : "1.5px solid rgba(255, 215, 0, 0.65)") : props.$isBuff ? (props.$isSelected ? "1.5px solid #38bdf8" : "1.5px solid rgba(56, 189, 248, 0.68)") : props.$isBuffGrant ? (props.$isSelected ? "1.5px solid #60a5fa" : "1.5px solid rgba(59, 130, 246, 0.72)") : props.$isReplacement ? (props.$isSelected ? "1.5px solid #c084fc" : "1.5px solid rgba(192, 132, 252, 0.68)") : props.$isItem ? (props.$isSelected ? "1.5px solid #facc15" : "1.5px solid rgba(250, 204, 21, 0.68)") : props.$isShop ? (props.$isSelected ? "1.5px solid #818cf8" : "1.5px solid rgba(99, 102, 241, 0.68)") : props.$isInstant ? (props.$isSelected ? "1.5px solid #22c55e" : "1.5px solid rgba(34, 197, 94, 0.68)") : props.$isSelected ? "1.5px solid #64ffda" : "1.5px solid rgba(148, 163, 184, 0.5)")};
+  border-left: 4px solid ${(props) => (props.$isCurse ? "#ef4444" : props.$isSynergy ? "#ffd700" : props.$isBuff ? "#38bdf8" : props.$isBuffGrant ? "#60a5fa" : props.$isReplacement ? "#c084fc" : props.$isItem ? "#facc15" : props.$isShop ? "#818cf8" : props.$isInstant ? "#22c55e" : props.$isSelected ? "#38bdf8" : "#64ffda")};
   border-radius: 8px;
   padding: 12px 14px;
   display: flex;
@@ -601,7 +602,7 @@ const AugmentCard = styled.div`
   align-items: center;
   box-sizing: border-box;
   transition: all 0.2s ease;
-  box-shadow: ${(props) => (props.$isSelected ? (props.$isCurse ? "0 0 14px rgba(239, 68, 68, 0.45), inset 0 0 8px rgba(239, 68, 68, 0.15)" : props.$isSynergy ? "0 0 14px rgba(255, 215, 0, 0.45), inset 0 0 8px rgba(255, 215, 0, 0.15)" : props.$isBuff ? "0 0 14px rgba(56, 189, 248, 0.45), inset 0 0 8px rgba(56, 189, 248, 0.15)" : "0 0 14px rgba(100, 255, 218, 0.45), inset 0 0 8px rgba(100, 255, 218, 0.15)") : "none")};
+  box-shadow: ${(props) => (props.$isSelected ? (props.$isCurse ? "0 0 14px rgba(239, 68, 68, 0.45), inset 0 0 8px rgba(239, 68, 68, 0.15)" : props.$isSynergy ? "0 0 14px rgba(255, 215, 0, 0.45), inset 0 0 8px rgba(255, 215, 0, 0.15)" : props.$isBuff ? "0 0 14px rgba(56, 189, 248, 0.45), inset 0 0 8px rgba(56, 189, 248, 0.15)" : props.$isBuffGrant ? "0 0 14px rgba(59, 130, 246, 0.45), inset 0 0 8px rgba(59, 130, 246, 0.15)" : props.$isReplacement ? "0 0 14px rgba(168, 85, 247, 0.45), inset 0 0 8px rgba(168, 85, 247, 0.15)" : props.$isItem ? "0 0 14px rgba(250, 204, 21, 0.45), inset 0 0 8px rgba(250, 204, 21, 0.15)" : props.$isShop ? "0 0 14px rgba(99, 102, 241, 0.45), inset 0 0 8px rgba(99, 102, 241, 0.15)" : props.$isInstant ? "0 0 14px rgba(34, 197, 94, 0.45), inset 0 0 8px rgba(34, 197, 94, 0.15)" : "0 0 14px rgba(100, 255, 218, 0.45), inset 0 0 8px rgba(100, 255, 218, 0.15)") : "none")};
 
   @media (max-width: 480px) {
     padding: 10px 10px;
@@ -609,14 +610,14 @@ const AugmentCard = styled.div`
 
   &:hover {
     transform: translateY(-2px);
-    border-color: ${(props) => (props.$isSelected ? (props.$isCurse ? "#ef4444" : props.$isSynergy ? "#ffd700" : props.$isBuff ? "#38bdf8" : "#64ffda") : props.$isCurse ? "rgba(239, 68, 68, 0.7)" : props.$isSynergy ? "rgba(255, 215, 0, 0.7)" : props.$isBuff ? "rgba(56, 189, 248, 0.7)" : "rgba(100, 255, 218, 0.5)")};
-    border-left: 4px solid ${(props) => (props.$isCurse ? "#ef4444" : props.$isSynergy ? "#ffd700" : props.$isBuff ? "#38bdf8" : "#64ffda")};
-    background: ${(props) => (props.$isSelected ? (props.$isCurse ? "rgba(68, 22, 26, 0.98)" : props.$isSynergy ? "rgba(50, 42, 16, 0.98)" : props.$isBuff ? "rgba(14, 45, 68, 0.98)" : "rgba(22, 45, 64, 0.98)") : props.$isCurse ? "rgba(68, 22, 26, 0.25)" : props.$isSynergy ? "rgba(50, 42, 16, 0.25)" : props.$isBuff ? "rgba(14, 45, 68, 0.25)" : "rgba(20, 30, 44, 0.75)")};
-    box-shadow: 0 4px 12px ${(props) => (props.$isCurse ? "rgba(239, 68, 68, 0.25)" : props.$isSynergy ? "rgba(255, 215, 0, 0.25)" : props.$isBuff ? "rgba(56, 189, 248, 0.25)" : "rgba(0, 0, 0, 0.4)")};
+    border-color: ${(props) => (props.$isSelected ? (props.$isCurse ? "#ef4444" : props.$isSynergy ? "#ffd700" : props.$isBuff ? "#38bdf8" : props.$isBuffGrant ? "#60a5fa" : props.$isReplacement ? "#c084fc" : props.$isItem ? "#facc15" : props.$isShop ? "#818cf8" : props.$isInstant ? "#22c55e" : "#64ffda") : props.$isCurse ? "rgba(239, 68, 68, 0.85)" : props.$isSynergy ? "rgba(255, 215, 0, 0.85)" : props.$isBuff ? "rgba(56, 189, 248, 0.85)" : props.$isBuffGrant ? "rgba(59, 130, 246, 0.88)" : props.$isReplacement ? "rgba(192, 132, 252, 0.85)" : props.$isItem ? "rgba(250, 204, 21, 0.85)" : props.$isShop ? "rgba(129, 140, 248, 0.85)" : props.$isInstant ? "rgba(34, 197, 94, 0.85)" : "rgba(100, 255, 218, 0.78)")};
+    border-left: 4px solid ${(props) => (props.$isCurse ? "#ef4444" : props.$isSynergy ? "#ffd700" : props.$isBuff ? "#38bdf8" : props.$isBuffGrant ? "#60a5fa" : props.$isReplacement ? "#c084fc" : props.$isItem ? "#facc15" : props.$isShop ? "#818cf8" : props.$isInstant ? "#22c55e" : "#64ffda")};
+    background: ${(props) => (props.$isSelected ? (props.$isCurse ? "rgba(68, 22, 26, 0.98)" : props.$isSynergy ? "rgba(50, 42, 16, 0.98)" : props.$isBuff ? "rgba(14, 45, 68, 0.98)" : props.$isBuffGrant ? "rgba(20, 48, 92, 0.98)" : props.$isReplacement ? "rgba(48, 22, 74, 0.98)" : props.$isItem ? "rgba(62, 50, 14, 0.98)" : props.$isShop ? "rgba(23, 32, 84, 0.98)" : props.$isInstant ? "rgba(16, 56, 32, 0.98)" : "rgba(22, 45, 64, 0.98)") : props.$isCurse ? "rgba(68, 22, 26, 0.3)" : props.$isSynergy ? "rgba(50, 42, 16, 0.3)" : props.$isBuff ? "rgba(14, 45, 68, 0.3)" : props.$isBuffGrant ? "rgba(29, 78, 216, 0.32)" : props.$isReplacement ? "rgba(68, 30, 102, 0.35)" : props.$isItem ? "rgba(62, 50, 14, 0.35)" : props.$isShop ? "rgba(30, 41, 107, 0.5)" : props.$isInstant ? "rgba(20, 62, 36, 0.4)" : "rgba(20, 30, 44, 0.75)")};
+    box-shadow: 0 4px 12px ${(props) => (props.$isCurse ? "rgba(239, 68, 68, 0.25)" : props.$isSynergy ? "rgba(255, 215, 0, 0.25)" : props.$isBuff ? "rgba(56, 189, 248, 0.25)" : props.$isBuffGrant ? "rgba(59, 130, 246, 0.25)" : props.$isReplacement ? "rgba(168, 85, 247, 0.25)" : props.$isItem ? "rgba(250, 204, 21, 0.25)" : props.$isShop ? "rgba(99, 102, 241, 0.28)" : props.$isInstant ? "rgba(34, 197, 94, 0.25)" : "rgba(0, 0, 0, 0.4)")};
 
     ${IconWrapper} {
       transform: scale(1.05);
-      filter: drop-shadow(0 0 6px ${(props) => (props.$isCurse ? "rgba(239, 68, 68, 0.5)" : props.$isSynergy ? "rgba(255, 215, 0, 0.5)" : props.$isBuff ? "rgba(56, 189, 248, 0.5)" : "rgba(100, 255, 218, 0.4)")});
+      filter: drop-shadow(0 0 6px ${(props) => (props.$isCurse ? "rgba(239, 68, 68, 0.5)" : props.$isSynergy ? "rgba(255, 215, 0, 0.5)" : props.$isBuff ? "rgba(56, 189, 248, 0.5)" : props.$isBuffGrant ? "rgba(59, 130, 246, 0.5)" : props.$isReplacement ? "rgba(192, 132, 252, 0.5)" : props.$isItem ? "rgba(250, 204, 21, 0.5)" : props.$isShop ? "rgba(129, 140, 248, 0.5)" : props.$isInstant ? "rgba(34, 197, 94, 0.5)" : "rgba(100, 255, 218, 0.4)")});
     }
   }
 
@@ -638,14 +639,14 @@ const BuffBadge = styled.span`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 1px 6px;
-  font-size: 0.72rem;
+  padding: 1px 4px;
+  font-size: 0.62rem;
   font-weight: 700;
   color: #38bdf8;
   background: rgba(56, 189, 248, 0.18);
   border: 1px solid rgba(56, 189, 248, 0.5);
   border-radius: 4px;
-  letter-spacing: 0.5px;
+  white-space: nowrap;
 `;
 
 const TopRightSynergyBadge = styled.span`
@@ -671,14 +672,42 @@ const CurseBadge = styled.span`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 1px 6px;
-  font-size: 0.72rem;
+  padding: 1px 4px;
+  font-size: 0.62rem;
   font-weight: 700;
   color: #f87171;
   background: rgba(239, 68, 68, 0.18);
   border: 1px solid rgba(239, 68, 68, 0.5);
   border-radius: 4px;
-  letter-spacing: 0.5px;
+  white-space: nowrap;
+`;
+
+const ItemBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #facc15;
+  background: rgba(234, 179, 8, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  border-radius: 4px;
+  white-space: nowrap;
+`;
+
+const ShopBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #a5b4fc;
+  background: rgba(49, 46, 129, 0.45);
+  border: 1px solid rgba(129, 140, 248, 0.6);
+  border-radius: 4px;
+  white-space: nowrap;
 `;
 
 const CardContent = styled.div`

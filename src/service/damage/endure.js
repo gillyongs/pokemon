@@ -89,7 +89,7 @@ export function checkEndure(defPokemon, prevHp, atkPokemon = null) {
     endureText = `[증강 하지만 버텨냈다] ${defPokemon.names("는")} 버텨냈다!`;
     endureKey = "dmg_but_it_refused";
   } else if (defPokemon.hasAugment?.("timeRewind") && !defPokemon.agument?.timeRewindUsed) {
-    // [시너지] 시간역행: 기절할 공격을 받을 때 3턴 전 체력으로 1회 되돌아감 (3턴 미만이면 풀피)
+    // [증강] 시간역행: 기절할 공격을 받을 때 3턴 전 체력으로 1회 되돌아감 (3턴 미만이면 풀피)
     if (!defPokemon.agument) defPokemon.agument = {};
     defPokemon.agument.timeRewindUsed = true;
     const turns = Number(defPokemon.agument.timeRewindTurns || 0);
@@ -100,7 +100,7 @@ export function checkEndure(defPokemon, prevHp, atkPokemon = null) {
         ? Math.min(defPokemon.maxHp, Math.max(1, Math.floor(recordedHp)))
         : defPokemon.maxHp;
     return {
-      endureText: `[시너지 시간역행] ${defPokemon.names("는")} 시간역행으로 체력을 되돌렸다!`,
+      endureText: `[증강 시간역행] ${defPokemon.names("는")} 시간역행으로 체력을 되돌렸다!`,
       endureKey: "dmg_time_rewind",
       targetHp,
       isTimeRewind: true,

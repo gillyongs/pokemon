@@ -14,32 +14,30 @@ export const STAT_DISPLAY_MAP = {
 
 /**
  * 영혼의 주사위 스탯 롤링 함수
- * 총합 50, 각 스탯(공격, 방어, 특공, 특방, 스피드) 최소 4, 최대 34
+ * 총합 300, 각 스탯(공격, 방어, 특공, 특방, 스피드) 최소 24, 최대 204
  * 별과 막대기(Stars and Bars) 균등 분포 분할 알고리즘 적용
  */
 export const rollSoulDiceStats = () => {
-  const all = Array.from({ length: 34 }, (_, i) => i + 1);
+  const MIN_STAT = 24;
+  const TOTAL_STAT = 300;
+  const DISTRIBUTABLE = TOTAL_STAT - MIN_STAT * 5;
+  const SLOTS = DISTRIBUTABLE + 4;
+  const all = Array.from({ length: SLOTS }, (_, i) => i + 1);
   for (let i = 0; i < 4; i++) {
-    const j = i + Math.floor(Math.random() * (34 - i));
+    const j = i + Math.floor(Math.random() * (SLOTS - i));
     const t = all[i];
     all[i] = all[j];
     all[j] = t;
   }
   const cuts = all.slice(0, 4).sort((a, b) => a - b);
-  const parts = [
-    cuts[0] - 1,
-    cuts[1] - cuts[0] - 1,
-    cuts[2] - cuts[1] - 1,
-    cuts[3] - cuts[2] - 1,
-    34 - cuts[3],
-  ];
+  const parts = [cuts[0] - 1, cuts[1] - cuts[0] - 1, cuts[2] - cuts[1] - 1, cuts[3] - cuts[2] - 1, SLOTS - cuts[3]];
 
   return {
-    atk: 4 + parts[0],
-    def: 4 + parts[1],
-    catk: 4 + parts[2],
-    cdef: 4 + parts[3],
-    speed: 4 + parts[4],
+    atk: MIN_STAT + parts[0],
+    def: MIN_STAT + parts[1],
+    catk: MIN_STAT + parts[2],
+    cdef: MIN_STAT + parts[3],
+    speed: MIN_STAT + parts[4],
   };
 };
 
@@ -59,9 +57,14 @@ const AugmentSoulDiceView = ({ soulDiceAug, activePokemon, onSelect }) => {
   const [animKey, setAnimKey] = useState(0);
   const showFocus = useKeyboardFocus();
   const [focusBtn, setFocusBtn] = useState("confirm"); // "roll" | "confirm"
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [confirmFocusBtn, setConfirmFocusBtn] = useState("cancel"); // "cancel" | "apply"
 
   // 캐릭터 이름 화면 UI 표시용 "zl존" + p.name + "Vv" (실제 p.name은 변경하지 않음)
-  const rawBaseName = (activePokemon?.name || "포켓몬").replace(/^zl존/, "").replace(/^상대\s*/, "").replace(/Vv$/, "");
+  const rawBaseName = (activePokemon?.name || "포켓몬")
+    .replace(/^zl존/, "")
+    .replace(/^상대\s*/, "")
+    .replace(/Vv$/, "");
   const displayName = `zl존${rawBaseName}Vv`;
 
   const rollIntervalRef = useRef(null);
@@ -70,19 +73,41 @@ const AugmentSoulDiceView = ({ soulDiceAug, activePokemon, onSelect }) => {
     KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
     (e) => {
       if (isRolling) return;
-      if (e.key === "ArrowUp") {
+      if (showConfirmModal) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          setShowConfirmModal(false);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          setConfirmFocusBtn("cancel");
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          setConfirmFocusBtn("apply");
+        } else if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          if (confirmFocusBtn === "apply") {
+            setShowConfirmModal(false);
+            handleConfirm();
+          } else {
+            setShowConfirmModal(false);
+          }
+        }
+        return;
+      }
+
+      if (e.key === "ArrowUp" || e.key === "ArrowRight") {
         e.preventDefault();
         setFocusBtn("roll");
-      } else if (e.key === "ArrowDown") {
+      } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") {
         e.preventDefault();
         setFocusBtn("confirm");
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         if (focusBtn === "roll") handleRollDice();
-        else handleConfirm();
+        else handleOpenConfirm();
       }
     },
-    true,
+    true
   );
 
   const handleRollDice = (e) => {
@@ -101,11 +126,11 @@ const AugmentSoulDiceView = ({ soulDiceAug, activePokemon, onSelect }) => {
       frame++;
       if (frame < 8) {
         setDisplayStats({
-          atk: Math.floor(Math.random() * 25) + 4,
-          def: Math.floor(Math.random() * 25) + 4,
-          catk: Math.floor(Math.random() * 25) + 4,
-          cdef: Math.floor(Math.random() * 25) + 4,
-          speed: Math.floor(Math.random() * 25) + 4,
+          atk: Math.floor(Math.random() * 140) + 24,
+          def: Math.floor(Math.random() * 140) + 24,
+          catk: Math.floor(Math.random() * 140) + 24,
+          cdef: Math.floor(Math.random() * 140) + 24,
+          speed: Math.floor(Math.random() * 140) + 24,
         });
       } else {
         clearInterval(rollIntervalRef.current);
@@ -122,6 +147,13 @@ const AugmentSoulDiceView = ({ soulDiceAug, activePokemon, onSelect }) => {
       if (rollIntervalRef.current) clearInterval(rollIntervalRef.current);
     };
   }, []);
+
+  const handleOpenConfirm = (e) => {
+    e?.stopPropagation();
+    if (isRolling) return;
+    setConfirmFocusBtn("cancel");
+    setShowConfirmModal(true);
+  };
 
   const handleConfirm = (e) => {
     e?.stopPropagation();
@@ -172,10 +204,10 @@ const AugmentSoulDiceView = ({ soulDiceAug, activePokemon, onSelect }) => {
             {/* 좌측 5개 스탯 목록 */}
             <StatsList>
               {STAT_CONFIG.map(({ key, name }) => {
-                const val = displayStats[key] ?? 4;
-                const isHigh = val >= 18;
-                const isSuper = val >= 28;
-                const isMin = val === 4;
+                const val = displayStats[key] ?? 24;
+                const isHigh = val >= 108;
+                const isSuper = val >= 168;
+                const isMin = val === 24;
 
                 return (
                   <StatRow key={key}>
@@ -198,15 +230,7 @@ const AugmentSoulDiceView = ({ soulDiceAug, activePokemon, onSelect }) => {
               </GenerateBanner>
 
               {/* 빨간색 3D 주사위 */}
-              <DiceButton
-                type="button"
-                key={animKey}
-                style={{ outline: showFocus && focusBtn === "roll" ? "2px solid #fde047" : "none", outlineOffset: "4px", borderRadius: "10px" }}
-                $isRolling={isRolling}
-                onClick={handleRollDice}
-                disabled={isRolling}
-                title="클릭하여 주사위 굴리기!"
-              >
+              <DiceButton type="button" key={animKey} style={{ outline: showFocus && focusBtn === "roll" ? "2px solid #fde047" : "none", outlineOffset: "4px", borderRadius: "10px" }} $isRolling={isRolling} onClick={handleRollDice} disabled={isRolling} title="클릭하여 주사위 굴리기!">
                 <DiceSvg viewBox="0 0 100 100">
                   <defs>
                     <radialGradient id="diceTop" cx="50%" cy="50%" r="50%">
@@ -256,12 +280,45 @@ const AugmentSoulDiceView = ({ soulDiceAug, activePokemon, onSelect }) => {
         </BottomPanel>
       </BoardFrame>
 
-      {/* 모달 하단 버튼: 확인 버튼만 배치 */}
+      {/* 모달 하단 버튼: 확인(좌, 50%) / 굴리기(우, 50%) */}
       <ButtonGroup>
-        <ActionButton type="button" $variant="confirm" $isFocused={showFocus && focusBtn === "confirm"} onClick={handleConfirm} disabled={isRolling}>
+        <ActionButton type="button" $variant="confirm" $isFocused={showFocus && focusBtn === "confirm" && !showConfirmModal} onClick={handleOpenConfirm} disabled={isRolling}>
           확인
         </ActionButton>
+        <RollActionButton type="button" $isFocused={showFocus && focusBtn === "roll" && !showConfirmModal} onClick={handleRollDice} disabled={isRolling}>
+          굴리기
+        </RollActionButton>
       </ButtonGroup>
+
+      {showConfirmModal && (
+        <ConfirmOverlay onClick={() => setShowConfirmModal(false)}>
+          <ConfirmDialog onClick={(e) => e.stopPropagation()}>
+            <ConfirmTitle>영혼의 주사위</ConfirmTitle>
+            <ConfirmMessage>
+              {`공격+${stats.atk} / 특공 +${stats.catk} `}
+              {"\n"}
+              {`방어 +${stats.def} / 특방 +${stats.cdef} / 스피드 +${stats.speed}`}
+              {"\n"}
+              적용하시겠습니까?
+            </ConfirmMessage>
+            <ConfirmActions>
+              <ConfirmCancelBtn type="button" $isFocused={showFocus && confirmFocusBtn === "cancel"} onClick={() => setShowConfirmModal(false)}>
+                취소
+              </ConfirmCancelBtn>
+              <ConfirmApplyBtn
+                type="button"
+                $isFocused={showFocus && confirmFocusBtn === "apply"}
+                onClick={(e) => {
+                  setShowConfirmModal(false);
+                  handleConfirm(e);
+                }}
+              >
+                적용
+              </ConfirmApplyBtn>
+            </ConfirmActions>
+          </ConfirmDialog>
+        </ConfirmOverlay>
+      )}
     </Container>
   );
 };
@@ -602,4 +659,115 @@ const RollCountBadge = styled.span`
   border: 1px solid #d4be88;
   border-radius: 8px;
   padding: 1px 6px;
+`;
+
+const RollActionButton = styled.button`
+  flex: 1;
+  padding: 10px 0;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  user-select: none;
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+  background: ${(props) => (props.disabled ? "rgba(255, 255, 255, 0.05)" : "linear-gradient(135deg, #d97706, #b45309)")};
+  border: ${(props) => (props.disabled ? "1px solid rgba(255, 255, 255, 0.1)" : "1px solid #fbbf24")};
+  color: ${(props) => (props.disabled ? "#64748b" : "#ffffff")};
+  cursor: ${(props) => (props.disabled ? "not-allowed" : "pointer")};
+  box-shadow: ${(props) => (props.disabled ? "none" : "0 0 12px rgba(251, 191, 36, 0.3)")};
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    box-shadow: 0 0 16px rgba(251, 191, 36, 0.5);
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+`;
+
+const ConfirmOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 12, 22, 0.72);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1200;
+`;
+
+const ConfirmDialog = styled.div`
+  width: 100%;
+  max-width: 360px;
+  background: #141c2b;
+  border: 1px solid rgba(100, 255, 218, 0.45);
+  border-radius: 14px;
+  padding: 20px 18px 16px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  text-align: center;
+  color: #f8fafc;
+`;
+
+const ConfirmTitle = styled.h3`
+  margin: 0 0 8px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #64ffda;
+`;
+
+const ConfirmMessage = styled.p`
+  margin: 0 0 18px;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: #cbd5e1;
+  white-space: pre-line;
+`;
+
+const ConfirmActions = styled.div`
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+`;
+
+const ConfirmCancelBtn = styled.button`
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+
+  &:hover {
+    background: rgba(51, 65, 85, 0.95);
+  }
+`;
+
+const ConfirmApplyBtn = styled.button`
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid #64ffda;
+  background: linear-gradient(135deg, #0d9488, #0284c7);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+
+  &:hover {
+    background: linear-gradient(135deg, #14b8a6, #0284c7);
+  }
 `;

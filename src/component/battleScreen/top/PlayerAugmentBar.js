@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { AUGMENT_LIST, getAugmentDesc, getAugmentDisplayName, getAugmentStatusModalText } from "../../../entity/Augment/AugmentData";
 import { AugmentIcon } from "../augment/AugmentIcon";
 
-const HIDDEN_SOURCE_BUFF_AUGMENTS = new Set(["hyperBody", "sharpEyes", "haste"]);
+const HIDDEN_SOURCE_BUFF_AUGMENTS = new Set(["hyperBody", "sharpEyes", "haste", "mapleWarrior"]);
 
 function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
   if (!pokemon) return true;
@@ -23,15 +23,13 @@ function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
       return Boolean(battle?.hasFewerPokemonThanOpponent?.(side));
     case "palermoDuel":
       return Boolean(battle?.isOneOnOne?.());
-    case "dragonRoar":
-      return (pokemon.hp || 0) >= Math.round((pokemon.maxHp || 0) / 2);
     case "restAndStrike":
       return Boolean(pokemon.tempStatus?.restAndStrikeReady);
     case "aThousandBlazingSuns":
       return Boolean(opponent?.ailment?.burn);
-    case "dragonHunter":
+    case "dragonSlayer":
       return Boolean(opponent && (opponent.type1 === "드래곤" || opponent.type2 === "드래곤"));
-    case "pacheonSingong":
+    case "yeokcheonGaemyeong":
       return Boolean(opponent && (opponent.type1 === "비행" || opponent.type2 === "비행"));
     case "adcFound":
       return Boolean(opponent && (pokemon.maxHp || 0) > (opponent.maxHp || 0));
@@ -45,8 +43,20 @@ function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
       return ["바위", "땅"].includes(pokemon.type1) || ["바위", "땅"].includes(pokemon.type2);
     case "salamandra":
       return pokemon.type1 === "불꽃" || pokemon.type2 === "불꽃";
-    case "brionac":
-      return ["얼음", "드래곤"].includes(pokemon.type1) || ["얼음", "드래곤"].includes(pokemon.type2);
+    case "cheonmaSingong":
+      return pokemon.type1 === "악" || pokemon.type2 === "악";
+    case "cheonmaGunrimbo":
+      return pokemon.type1 === "악" || pokemon.type2 === "악" || Boolean(pokemon.getAttackSkills?.().some((sk) => sk.type === "악"));
+    case "powerOfKing": {
+      const aug = pokemon?.augments?.find((a) => a && a.id === "powerOfKing");
+      const targetKills = Number(aug?.kingTargetKills ?? pokemon?.kingTargetKills ?? 0);
+      const currentKills = Number(aug?.kingCurrentKills ?? pokemon?.kingCurrentKills ?? 0);
+      return targetKills > 0 && currentKills >= targetKills;
+    }
+    case "revolution": {
+      const result = augObj?.revolutionResult ?? pokemon?.revolutionResult;
+      return result === "success";
+    }
     default:
       return true;
   }

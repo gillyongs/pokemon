@@ -30,25 +30,25 @@ export const criticalCalculate = (input, pokemon = null) => {
 
   // 증강 무한의 대검
   if (pokemon?.hasAugment?.("infinityEdge")) {
-    probability += 0.25;
+    probability += 0.5;
   }
 
-  // 증강 징수의 총: 급소 확률 25% 증가
+  // 증강 징수의 총: 급소 확률 50% 증가
   if (pokemon?.hasAugment?.("collector")) {
+    probability += 0.5;
+  }
+
+  // 증강 샤프 아이즈: 급소 확률 25% 증가
+  if (pokemon?.hasAugment?.("sharpEyesBuff")) {
     probability += 0.25;
   }
 
-  // 증강 샤프 아이즈: 급소 확률 15% 증가
-  if (pokemon?.hasAugment?.("sharpEyesBuff")) {
-    probability += 0.15;
-  }
-
-  // 버프 연습이 치명타를 낳는다: 스택당 급소 확률 1% 상승
+  // 증강 연습이 치명타를 낳는다: 중첩당 급소 확률 10% 상승
   if (pokemon?.hasAugment?.("practiceMakesCritical")) {
     const practiceAug = pokemon.augments?.find((a) => a.id === "practiceMakesCritical");
     const stack = Number(pokemon.practiceCritStack ?? practiceAug?.practiceCritStack ?? 0);
     if (stack > 0) {
-      probability += stack * 0.01;
+      probability += stack * 0.1;
     }
   }
 

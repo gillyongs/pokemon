@@ -2,6 +2,7 @@ import skillRequirementCheck from "./skillRequirementCheck";
 import { random } from "../../util/randomCheck";
 import { confuseDamage } from "../damage/confuseDamage";
 import { getAccuracy } from "../../calc/accuracyCalculate";
+import { speedCalculate } from "../../calc/speedCheck";
 import { checkSkillDisabled } from "./skillDisableCheck";
 import { getSkillFailResult } from "./skillFailCheck";
 import { getSkillDisplayName } from "../../entity/Skill/Skill";
@@ -259,8 +260,8 @@ export const afterSkillCheck = (bt, enqueue) => {
     }
   }
 
-  // [증강] 잘 보고 피하면 쉬움: 적의 공격을 70% 확률로 회피 (필중기 제외)
-  if ((skillType === "atk" || skillType === "catk") && skill.accur !== "-" && def?.hasAugment?.("easyToDodge")) {
+  // [증강] 잘 보고 피하면 쉬움: 적의 기술을 70% 확률로 회피 (필중기 제외)
+  if (skillType !== "buf" && skill.accur !== "-" && def?.hasAugment?.("easyToDodge")) {
     if (random(70)) {
       enqueue(bt, `[증강 잘 보고 피하면 쉬움] ${def.names("는")} 잘 보고 피했다!`, "chk_easy_to_dodge");
       atk.turn.jumpKickFail = true;
@@ -268,8 +269,22 @@ export const afterSkillCheck = (bt, enqueue) => {
     }
   }
 
-  // [증강] 잘 보고 막으면 쉬움: 적의 공격을 70% 확률로 막음 (방어가 뚫리는 상황이면 패스)
-  if ((skillType === "atk" || skillType === "catk") && def?.hasAugment?.("easyToBlock")) {
+  // [증강] 느려.: 상대보다 빠를 경우 두 포켓몬의 스피드 차이 비율만큼 회피 (필중기 제외)
+  if (skillType !== "buf" && skill.accur !== "-" && def?.hasAugment?.("tooSlow")) {
+    const defSpeed = speedCalculate(def, null, bt);
+    const atkSpeed = speedCalculate(atk, null, bt);
+    if (defSpeed > atkSpeed && defSpeed > 0) {
+      const dodgeChance = ((defSpeed - atkSpeed) / defSpeed) * 100;
+      if (random(dodgeChance)) {
+        enqueue(bt, `[증강 느려.] ${def.names("는")} 공격을 피했다!`, "chk_too_slow");
+        atk.turn.jumpKickFail = true;
+        return false;
+      }
+    }
+  }
+
+  // [증강] 잘 보고 막으면 쉬움: 적의 기술을 70% 확률로 막음 (방어가 뚫리는 상황이면 패스)
+  if (skillType !== "buf" && def?.hasAugment?.("easyToBlock")) {
     const isUnseenFist = Boolean(atk.abil?.name === "보이지않는주먹" && skill.feature?.touch && atk.item !== "펀치글러브");
     const isFeint = Boolean(skill.feature?.feint);
     const isMaxOrZMove = Boolean(skill.feature?.isMaxMove || skill.feature?.isZMove);

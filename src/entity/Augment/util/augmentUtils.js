@@ -1,5 +1,7 @@
 import { josa } from "josa";
 import { isTeraAble, applyTerastal } from "../../Skill/Terastal";
+import { getAugmentedStat } from "../../../calc/getStat";
+import { hasMegaCapability } from "../../Item";
 
 // 포켓몬 이름 확인
 export const hasPokemonName = (pokemon, keyword) => Boolean(pokemon && keyword && pokemon.name.includes(keyword));
@@ -27,7 +29,7 @@ export const hasSomeAbil = (pokemon, abilName) => {
 };
 
 // 현재 필드에 나와 있는 플레이어 포켓몬(battle.player)인지 확인
-// 배틀, 도박, 아이템, 상점 증강에 일괄 적용
+// 배틀, 아이템, 상점 증강에 일괄 적용
 export const isBattlePlayerActive = (pokemon, battle) => {
   if (!battle?.player || !pokemon) return false;
   if (battle.player.faint || battle.player.hp <= 0) return false;
@@ -44,6 +46,16 @@ export const isTankPokemon = (pokemon) => {
   const TANK_ROLES = ["막이", "물리막이", "특수막이"];
   return TANK_ROLES.includes(pokemon.role);
 };
+
+// 특정 스탯의 절반을 가중치로 반환 (HP는 maxHp, 그 외 스탯은 증강 반영 수치 기준)
+export const getHalfStatWeight = (statKey) => (pokemon, battle) => {
+  if (!pokemon) return 0;
+  const statVal = statKey === "hp" ? (pokemon.maxHp ?? 0) : getAugmentedStat(pokemon, statKey, battle);
+  return Math.max(0, Math.floor((Number(statVal) || 0) / 2));
+};
+
+// 특성 변경 증강 등장 가능 여부 (메가진화/원시회귀 가능 포켓몬 제외)
+export const isAbilityChangeEligible = (pokemon) => Boolean(pokemon) && !hasMegaCapability(pokemon);
 
 // 공겨기 판단 제외 기술들
 const EXCLUDED_STAT_TYPE_SKILLS = ["지구던지기", "속임수", "바디프레스"];
@@ -76,20 +88,20 @@ export const isPhysicalPokemon = (pokemon) => {
 // ==========================================================
 // 상태이상 부여 가능 여부
 
-// 화상 : 할머니의 고추기름, 태양의 호흡
+// 화상 : 할머니의 고추기름, 초고열 글라디우스
 export const canInflictBurn = (pokemon) => {
   if (pokemon.abil?.name === "불꽃몸") return true;
-  const burnAugments = ["salamandra", "flamingKatana", "sunfireCape", "sunfireAegis", "aThousandBlazingSuns", "dragonSunHalo"];
+  const burnAugments = ["superheatedGladius", "salamandra", "flamingKatana", "sunfireCape", "sunfireAegis", "aThousandBlazingSuns", "dragonSunHalo"];
   if (burnAugments.some((augment) => pokemon.hasAugment?.(augment))) {
     return true;
   }
   return pokemon.getSkills().some((sk) => Array.isArray(sk.skillEffectList) && sk.skillEffectList.some((eff) => eff.name === "화상" || eff.name === "트라이어택"));
 };
 
-// 독 : 고독
+// 독 : 무형지독, 만천화우, 고독
 export const canInflictPoison = (pokemon) => {
   if (["독수", "포자"].includes(pokemon.abil?.name)) return true;
-  const poisonAugments = ["muhyeongjidok", "mancheonhwau"];
+  const poisonAugments = ["muhyeongjidok", "mancheonhwau", "godok"];
   if (poisonAugments.some((augment) => pokemon.hasAugment?.(augment))) {
     return true;
   }

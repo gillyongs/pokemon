@@ -4,45 +4,39 @@ import { AugmentIcon } from "../AugmentIcon";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, ActionButton } from "./selectStyles";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
-const MIN_BONUS = 50;
-const MAX_BONUS = 500;
-const STEP = 50;
-const TOTAL_SEGMENTS = 20; // 20개의 세그먼트 (25포인트당 1칸, 50당 2칸씩 깔끔하게 점등)
+const MIN_KILLS = 1;
+const MAX_KILLS = 10;
+const STEP = 1;
+const TOTAL_SEGMENTS = 10;
 
-const AugmentPowerOfKingView = ({
-  powerOfKingAug,
-  activePokemon,
-  onSelect,
-  onCancel,
-}) => {
+const AugmentPowerOfKingView = ({ powerOfKingAug, activePokemon, onSelect, onCancel }) => {
   const showFocus = useKeyboardFocus();
-  const [bonus, setBonus] = useState(50);
+  const [targetKills, setTargetKills] = useState(1);
   const [focusZone, setFocusZone] = useState("slider"); // "slider" | "back" | "confirm"
   const isDraggingRef = useRef(false);
   const trackRef = useRef(null);
-  const cost = bonus / 50;
+  const bonus = targetKills * 100;
 
-  const updateBonusFromClientX = (clientX) => {
+  const updateKillsFromClientX = (clientX) => {
     if (!trackRef.current) return;
     const rect = trackRef.current.getBoundingClientRect();
     const offsetX = Math.max(0, Math.min(rect.width, clientX - rect.left));
     const ratio = offsetX / rect.width;
-    // ratio: 0 ~ 1 -> 50 ~ 500
-    const rawVal = MIN_BONUS + ratio * (MAX_BONUS - MIN_BONUS);
+    const rawVal = MIN_KILLS + ratio * (MAX_KILLS - MIN_KILLS);
     const steppedVal = Math.round(rawVal / STEP) * STEP;
-    const clampedVal = Math.max(MIN_BONUS, Math.min(MAX_BONUS, steppedVal));
-    setBonus(clampedVal);
+    const clampedVal = Math.max(MIN_KILLS, Math.min(MAX_KILLS, steppedVal));
+    setTargetKills(clampedVal);
   };
 
   const handleTrackMouseDown = (e) => {
     e.preventDefault();
     e.stopPropagation();
     isDraggingRef.current = true;
-    updateBonusFromClientX(e.clientX);
+    updateKillsFromClientX(e.clientX);
 
     const handleMouseMove = (moveEvent) => {
       if (!isDraggingRef.current) return;
-      updateBonusFromClientX(moveEvent.clientX);
+      updateKillsFromClientX(moveEvent.clientX);
     };
 
     const handleMouseUp = () => {
@@ -59,11 +53,11 @@ const AugmentPowerOfKingView = ({
     e.stopPropagation();
     if (e.touches.length === 0) return;
     isDraggingRef.current = true;
-    updateBonusFromClientX(e.touches[0].clientX);
+    updateKillsFromClientX(e.touches[0].clientX);
 
     const handleTouchMove = (moveEvent) => {
       if (!isDraggingRef.current || moveEvent.touches.length === 0) return;
-      updateBonusFromClientX(moveEvent.touches[0].clientX);
+      updateKillsFromClientX(moveEvent.touches[0].clientX);
     };
 
     const handleTouchEnd = () => {
@@ -78,22 +72,22 @@ const AugmentPowerOfKingView = ({
 
   const handleDecrease = (e) => {
     e?.stopPropagation();
-    setBonus((prev) => Math.max(MIN_BONUS, prev - STEP));
+    setTargetKills((prev) => Math.max(MIN_KILLS, prev - STEP));
   };
 
   const handleIncrease = (e) => {
     e?.stopPropagation();
-    setBonus((prev) => Math.min(MAX_BONUS, prev + STEP));
+    setTargetKills((prev) => Math.min(MAX_KILLS, prev + STEP));
   };
 
   const handleMin = (e) => {
     e?.stopPropagation();
-    setBonus(MIN_BONUS);
+    setTargetKills(MIN_KILLS);
   };
 
   const handleMax = (e) => {
     e?.stopPropagation();
-    setBonus(MAX_BONUS);
+    setTargetKills(MAX_KILLS);
   };
 
   const handleConfirm = (e) => {
@@ -101,8 +95,9 @@ const AugmentPowerOfKingView = ({
     if (onSelect) {
       onSelect(powerOfKingAug, {
         targetPokemon: activePokemon,
+        kingTargetKills: targetKills,
+        kingCurrentKills: 0,
         kingStatBonus: bonus,
-        kingCost: cost,
       });
     }
   };
@@ -123,11 +118,11 @@ const AugmentPowerOfKingView = ({
       }
       if (e.key === "ArrowLeft") {
         e.preventDefault();
-        if (focusZone === "slider") setBonus((prev) => Math.max(MIN_BONUS, prev - STEP));
+        if (focusZone === "slider") setTargetKills((prev) => Math.max(MIN_KILLS, prev - STEP));
         else if (focusZone === "confirm") setFocusZone("back");
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        if (focusZone === "slider") setBonus((prev) => Math.min(MAX_BONUS, prev + STEP));
+        if (focusZone === "slider") setTargetKills((prev) => Math.min(MAX_KILLS, prev + STEP));
         else if (focusZone === "back") setFocusZone("confirm");
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
@@ -141,11 +136,10 @@ const AugmentPowerOfKingView = ({
         else handleConfirm();
       }
     },
-    true,
+    true
   );
 
-  // 세그먼트 활성화 개수 (50일 때 2칸, 500일 때 20칸)
-  const activeSegmentsCount = Math.round((bonus / MAX_BONUS) * TOTAL_SEGMENTS);
+  const activeSegmentsCount = Math.round((targetKills / MAX_KILLS) * TOTAL_SEGMENTS);
 
   return (
     <ViewContainer onClick={(e) => e.stopPropagation()}>
@@ -153,19 +147,22 @@ const AugmentPowerOfKingView = ({
         <HeaderTopRow>
           <Title>그 힘이야말로 왕인 까닭이다</Title>
         </HeaderTopRow>
-        <SubTitleText>수치 50당 코스트가 1 증가합니다. (최대 500)</SubTitleText>
+        <SubTitleText>쓰러뜨릴 상대 수를 지정하세요. 달성 시 1마리당 공/특공이 100 증가합니다. (최대 10마리)</SubTitleText>
       </HeaderArea>
 
       <ContentBody>
-        {/* 상단 증강 정보 및 수치/코스트 요약 카드 */}
+        {/* 상단 증강 정보 및 목표/보상 요약 카드 */}
         <InfoSummaryCard>
           <AugmentIcon id="powerOfKing" size={56} />
           <SummaryDetails>
             <SummaryTitleRow>
-              <SummaryLabel>능력치 증가량</SummaryLabel>
-              <CostTag>{cost} cost</CostTag>
+              <SummaryLabel>목표 처치 수</SummaryLabel>
+              <SummaryLabel>달성 시 공/특공</SummaryLabel>
             </SummaryTitleRow>
-            <StatBonusNumber>+{bonus}</StatBonusNumber>
+            <SummaryValueRow>
+              <StatBonusNumber>{targetKills}마리</StatBonusNumber>
+              <RewardNumber>+{bonus}</RewardNumber>
+            </SummaryValueRow>
           </SummaryDetails>
         </InfoSummaryCard>
 
@@ -173,27 +170,17 @@ const AugmentPowerOfKingView = ({
         <PokemonSliderContainer style={{ outline: showFocus && focusZone === "slider" ? "2px solid #fde047" : "none", outlineOffset: "4px", borderRadius: "14px" }}>
           <SliderCapsule>
             {/* MIN 버튼 */}
-            <TriggerButton type="button" onClick={handleMin} title="최소 수치 (50)">
+            <TriggerButton type="button" onClick={handleMin} title="최소 (1마리)">
               <ButtonKeyBadge>MIN</ButtonKeyBadge>
             </TriggerButton>
 
             {/* 좌측 - 버튼 */}
-            <CircleArrowButton
-              type="button"
-              onClick={handleDecrease}
-              disabled={bonus <= MIN_BONUS}
-              title="50 감소 (-)"
-            >
+            <CircleArrowButton type="button" onClick={handleDecrease} disabled={targetKills <= MIN_KILLS} title="1마리 감소 (-)">
               <ArrowGlyph>-</ArrowGlyph>
             </CircleArrowButton>
 
             {/* 중앙 드래그 조절 게이지 바 */}
-            <GaugeTrackWrapper
-              ref={trackRef}
-              onMouseDown={handleTrackMouseDown}
-              onTouchStart={handleTrackTouchStart}
-              title="드래그하여 수치 조절"
-            >
+            <GaugeTrackWrapper ref={trackRef} onMouseDown={handleTrackMouseDown} onTouchStart={handleTrackTouchStart} title="드래그하여 목표 마릿수 조절">
               {/* 세그먼트 게이지 바 */}
               <SegmentList>
                 {Array.from({ length: TOTAL_SEGMENTS }, (_, i) => (
@@ -202,21 +189,16 @@ const AugmentPowerOfKingView = ({
               </SegmentList>
 
               {/* 게이지 내부 우측 수치 표시 */}
-              <GaugeValueNumber>{bonus}</GaugeValueNumber>
+              <GaugeValueNumber>{targetKills}</GaugeValueNumber>
             </GaugeTrackWrapper>
 
             {/* 우측 + 버튼 */}
-            <CircleArrowButton
-              type="button"
-              onClick={handleIncrease}
-              disabled={bonus >= MAX_BONUS}
-              title="50 증가 (+)"
-            >
+            <CircleArrowButton type="button" onClick={handleIncrease} disabled={targetKills >= MAX_KILLS} title="1마리 증가 (+)">
               <ArrowGlyph>+</ArrowGlyph>
             </CircleArrowButton>
 
             {/* MAX 버튼 */}
-            <TriggerButton type="button" onClick={handleMax} title="최대 수치 (500)">
+            <TriggerButton type="button" onClick={handleMax} title="최대 (10마리)">
               <ButtonKeyBadge>MAX</ButtonKeyBadge>
             </TriggerButton>
           </SliderCapsule>
@@ -229,7 +211,7 @@ const AugmentPowerOfKingView = ({
           취소
         </ActionButton>
         <ActionButton type="button" $isFocused={showFocus && focusZone === "confirm"} onClick={handleConfirm}>
-          선택 완료 ({cost} Cost)
+          선택 완료
         </ActionButton>
       </FooterArea>
     </ViewContainer>
@@ -289,14 +271,13 @@ const SummaryLabel = styled.span`
   color: #94a3b8;
 `;
 
-const CostTag = styled.span`
-  font-size: 0.78rem;
-  font-weight: 800;
-  color: #fbbf24;
-  background: rgba(251, 191, 36, 0.15);
-  border: 1px solid rgba(251, 191, 36, 0.4);
-  padding: 2px 8px;
-  border-radius: 12px;
+const SummaryValueRow = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-top: 2px;
 `;
 
 const StatBonusNumber = styled.span`
@@ -304,8 +285,15 @@ const StatBonusNumber = styled.span`
   font-weight: 900;
   color: #ffffff;
   line-height: 1.2;
-  margin-top: 2px;
   text-shadow: 0 0 10px rgba(96, 165, 250, 0.5);
+`;
+
+const RewardNumber = styled.span`
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #fbbf24;
+  line-height: 1.2;
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
 `;
 
 /* ── 슬라이더 UI ── */

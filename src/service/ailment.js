@@ -1,5 +1,3 @@
-import { addSunThirteenthStack } from "../entity/Augment/util/synergy";
-
 export const isAilmentCheck = (pokemon) => {
   const ailmentObj = pokemon.ailment;
   // 상태이상이 하나라도 걸려있으면 true 반환
@@ -38,7 +36,7 @@ export function ailmentAbleCheck(battle, ailment, pokemon, attacker = null) {
       }
     } else if (isFreeze) {
       const hasOtherAilmentThanFreeze = Object.entries(pokemon.ailment).some(([status, value]) => status !== "freeze" && value !== null);
-      const canStackFreeze = ailment !== "freezeBug" && Number(pokemon.ailment.freeze) > 0 && !hasOtherAilmentThanFreeze && isOpponentInflicted && Boolean(burnInflicter.hasAugment?.("ekzahar"));
+      const canStackFreeze = ailment !== "freezeBug" && Number(pokemon.ailment.freeze) > 0 && !hasOtherAilmentThanFreeze && isOpponentInflicted && Boolean(burnInflicter.hasAugment?.("gungnir"));
       if (!canStackFreeze) {
         return false;
       }
@@ -88,11 +86,11 @@ export function ailmentAbleCheck(battle, ailment, pokemon, attacker = null) {
   }
 
   if (isPoison) {
-    // 특성 부식 / [증강] 고독: 상대가 독, 강철 타입이나 특성이라도 독/맹독 상태로 만들 수 있다
+    // 특성 부식 / [증강] 무형지독: 상대가 독, 강철 타입이나 특성이라도 독/맹독 상태로 만들 수 있다
     const hasCorrosion = atkPokemon?.abil?.name === "부식";
-    const hasGodok = Boolean(atkPokemon?.hasAugment?.("godok") || burnInflicter?.hasAugment?.("godok"));
-    // 독, 강철 타입은 독에 걸리지 않는다 (부식 특성, 고독 증강 제외)
-    if (!hasCorrosion && !hasGodok && (t1 === "독" || t2 === "독" || t1 === "강철" || t2 === "강철")) {
+    const hasMuhyeongjidok = Boolean(atkPokemon?.hasAugment?.("muhyeongjidok") || burnInflicter?.hasAugment?.("muhyeongjidok"));
+    // 독, 강철 타입은 독에 걸리지 않는다 (부식 특성, 무형지독 증강 제외)
+    if (!hasCorrosion && !hasMuhyeongjidok && (t1 === "독" || t2 === "독" || t1 === "강철" || t2 === "강철")) {
       return false;
     }
   }
@@ -112,7 +110,7 @@ export function ailmentAbleCheck(battle, ailment, pokemon, attacker = null) {
 }
 
 // 상태이상 공통 부여 함수
-export const applyAilment = (ailment, battle, get, enqueue, textOption, attacker = null) => {
+export const applyAilment = (ailment, battle, get, enqueue, textOption, attacker = null, options = {}) => {
   const pokemon = get === "player" ? battle.player : battle.npc;
 
   // 기절 체크
@@ -133,14 +131,14 @@ export const applyAilment = (ailment, battle, get, enqueue, textOption, attacker
     return;
   }
 
-  // [시너지: 만독신군] 이미 독/맹독 상태인 적에게 독/맹독 부여 시 상대 필드를 맹독지대로 만들고 중첩
+  // [증강: 만독신군] 이미 독/맹독 상태인 적에게 독/맹독 부여 시 상대 필드를 맹독지대로 만들고 중첩
   const isPoisonInput = ailment === "독" || ailment === "맹독" || ailment === "poison" || ailment === "mpoison";
   const inflicter = attacker || (battle?.turn?.atk ? battle[battle.turn.atk] : null) || (get === "player" ? battle?.npc : battle?.player);
   if (isPoisonInput && (pokemon.ailment?.poison || pokemon.ailment?.mpoison) && inflicter && inflicter !== pokemon && inflicter.hasAugment?.("mandoksingun") && battle?.field?.[get]) {
     const nextCount = (Number(battle.field[get].toxicZone) || 0) + 1;
     battle.field[get].toxicZone = nextCount;
     const prefixMatch = typeof textOption === "string" ? textOption.match(/^(\[[^\]]+\]\s*)/) : null;
-    const prefix = prefixMatch ? prefixMatch[1] : "[시너지 만독신군] ";
+    const prefix = prefixMatch ? prefixMatch[1] : "[증강 만독신군] ";
     const teamText = battle?.common?.[get]?.teamKr || (get === "npc" ? "상대" : "아군");
     const msg = nextCount === 1 ? `${prefix}${teamText} 필드가 맹독지대가 되었다!` : `${prefix}${teamText} 필드의 맹독지대가 더욱 짙어졌다!`;
     enqueue?.(battle, msg, "synergy_mandoksingun_toxic_zone");
@@ -183,22 +181,16 @@ export const applyAilment = (ailment, battle, get, enqueue, textOption, attacker
       }
 
       if (hasSuperheatedGladius && !pokemon.faint) {
-        const extraBurnDamage = Math.floor(pokemon.maxHp * 0.1);
+        const extraBurnDamage = Math.floor(pokemon.maxHp * 0.25);
         const gladiusText = `${prefix}${pokemon.names("는")} 추가 화상 데미지를 입었다!`;
         pokemon.getDamage(battle, enqueue, extraBurnDamage, gladiusText);
         burnApplied = true;
       }
 
-      if (burnApplied && isOpponentInflicted) {
-        addSunThirteenthStack(burnInflicter, 1);
-      }
       return;
     } else {
       pokemon.ailment.burn = 1;
       text = textOption || `${pokemon.names("는")} 화상을 입었다!`;
-      if (isOpponentInflicted) {
-        addSunThirteenthStack(burnInflicter, 1);
-      }
     }
   }
 
@@ -216,7 +208,7 @@ export const applyAilment = (ailment, battle, get, enqueue, textOption, attacker
   // 얼음: 부가효과(skillEffect.js)
   if (ailment === "얼음" || ailment === "freeze") {
     const previousFreeze = Number(pokemon.ailment.freeze) || 0;
-    const addedFreeze = getFreezeDuration();
+    const addedFreeze = Number.isFinite(options?.freezeDuration) ? options.freezeDuration : getFreezeDuration();
     pokemon.ailment.freeze = previousFreeze + addedFreeze;
     if (previousFreeze > 0) {
       const prefixMatch = typeof textOption === "string" ? textOption.match(/^(\[[^\]]+\]\s*)/) : null;

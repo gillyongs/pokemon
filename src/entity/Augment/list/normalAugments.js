@@ -14,7 +14,9 @@ import { josa } from "josa";
 import { isDynamaxAble } from "../../Skill/DymaxMove";
 import { isTeraAble } from "../../Skill/Terastal";
 import { findAugmentById } from "../util/augmentRegistry";
-import { hasPokemonName, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, canInflictBurn } from "../util/augmentUtils";
+import { hasPokemonName, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, canInflictBurn, getHalfStatWeight, isAbilityChangeEligible } from "../util/augmentUtils";
+import { TYPE_CHART } from "../../TypeData";
+import { typeCheck } from "../../../calc/typeEffectCalculate";
 
 export const NORMAL_AUGMENTS = [
   {
@@ -26,16 +28,15 @@ export const NORMAL_AUGMENTS = [
     desc: "이번 턴 상대를 공격하지 않았을 경우 다음 턴 공격의 데미지가 2.5배가 됩니다.",
     cost: 3,
     unlockCondition: "공격기와 변화기 모두 보유 시 등장",
-    isEligible: (pokemon) =>
-      pokemon?.hasAttackSkill?.() &&
-      pokemon?.getSkills?.().some((sk) => sk && sk.stype !== "atk" && sk.stype !== "catk"),
+    isEligible: (pokemon) => pokemon?.hasAttackSkill?.() && pokemon?.getSkills?.().some((sk) => sk && sk.stype !== "atk" && sk.stype !== "catk"),
     // damageCalculate.js, turnEnd.js에 구현
   },
   {
     id: "doubleUpChance",
     name: "더블 업 찬스!",
-    desc: "기술이 빗나가거나 방어에 막혔을 경우 다시 한번 공격을 실행합니다.\n해당 공격의 데미지는 2배가 됩니다.",
+    desc: "기술이 빗나가거나 방어에 막혔을 경우 다시 한번 공격을 실행합니다.\n해당 공격의 데미지는 10배가 됩니다.",
     cost: 0,
+    noFirst: true,
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
     // skillCheck.js, damageCalculate.js에 구현
   },
@@ -217,31 +218,6 @@ export const NORMAL_AUGMENTS = [
     // getStat.js에 구현
   },
   {
-    id: "rudePureLove",
-    name: "무례하긴, 순애야.",
-    desc: "모든 능력치가 1.3배 증가하는 영구적인 버프를 얻습니다. 해당 포켓몬은 엔트리에서 교체할 수 없습니다.",
-    cost: "-",
-    isEligible: (pokemon, battle) => {
-      if (battle?.teamOption !== "트레이드") return false;
-      return !battle.hasAugmentOnTeam?.(pokemon, "jinanSangae");
-    },
-    onApply: function (pokemon, battle, options) {
-      if (!pokemon) return;
-      const buffAug = findAugmentById("jinanSangae");
-      pokemon.applyAugment(buffAug, battle, options);
-    },
-  },
-  {
-    id: "jinanSangae",
-    name: "진안상애",
-    desc: "모든 능력치가 1.3배 증가합니다.\n해당 포켓몬은 엔트리에서 교체할 수 없습니다.",
-    buf: true,
-    permanent: true,
-    isRandom: false,
-    weight: "-",
-    isEligible: () => false,
-  },
-  {
     id: "onePunchMan",
     name: "진심 펀치",
     desc: "이번 라운드 동안 공격 기술의 위력이 999배 증가합니다.",
@@ -277,6 +253,7 @@ export const NORMAL_AUGMENTS = [
     name: "뒷골목의 규칙",
     desc: "적에게 공격을 받을 시 반격하여 상대 현재 HP의 10% 피해를 입힙니다.\n살아있는 아군 수에 비례하여 반격 데미지가 증가합니다.",
     cost: 3,
+    weight: getHalfStatWeight("hp"),
     // onHit.js에 구현
   },
   {
@@ -323,6 +300,28 @@ export const NORMAL_AUGMENTS = [
     name: "할머니의 고추기름",
     desc: "화상을 입힐 확률이 5배 증가합니다.\n추가로 화상 데미지가 5배 증가합니다.",
     cost: 3,
+    weight: (pokemon) => {
+      let w = 0;
+      const skills = pokemon?.getSkills?.() || [];
+      skills.forEach((sk) => {
+        if (!Array.isArray(sk?.skillEffectList)) return;
+        sk.skillEffectList.forEach((eff) => {
+          if (eff?.name === "화상") {
+            w += Number(eff.probability) || 0;
+          } else if (eff?.name === "트라이어택") {
+            w += Math.floor((Number(eff.probability) || 0) / 3);
+          }
+        });
+      });
+      if (pokemon?.abil?.name === "불꽃몸") {
+        w += 30;
+      }
+      const guaranteedBurnAugments = ["superheatedGladius", "salamandra", "flamingKatana", "aThousandBlazingSuns", "sunfireCape", "sunfireAegis", "dragonSunHalo"];
+      if (guaranteedBurnAugments.some((augId) => pokemon?.hasAugment?.(augId))) {
+        w += 200;
+      }
+      return w;
+    },
     // 적에게 화상을 입힐 수 있을때만 등장
     isEligible: (pokemon) => canInflictBurn(pokemon),
   },
@@ -330,35 +329,38 @@ export const NORMAL_AUGMENTS = [
     id: "axeOfDespair",
     name: "데몬의 도끼",
     desc: "장착 몬스터의 공격력을 100 올린다.",
-    cost: 1,
+    cost: "-",
+    buf: true,
+    permanent: true,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
     isEligible: (pokemon) => isPhysicalPokemon(pokemon),
   },
   {
     id: "powerOfKing",
     name: "그 힘이야말로 왕인 까닭이다",
-    desc: "해당 포켓몬의 공격과 특수공격을 최대 500만큼 올립니다. 수치 50당 코스트가 1 증가합니다.",
-    screenText: function (target, prevPokeName, options) {
-      const bonus = Number(options?.kingStatBonus ?? this?.kingStatBonus ?? target?.kingStatBonus ?? 50);
-      return `[증강] 공격과 특수공격을 ${bonus} 얻었다!`;
-    },
+    desc: "쓰러뜨릴 상대 수를 지정합니다.\n지정한 마릿수만큼 적을 쓰러뜨리면 그에 비례해 공격과 특수공격이 증가합니다.",
     logModalText: function (target, prevPokeName, options) {
-      const bonus = Number(options?.kingStatBonus ?? this?.kingStatBonus ?? target?.kingStatBonus ?? 50);
-      const cost = Number(options?.kingCost ?? this?.cost ?? bonus / 50);
-      return `공격과 특수공격을 ${bonus} 획득하였습니다.`;
+      const targetKills = Number(options?.kingTargetKills ?? this?.kingTargetKills ?? target?.kingTargetKills ?? 1);
+      return `쓰러뜨릴 목표를 ${targetKills}마리로 지정했습니다. 달성 시 공격과 특공 ${targetKills * 100} 증가합니다.`;
     },
     statusModalText: function (pokemon, battle, options) {
-      const bonus = Number(options?.kingStatBonus ?? this?.kingStatBonus ?? pokemon?.kingStatBonus ?? 50);
-      const cost = Number(options?.kingCost ?? this?.cost ?? bonus / 50);
-      return `공격과 특수공격을 ${bonus} 획득하였습니다.`;
+      const aug = pokemon?.augments?.find((a) => a && a.id === "powerOfKing");
+      const targetKills = Number(options?.kingTargetKills ?? aug?.kingTargetKills ?? this?.kingTargetKills ?? pokemon?.kingTargetKills ?? 1);
+      const currentKills = Number(options?.kingCurrentKills ?? aug?.kingCurrentKills ?? this?.kingCurrentKills ?? pokemon?.kingCurrentKills ?? 0);
+      return currentKills >= targetKills ? `공격과 특수공격이 ${targetKills * 100} 증가합니다.` : `현재 처치 수: ${currentKills} / ${targetKills}\n(달성 시 공격 및 특수공격 +${targetKills * 100})`;
     },
-    cost: "?",
+    cost: 2,
+    noFirst: true,
     onApply: function (pokemon, battle, options) {
       if (!pokemon) return;
-      const bonus = Number(options?.kingStatBonus ?? this?.kingStatBonus ?? 50);
-      const cost = Number(options?.kingCost ?? this?.cost ?? bonus / 50);
+      const targetKills = Math.max(1, Math.min(10, Number(options?.kingTargetKills ?? this?.kingTargetKills ?? 1)));
+      const currentKills = Math.max(0, Number(options?.kingCurrentKills ?? this?.kingCurrentKills ?? 0));
+      const bonus = targetKills * 100;
+      this.kingTargetKills = targetKills;
+      this.kingCurrentKills = currentKills;
       this.kingStatBonus = bonus;
-      this.cost = cost;
+      pokemon.kingTargetKills = targetKills;
+      pokemon.kingCurrentKills = currentKills;
       pokemon.kingStatBonus = bonus;
     },
   },
@@ -381,6 +383,12 @@ export const NORMAL_AUGMENTS = [
       return `${chosen} 타입 무효 효과를 획득하였습니다.`;
     },
     cost: 1,
+    noFirst: true,
+    weight: (pokemon) => {
+      if (!pokemon?.type1 || !pokemon?.type2) return 50;
+      const has4x = Object.keys(TYPE_CHART).some((atkType) => typeCheck(atkType, pokemon.type1, pokemon.type2) >= 4);
+      return has4x ? 200 : 50;
+    },
     onApply: function (pokemon, battle, options) {
       this.selectedType = options?.selectedType;
     },
@@ -475,7 +483,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "readyToDie",
     name: "레디 투 다이",
-    desc: "해당 포켓몬을 향한 모든 기술이 필중이 됩니다. 피격 데미지가 40% 증가하지만 공격 데미지가 2배로 증가합니다.",
+    desc: "해당 포켓몬을 향한 모든 기술이 필중이 되고 피격 데미지가 2배로 증가합니다.\n적에게 입히는 데미지가 3배로 증가합니다.",
     cost: 0,
   },
   {
@@ -483,7 +491,7 @@ export const NORMAL_AUGMENTS = [
     name: "천하장사",
     desc: "현재 포켓몬의 특성을 천하장사로 변경합니다.\n(물리기술의 위력이 2배가 됩니다.)",
     cost: 3,
-    isEligible: (pokemon) => pokemon?.abil?.name !== "천하장사" && isPhysicalPokemon(pokemon),
+    isEligible: (pokemon) => isAbilityChangeEligible(pokemon) && pokemon?.abil?.name !== "천하장사" && isPhysicalPokemon(pokemon),
     onApply: (pokemon) => {
       pokemon.changeAbil("천하장사");
     },
@@ -511,6 +519,7 @@ export const NORMAL_AUGMENTS = [
     },
     cost: 0,
     isRandom: false,
+    isEligible: (pokemon) => isAbilityChangeEligible(pokemon),
     onApply: function (pokemon, battle, options) {
       const picked =
         options?.pickedAbility ||
@@ -589,51 +598,6 @@ export const NORMAL_AUGMENTS = [
       pokemon.resetAilment();
       pokemon.tempStatus.confuse = null;
     },
-  },
-  {
-    id: "pokemonQuiz",
-    name: "포켓몬 퀴즈",
-    desc: "퀴즈를 맞출 경우 모든 능력치가 1.3배 증가하는 영구적인 버프를 얻습니다.",
-    cost: "-",
-    isEligible: (pokemon) => {
-      if (!pokemon) return false;
-      const hasExpertOrQuiz =
-        typeof pokemon.hasAugment === "function"
-          ? pokemon.hasAugment("pokemonQuizExpert") || pokemon.hasAugment("pokemonQuiz")
-          : (pokemon.augments || []).some((a) => {
-              const id = typeof a === "string" ? a : a?.id;
-              return id === "pokemonQuizExpert" || id === "pokemonQuiz";
-            });
-      return !hasExpertOrQuiz;
-    },
-    screenText: function (target, prevPokeName, options) {
-      const targetName = typeof target?.names === "function" ? target.names("는") : `${target?.name || "포켓몬"}은`;
-      if (options?.isCorrect) {
-        return ["정답!", `[증강] ${targetName} 퀴즈를 맞추고 영구 버프를 획득하였다!`];
-      }
-      return ["오답!", `[증강] ${targetName} 퀴즈를 틀려 아무런 효과도 얻지 못했다...`];
-    },
-    logModalText: function (target, prevPokeName, options) {
-      if (options?.isCorrect) {
-        return `퀴즈를 맞추고 모든 능력치가 1.3배 증가하는 영구 버프를 획득했습니다.`;
-      }
-      return `퀴즈를 맞추지 못해 버프를 획득하지 못했습니다.`;
-    },
-
-    onApply: function (pokemon, battle, options) {
-      if (options?.isCorrect) {
-        pokemon.applyAugment("pokemonQuizExpert", battle);
-      }
-    },
-  },
-  {
-    id: "pokemonQuizExpert",
-    name: "포켓몬을 잘 아는",
-    desc: "모든 능력치가 1.3배 증가합니다.",
-    buf: true,
-    permanent: true,
-    isRandom: false,
-    weight: "-",
   },
   {
     id: "terastalOrb",
@@ -743,5 +707,12 @@ export const NORMAL_AUGMENTS = [
     desc: "모든 능력치가 2배 증가합니다.\n해당 포켓몬은 교체할 수 없습니다.",
     cost: 2,
     // getStat.js, Bottom-Switch.js, npc.js, SkillEffect.js, skillFailCheck.js, battleAugments.js에 구현
+  },
+  {
+    id: "tooSlow",
+    name: "느려.",
+    desc: "해당 포켓몬이 상대보다 빠를 경우, 두 포켓몬의 스피드 차이만큼 회피율이 올라갑니다.",
+    cost: 1,
+    // skillCheck.js에 구현
   },
 ];

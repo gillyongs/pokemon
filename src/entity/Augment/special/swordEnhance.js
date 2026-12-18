@@ -34,7 +34,7 @@ export const getSwordEnhanceTier = (level = 0) => {
 };
 
 export const getSwordEnhanceProb = (level = 0) => {
-  return Math.max(1, 95 - (Number(level) || 0) * 5);
+  return Math.max(1, 95 - (Number(level) || 0) * 3);
 };
 
 export const getSwordEnhanceBonusAtk = (level = 0, failed = false) => {

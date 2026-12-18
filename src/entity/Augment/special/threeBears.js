@@ -24,14 +24,6 @@ export const getBearMultiplier = (pokemon, battle) => {
   return count >= 3 ? 1.5 : count === 2 ? 1.3 : 1.1;
 };
 
-const formatBearHouseStatusText = (pokemon, battle) => {
-  const b = battle || (typeof window !== "undefined" && window.__battle) || null;
-  const team = getTeamForBear(pokemon, b);
-  const count = team.length > 0 ? Math.min(3, Math.max(1, team.filter(isBearPokemon).length)) : 1;
-  const mult = count >= 3 ? "1.5" : count === 2 ? "1.3" : "1.1";
-  return `팀에 곰 포켓몬이 ${count}마리 있어 능력치가 ${mult}배 상승합니다.`;
-};
-
 export const createThreeBearsAugments = (createReplacementAugment, pickUniqueReplacementCandidate) => [
   createReplacementAugment({
     id: "threeBears",
@@ -53,23 +45,4 @@ export const createThreeBearsAugments = (createReplacementAugment, pickUniqueRep
     },
     grantAugmentId: "threeBearsHouse",
   }),
-  {
-    id: "threeBearsHouse",
-    name: "곰 세마리가 한 집에 있어",
-    desc: "팀의 곰 포켓몬 수에 따라 모든 능력치가 증가합니다.",
-    screenText: function (target) {
-      return `[증강] ${target ? target.names("는") : "포켓몬은"} 팀의 곰 포켓몬 수에 따라 모든 능력치가 증가했다!`;
-    },
-    statusModalText: (pokemon, battle) => formatBearHouseStatusText(pokemon, battle),
-    getDesc: (pokemon, battle, options = null) => (options?.showCurrentStats ? formatBearHouseStatusText(pokemon, battle) : "팀의 곰 포켓몬 수에 따라 모든 능력치가 증가합니다."),
-    cost: 0,
-    weight: (pokemon, battle) => {
-      const bearCount = getTeamForBear(pokemon, battle).filter(isBearPokemon).length;
-      if (bearCount <= 1) return 100;
-      if (bearCount === 2) return 300;
-      return 500;
-    },
-    isEligible: (pokemon) => isBearPokemon(pokemon) && !pokemon?.hasAugment?.("threeBearsHouse"),
-    // getStat.js에 구현
-  },
 ];

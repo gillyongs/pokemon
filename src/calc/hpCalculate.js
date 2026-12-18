@@ -12,38 +12,34 @@ export const hpCalculate = (pokemon) => {
   let logText = `${hp}(hp)`;
 
   // 합적용 증강 =============================================================
-  // 거인의 흡수: 누적 흡수량만큼 추가 HP 증가
+  // 거인의 흡수: 기본 체력 +300 및 누적 흡수량만큼 추가 HP 증가
   if (hasAugmentId(pokemon, "giantAbsorption")) {
+    hp += 300;
+    logText += " + 300 (거인의 흡수)";
     const aug = pokemon.augments?.find((a) => (typeof a === "string" ? a === "giantAbsorption" : a?.id === "giantAbsorption"));
     const bonusHp = Number(pokemon.giantBonusHp ?? aug?.giantBonusHp ?? 0);
     if (bonusHp > 0) {
       hp += bonusHp;
-      logText += ` + ${bonusHp} (거인의 흡수)`;
+      logText += ` + ${bonusHp} (거인의 흡수 누적)`;
     }
   }
 
-  // 도란의 검: 최대 HP 100 증가
+  // 도란의 검: 최대 HP 200 증가
   if (hasAugmentId(pokemon, "doransBlade")) {
-    hp += 100;
-    logText += " + 100 (도란의 검)";
-  }
-
-  // 도란의 반지: 최대 HP 100 증가
-  if (hasAugmentId(pokemon, "doransRing")) {
-    hp += 100;
-    logText += " + 100 (도란의 반지)";
-  }
-
-  // 도란의 방패: 최대 HP 200 증가
-  if (hasAugmentId(pokemon, "doransShield")) {
     hp += 200;
-    logText += " + 200 (도란의 방패)";
+    logText += " + 200 (도란의 검)";
   }
 
-  // 도란의 투구: 최대 HP 100 증가
-  if (hasAugmentId(pokemon, "doransHelm")) {
-    hp += 100;
-    logText += " + 100 (도란의 투구)";
+  // 도란의 반지: 최대 HP 200 증가
+  if (hasAugmentId(pokemon, "doransRing")) {
+    hp += 200;
+    logText += " + 200 (도란의 반지)";
+  }
+
+  // 도란의 방패: 최대 HP 500 증가
+  if (hasAugmentId(pokemon, "doransShield")) {
+    hp += 500;
+    logText += " + 500 (도란의 방패)";
   }
 
   // 가시갑옷: 최대 HP 150 증가
@@ -64,16 +60,16 @@ export const hpCalculate = (pokemon) => {
     logText += " + 150 (정령의 형상)";
   }
 
-  // 태양불꽃망토: 최대 HP 150 증가
+  // 태양불꽃망토: 최대 HP 250 증가
   if (hasAugmentId(pokemon, "sunfireCape")) {
-    hp += 150;
-    logText += " + 150 (태양불꽃망토)";
+    hp += 250;
+    logText += " + 250 (태양불꽃망토)";
   }
 
-  // 태양불꽃방패: 최대 HP 150 증가
+  // 태양불꽃방패: 최대 HP 100 증가
   if (hasAugmentId(pokemon, "sunfireAegis")) {
-    hp += 150;
-    logText += " + 150 (태양불꽃방패)";
+    hp += 100;
+    logText += " + 100 (태양불꽃방패)";
   }
 
   // 곱적용/합적용 증강 =============================================================
@@ -93,6 +89,12 @@ export const hpCalculate = (pokemon) => {
   if (hasAugmentId(pokemon, "growUp")) {
     hp = Math.round(hp * 2.5);
     logText += ` * 2.5 (커져라!)`;
+  }
+
+  // 천년 방패: 이번 라운드 동안 해당 포켓몬의 체력 2배
+  if (hasAugmentId(pokemon, "millenniumShield")) {
+    hp = Math.round(hp * 2.0);
+    logText += ` * 2.0 (천년 방패)`;
   }
 
   // 강철의 영약: 이번 라운드 동안 체력 1.5배 증가

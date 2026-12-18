@@ -3,37 +3,62 @@ import { findAugmentById } from "./augmentRegistry";
 // 시너지 본체 ID -> 구성 부품 ID 목록 매핑
 // 사용처: augmentRoll, PokemonAugment, battleStore, SampleInfoModal
 export const AUGMENT_SYNERGY_MAP = {
-  praiseTheSun: ["sunfireCape", "sunfireAegis", "aThousandBlazingSuns", "sunBreathing"],
-  berserk: ["powerStrike", "ironWall", "dragonRoar"],
-  mapleWarrior: ["sharpEyes", "haste", "hyperBody"],
   echoOfHero: ["threeSnails", "nimbleMoves", "recovery", "soulDice"],
-  dragonDie: ["dragonSlayer", "dragonHunter", "dragonKiller"],
-  breakTheSky: ["pacheonSingong", "yeokcheonGaemyeong", "heavenAndEarth", "standOnTheSky"],
-  cheonmaGunrimbo: ["cheonmaPunch", "cheonmaSingong", "heavenlyDemonDescent", "cheonmaDeathBeam"],
   wujuStyle: ["lastManStanding", "lastSamurai", "lastWarrior"],
-  mejaisSoulstealer: ["rabadonsDeathcap", "voidStaff", "ludensEcho"],
-  practiceMakesCritical: ["infinityEdge", "bladeOfTheRuinedKing", "collector"],
-  gamblingAddict: ["lifeIsOneShot", "allOrNothing", "revolution", "timeWizard"],
-  giantAbsorption: ["thornmail", "warmogsArmor", "spiritVisage", "sunfireCape"],
   lostTechnologyCritical: ["specialSwordAndShield", "lostTechnologyBlizzard", "lostTechnologyPsychic", "lostTechnologyHyperBeam"],
-  symphonyFor100Metronomes: ["metronome", "doubleMetronome", "tripleMetronome"],
   airmanGaTaosenai: ["mandoocornEndure", "butItRefused", "nothingHappened"],
-  superheatedGladius: ["salamandra", "flamingKatana", "aThousandBlazingSuns"],
-  ekzahar: ["brionac", "gungnir", "trishula"],
   temmieArmor: ["strongestAttackFirst", "butItRefused", "annoyingDog"],
-  justEasy: ["easyToDodge", "easyToBlock", "easyToSeeThrough"],
-  somehowWorkOut: ["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3"],
-  finalFusion: ["powerBond", "limiterRemoval", "futureFusion", "gworenda"],
-  mandoksingun: ["mancheonhwau", "mandokbulchim", "muhyeongjidok", "godok"],
-  timeRewind: ["swiftStrike", "oneShotIsEnough", "ryuuYoWagaTekiWoKurae"],
-  firePunchHeIsGod: ["becomeFirePunch", "iWillBecomeFirePunch", "firePunchThreeTimes"],
+  gentwihan: ["swiftStrike", "oneShotIsEnough", "ryuuYoWagaTekiWoKurae", "timeRewind"],
   noHopeLeft: ["chaosThunderSword", "manilaClam", "cocytusBreath", "dragonSnivel"],
-  thunderBreathing: ["thunderclapAndFlash", "thunderclapAndFlashSixfold", "thunderclapAndFlashGodspeed", "honoikazuchi"],
-  sunBreathingThirteenthForm: ["breathingOfTheSun", "sunBreathing", "dragonSunHalo", "waltzFlash"],
-  funJustice: ["tengaiShinsei", "meteor", "unstoppableForce"],
-  hadAGoodTime: ["tigerSlash", "worthTheBullets", "huntTheTiger", "loseYourHead"],
   monolithFaith: ["graniteShield", "seismicShard", "brutalStrikes", "unstoppableForce"],
-  adcFound: ["doransBlade", "doransRing", "doransShield", "doransBow", "doransHelm"],
+};
+
+// 연계 그룹 ID -> 연계 이름 및 소속 증강 목록 (시너지 버프 없이 등장 확률 보정만 적용)
+export const AUGMENT_LINKAGE_MAP = {
+  cheonmaLinkage: {
+    name: "천마",
+    members: ["cheonmaPunch", "cheonmaDeathBeam", "cheonmaSingong", "heavenlyDemonDescent", "cheonmaGunrimbo"],
+  },
+  dragonRoarLinkage: {
+    name: "드래곤 로어",
+    members: ["ironWall", "dragonRoar"],
+  },
+  firePunchLinkage: {
+    name: "파이어 펀치",
+    members: ["becomeFirePunch", "iWillBecomeFirePunch", "firePunchThreeTimes", "firePunchHeIsGod"],
+  },
+  mandokLinkage: {
+    name: "만독",
+    members: ["mancheonhwau", "muhyeongjidok", "godok", "mandoksingun"],
+  },
+  thunderBreathingLinkage: {
+    name: "벽력일섬",
+    members: ["thunderclapAndFlash", "thunderclapAndFlashSixfold", "thunderclapAndFlashGodspeed"],
+  },
+  superheatedGladiusLinkage: {
+    name: "초고열 글라디우스",
+    members: ["superheatedGladius", "salamandra", "flamingKatana", "aThousandBlazingSuns"],
+  },
+  metronomeLinkage: {
+    name: "메트로놈",
+    members: ["metronome", "doubleMetronome", "tripleMetronome"],
+  },
+  holyElfLinkage: {
+    name: "홀리엘프",
+    members: ["holyElfBlessing", "waterOmotics", "giantSoldierOfStone"],
+  },
+  iceDragonLanceLinkage: {
+    name: "빙룡창",
+    members: ["brionac", "gungnir", "trishula"],
+  },
+  tigerBulletLinkage: {
+    name: "맹호표탄",
+    members: ["worthTheBullets", "tigerSlash"],
+  },
+  funJusticeLinkage: {
+    name: "재미있게 가는 정의",
+    members: ["tengaiShinsei", "funJustice"],
+  },
 };
 
 // 시너지별 활성화 조건값 (기본 3)
@@ -59,24 +84,7 @@ export const SYNERGY_STACK_FIELDS = [
   { synergyId: "giantAbsorption", key: "giantBonusHp", defaultValue: 0 },
   { synergyId: "airmanGaTaosenai", key: "airmanRemainCount", defaultValue: 20, restoreMode: "assign" },
   { synergyId: "justEasy", key: "justEasyCount", defaultValue: 0 },
-  { synergyId: "sunBreathingThirteenthForm", key: "sunThirteenthStack", defaultValue: 0 },
 ];
-
-// [시너지: 해의 호흡 제13형] 스택 증감 / 초기화 헬퍼
-export const addSunThirteenthStack = (pokemon, delta = 1) => {
-  if (!pokemon?.hasAugment?.("sunBreathingThirteenthForm") || !delta) return;
-  const aug = pokemon.augments?.find((a) => a && a.id === "sunBreathingThirteenthForm");
-  const nextStack = Math.max(0, Number(pokemon.sunThirteenthStack ?? aug?.sunThirteenthStack ?? 0) + delta);
-  pokemon.sunThirteenthStack = nextStack;
-  if (aug) aug.sunThirteenthStack = nextStack;
-};
-
-export const resetSunThirteenthStack = (pokemon) => {
-  if (!pokemon?.hasAugment?.("sunBreathingThirteenthForm")) return;
-  const aug = pokemon.augments?.find((a) => a && a.id === "sunBreathingThirteenthForm");
-  pokemon.sunThirteenthStack = 0;
-  if (aug) aug.sunThirteenthStack = 0;
-};
 
 // 증강/포켓몬 객체에서 시너지 누적 스택 6종 값 추출
 // 사용처: AugmentCarryoverModal, battleStore
@@ -130,6 +138,26 @@ export const getSynergiesForAugment = (augId) => {
   return synergies;
 };
 
+// 특정 증강 ID가 속한 모든 연계 ID 목록 반환
+export const getLinkagesForAugment = (augId) => {
+  if (!augId) return [];
+  const linkages = [];
+  for (const [linkageId, linkage] of Object.entries(AUGMENT_LINKAGE_MAP)) {
+    if (Array.isArray(linkage?.members) && linkage.members.includes(augId)) {
+      linkages.push(linkageId);
+    }
+  }
+  return linkages;
+};
+
+// 연계에 속하는 증강 여부 판별
+export const isLinkageAugment = (augment) => {
+  if (!augment) return false;
+  const id = typeof augment === "string" ? augment : augment.id;
+  if (!id) return false;
+  return getLinkagesForAugment(id).length > 0;
+};
+
 // 내부 헬퍼: 시너지 본체 증강 여부 (구성품/교차 판별에서 본체 제외용)
 const isSynergyBody = (augment) => {
   if (!augment) return false;
@@ -151,14 +179,14 @@ export const isSynergyComponentAugment = (augment) => {
   return false;
 };
 
-// 2개 이상의 시너지에 동시에 속하는 교차 시너지 부품 여부 판별
+// 2개 이상의 시너지/연계에 동시에 속하는 교차 부품 여부 판별
 // 사용처: augmentRules
 export const isCrossSynergyAugment = (augId) => {
   if (!augId || isSynergyBody(augId)) return false;
-  return getSynergiesForAugment(augId).length >= 2;
+  return getSynergiesForAugment(augId).length + getLinkagesForAugment(augId).length >= 2;
 };
 
-// UI 툴팁/상세 표시용 시너지 정보(이름·설명·구성 증강 목록·임계치) 조회
+// UI 툴팁/상세 표시용 시너지/연계 정보 조회
 // 사용처: AugmentSelectModal, AugmentStatusModal
 export const getAugmentSynergyInfo = (augId) => {
   if (!augId) return null;
@@ -169,6 +197,7 @@ export const getAugmentSynergyInfo = (augId) => {
       const requiredAugments = requiredIds.map((id) => findAugmentById(id)).filter(Boolean);
       const threshold = getSynergyThreshold(buffId, requiredIds);
       matches.push({
+        kind: "synergy",
         buffId,
         buffAugment,
         requiredIds,
@@ -177,6 +206,23 @@ export const getAugmentSynergyInfo = (augId) => {
         title: buffAugment?.name || "시너지",
         desc: buffAugment?.desc || "",
         isBuffItself: buffId === augId,
+      });
+    }
+  }
+  for (const [linkageId, linkage] of Object.entries(AUGMENT_LINKAGE_MAP)) {
+    const memberIds = Array.isArray(linkage?.members) ? linkage.members : [];
+    if (memberIds.includes(augId)) {
+      const requiredAugments = memberIds.map((id) => findAugmentById(id)).filter(Boolean);
+      matches.push({
+        kind: "linkage",
+        buffId: linkageId,
+        buffAugment: null,
+        requiredIds: memberIds,
+        requiredAugments,
+        threshold: 0,
+        title: linkage?.name || "연계",
+        desc: "",
+        isBuffItself: false,
       });
     }
   }

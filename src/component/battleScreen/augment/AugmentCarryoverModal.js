@@ -165,7 +165,12 @@ const AugmentCarryoverModal = ({ battle, onConfirm }) => {
           zeroSumBuffSkillName: item.augment.zeroSumBuffSkillName || item.pokemon?.zeroSumBuffSkillName,
           zeroSumNerfSkillName: item.augment.zeroSumNerfSkillName || item.pokemon?.zeroSumNerfSkillName,
           soulDiceStats: item.augment.soulDiceStats || item.pokemon?.soulDiceStats,
-          kingStatBonus: item.augment.kingStatBonus || item.pokemon?.kingStatBonus,
+          kingTargetKills: item.augment.kingTargetKills ?? item.pokemon?.kingTargetKills,
+          kingCurrentKills: item.augment.kingCurrentKills ?? item.pokemon?.kingCurrentKills ?? 0,
+          kingStatBonus: item.augment.kingStatBonus ?? item.pokemon?.kingStatBonus,
+          revolutionProbability: item.augment.revolutionProbability ?? item.pokemon?.revolutionProbability,
+          revolutionMultiplier: item.augment.revolutionMultiplier ?? item.pokemon?.revolutionMultiplier,
+          revolutionResult: item.augment.revolutionResult ?? item.pokemon?.revolutionResult,
           smashDownStage: item.augment.smashDownStage ?? item.pokemon?.smashDownStage ?? 0,
           fatalStrikeSkillNames,
         });

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import styled from "styled-components";
 import { abilObject, noRandomAbil } from "../../../../entity/Ability";
-import { getRevolutionSuccessProbability, rollRevolutionResult } from "../../../../entity/Augment/AugmentData";
+import { getRevolutionSuccessProbability, getRevolutionMultiplier, rollRevolutionResult } from "../../../../entity/Augment/AugmentData";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, ButtonGroup, ActionButton } from "./selectStyles";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
@@ -15,7 +15,6 @@ const ODD_EVEN_STAT_LIST = [
   { key: "speed", label: "스피드" },
 ];
 const ODD_EVEN_POS_DELTAS = [1, 2, 3, 4, 5, 6];
-const ODD_EVEN_NEG_DELTAS = [-1, -2, -3, -4, -5, -6];
 
 const ALL_OR_NOTHING_SLICES = [
   { stat: "atk", label: "공격", sub: "2배" },
@@ -64,9 +63,10 @@ const buildInitialOddEvenReels = () => {
   const bottomStat = bottomPool[Math.floor(Math.random() * bottomPool.length)] || topStat;
 
   const centerDelta = ODD_EVEN_POS_DELTAS[Math.floor(Math.random() * ODD_EVEN_POS_DELTAS.length)];
-  const topDelta = ODD_EVEN_NEG_DELTAS[Math.floor(Math.random() * ODD_EVEN_NEG_DELTAS.length)];
-  const negRest = ODD_EVEN_NEG_DELTAS.filter((d) => d !== topDelta);
-  const bottomDelta = negRest[Math.floor(Math.random() * negRest.length)] ?? topDelta;
+  const otherDeltas = ODD_EVEN_POS_DELTAS.filter((d) => d !== centerDelta);
+  const topDelta = otherDeltas[Math.floor(Math.random() * otherDeltas.length)];
+  const bottomDeltaPool = otherDeltas.filter((d) => d !== topDelta);
+  const bottomDelta = bottomDeltaPool[Math.floor(Math.random() * bottomDeltaPool.length)] ?? topDelta;
 
   return {
     statItems: [topStat, centerStat, bottomStat],
@@ -94,7 +94,8 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
   const slotRafRef = useRef(null);
   const spinHandlerRef = useRef(null);
 
-  const revolutionProbability = Math.max(0, Math.min(100, Number(rouletteAug?.revolutionProbability ?? getRevolutionSuccessProbability(rouletteAug?.revolutionCost ?? 0)) || 0));
+  const revolutionProbability = Math.max(10, Math.min(100, Number(rouletteAug?.revolutionProbability ?? getRevolutionSuccessProbability(rouletteAug?.revolutionCost ?? 1)) || 10));
+  const revolutionMultiplier = Number(rouletteAug?.revolutionMultiplier ?? getRevolutionMultiplier(revolutionProbability));
 
   const clearSlotTimers = () => {
     if (rouletteTimerRef.current) {
@@ -177,8 +178,7 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
 
     if (rouletteAug.id === "oddEven") {
       const pickedStat = ODD_EVEN_STAT_LIST[Math.floor(Math.random() * ODD_EVEN_STAT_LIST.length)];
-      const allDeltas = [...ODD_EVEN_NEG_DELTAS, ...ODD_EVEN_POS_DELTAS];
-      const pickedDelta = allDeltas[Math.floor(Math.random() * allDeltas.length)];
+      const pickedDelta = ODD_EVEN_POS_DELTAS[Math.floor(Math.random() * ODD_EVEN_POS_DELTAS.length)];
 
       const fallbackInit = buildInitialOddEvenReels();
       const curStatWin = oddEvenStatItems.length >= 3 ? oddEvenStatItems.slice(0, 3) : fallbackInit.statItems;
@@ -199,22 +199,17 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
       statReel[statSteps + 1] = curStatWin[1];
       statReel[statSteps + 2] = curStatWin[2];
 
-      const targetIsPos = pickedDelta > 0;
-      const winCenterIsPos = curDeltaWin[1] > 0;
-      const deltaSteps = targetIsPos === winCenterIsPos ? 44 : 45;
-      const needPosAt = (idx) => (idx % 2 === 1 ? targetIsPos : !targetIsPos);
-      const pickSignDelta = (isPos, excludeVal = null) => {
-        const pool = isPos ? ODD_EVEN_POS_DELTAS : ODD_EVEN_NEG_DELTAS;
-        const filtered = excludeVal !== null ? pool.filter((d) => d !== excludeVal) : pool;
-        const source = filtered.length > 0 ? filtered : pool;
-        return source[Math.floor(Math.random() * source.length)];
+      const deltaSteps = 44;
+      const pickOtherDelta = (excludeVal) => {
+        const candidates = ODD_EVEN_POS_DELTAS.filter((d) => d !== excludeVal);
+        return candidates[Math.floor(Math.random() * candidates.length)];
       };
 
       const deltaReel = new Array(deltaSteps + 3);
-      deltaReel[0] = pickSignDelta(needPosAt(0));
+      deltaReel[0] = pickOtherDelta(pickedDelta);
       deltaReel[1] = pickedDelta;
       for (let i = 2; i < deltaSteps; i++) {
-        deltaReel[i] = pickSignDelta(needPosAt(i), deltaReel[i - 2]);
+        deltaReel[i] = pickOtherDelta(deltaReel[i - 1]);
       }
       deltaReel[deltaSteps] = curDeltaWin[0];
       deltaReel[deltaSteps + 1] = curDeltaWin[1];
@@ -331,8 +326,8 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
       payload.statKey = rouletteResult.statKey;
       payload.delta = rouletteResult.delta;
     } else if (rouletteAug.id === "revolution") {
-      payload.revolutionCost = rouletteAug.revolutionCost;
       payload.revolutionProbability = revolutionProbability;
+      payload.revolutionMultiplier = revolutionMultiplier;
       payload.revolutionResult = rouletteResult;
     } else {
       payload.targetStat = rouletteResult;
@@ -374,7 +369,7 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
         handleApplyRoulette();
       }
     },
-    true,
+    true
   );
 
   const getRouletteOutcomeText = () => {
@@ -394,7 +389,7 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
       return `${rouletteResult.statLabel} ${formatDeltaText(rouletteResult.delta)} 랭크!`;
     }
     if (rouletteAug.id === "revolution") {
-      return rouletteResult === "success" ? `성공! 모든 능력치가 1.5배가 되었다!` : `실패... 모든 능력치 0.7배가 되었다...`;
+      return rouletteResult === "success" ? `성공! 공격과 특수공격이 ${revolutionMultiplier}배 증가하였다!` : `아무 일도 일어나지 않았다...`;
     }
     return rouletteResult === "atk" ? "공격 2배, 특수공격 절반" : "특수공격 2배, 공격 절반";
   };
@@ -539,9 +534,9 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
         </HeaderTopRow>
         {rouletteAug.id === "revolution" && (
           <SubTitleText>
-            코스트 1당 성공 확률이 10% 증가합니다.
+            성공 확률: {revolutionProbability}%
             <br />
-            성공시 모든 능력치가 1.5배, 실패시 0.7배가 됩니다.
+            성공 시 공격과 특수공격이 {revolutionMultiplier}배 증가합니다.
           </SubTitleText>
         )}
       </RouletteHeaderArea>
