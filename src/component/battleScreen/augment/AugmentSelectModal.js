@@ -485,7 +485,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       return;
     }
 
-    if (targetAug.id === "youArePoweredUp" || targetAug.id === "monsterReborn") {
+    if (targetAug.id === "youArePoweredUp" || targetAug.id === "bewareOneSoldier" || targetAug.id === "monsterReborn") {
       setAllySelectAug(targetAug);
       return;
     }

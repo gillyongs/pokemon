@@ -327,6 +327,12 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += " * 2 (엎드려 살지 마라, 일어나 죽는 거다.)";
     }
 
+    // 병사 한 명을 조심하라고?: 이번 라운드 동안 모든 능력치 2배
+    if (augId === "bewareOneSoldierBuff") {
+      val = Math.round(val * 2);
+      logText += " * 2 (병사 한 명을 조심하라고?)";
+    }
+
     // 이빨요정: 이빨 1개당 모든 능력치 10% 상승
     if (augId === "toothFairy") {
       const stack = Number(pokemon?.toothFairyStack ?? aug?.toothFairyStack ?? 0);

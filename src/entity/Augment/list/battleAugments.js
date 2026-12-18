@@ -320,6 +320,41 @@ export const BATTLE_AUGMENTS = [
     },
   },
   {
+    id: "bewareOneSoldier",
+    name: "병사 한 명을 조심하라고?",
+    desc: "아군 포켓몬 하나를 지정하여 이번 라운드 동안 모든 능력치를 2배로 만듭니다.",
+    screenText: function (pokemon) {
+      const targetName = `${pokemon?.name || "포켓몬"}의`;
+      return `[증강 병사 한 명을 조심하라고?] ${targetName} 모든 능력치가 2배가 되었다!`;
+    },
+    logModalText: function (pokemon) {
+      const targetName = `${pokemon?.name || "포켓몬"}의`;
+      return `${targetName} 모든 능력치가 2배가 되었다!`;
+    },
+    cost: "-",
+    noCarryover: true,
+    isEligible: (pokemon, battle) => {
+      const isBuffed = (p) => Boolean(p?.hasAugment?.("bewareOneSoldierBuff"));
+      const team = [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
+      if (team.length > 0) {
+        return team.some((ally) => !ally.faint && ally.hp > 0 && !isBuffed(ally));
+      }
+      return Boolean(pokemon && !pokemon.faint && pokemon.hp > 0 && !isBuffed(pokemon));
+    },
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon || pokemon.faint || pokemon.hp <= 0) return;
+      const buffAug = {
+        id: "bewareOneSoldierBuff",
+        name: "병사 한 명을 조심하라고?",
+        desc: "이번 라운드 동안 모든 능력치가 2배가 됩니다.",
+        cost: "-",
+        buf: true,
+        noCarryover: true,
+      };
+      pokemon.applyAugment?.(buffAug, battle, options);
+    },
+  },
+  {
     id: "furubeYurayura",
     name: "후루베 유라유라",
     desc: "현재 배틀중인 두 포켓몬이 기절합니다.",

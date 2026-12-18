@@ -59,7 +59,8 @@ const normalizeAugment = (aug) => {
 
 const tagCategories = (list, categories) =>
   list.map((aug) => {
-    const tagged = { ...aug, categories };
+    const mergedCategories = Array.isArray(aug.categories) ? [...new Set([...aug.categories, ...categories])] : categories;
+    const tagged = { ...aug, categories: mergedCategories };
     if (!categories.some((c) => ACTIVE_ONLY_CATEGORIES.includes(c))) {
       return tagged;
     }
