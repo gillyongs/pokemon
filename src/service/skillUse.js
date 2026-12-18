@@ -167,6 +167,13 @@ export const skillUse = (bt, enqueue) => {
         enqueue(bt, `[증강 쉬었다 때리기] ${atk.name}의 공격이 강해졌다!`, "use_rest_and_strike");
       }
 
+      // [증강 총공세] 공격기 사용 시 총공세 상태 돌입 (방어/특방 70% 감소, 데미지 2배)
+      if (atk.hasAugment?.("allOut") && isPowerAttackSkill(skill) && !atk.tempStatus?.allOutActive) {
+        if (!atk.tempStatus) atk.tempStatus = {};
+        atk.tempStatus.allOutActive = true;
+        enqueue(bt, `[증강 총공세] ${atk.names("는")} 총공세 상태에 돌입했다!`, "use_all_out");
+      }
+
       // [증강 총알값 아까울 놈들은 아닌갑네?] 공격 시 맹호표탄 1개 소모하여 위력 2배
       if (atk.team === "player" && atk.hasAugment?.("worthTheBullets") && isPowerAttackSkill(skill) && consumeBagItem(bt, "tigerMarkBullet", 1)) {
         atk.turn.tigerMarkBulletUsed = true;

@@ -1214,6 +1214,18 @@ export const IMAGE_AUGMENT_ICONS = {
     border: "#38bdf8",
     borderWidth: 1.8,
   },
+  ksante: {
+    src: "/pokemon/img/augment/ksante.jpg",
+    bg: "#0f172a",
+    border: "#38bdf8",
+    borderWidth: 1.8,
+  },
+  swordAndShield: {
+    src: "/pokemon/img/augment/swordAndShield.jpg",
+    bg: "#0f172a",
+    border: "#f59e0b",
+    borderWidth: 1.8,
+  },
   seismicShard: {
     src: "/pokemon/img/augment/seismicShard.jpg",
     bg: "#1c1205",

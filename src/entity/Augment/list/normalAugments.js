@@ -715,4 +715,15 @@ export const NORMAL_AUGMENTS = [
     cost: 1,
     // skillCheck.js에 구현
   },
+  {
+    id: "allOut",
+    name: "총공세",
+    desc: "해당 포켓몬의 방어와 특수방어가 1.5배 증가합니다.\n공격기를 사용하면 총공세 상태가 되어 방어와 특수방어가 70% 감소하고 적에게 입히는 데미지가 2배 증가합니다.",
+    statusName: function (pokemon) {
+      return pokemon?.tempStatus?.allOutActive ? `${this.name} (발동중)` : this.name;
+    },
+    cost: 3,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("ksante") && !pokemon?.hasAugment?.("allOut"),
+    // getStat.js, damageCalculate.js, skillUse.js에 구현
+  },
 ];

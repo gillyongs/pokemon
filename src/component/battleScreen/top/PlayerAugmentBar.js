@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import styled from "styled-components";
-import { AUGMENT_LIST, getAugmentDesc, getAugmentDisplayName, getAugmentStatusModalText } from "../../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, getAugmentDesc, getAugmentDisplayName, getAugmentStatusName, getAugmentStatusModalText } from "../../../entity/Augment/AugmentData";
 import { AugmentIcon } from "../augment/AugmentIcon";
 
 const HIDDEN_SOURCE_BUFF_AUGMENTS = new Set(["hyperBody", "sharpEyes", "haste", "mapleWarrior"]);
@@ -79,7 +79,7 @@ const PlayerAugmentBar = ({ battle }) => {
       if (!id || HIDDEN_SOURCE_BUFF_AUGMENTS.has(id)) return null;
       const baseAug = AUGMENT_LIST.find((a) => a.id === id) || (typeof aug === "object" ? aug : null);
       const merged = baseAug ? { ...baseAug, ...(typeof aug === "object" ? aug : {}) } : aug;
-      const name = getAugmentDisplayName?.(merged, pokemon) || merged?.name || id;
+      const name = getAugmentStatusName?.(merged, pokemon, battle) || getAugmentDisplayName?.(merged, pokemon) || merged?.name || id;
       const desc = getAugmentStatusModalText?.(merged, pokemon) || getAugmentDesc?.(merged, pokemon) || "";
       const isActive = isConditionalAugmentActive(id, pokemon, battle, typeof aug === "object" ? aug : null);
       return { key: `${id}-${idx}`, id, name, desc, isActive };

@@ -1056,6 +1056,12 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage2 += " * 2 (재미있게 가는 정의)";
   }
 
+  // [증강] 총공세: 총공세 상태일 때 적에게 입히는 데미지 2배
+  if (attackPokemon?.hasAugment?.("allOut") && (attackPokemon?.tempStatus?.allOutActive || (ai && (skill?.stype === "atk" || skill?.stype === "catk")))) {
+    damage *= 2;
+    attackPokemon.log.damage2 += " * 2 (총공세)";
+  }
+
   // [증강] 더블 업 찬스!: 빗나가거나 방어에 막힌 뒤 재공격 시 데미지 10배
   if (attackPokemon?.turn?.doubleUpActive) {
     damage *= 10;

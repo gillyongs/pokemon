@@ -456,6 +456,17 @@ export const getAugmentedStat = (pokemon, statKey, battle = null) => {
     logText += " * 2 (천년방패)";
   }
 
+  // 총공세: 기본 방어/특방 1.5배, 총공세 상태 시 방어/특방 70% 감소 (* 0.3)
+  if (pokemon?.hasAugment?.("allOut") && (statKey === "def" || statKey === "cdef")) {
+    if (pokemon?.tempStatus?.allOutActive) {
+      val = Math.max(1, Math.round(val * 0.3));
+      logText += " * 0.3 (총공세)";
+    } else {
+      val = Math.round(val * 1.5);
+      logText += " * 1.5 (총공세)";
+    }
+  }
+
   // 파워 본드: 모든 아군 강철 포켓몬의 공격과 특공 2배, 방어와 특수방어 절반
   if (hasTeamAug("powerBond") && (pokemon?.type1 === "강철" || pokemon?.type2 === "강철")) {
     if (statKey === "atk" || statKey === "catk") {

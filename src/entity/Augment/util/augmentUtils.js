@@ -54,6 +54,14 @@ export const getHalfStatWeight = (statKey) => (pokemon, battle) => {
   return Math.max(0, Math.floor((Number(statVal) || 0) / 2));
 };
 
+// 두 스탯 차이의 절반을 가중치로 반환
+export const getHalfStatDiffWeight = (statKey1, statKey2) => (pokemon, battle) => {
+  if (!pokemon) return 0;
+  const val1 = statKey1 === "hp" ? (pokemon.maxHp ?? 0) : getAugmentedStat(pokemon, statKey1, battle);
+  const val2 = statKey2 === "hp" ? (pokemon.maxHp ?? 0) : getAugmentedStat(pokemon, statKey2, battle);
+  return Math.max(0, Math.floor(Math.abs((Number(val1) || 0) - (Number(val2) || 0)) / 2));
+};
+
 // 특성 변경 증강 등장 가능 여부 (메가진화/원시회귀 가능 포켓몬 제외)
 export const isAbilityChangeEligible = (pokemon) => Boolean(pokemon) && !hasMegaCapability(pokemon);
 
