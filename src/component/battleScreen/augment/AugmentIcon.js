@@ -114,7 +114,13 @@ const ICON_ALIAS_MAP = {
   mapleWarriorBuff: "mapleWarrior",
 };
 
-export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = null, shiftUp = false, offsetY = null, offsetX = null, scale = null, imageOptions = null, sign = null, noGlow = false }) => {
+export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, pokemonId = null, shiftUp = false, offsetY = null, offsetX = null, scale = null, imageOptions = null, sign = null, noGlow = false }) => {
+  const size =
+    typeof rawSize === "number"
+      ? Math.round(rawSize * 1.1)
+      : typeof rawSize === "string" && /^[\d.]+(px|vh|vw|rem|em)$/.test(rawSize.trim())
+        ? `${(parseFloat(rawSize) * 1.1).toFixed(2)}${rawSize.trim().replace(/^[\d.]+/, "")}`
+        : rawSize;
   const uid = useId();
   const lwClipId = `lwClip-${uid}`;
   const id = ICON_ALIAS_MAP[rawId] || rawId;
@@ -140,7 +146,7 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
       src: bagImgMap[id],
       bg: "#1e293b",
       border: "#facc15",
-      borderWidth: 1.8,
+      borderWidth: 1,
       shape: "rounded",
       radius: "20%",
       fit: "contain",
@@ -150,7 +156,7 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
 
   if (id === "gemGacha") {
     return (
-      <HtmlCircleOuter $size={size} $border="#f472b6" $borderWidth={1.8} $noGlow={noGlow}>
+      <HtmlCircleOuter $size={size} $border="#f472b6" $borderWidth={1} $noGlow={noGlow}>
         <HtmlCircleInner $bg="#0f172a">
           <HtmlImg src="/pokemon/img/item/gem/불꽃주얼.webp" alt="" draggable={false} style={{ position: "absolute", left: "26.67%", top: "10%", width: "46.67%", height: "46.67%", objectFit: "contain" }} />
           <HtmlImg src="/pokemon/img/item/gem/물주얼.webp" alt="" draggable={false} style={{ position: "absolute", left: "10%", top: "41.67%", width: "46.67%", height: "46.67%", objectFit: "contain" }} />
@@ -161,7 +167,7 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
   }
 
   if (id === "gentwihan") {
-    const borderWidth = typeof size === "number" && size <= 24 ? 1 : 2;
+    const borderWidth = 1;
     return (
       <HtmlCircleOuter $size={size} $border="#38bdf8" $borderWidth={borderWidth} $noGlow={noGlow}>
         <HtmlCircleInner $bg="#0f172a">
@@ -214,7 +220,8 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
       noGlow,
       src: "/pokemon/img/augment/zeroSumGame.png",
       bg: "#0f172a",
-      border: "linear-gradient(135deg, #c084fc 0%, #8b5cf6 50%, #4c1d95 100%)",
+      border: "#8b5cf6",
+      borderWidth: 1,
       overlay:
         sign === "+" || sign === "up" || sign === "-" || sign === "down" ? (
           <ZeroSumSignOverlay $color={sign === "+" || sign === "up" ? "#22c55e" : "#ef4444"}>
@@ -256,8 +263,8 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
       noGlow,
       src: getItemImageSrc(itemName),
       bg: isOrb ? "#0f172a" : "#180a14",
-      border: isOrb ? "linear-gradient(45deg, #22d3ee 0%, #a855f7 50%, #64ffda 100%)" : "linear-gradient(45deg, #e11d48 0%, #f43f5e 50%, #fb7185 100%)",
-      borderWidth: 1.8,
+      border: isOrb ? "#22d3ee" : "#f43f5e",
+      borderWidth: 1,
       fit: "contain",
       padPct: 12,
     });
@@ -270,8 +277,8 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
       noGlow,
       src: getItemImageSrc(`${zMoveConfig.type}Z`),
       bg: MAX_MOVE_TYPE_BACKGROUND[zMoveConfig.type] || "#0f172a",
-      border: "linear-gradient(45deg, #f59e0b 0%, #ef4444 50%, #fde047 100%)",
-      borderWidth: 1.8,
+      border: "#f59e0b",
+      borderWidth: 1,
       fit: "contain",
       padPct: 12,
     });
@@ -292,8 +299,8 @@ export const AugmentIcon = ({ id: rawId, size = 42, pokemon = null, pokemonId = 
       noGlow,
       src: `/pokemon/img/type/${maxMoveConfig.type}.svg`,
       bg: MAX_MOVE_TYPE_BACKGROUND[maxMoveConfig.type] || "#0f172a",
-      border: "linear-gradient(45deg, #64ffda 0%, #38bdf8 50%, #22d3ee 100%)",
-      borderWidth: 1.5,
+      border: "#38bdf8",
+      borderWidth: 1,
       fit: "contain",
       padPct: 15,
     });
@@ -4648,8 +4655,8 @@ const renderHtmlImageIcon = ({ size, noGlow = false, src, bg = "#0f172a", border
     );
   }
 
-  // PC 1x DPR에서 서브픽셀 테두리 비대칭/깨짐 방지를 위해 정수 픽셀 두께 사용
-  const defaultBorderWidth = typeof size === "number" && size <= 24 ? 1 : 2;
+  // PC 1x DPR에서 서브픽셀 테두리 비대칭/깨짐 방지를 위해 1px 정수 두께 기본 사용
+  const defaultBorderWidth = 1;
   const resolvedBorderWidth = borderWidth !== null ? Math.max(1, Math.round(borderWidth)) : defaultBorderWidth;
   const resolvedCircleBorder = border || "#38bdf8";
 
