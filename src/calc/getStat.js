@@ -597,11 +597,11 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     }
   }
 
-  // 파워 본드: 모든 아군 강철 포켓몬의 공격과 특공 2배, 방어와 특수방어 절반
+  // 파워 본드: 모든 아군 강철 포켓몬의 공격, 특공, 스피드 3배, 방어와 특수방어 절반
   if (hasTeamAug("powerBond") && (pokemon?.type1 === "강철" || pokemon?.type2 === "강철")) {
-    if (statKey === "atk" || statKey === "catk") {
-      val = Math.round(val * 2);
-      logText += " * 2 (파워 본드)";
+    if (statKey === "atk" || statKey === "catk" || statKey === "speed") {
+      val = Math.round(val * 3);
+      logText += " * 3 (파워 본드)";
     } else if (statKey === "def" || statKey === "cdef") {
       val = Math.max(1, Math.floor(val / 2));
       logText += " / 2 (파워 본드)";

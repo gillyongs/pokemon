@@ -16,7 +16,7 @@ import {
 export const getAugmentSelDesc = (augment, pokemon = null, battle = null) => {
   if (typeof augment.selDesc === "function") return augment.selDesc(pokemon, battle);
   if (augment.selDesc) return augment.selDesc;
-  if (typeof augment.desc === "function") return augment.desc(pokemon);
+  if (typeof augment.desc === "function") return augment.desc(pokemon, battle);
   return augment.desc || "";
 };
 
@@ -47,10 +47,10 @@ export const getAugmentScreenText = (augment, target = null, prevPokeName = "", 
 };
 
 // 증강 획득 로그 텍스트
-export const getAugmentLogModalText = (augment, target = null, prevPokeName = "", options = null) => {
+export const getAugmentLogModalText = (augment, target = null, prevPokeName = "", options = null, battle = null) => {
   if (typeof augment.logModalText === "function") return augment.logModalText(target, prevPokeName, options);
   if (augment.logModalText) return augment.logModalText;
-  if (typeof augment.desc === "function") return augment.desc(target);
+  if (typeof augment.desc === "function") return augment.desc(target, battle);
   return augment.desc || "";
 };
 
@@ -58,7 +58,7 @@ export const getAugmentLogModalText = (augment, target = null, prevPokeName = ""
 export const getAugmentStatusModalText = (augment, pokemon = null, battle = null, options = null) => {
   if (typeof augment.statusModalText === "function") return augment.statusModalText(pokemon, battle, options);
   if (augment.statusModalText) return augment.statusModalText;
-  if (typeof augment.desc === "function") return augment.desc(pokemon);
+  if (typeof augment.desc === "function") return augment.desc(pokemon, battle);
   return augment.desc || "";
 };
 
@@ -101,7 +101,7 @@ export const attachAugmentScreenTag = (augment, text) => {
 };
 
 export const getAugmentDesc = (augment, pokemon = null, battle = null) => {
-  if (typeof augment.desc === "function") return augment.desc(pokemon);
+  if (typeof augment.desc === "function") return augment.desc(pokemon, battle);
   return augment.desc || "";
 };
 

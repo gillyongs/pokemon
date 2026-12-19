@@ -18,6 +18,9 @@ import { findAugmentById } from "../util/augmentRegistry";
 import { HEAL_AUGMENT_IDS, SHIELD_AUGMENT_IDS } from "../util/augmentRules";
 import { hasPokemonName, isTankPokemon, isPhysicalPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison, createFixedTerastalAugment, isBattlePlayerActive, getHalfStatWeight } from "../util/augmentUtils";
 import { typeCheck } from "../../../calc/typeEffectCalculate";
+import { getAugmentedStat } from "../../../calc/getStat";
+import { getMultiplier } from "../../../calc/rankStat";
+import { speedCalculate } from "../../../calc/speedCheck";
 
 const hasActiveEnemyType = (pokemon, battle, targetType) => {
   if (!isBattlePlayerActive(pokemon, battle)) return false;
@@ -71,7 +74,12 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "thornmail",
     name: "가시갑옷",
-    desc: "체력 + 150, 방어 + 75\n공격에 맞으면 적에게 자신의 방어의 10%에 해당하는 피해를 입힙니다.",
+    desc: function (pokemon, battle) {
+      if (!pokemon) return "체력 + 150, 방어 + 75\n공격에 맞으면 적에게 자신의 방어 수치의 절반만큼 피해를 입힙니다.";
+      const defense = Math.floor(getAugmentedStat(pokemon, "def", battle) * getMultiplier(pokemon?.tempStatus?.rank?.def ?? 0));
+      const damage = Math.max(1, Math.floor(defense * 0.5));
+      return `체력 + 150, 방어 + 75\n공격에 맞으면 적에게 자신의 방어 수치의 절반(${damage})만큼 피해를 입힙니다.`;
+    },
     cost: 2,
     weight: getHalfStatWeight("def"),
     onApply: function (pokemon) {
@@ -918,7 +926,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "powerBond",
     name: "파워 본드",
-    desc: "모든 아군 강철 포켓몬의 공격과 특공이 2배, 방어와 특수방어가 절반이 됩니다.",
+    desc: "모든 아군 강철 포켓몬의 공격과 특공, 스피드가 3배, 방어와 특수방어가 절반이 됩니다.",
     cost: 5,
     unlockCondition: "강철 타입 포켓몬에게만 등장",
     isEligible: (pokemon) => pokemon?.type1 === "강철" || pokemon?.type2 === "강철",
@@ -1219,7 +1227,11 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "brutalStrikes",
     name: "난폭한 일격",
-    desc: "상대를 공격 시 자신의 방어력만큼 추가 데미지를 입힙니다.",
+    desc: function (pokemon, battle) {
+      if (!pokemon) return "상대를 공격 시 자신의 방어력만큼 추가 데미지를 입힙니다.";
+      const defense = Math.floor(getAugmentedStat(pokemon, "def", battle) * getMultiplier(pokemon?.tempStatus?.rank?.def ?? 0));
+      return `상대를 공격 시 자신의 방어력(${defense})만큼 추가 데미지를 입힙니다.`;
+    },
     cost: 2,
     weight: getHalfStatWeight("def"),
     unlockCondition: "공격 기술 보유 시 등장",
@@ -1229,7 +1241,11 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "speedIsWeight",
     name: "속도는 곧 무게",
-    desc: "상대를 공격 시 자신의 스피드만큼 추가 데미지를 입힙니다.",
+    desc: function (pokemon, battle) {
+      if (!pokemon) return "상대를 공격 시 자신의 스피드만큼 추가 데미지를 입힙니다.";
+      const speed = Math.floor(speedCalculate(pokemon, null, battle || {}));
+      return `상대를 공격 시 자신의 스피드(${speed})만큼 추가 데미지를 입힙니다.`;
+    },
     cost: 2,
     weight: getHalfStatWeight("speed"),
     unlockCondition: "공격 기술 보유 시 등장",

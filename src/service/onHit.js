@@ -177,12 +177,12 @@ export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = fa
   if (defPokemon.hasAugment?.("sunfireAegis") && !atkPokemon.faint) {
     applyAilment("화상", battle, battle.turn.atk, enqueue, `[증강 태양불꽃방패] ${atkPokemon.names("는")} 화상을 입었다!`);
   }
-  // [증강] 가시갑옷: 적에게 공격을 받을 때 상대방에게 자신의 방어의 10%에 해당하는 데미지를 준다
+  // [증강] 가시갑옷: 적에게 공격을 받을 때 상대방에게 자신의 방어 수치의 절반만큼 피해를 준다
   if (defPokemon.hasAugment?.("thornmail") && !atkPokemon.faint) {
     const baseDef = getAugmentedStat(defPokemon, "def", battle);
     const defRankMult = getMultiplier(defPokemon?.tempStatus?.rank?.def ?? 0);
     const curDef = Math.floor(baseDef * defRankMult);
-    const thornDamage = Math.max(1, Math.floor(curDef * 0.1));
+    const thornDamage = Math.max(1, Math.floor(curDef * 0.5));
     const text = "[증강 가시갑옷] " + atkPokemon.names("는") + " 가시갑옷 때문에 데미지를 입었다!";
     atkPokemon.getDamage(battle, enqueue, thornDamage, text);
   }
