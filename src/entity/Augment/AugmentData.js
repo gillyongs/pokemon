@@ -2,14 +2,13 @@ import { isBattlePlayerActive } from "./util/augmentUtils";
 import { buildMutuallyExclusiveMap, isGimmickAugment, isGimmickAugmentBlocked } from "./util/augmentRules";
 import { initAugmentRegistry } from "./util/augmentRegistry";
 import { BATTLE_AUGMENTS } from "./list/battleAugments";
-import { BUFF_AUGMENTS, BUFF_EFFECT_AUGMENTS } from "./list/buffAugments";
+import { BUFF_AUGMENTS, PERMANENT_BUFF_AUGMENTS, PERMANENT_CURSE_AUGMENT } from "./list/buffAugments";
 import { ITEM_AUGMENTS, SHOP_AUGMENTS } from "./list/itemShopAugments";
 import { REPLACEMENT_AUGMENTS, createReplacementAugment, pickUniqueReplacementCandidate } from "./list/replacementAugments";
 import { BEAR_POKEMON_NAMES, BEAR_DEX_NOS, createThreeBearsAugments } from "./special/threeBears";
 import { SKILL_CHANGE_AUGMENTS } from "./list/skillChangeAugments";
 import { SMASH_DOWN_AUGMENTS, SMASH_DOWN_UPGRADE_CHAIN, getNextSmashDownUpgradeAugment } from "./special/smashDown";
 import { STAT_SWAP_AUGMENTS } from "./special/statSwap";
-import { SWORD_ENHANCE_AUGMENTS } from "./special/swordEnhance";
 import { ONCE_SPECIAL_ATTACK_AUGMENTS, ONCE_SPECIAL_ATTACK_SKILL_MAP, isOnceSpecialAttackAugment, getOnceSpecialAttackSkillName, getSingleOnceSpecialAttackSkills } from "./special/onceSpecialAttack";
 import { ARCANE_SWORD_AUGMENTS, getArcaneSwordFullName, hasArcaneShadeSword, getArcaneSwordData } from "./special/arcaneSword";
 import { ANVIL_STAT_AUGMENTS, hasAnvilStats, getAnvilStatsStatusDesc } from "./special/anvilStat";
@@ -42,11 +41,11 @@ const DEFAULT_AUGMENT_WEIGHT = 100;
 // 필드 위 포켓몬에게만 등장하는 증강 분류
 const ACTIVE_ONLY_CATEGORIES = ["battle", "item", "shop"];
 
-// weight 미지정 증강 기본값(100) 적용 + 버프/영구버프 일괄 noFirst 적용 + 기믹 증강 일괄 차단 래핑
+// weight 기본값 적용 + 일반 버프에 noFirst 적용 + 기믹 증강 일괄 차단 래핑
 const normalizeAugment = (aug) => {
   if (!aug) return aug;
   let normalized = aug.weight === undefined ? { ...aug, weight: DEFAULT_AUGMENT_WEIGHT } : aug;
-  if ((normalized.buf || (Array.isArray(normalized.categories) && normalized.categories.includes("buff"))) && !normalized.noFirst) {
+  if (!normalized.permanent && Array.isArray(normalized.categories) && normalized.categories.includes("buff") && !normalized.noFirst) {
     normalized = { ...normalized, noFirst: true };
   }
   if (!isGimmickAugment(normalized)) return normalized;
@@ -75,7 +74,7 @@ const tagCategories = (list, categories) =>
   });
 
 // 모든 증강들을 모아 registry에 등록한다 (순환참조방지)
-export const AUGMENT_LIST = [...SYNERGY_AUGMENTS, ...NORMAL_AUGMENTS, ...STAT_SWAP_AUGMENTS, ...SWORD_ENHANCE_AUGMENTS, ...ARCANE_SWORD_AUGMENTS, ...ANVIL_STAT_AUGMENTS, ...tagCategories(SKILL_CHANGE_AUGMENTS, ["skill"]), ...tagCategories(ONCE_SPECIAL_ATTACK_AUGMENTS, ["skill"]), ...tagCategories(SMASH_DOWN_AUGMENTS, ["skill"]), ...tagCategories(POKEMON_SKILL_AUGMENTS, ["skill"]), ...POKEMON_ABIL_AUGMENTS, ...POKEMON_AUGMENTS, ...REPLACEMENT_AUGMENTS, ...THREE_BEARS_AUGMENTS, ...tagCategories(BATTLE_AUGMENTS, ["battle"]), ...tagCategories(BUFF_AUGMENTS, ["buff"]), ...BUFF_EFFECT_AUGMENTS, ...tagCategories(ITEM_AUGMENTS, ["item"]), ...tagCategories(SHOP_AUGMENTS, ["shop"])].map(normalizeAugment);
+export const AUGMENT_LIST = [...SYNERGY_AUGMENTS, ...NORMAL_AUGMENTS, ...STAT_SWAP_AUGMENTS, ...ARCANE_SWORD_AUGMENTS, ...ANVIL_STAT_AUGMENTS, ...tagCategories(SKILL_CHANGE_AUGMENTS, ["skill"]), ...tagCategories(ONCE_SPECIAL_ATTACK_AUGMENTS, ["skill"]), ...tagCategories(SMASH_DOWN_AUGMENTS, ["skill"]), ...tagCategories(POKEMON_SKILL_AUGMENTS, ["skill"]), ...POKEMON_ABIL_AUGMENTS, ...POKEMON_AUGMENTS, ...REPLACEMENT_AUGMENTS, ...THREE_BEARS_AUGMENTS, ...tagCategories(BATTLE_AUGMENTS, ["battle"]), ...tagCategories(BUFF_AUGMENTS, ["buff"]), ...tagCategories(PERMANENT_BUFF_AUGMENTS, ["buff"]), ...tagCategories([PERMANENT_CURSE_AUGMENT], ["buff"]), ...tagCategories(ITEM_AUGMENTS, ["item"]), ...tagCategories(SHOP_AUGMENTS, ["shop"])].map(normalizeAugment);
 
 initAugmentRegistry(AUGMENT_LIST);
 

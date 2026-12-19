@@ -16,6 +16,7 @@ import { findAugmentById } from "../util/augmentRegistry";
 import { hasPokemonName, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, isSpecialPokemon, canInflictBurn, getHalfStatWeight, isAbilityChangeEligible } from "../util/augmentUtils";
 import { TYPE_CHART } from "../../TypeData";
 import { typeCheck } from "../../../calc/typeEffectCalculate";
+import { SWORD_ENHANCE_AUGMENTS } from "../special/swordEnhance";
 
 export const JEABONGCHIM_LEVELS = [
   { multiplier: 1.5, recoilPct: 20 },
@@ -221,16 +222,6 @@ export const NORMAL_AUGMENTS = [
     // getStat.js에 구현
   },
   {
-    id: "onePunchMan",
-    name: "진심 펀치",
-    desc: "이번 라운드 동안 공격 기술의 위력이 999배 증가합니다.",
-    cost: "-",
-    buf: true,
-    noCarryover: true,
-    weight: 10,
-    // damageCalculate.js에 구현
-  },
-  {
     id: "afterYou",
     name: "뒷일은 부탁합니다.",
     desc: "해당 포켓몬이 기절하여 쓰러졌을 경우, 교체로 나온 다음 포켓몬의 모든 능력이 1랭크 상승합니다.",
@@ -328,16 +319,6 @@ export const NORMAL_AUGMENTS = [
     },
     // 적에게 화상을 입힐 수 있을때만 등장
     isEligible: (pokemon) => canInflictBurn(pokemon),
-  },
-  {
-    id: "axeOfDespair",
-    name: "데몬의 도끼",
-    desc: "장착 몬스터의 공격력을 이번 라운드 동안 1000 올린다.",
-    cost: "-",
-    buf: true,
-    noCarryover: true,
-    weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
-    isEligible: (pokemon) => isPhysicalPokemon(pokemon),
   },
   {
     id: "powerOfKing",
@@ -1155,6 +1136,7 @@ export const NORMAL_AUGMENTS = [
       this.airmanRemainCount = remain;
     },
   },
+  ...SWORD_ENHANCE_AUGMENTS,
 ];
 
 export const rollGodsProvidenceNailSlots = (pokemon) => {

@@ -195,7 +195,7 @@ const AugmentSwordEnhanceView = ({ swordEnhanceAug, activePokemon, onSelect, onC
       <SwordEnhanceContainer>
         <SwordVisualBox key={swordAnimKey} $status={swordLastResult} $failed={swordFailed}>
           {renderSwordSvg(swordLevel, swordFailed)}
-          {swordLastResult === "success" && !swordFailed && <SwordStatusBadge $success>강화 성공! (+20)</SwordStatusBadge>}
+          {swordLastResult === "success" && !swordFailed && <SwordStatusBadge $success>강화 성공! (+100)</SwordStatusBadge>}
           {swordFailed && <SwordStatusBadge $success={false}>강화 실패... (파괴됨)</SwordStatusBadge>}
         </SwordVisualBox>
 
@@ -204,7 +204,7 @@ const AugmentSwordEnhanceView = ({ swordEnhanceAug, activePokemon, onSelect, onC
             {swordFailed ? `파괴된 ${currentSwordTier.name} (+${swordLevel}강 실패)` : `+${swordLevel} ${currentSwordTier.name}`}
           </SwordTitleText>
           <SwordAtkBonusText $failed={swordFailed}>
-            현재 공격력 증가량: <strong>+{currentSwordBonusAtk}</strong>
+            현재 공격/특공 증가량: <strong>+{currentSwordBonusAtk}</strong>
           </SwordAtkBonusText>
           <SwordProbBadge $prob={currentSwordProb} $failed={swordFailed}>
             {swordFailed ? "강화 실패로 더 이상 강화할 수 없습니다" : `강화 성공 확률: ${currentSwordProb}%`}

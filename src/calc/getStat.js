@@ -132,7 +132,7 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     } else if (augId === "swordEnhance" && (statKey === "atk" || statKey === "catk")) {
       const failed = Boolean(aug?.swordFailed ?? pokemon?.swordFailed);
       const level = Number(aug?.swordLevel ?? pokemon?.swordLevel ?? 0);
-      const bonusAtk = aug?.swordBonusAtk !== undefined ? Number(aug.swordBonusAtk) : pokemon?.swordBonusAtk !== undefined ? Number(pokemon.swordBonusAtk) : failed ? 0 : 20 + level * 50;
+      const bonusAtk = aug?.swordBonusAtk !== undefined ? Number(aug.swordBonusAtk) : pokemon?.swordBonusAtk !== undefined ? Number(pokemon.swordBonusAtk) : failed ? 0 : 100 + level * 100;
       if (bonusAtk > 0) {
         val += bonusAtk;
         logText += ` + ${bonusAtk} (검 강화하기)`;
@@ -306,7 +306,7 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       }
     }
 
-    if (augId === "revolution" && (statKey === "atk" || statKey === "catk")) {
+    if (augId === "revolution" && STAT_KEYS.includes(statKey)) {
       const result = aug?.revolutionResult ?? pokemon?.revolutionResult;
       if (result === "success") {
         const multiplier = Number(aug?.revolutionMultiplier ?? pokemon?.revolutionMultiplier ?? 1);

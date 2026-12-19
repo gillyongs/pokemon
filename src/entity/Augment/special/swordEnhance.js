@@ -1,6 +1,6 @@
 /**
  * [검 강화하기(swordEnhance) 전용 모듈]
- * - 강화 단계별 티어(0~20), 성공 확률, 보너스 공/특공 계산 및 증강 정의
+ * - 강화 단계별 티어(0~20), 성공 확률, 보너스 공/특공 계산 및 일반 증강 정의
  * - 실제 스탯 합산은 calc/getStat.js, 강화 미니게임 UI는 AugmentSwordEnhanceView.js에 구현
  */
 
@@ -34,11 +34,11 @@ export const getSwordEnhanceTier = (level = 0) => {
 };
 
 export const getSwordEnhanceProb = (level = 0) => {
-  return Math.max(1, 95 - (Number(level) || 0) * 3);
+  return Math.max(1, 95 - (Number(level) || 0) * 5);
 };
 
 export const getSwordEnhanceBonusAtk = (level = 0, failed = false) => {
-  return failed ? 0 : 20 + (Number(level) || 0) * 50;
+  return failed ? 0 : 100 + (Number(level) || 0) * 100;
 };
 
 const resolveSwordEnhanceState = (pokemon, aug, options) => {
@@ -54,7 +54,7 @@ export const SWORD_ENHANCE_AUGMENTS = [
     name: "검 강화하기",
     desc: "검을 강화하여 강화 단계에 따라 공격과 특수공격을 획득합니다.",
     selDesc: function () {
-      return "검을 강화하여 강화 단계에 따라 공격과 특수공격을 획득합니다.";
+      return "검을 획득하여 공격과 특수공격 100을 얻습니다. 강화하여 능력치를 추가로 획득합니다.";
     },
     screenText: function (target, prevPokeName, options) {
       const { failed, bonusAtk } = resolveSwordEnhanceState(target, this, options);
@@ -70,8 +70,6 @@ export const SWORD_ENHANCE_AUGMENTS = [
       return `검 강화에 성공하여 공격과 특수공격을 ${bonusAtk} 획득하였습니다.`;
     },
     cost: 1,
-    buf: true,
-    permanent: true,
     onApply: function (pokemon, battle, options) {
       const level = Number(options?.swordLevel ?? 0);
       const failed = Boolean(options?.swordFailed ?? false);

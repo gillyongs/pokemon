@@ -11,8 +11,6 @@
  *   -> 다른 팀원이 보유한 시너지에 속한 증강은 등장하지 않음
  *   -> 단 이미 증강을 보유중인 경우엔 예외 (교차 시너지가 있어서 로직상 가능함)
  */
-import { getAugmentedStat } from "../../../calc/getStat";
-import { getMultiplier } from "../../../calc/rankStat";
 import { Skill } from "../../Skill/Skill";
 import { addBagItem, getBagItemCount } from "../../BagItem";
 import { rollSoulDiceStats } from "../../../component/battleScreen/augment/select/AugmentSoulDiceView";
@@ -809,102 +807,6 @@ export const SYNERGY_AUGMENTS = [
     desc: "공격 기술 위력이 10배로 증가하지만 50% 확률로 실패합니다.",
     cost: 0,
     // damageCalculate.js, skillCheck.js에 구현
-  },
-  {
-    id: "allOrNothing",
-    name: "모 아니면 도",
-    desc: "공격과 특수공격 중 하나가 3배가 되고 다른 하나가 절반이 됩니다.",
-    selDesc: function (pokemon, battle) {
-      const stat = pokemon?.stat;
-      if (stat && typeof stat.atk === "number" && typeof stat.catk === "number") {
-        const atkRank = Number(pokemon?.tempStatus?.rank?.atk ?? 0);
-        const catkRank = Number(pokemon?.tempStatus?.rank?.catk ?? 0);
-        const atkVal = Math.floor(getAugmentedStat(pokemon, "atk", battle) * getMultiplier(atkRank));
-        const catkVal = Math.floor(getAugmentedStat(pokemon, "catk", battle) * getMultiplier(catkRank));
-        return `공격(${atkVal})과 특수공격(${catkVal}) 중 하나가 3배가 되고 다른 하나가 절반이 됩니다.`;
-      }
-      return this.desc;
-    },
-    screenText: function (target, prevPokeName, options) {
-      const pick = options?.targetStat || this?.allOrNothingResult;
-      return pick === "atk" ? "[증강] 공격이 3배, 특수공격이 절반이 되었다!" : "[증강] 특수공격이 3배, 공격이 절반이 되었다!";
-    },
-    logModalText: function (target, prevPokeName, options) {
-      const pick = options?.targetStat || this?.allOrNothingResult;
-      return pick === "atk" ? "공격이 3배, 특수공격이 절반이 되었다!" : "특수공격이 3배, 공격이 절반이 되었다!";
-    },
-    statusModalText: function (pokemon, battle, options) {
-      const pick = options?.targetStat || pokemon?.augments?.find((a) => a.id === "allOrNothing")?.allOrNothingResult || this?.allOrNothingResult;
-      const stat = pokemon?.stat;
-      if (stat && typeof stat.atk === "number" && typeof stat.catk === "number") {
-        const atkRank = Number(pokemon?.tempStatus?.rank?.atk ?? 0);
-        const catkRank = Number(pokemon?.tempStatus?.rank?.catk ?? 0);
-        const atkVal = Math.floor(getAugmentedStat(pokemon, "atk", battle) * getMultiplier(atkRank));
-        const catkVal = Math.floor(getAugmentedStat(pokemon, "catk", battle) * getMultiplier(catkRank));
-        if (pick === "atk") {
-          return `공격(${atkVal})이 3배가 되고 특수공격(${catkVal})이 절반이 되었습니다.`;
-        }
-        if (pick === "catk") {
-          return `특수공격(${catkVal})이 3배가 되고 공격(${atkVal})이 절반이 되었습니다.`;
-        }
-      }
-      if (pick === "atk") {
-        return "공격이 3배가 되고 특수공격이 절반이 되었습니다.";
-      }
-      if (pick === "catk") {
-        return "특수공격이 3배가 되고 공격이 절반이 되었습니다.";
-      }
-      return this.desc;
-    },
-    cost: 3,
-    buf: true,
-    noCarryover: true,
-    weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
-    onApply: function (pokemon, battle, options) {
-      if (!pokemon) return;
-      const pick = options?.targetStat || (Math.random() < 0.5 ? "atk" : "catk");
-      this.allOrNothingResult = pick;
-      pokemon.allOrNothingResult = pick;
-    },
-  },
-  {
-    id: "revolution",
-    name: `실패하면 반역,\n성공하면 혁명 아닙니까!`,
-    desc: `룰렛을 돌려 성공하면 공격과 특수공격이 증가합니다. 성공 확률을 지정할 수 있으며, 증가 수치는 성공 확률에 반비례 합니다.`,
-    screenText: function (target, prevPokeName, options) {
-      const result = options?.revolutionResult ?? this?.revolutionResult ?? "failure";
-      const mult = Number(options?.revolutionMultiplier ?? this?.revolutionMultiplier ?? target?.revolutionMultiplier ?? 1);
-      return result === "success" ? `[증강] ${target.name}의 공격과 특수공격이 ${mult}배 증가하였다!` : `[증강] ${target.name}의 혁명이 실패하였다...`;
-    },
-    logModalText: function (target, prevPokeName, options) {
-      const result = options?.revolutionResult ?? this?.revolutionResult ?? "failure";
-      const mult = Number(options?.revolutionMultiplier ?? this?.revolutionMultiplier ?? target?.revolutionMultiplier ?? 1);
-      return result === "success" ? `공격과 특수공격이 ${mult}배 증가하였다!` : `아무 일도 일어나지 않았다...`;
-    },
-    statusModalText: function (pokemon, battle, options) {
-      const result = options?.revolutionResult ?? this?.revolutionResult ?? "failure";
-      const prob = Number(options?.revolutionProbability ?? this?.revolutionProbability ?? pokemon?.revolutionProbability ?? 100);
-      const mult = Number(options?.revolutionMultiplier ?? this?.revolutionMultiplier ?? pokemon?.revolutionMultiplier ?? 1);
-      return result === "success" ? `공격과 특수공격이 ${mult}배 증가하였습니다.` : `실패하여 아무 변화가 없습니다.`;
-    },
-    cost: 2,
-    buf: true,
-    permanent: true,
-    onApply: function (pokemon, battle, options) {
-      const rawProb = options?.revolutionProbability ?? this?.revolutionProbability ?? (options?.revolutionCost ? getRevolutionSuccessProbability(options.revolutionCost) : 100);
-      const probability = Math.max(10, Math.min(100, Math.round(Number(rawProb) / 10) * 10 || 10));
-      const multiplier = Number(options?.revolutionMultiplier ?? this?.revolutionMultiplier ?? getRevolutionMultiplier(probability));
-      const result = options?.revolutionResult ?? this?.revolutionResult;
-      const resolvedResult = result === "success" ? "success" : "failure";
-      this.revolutionProbability = probability;
-      this.revolutionMultiplier = multiplier;
-      this.revolutionResult = resolvedResult;
-      if (pokemon) {
-        pokemon.revolutionProbability = probability;
-        pokemon.revolutionMultiplier = multiplier;
-        pokemon.revolutionResult = resolvedResult;
-      }
-    },
   },
   // [기술교체 증강 -> skillChangeAugments.js] timeWizard (시간의 마술사)
   // ===============================================================================================================================

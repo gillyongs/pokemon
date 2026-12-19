@@ -17,12 +17,12 @@ const ODD_EVEN_STAT_LIST = [
 const ODD_EVEN_POS_DELTAS = [1, 2, 3, 4, 5, 6];
 
 const ALL_OR_NOTHING_SLICES = [
-  { stat: "atk", label: "공격", sub: "2배" },
-  { stat: "catk", label: "특공", sub: "2배" },
-  { stat: "atk", label: "공격", sub: "2배" },
-  { stat: "catk", label: "특공", sub: "2배" },
-  { stat: "atk", label: "공격", sub: "2배" },
-  { stat: "catk", label: "특공", sub: "2배" },
+  { stat: "atk", label: "공격" },
+  { stat: "catk", label: "특공" },
+  { stat: "atk", label: "공격" },
+  { stat: "catk", label: "특공" },
+  { stat: "atk", label: "공격" },
+  { stat: "catk", label: "특공" },
 ];
 
 const HIGH_RISK_SLICES = [
@@ -389,9 +389,9 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
       return `${rouletteResult.statLabel} ${formatDeltaText(rouletteResult.delta)} 랭크!`;
     }
     if (rouletteAug.id === "revolution") {
-      return rouletteResult === "success" ? `성공! 공격과 특수공격이 ${revolutionMultiplier}배 증가하였다!` : `아무 일도 일어나지 않았다...`;
+      return rouletteResult === "success" ? `성공! 모든 능력치가 ${revolutionMultiplier}배 증가하였다!` : `아무 일도 일어나지 않았다...`;
     }
-    return rouletteResult === "atk" ? "공격 2배, 특수공격 절반" : "특수공격 2배, 공격 절반";
+    return rouletteResult === "atk" ? "공격 3배, 특수공격 절반" : "특수공격 3배, 공격 절반";
   };
 
   const renderRouletteSvg = () => {
@@ -536,7 +536,7 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
           <SubTitleText>
             성공 확률: {revolutionProbability}%
             <br />
-            성공 시 공격과 특수공격이 {revolutionMultiplier}배 증가합니다.
+            성공 시 모든 능력치가 {revolutionMultiplier}배 증가합니다.
           </SubTitleText>
         )}
       </RouletteHeaderArea>

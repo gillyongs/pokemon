@@ -415,7 +415,7 @@ flowchart LR
 
 ### 6.4 구현된 영구 버프 전체 목록
 
-아래 목록은 활성 증강 데이터에서 `permanent: true`이고 `getAugmentType()` 결과가 `BUFF`인 항목입니다. 현재 총 15개이며, 생성/분기 결과로 지급되는 버프도 포함합니다.
+아래 목록은 활성 증강 데이터에서 `permanent: true`이고 `getAugmentType()` 결과가 `BUFF`인 항목입니다. 현재 총 19개이며, 영구 버프를 부여하는 선택지와 생성/분기 결과를 모두 포함합니다.
 
 | 증강 ID | 표시 이름 | 영구 효과 |
 | :--- | :--- | :--- |
@@ -430,12 +430,18 @@ flowchart LR
 | `concussionPunchUpgrade` | 뇌진탕 펀치 강화 | 뇌진탕 펀치 적중 시 3턴간 모든 능력치 70% 감소; 피격 시 지속시간 갱신 |
 | `rememberPunishment` | 이봐. 지금 벌 받는 중인 건 기억하지? | HP 절반 이하에서 최대 회복; 발동할 때마다 해당 라운드 못 슬롯 +1 및 못 데미지 +10% |
 | `tigerSlash` | 호랭이를 잡을라 그랬으믄 느그도 잡아먹힐 각오를 했어야제! | KO마다 맹호표탄 +4; 탄환당 스피드 +3, 탄환 데미지 보너스는 상대와의 스피드 차이에 비례 |
+| `highRiskHighReturn` | 하이리스크 하이리턴 | 영구 효과 선택지: 공격 데미지 ×3 버프 또는 절반 디버프 중 하나 |
+| `rudePureLove` | 무례하긴, 순애야. | 영구 버프 선택지: 모든 능력치 ×1.3, 엔트리에서 교체 불가 |
+| `pokemonQuiz` | 포켓몬 퀴즈 | 영구 버프 선택지: 정답이면 모든 능력치 ×1.3 |
+| `montyHall` | 몬티 홀 문제 | 영구 버프 선택지: 정답이면 모든 능력치 ×1.5 |
 | `jinanSangae` | 진안상애 | 모든 능력치 ×1.3; 엔트리에서 교체 불가 |
 | `pokemonQuizExpert` | 포켓몬 퀴즈 | 정답 시 모든 능력치 ×1.3; 오답 시 효과 없음 (두 결과가 하나의 영구 버프) |
 | `highRiskBuff` | 하이 리턴 | 모든 공격 데미지 ×3 |
 | `montyHallResult` | 몬티 홀 | 정답 시 모든 능력치 ×1.5; 오답 시 효과 없음 (두 결과가 하나의 영구 버프) |
 
 **범위 참고**: `highRiskCurse`는 `permanent: true`지만 `CURSE` 유형이므로 위 버프 목록에서 제외합니다. `SYNERGY` 유형은 영구 버프 분류가 아니라 시너지로 처리되며 라운드 이월 규칙에 따라 별도로 자동 승계됩니다. 목록의 데이터 출처는 `src/entity/Augment/list/normalAugments.js`, `buffAugments.js`, `synergyAugments.js`, `src/entity/Augment/special/swordEnhance.js`입니다.
+
+`buffAugments.js`에서는 라운드 한정 `BUFF_AUGMENTS`와 영구 효과 선택지/결과인 `PERMANENT_BUFF_AUGMENTS`를 별도 관리합니다. `noFirst`는 `BUFF_AUGMENTS`에만 자동 적용하며 영구 버프에서는 제거합니다. 영구 저주 결과는 단일 `PERMANENT_CURSE_AUGMENT` 객체로 등록합니다.
 
 `axeOfDespair` (데몬의 도끼)는 영구 버프가 아니라 `noCarryover`가 적용된 라운드 한정 버프이며, 해당 라운드 동안 공격을 +1000 합니다.
 

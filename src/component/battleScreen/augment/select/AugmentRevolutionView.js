@@ -83,7 +83,7 @@ const AugmentRevolutionView = ({ revolutionAug, activePokemon, onSelect, onCance
           <SummaryDetails>
             <SummaryTitleRow>
               <SummaryLabel>성공 확률</SummaryLabel>
-              <SummaryLabel>공/특공 배율</SummaryLabel>
+              <SummaryLabel>획득 능력치 배율</SummaryLabel>
             </SummaryTitleRow>
             <SummaryValueRow>
               <ProbabilityNumber>{probability}%</ProbabilityNumber>
@@ -100,10 +100,6 @@ const AugmentRevolutionView = ({ revolutionAug, activePokemon, onSelect, onCance
             −
           </ControlButton>
           <RangeArea>
-            <RangeLabels>
-              <span>성공 {probability}%</span>
-              <span>공/특공 {multiplier}배</span>
-            </RangeLabels>
             <CostRange type="range" min={MIN_PROB} max={MAX_PROB} step={PROB_STEP} value={probability} onChange={(e) => handleProbChange(e.target.value)} aria-label="혁명 성공 확률" />
           </RangeArea>
           <ControlButton type="button" onClick={() => handleProbChange(probability + PROB_STEP)} disabled={probability >= MAX_PROB} aria-label="확률 증가">
