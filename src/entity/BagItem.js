@@ -336,6 +336,23 @@ export const BAG_ITEMS = {
     canUse: () => false,
     apply: () => false,
   },
+  bomb: {
+    id: "bomb",
+    name: "폭탄",
+    price: 500,
+    desc: "상대 포켓몬에게 100의 데미지를 줍니다.",
+    image: "/pokemon/img/item/bag/bomb.png",
+    needsTarget: false,
+    instant: true,
+    requiresEnqueue: true,
+    canUse: (battle) => Boolean(battle?.npc && !battle.npc.faint && battle.npc.hp > 0),
+    apply: (battle, targetPoke, enqueue) => {
+      const opponent = battle?.npc;
+      if (!opponent || opponent.faint || opponent.hp <= 0) return false;
+      opponent.getDamage(battle, enqueue, 100, josa(`${opponent.names("는")} 폭탄으로 인해 데미지를 입었다!`));
+      return true;
+    },
+  },
   merchantTicket: {
     id: "merchantTicket",
     name: "떠돌이 상인 호출권",
@@ -416,9 +433,6 @@ export const BAG_ITEMS = {
       targetPoke.elixirHp = true;
       if (typeof targetPoke.hp === "number") {
         targetPoke.hp = Math.min(targetPoke.maxHp, Math.round(targetPoke.hp * 1.5));
-      }
-      if (enqueue) {
-        enqueue(battle, josa(`${targetPoke.names("는")} 강철의 영약을 마셔 몸이 거대해졌다!`), "elixir_elixirOfIron");
       }
       return true;
     },

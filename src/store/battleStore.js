@@ -236,8 +236,7 @@ export const useBattleStore = createStore((set, get) => ({
             carriedAugments[targetIdx].forEach((savedAug, augIdx) => {
               if (savedAug?.isStackMeta || savedAug?.id === "__synergy_stacks__") return;
               const savedAugId = typeof savedAug === "string" ? savedAug : savedAug?.id;
-              const augId =
-                savedAugId === "montyHallSuccess" || savedAugId === "montyHallFail" ? "montyHallResult" : savedAugId;
+              const augId = savedAugId === "montyHallSuccess" || savedAugId === "montyHallFail" ? "montyHallResult" : savedAugId;
               const fullAug = AUGMENT_LIST.find((a) => a.id === augId);
               if (fullAug && getAugmentType(fullAug) === AUGMENT_TYPE.SYNERGY) {
                 if (savedAug?.isForced && isBufPass) {
@@ -301,14 +300,7 @@ export const useBattleStore = createStore((set, get) => ({
               const isBufOrCurse = fullAug ? fullAugType === AUGMENT_TYPE.BUFF || fullAugType === AUGMENT_TYPE.CURSE : Boolean(savedAug?.buf || savedAug?.curse);
               if (fullAug && isBufOrCurse === isBufPass) {
                 const isDynamicNamedAug = fullAug.id === "arcaneShadeSword" || fullAug.id === "swordEnhance";
-                const augToApply =
-                  fullAug.id === "pokemonQuizExpert"
-                    ? { ...fullAug, pokemonQuizCorrect: savedAug?.pokemonQuizCorrect }
-                    : fullAug.id === "montyHallResult"
-                      ? { ...fullAug, montyHallCorrect: savedAug?.montyHallCorrect ?? savedAugId === "montyHallSuccess" }
-                    : isDynamicNamedAug && savedAug?.name
-                      ? { ...fullAug, name: savedAug.name }
-                      : fullAug;
+                const augToApply = fullAug.id === "pokemonQuizExpert" ? { ...fullAug, pokemonQuizCorrect: savedAug?.pokemonQuizCorrect } : fullAug.id === "montyHallResult" ? { ...fullAug, montyHallCorrect: savedAug?.montyHallCorrect ?? savedAugId === "montyHallSuccess" } : isDynamicNamedAug && savedAug?.name ? { ...fullAug, name: savedAug.name } : fullAug;
                 p.applyAugment(augToApply, nextBattle, {
                   replaceSlot: savedAug?.replacedSlot,
                   selectedType: savedAug?.selectedType,
@@ -543,11 +535,16 @@ export const useBattleStore = createStore((set, get) => ({
       if (itemDef.canUse && !itemDef.canUse(battleLive)) return;
       const targetPoke = targetKey ? battleLive?.[targetKey] : battleLive.player;
       if (!consumeBagItem(battleLive, itemId, 1)) return;
-      itemDef.apply?.(battleLive, targetPoke, null);
+      const queueHeadText = queueObject.queue[0]?.text;
+      if (itemDef.requiresEnqueue && queueHeadText?.includes("무엇을 할까?")) {
+        queueObject.dequeue();
+      }
+      itemDef.apply?.(battleLive, targetPoke, queueObject.enqueue);
+      if (itemDef.requiresEnqueue && battleLive.npc?.faint && !battleLive.player?.faint) {
+        switchNpcAuto(battleLive, queueObject.enqueue);
+      }
       const updated = cloneWithMethods(battleLive);
-      const useText = itemDef.needsTarget && targetPoke
-        ? josa(`${targetPoke.name || "포켓몬"}에게 ${itemDef.name}#{을} 사용했다!`)
-        : josa(`${battleLive.player?.names?.("는") || "플레이어는"} ${itemDef.name}#{을} 사용했다!`);
+      const useText = itemDef.needsTarget && targetPoke ? josa(`${targetPoke.name || "포켓몬"}에게 ${itemDef.name}#{을} 사용했다!`) : josa(`${battleLive.player?.names?.("는") || "플레이어는"} ${itemDef.name}#{을} 사용했다!`);
       set({
         battleLive: updated,
         battle: updated,
