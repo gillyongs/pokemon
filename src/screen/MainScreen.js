@@ -95,12 +95,20 @@ const MainScreen = () => {
     reader.onload = () => {
       try {
         const savedGame = parseBattleSave(String(reader.result || ""));
+        const routeState =
+          savedGame.version === 2
+            ? {
+                ...savedGame.routeState,
+                team2: getRandomTeam(3),
+                isNew: true,
+              }
+            : {
+                ...savedGame.routeState,
+                round: savedGame.round || savedGame.routeState.round,
+                savedGame,
+              };
         navigate("/battle", {
-          state: {
-            ...savedGame.routeState,
-            round: savedGame.round || savedGame.routeState.round,
-            savedGame,
-          },
+          state: routeState,
         });
       } catch (error) {
         window.alert(`불러오기에 실패했습니다: ${error.message}`);

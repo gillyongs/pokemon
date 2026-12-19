@@ -172,8 +172,8 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
         logText += ` + ${bonus} (영혼의 주사위)`;
       }
     } else if (augId === "axeOfDespair" && statKey === "atk") {
-      val += 100;
-      logText += ` + 100 (데몬의 도끼)`;
+      val += 1000;
+      logText += ` + 1000 (데몬의 도끼)`;
     } else if (augId === "powerOfKing" && (statKey === "atk" || statKey === "catk")) {
       const targetKills = Number(aug?.kingTargetKills ?? pokemon?.kingTargetKills ?? 0);
       const currentKills = Number(aug?.kingCurrentKills ?? pokemon?.kingCurrentKills ?? 0);

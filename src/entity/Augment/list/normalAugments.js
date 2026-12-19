@@ -332,10 +332,10 @@ export const NORMAL_AUGMENTS = [
   {
     id: "axeOfDespair",
     name: "데몬의 도끼",
-    desc: "장착 몬스터의 공격력을 100 올린다.",
+    desc: "장착 몬스터의 공격력을 이번 라운드 동안 1000 올린다.",
     cost: "-",
     buf: true,
-    permanent: true,
+    noCarryover: true,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
     isEligible: (pokemon) => isPhysicalPokemon(pokemon),
   },

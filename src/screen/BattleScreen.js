@@ -30,7 +30,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { makeNpcChoice } from "../npc/npc";
 import { useBattleStore } from "../store/battleStore";
 import { trackRunRound } from "../config/analytics";
-import { createBattleSave } from "../util/battleSave";
+import { createRoundContinuationSave } from "../util/battleSave";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../util/useKeyboardLayer";
 
 const Battle = () => {
@@ -213,22 +213,16 @@ const Battle = () => {
   const handleSaveBattle = () => {
     try {
       const currentState = useBattleStore.getState();
-      const content = createBattleSave({
-        routeState: location.state?.savedGame?.routeState || location.state,
-        battleLive: currentState.battleLive || currentState.battle,
-        queue: queueObject.queue,
-        log: queueObject.log,
-        text: currentState.text,
-        bottom: currentState.bottom,
-        selectedNpcChoice: currentState.selectedNpcChoice,
-        gameResult: currentState.gameResult,
-        round: location.state?.round || defaultOption.round,
+      const currentRound = Number(location.state?.round || defaultOption.round);
+      const content = createRoundContinuationSave({
+        routeState: location.state,
+        battle: currentState.battleLive || currentState.battle,
       });
       const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `pokemon_battle_round_${location.state?.round || defaultOption.round}.txt`;
+      link.download = `pokemon_battle_round_${currentRound + 1}.txt`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
