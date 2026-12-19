@@ -4,14 +4,17 @@ import { restoreDynamax } from "../../Skill/DymaxMove";
 export const PokemonGetDamage = {
   addShield(shieldConfig) {
     if (!this.shields) this.shields = [];
-    const amount = Math.max(0, Math.floor(Number(shieldConfig?.amount || 0)));
+    const rawAmount = Math.max(0, Math.floor(Number(shieldConfig?.amount || 0)));
+    const spiritMult = this.hasAugment?.("spiritVisage") && shieldConfig?.id !== "iAmYourShield" ? 1.5 : 1;
+    const amount = Math.round(rawAmount * spiritMult);
     if (amount <= 0) return null;
 
+    const rawMax = Math.floor(Number(shieldConfig.maxAmount || rawAmount));
     const entry = {
       id: shieldConfig.id || `shield_${Date.now()}`,
       name: shieldConfig.name || "보호막",
       amount,
-      maxAmount: Math.max(amount, Math.floor(Number(shieldConfig.maxAmount || amount))),
+      maxAmount: Math.max(amount, Math.round(rawMax * spiritMult)),
       decayPerTurn: Math.max(0, Math.floor(Number(shieldConfig.decayPerTurn || 0))),
       damageScale: typeof shieldConfig.damageScale === "number" ? shieldConfig.damageScale : 1,
       accepts: shieldConfig.accepts || "all",

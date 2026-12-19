@@ -17,6 +17,7 @@ import { Skill } from "../../Skill/Skill";
 import { addBagItem, getBagItemCount } from "../../BagItem";
 import { rollSoulDiceStats } from "../../../component/battleScreen/augment/select/AugmentSoulDiceView";
 import { findAugmentById } from "../util/augmentRegistry";
+import { HEAL_AUGMENT_IDS, SHIELD_AUGMENT_IDS } from "../util/augmentRules";
 import { hasPokemonName, isTankPokemon, isPhysicalPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison, createFixedTerastalAugment, isBattlePlayerActive, getHalfStatWeight } from "../util/augmentUtils";
 import { typeCheck } from "../../../calc/typeEffectCalculate";
 
@@ -100,12 +101,16 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "spiritVisage",
     name: "정령의 형상",
-    desc: "체력 + 150, 특방 + 100\n해당 포켓몬이 받는 모든 회복 효과가 50% 증가합니다.",
+    desc: "체력 + 150, 특방 + 100\n해당 포켓몬이 받는 모든 회복 및 보호막 효과가 50% 증가합니다.",
     cost: 2,
+    isEligible: (pokemon, battle) => !(battle?.hasAugmentOnTeam?.(pokemon, "iAmYourShield") || pokemon?.hasAugment?.("iAmYourShield")),
     weight: (pokemon) => {
       const halfHealSkills = ["HP회복", "알낳기", "게으름피우기", "아침햇살", "달빛", "광합성", "날개쉬기", "희망사항"];
       const hasHalfHeal = pokemon?.getSkills?.().some((sk) => sk && halfHealSkills.includes(sk.name));
-      return hasHalfHeal ? 150 : 10;
+      const baseWeight = hasHalfHeal ? 150 : 10;
+      const healAugCount = HEAL_AUGMENT_IDS.filter((id) => pokemon?.hasAugment?.(id)).length;
+      const shieldAugCount = SHIELD_AUGMENT_IDS.filter((id) => pokemon?.hasAugment?.(id)).length;
+      return baseWeight + (healAugCount + shieldAugCount) * 50;
     },
     onApply: function (pokemon) {
       if (pokemon && !pokemon._spiritVisageHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
@@ -177,52 +182,11 @@ export const SYNERGY_AUGMENTS = [
   },
   // =================================================================================================================================
   {
-    id: "airmanGaTaosenai",
-    name: "에어맨이 쓰러지지 않아",
-    desc: "기절할 데미지를 받을 때 총 20번 HP 1로 버팁니다.",
-    synergy: true,
-    isRandom: false,
-    weight: "-",
-    statusModalText: function (pokemon) {
-      const remain = Number(pokemon?.airmanRemainCount ?? this?.airmanRemainCount ?? 20);
-      return `${this.desc}\n(남은 횟수 ${remain}회)`;
-    },
-    getDesc: (pokemon) => {
-      const aug = pokemon?.augments?.find((a) => a.id === "airmanGaTaosenai");
-      const remain = Number(pokemon?.airmanRemainCount ?? aug?.airmanRemainCount ?? 20);
-      return `기절할 데미지를 받을 때 총 20번 HP 1로 버팁니다.\n(남은 횟수 ${remain}회)`;
-    },
-    onApply: function (pokemon, battle, options) {
-      const remain = Number(options?.airmanRemainCount ?? pokemon?.airmanRemainCount ?? this.airmanRemainCount ?? 20);
-      if (pokemon) {
-        pokemon.airmanRemainCount = remain;
-      }
-      this.airmanRemainCount = remain;
-    },
-  },
-  {
     id: "mandoocornEndure",
     name: "슬프게 하지 않게 하려고 버텼다!",
-    statusName: function (pokemon) {
-      const count = Number(pokemon?.agument?.mandoocornEndureCount || 0);
-      const chance = 90 * Math.pow(0.5, count);
-      const pct = Number.isInteger(chance) ? chance : Number(chance.toFixed(2));
-      return `${this.name} (${pct}%)`;
-    },
-    desc: "기절할 공격을 받을 때 90% 확률로 HP 1로 버팁니다.\n발동할 때마다 확률이 절반으로 감소합니다.",
+    desc: "기절할 공격을 받을 때 70% 확률로 HP 1로 버팁니다.",
     cost: 1,
     // endure.js에 구현
-  },
-  {
-    id: "nothingHappened",
-    name: "아무일도 없었다...!",
-    statusName: function (pokemon) {
-      const used = Boolean(pokemon?.agument?.nothingHappenedUsed);
-      return `${this.name} (${used ? "사용됨" : "사용 가능"})`;
-    },
-    desc: "기절할 데미지를 받을 때 한번 HP 1로 버팁니다.",
-    cost: 1,
-    // PokemonGetDamage.js에 구현
   },
   // =======================================================================
   {
@@ -238,15 +202,6 @@ export const SYNERGY_AUGMENTS = [
   },
   // =========================================================================
   {
-    id: "temmieArmor",
-    name: "테미 갑빠옷!!!",
-    desc: "방어와 특수방어가 200, 공격과 특수공격이 100 증가하고\n매 턴 HP를 10 회복합니다.\n전투를 넘무 쉽께 만들어 줌",
-    synergy: true,
-    isRandom: false,
-    weight: "-",
-    // getStat.js, turnEnd.js에 구현
-  },
-  {
     id: "strongestAttackFirst",
     name: "왜 다들 처음부터 강한 공격을 하지 않는지 모르겠다니까.",
     desc: "해당 포켓몬이 맨 처음 사용하는 공격 기술의 위력이 3배가 됩니다.",
@@ -254,15 +209,6 @@ export const SYNERGY_AUGMENTS = [
     shortName: "와! 샌즈!",
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
     // damageCalculate.js, skillUse.js에 구현
-  },
-  {
-    id: "annoyingDog",
-    name: "짜증나는 개",
-    desc: "화면에 짜증나는 개가 나타납니다.\n딱히 특별한 효과는 없습니다.",
-    cost: 10,
-    unlockCondition: "시너지 내 다른 두 증강 보유 시 등장",
-    isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("strongestAttackFirst") && pokemon?.hasAugment?.("butItRefused")),
-    // BattleScreen.js에 구현
   },
   // =================================================================================================================================
 
@@ -540,9 +486,7 @@ export const SYNERGY_AUGMENTS = [
     desc: "악 타입 포켓몬의 스피드가 2배로 증가합니다.\n악 타입 기술의 우선도가 1 증가합니다.",
     cost: 2,
     unlockCondition: "악 타입 포켓몬이 악 타입 공격기 보유 시 등장",
-    isEligible: (pokemon) =>
-      (pokemon?.type1 === "악" || pokemon?.type2 === "악") &&
-      Boolean(pokemon?.getAttackSkills?.().some((sk) => sk.type === "악")),
+    isEligible: (pokemon) => (pokemon?.type1 === "악" || pokemon?.type2 === "악") && Boolean(pokemon?.getAttackSkills?.().some((sk) => sk.type === "악")),
     // getStat.js, speedCheck.js(priCalculate)에 구현
   },
   createFixedTerastalAugment({
@@ -870,7 +814,7 @@ export const SYNERGY_AUGMENTS = [
 
   {
     id: "lifeIsOneShot",
-    name: "인생은 한방",
+    name: "인생은 한 방",
     desc: "공격 기술 위력이 10배로 증가하지만 50% 확률로 실패합니다.",
     cost: 0,
     // damageCalculate.js, skillCheck.js에 구현
@@ -1135,15 +1079,6 @@ export const SYNERGY_AUGMENTS = [
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] mancheonhwau (만천화우)
   // ====================================================================================================================================
 
-  {
-    id: "gentwihan",
-    name: "겐트위한",
-    desc: "왠진 모르겠지만 벌레타입 기술의 위력이 10% 증가합니다.",
-    synergy: true,
-    isRandom: false,
-    weight: "-",
-    // damageCalculate.js에 구현
-  },
   {
     id: "timeRewind",
     name: "시간역행",

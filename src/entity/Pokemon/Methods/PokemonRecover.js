@@ -25,7 +25,7 @@ export const PokemonRecover = {
     let amount = Math.floor(recoverValue || 0);
     if (amount <= 0) return;
 
-    // 정령의 형상: 해당 포켓몬이 받는 모든 회복 효과가 25% 증가합니다.
+    // 정령의 형상: 해당 포켓몬이 받는 모든 회복 효과가 50% 증가합니다.
     if (this.hasAugment?.("spiritVisage")) {
       amount = Math.round(amount * 1.5);
     }

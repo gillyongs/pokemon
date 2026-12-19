@@ -26,7 +26,7 @@ export function checkPassiveEndure(pokemon) {
     if (airmanAug) {
       airmanAug.airmanRemainCount = nextRemain;
     }
-    endureText = `[버프 에어맨이 쓰러지지 않아] ${pokemon.names("는")} 버텨냈다!`;
+    endureText = `[증강 에어맨이 쓰러지지 않아] ${pokemon.names("는")} 버텨냈다!`;
     endureKey = "poke_airman";
   }
 
@@ -55,8 +55,6 @@ export function checkEndure(defPokemon, prevHp, atkPokemon = null) {
   const isFullHp = prevHp === defPokemon.maxHp;
   const hasSturdy = isFullHp && defPokemon.abil?.name === "옹골참" && !atkPokemon?.abil?.feature?.tgg;
   const hasFocusSash = isFullHp && defPokemon.item === "기합의띠";
-  const mandooCount = Number(defPokemon.agument?.mandoocornEndureCount || 0);
-  const mandooChance = 90 * Math.pow(0.5, mandooCount);
 
   let endureText = null;
   let endureKey = null;
@@ -75,10 +73,8 @@ export function checkEndure(defPokemon, prevHp, atkPokemon = null) {
       endureKey = "dmg_focus_sash";
       defPokemon.consumeItem();
     }
-  } else if (defPokemon.hasAugment?.("mandoocornEndure") && random(mandooChance)) {
-    // [증강] 슬프게 하지 않게 하려고 버텼다! (90% 확률로 HP 1로 버팀, 발동할 때마다 확률 절반 감소)
-    if (!defPokemon.agument) defPokemon.agument = {};
-    defPokemon.agument.mandoocornEndureCount = mandooCount + 1;
+  } else if (defPokemon.hasAugment?.("mandoocornEndure") && random(70)) {
+    // [증강] 슬프게 하지 않게 하려고 버텼다! (70% 확률로 HP 1로 버팀)
     endureText = `[증강 슬프게 하지 않게 하려고 버텼다!] ${defPokemon.names("는")} 플레이어를 슬프게 하지 않으려고 버텼다!`;
     endureKey = "dmg_mandoo_endure";
   } else if (defPokemon.hasAugment?.("butItRefused") && !defPokemon.agument?.butItRefusedUsed) {

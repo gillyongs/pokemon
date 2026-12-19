@@ -994,12 +994,6 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage2 += " * 5 (잘 보고 간파하면 쉬움)";
   }
 
-  // [시너지] 겐트위한: 벌레타입 기술의 위력이 10% 증가
-  if (attackPokemon.hasAugment?.("gentwihan") && skill.type === "벌레") {
-    damage *= 1.1;
-    attackPokemon.log.damage2 += " * 1.1 (겐트위한)";
-  }
-
   // 생명의 구슬 ================================================================
 
   if (attackPokemon.item === "생명의구슬") {

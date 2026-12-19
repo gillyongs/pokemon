@@ -191,17 +191,18 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
 
   // [증강 최선의 방어는...] 상대에게 입힌 데미지만큼 보호막 획득
   if (actualGiveDamage > 0 && atkPokemon.hasAugment?.("bestDefense") && !atkPokemon.faint) {
+    const shieldGain = atkPokemon.hasAugment?.("spiritVisage") ? Math.round(actualGiveDamage * 1.5) : actualGiveDamage;
     if (!atkPokemon.shields) atkPokemon.shields = [];
     const existingShield = atkPokemon.shields.find((s) => s && s.id === "bestDefense");
     if (existingShield) {
-      existingShield.amount += actualGiveDamage;
+      existingShield.amount += shieldGain;
       existingShield.maxAmount = Math.max(existingShield.maxAmount || 0, existingShield.amount);
     } else {
       atkPokemon.shields.push({
         id: "bestDefense",
         name: "최선의 방어는...",
-        amount: actualGiveDamage,
-        maxAmount: actualGiveDamage,
+        amount: shieldGain,
+        maxAmount: shieldGain,
         decayPerTurn: 0,
         damageScale: 1,
         accepts: "all",

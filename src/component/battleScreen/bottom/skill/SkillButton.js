@@ -375,7 +375,7 @@ export const getSkillEnhanceBadges = (pokemon, skill) => {
     const scarfBonus = Number((scarfStack * 0.1).toFixed(1));
     badges.push({
       id: "rapidFireScarf",
-      title: `연속스카프 (우선도 +${scarfBonus})`,
+      title: `연타스카프 (우선도 +${scarfBonus})`,
       render: () => <AugmentIcon key="rapidFireScarf" id="rapidFireScarf" size={19} />,
     });
   }

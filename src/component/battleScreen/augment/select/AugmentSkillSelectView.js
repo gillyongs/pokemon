@@ -245,7 +245,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
     <>
       <HeaderArea>
         <HeaderTopRow>
-          <Title>{skillSelectAug?.id === "choiceAndFocus" ? "선택과 집중" : isNimbleMoves ? "민첩한 몸놀림" : isRapidFireScarf ? "연속스카프" : "교체할 기술 선택"}</Title>
+          <Title>{skillSelectAug?.id === "choiceAndFocus" ? "선택과 집중" : isNimbleMoves ? "민첩한 몸놀림" : isRapidFireScarf ? "연타스카프" : "교체할 기술 선택"}</Title>
           <CloseButton onClick={handleBack} title="되돌아가기">
             ✕
           </CloseButton>

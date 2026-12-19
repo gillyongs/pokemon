@@ -154,7 +154,8 @@ export function handleOnKnockout({ battle, enqueue, atkPokemon, defPokemon, useS
 
   // 오버킬 증강: 적을 공격해 쓰러뜨렸을 때 상대의 남은 HP를 초과해 입힌 피해량만큼 보호막 획득 (추가타 제외)
   if (!isExtraHit && atkPokemon.hasAugment?.("overkill") && !atkPokemon.faint) {
-    const overkillDamage = Math.max(0, Math.floor(hpDamage - prevHp));
+    const rawOverkill = Math.max(0, Math.floor(hpDamage - prevHp));
+    const overkillDamage = atkPokemon.hasAugment?.("spiritVisage") ? Math.round(rawOverkill * 1.5) : rawOverkill;
     if (overkillDamage > 0) {
       if (!atkPokemon.shields) atkPokemon.shields = [];
       const existingShield = atkPokemon.shields.find((s) => s && s.id === "overkill");

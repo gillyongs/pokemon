@@ -192,6 +192,9 @@ export const isGimmickAugmentBlocked = (pokemon, augOrId, battle = null, team = 
 // 5. 포켓몬별 차단 증강 및 상호 배타 맵
 // =================================================================================================
 
+// 치유 관련 증강 (정령의 형상 가중치 상호 연동)
+export const HEAL_AUGMENT_IDS = ["warmogsArmor", "healingCrown", "luckyRecovery", "recovery", "turnUpTheVolume", "temmieArmor"];
+
 // 추가 보호막 관련 증강 (팀 내 1종만 보유 가능)
 export const SHIELD_AUGMENT_IDS = ["soundBarrier", "graniteShield", "iAmYourShield", "bestDefense", "overkill"];
 

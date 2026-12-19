@@ -31,6 +31,7 @@
 
 import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, AUGMENT_LINKAGE_MAP, MUTUALLY_EXCLUSIVE_MAP, AUGMENT_TYPE, getAugmentType, isSynergyComponentAugment, isLinkageAugment, getSynergiesForAugment, getLinkagesForAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isBuffAugment, isItemAugment, isShopAugment, isGimmickAugment, getSynergyThreshold, getNextSmashDownUpgradeAugment, getBlockedAugmentIdsForPokemon, isAugmentSlotsFull } from "../AugmentData";
 import { isBattlePlayerActive } from "./augmentUtils";
+import { HEAL_AUGMENT_IDS, SHIELD_AUGMENT_IDS } from "./augmentRules";
 
 // 필드 위 포켓몬 전용 분류(배틀 / 아이템 / 상점) 증강 여부
 export const isActiveOnlyCategoryAugment = (aug) => Boolean(aug && (isBattleAugment(aug) || isItemAugment(aug) || isShopAugment(aug)));
@@ -485,9 +486,12 @@ export function getAugmentWeight(aug, pokemon = null, battle = null, options = {
 
   const rawWeight = typeof aug.weight === "function" ? aug.weight(pokemon, battle) : typeof aug.getWeight === "function" ? aug.getWeight(pokemon, battle) : aug.weight;
   if (rawWeight === "-" || rawWeight === false || rawWeight === null) return 0;
-  if (rawWeight === undefined) return applyRejectedPenalty(100);
-  const weight = Number(rawWeight);
-  return Number.isFinite(weight) && weight > 0 ? applyRejectedPenalty(weight) : 0;
+  let weight = rawWeight === undefined ? 100 : Number(rawWeight);
+  if (!Number.isFinite(weight) || weight <= 0) return 0;
+  if (pokemon?.hasAugment?.("spiritVisage") && (HEAL_AUGMENT_IDS.includes(aug.id) || SHIELD_AUGMENT_IDS.includes(aug.id))) {
+    weight += 50;
+  }
+  return applyRejectedPenalty(weight);
 }
 
 // testMode 증강별 등장 확률(%) 계산

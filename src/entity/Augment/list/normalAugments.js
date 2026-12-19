@@ -782,6 +782,7 @@ export const NORMAL_AUGMENTS = [
     desc: "매 라운드 시작 시 700의 보호막을 얻습니다.\n해당 보호막은 모든 아군이 공유합니다.",
     cost: 2,
     noFirst: true,
+    isEligible: (pokemon, battle) => !(battle?.hasAugmentOnTeam?.(pokemon, "spiritVisage") || pokemon?.hasAugment?.("spiritVisage")),
     onApply: function (pokemon, battle) {
       if (!pokemon || !battle) return;
       const allies = battle.getTeam ? battle.getTeam(pokemon) : [pokemon];
@@ -1076,7 +1077,7 @@ export const NORMAL_AUGMENTS = [
   },
   {
     id: "rapidFireScarf",
-    name: "연속스카프",
+    name: "연타스카프",
     desc: "기술 슬롯을 하나 강화합니다.\n해당 슬롯의 기술을 사용할 때마다 해당 슬롯 기술의 우선도가 0.1 증가합니다.",
     statusModalText: function (pokemon) {
       const slot = Number(pokemon?.rapidFireScarfSlot ?? this?.rapidFireScarfSlot ?? 0);
@@ -1120,6 +1121,37 @@ export const NORMAL_AUGMENTS = [
         options.rapidFireScarfSlot = targetSlot;
         options.rapidFireScarfSkillName = targetSkill.name;
       }
+    },
+  },
+  {
+    id: "temmieArmor",
+    name: "테미 갑빠옷!!!",
+    desc: "방어와 특수방어가 200, 공격과 특수공격이 100 증가하고 매 턴 HP를 100 회복합니다.\n전투를 넘무 쉽께 만들어 줌",
+    cost: 2,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("temmieArmor"),
+    // getStat.js, turnEnd.js에 구현
+  },
+  {
+    id: "airmanGaTaosenai",
+    name: "에어맨이 쓰러지지 않아",
+    desc: "기절할 데미지를 받을 때 총 20번 HP 1로 버팁니다.",
+    cost: 2,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("airmanGaTaosenai"),
+    statusModalText: function (pokemon) {
+      const remain = Number(pokemon?.airmanRemainCount ?? this?.airmanRemainCount ?? 20);
+      return `${this.desc}\n(남은 횟수 ${remain}회)`;
+    },
+    getDesc: (pokemon) => {
+      const aug = pokemon?.augments?.find((a) => a.id === "airmanGaTaosenai");
+      const remain = Number(pokemon?.airmanRemainCount ?? aug?.airmanRemainCount ?? 20);
+      return `기절할 데미지를 받을 때 총 20번 HP 1로 버팁니다.\n(남은 횟수 ${remain}회)`;
+    },
+    onApply: function (pokemon, battle, options) {
+      const remain = Number(options?.airmanRemainCount ?? pokemon?.airmanRemainCount ?? this.airmanRemainCount ?? 20);
+      if (pokemon) {
+        pokemon.airmanRemainCount = remain;
+      }
+      this.airmanRemainCount = remain;
     },
   },
 ];

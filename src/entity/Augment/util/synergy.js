@@ -6,9 +6,6 @@ export const AUGMENT_SYNERGY_MAP = {
   echoOfHero: ["threeSnails", "nimbleMoves", "recovery", "soulDice"],
   wujuStyle: ["lastManStanding", "lastSamurai", "lastWarrior"],
   lostTechnologyCritical: ["specialSwordAndShield", "lostTechnologyBlizzard", "lostTechnologyPsychic", "lostTechnologyHyperBeam"],
-  airmanGaTaosenai: ["mandoocornEndure", "butItRefused", "nothingHappened"],
-  temmieArmor: ["strongestAttackFirst", "butItRefused", "annoyingDog"],
-  gentwihan: ["swiftStrike", "oneShotIsEnough", "ryuuYoWagaTekiWoKurae", "timeRewind"],
   noHopeLeft: ["chaosThunderSword", "manilaClam", "cocytusBreath", "dragonSnivel"],
   monolithFaith: ["graniteShield", "seismicShard", "brutalStrikes", "unstoppableForce"],
 };

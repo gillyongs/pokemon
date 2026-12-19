@@ -459,5 +459,25 @@ export const deleted_augment = [
     type: "격투",
     category: "all",
   },
+  {
+    id: "annoyingDog",
+    name: "짜증나는 개",
+    desc: "화면에 짜증나는 개가 나타납니다.\n딱히 특별한 효과는 없습니다.",
+    cost: 10,
+    unlockCondition: "시너지 내 다른 두 증강 보유 시 등장",
+    isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("strongestAttackFirst") && pokemon?.hasAugment?.("butItRefused")),
+    // BattleScreen.js에 구현
+  },
+  {
+    id: "nothingHappened",
+    name: "아무일도 없었다...!",
+    statusName: function (pokemon) {
+      const used = Boolean(pokemon?.agument?.nothingHappenedUsed);
+      return `${this.name} (${used ? "사용됨" : "사용 가능"})`;
+    },
+    desc: "기절할 데미지를 받을 때 한번 HP 1로 버팁니다.",
+    cost: 1,
+    // PokemonGetDamage.js에 구현
+  },
 ];
 
