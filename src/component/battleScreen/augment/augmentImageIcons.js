@@ -61,15 +61,10 @@ export const IMAGE_AUGMENT_ICONS = {
     bg: "#0f172a",
     border: "#3b82f6",
   },
-  montyHallSuccess: {
+  montyHallResult: {
     src: "/pokemon/img/augment/montyHall.jpg",
     bg: "#0f172a",
     border: "#3b82f6",
-  },
-  montyHallFail: {
-    src: "/pokemon/img/augment/montyHall.jpg",
-    bg: "#0f172a",
-    border: "#64748b",
   },
   bringItOn: {
     src: "/pokemon/img/augment/bringItOn.jpg",

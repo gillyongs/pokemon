@@ -25,7 +25,7 @@ const ROUND_CLEAR_MONEY_BY_DIFFICULTY = {
   하드: 300,
 };
 
-// 배틀 승리 시 증강 효과 처리 (예: 그냥 쉬움 - 전원 생존 승리 시 스택 +1)
+// 배틀 승리 시 증강 효과 처리
 export const applyWinAugments = (...battles) => {
   const seen = new Set();
   for (const b of battles) {
@@ -39,12 +39,9 @@ export const applyWinAugments = (...battles) => {
     b.addMoney?.(rewardMoney);
     const allAlive = team.length > 0 && team.every((p) => !p.faint && p.hp > 0);
     if (!allAlive) continue;
-    team.forEach((p) => {
-      if (p.hasAugment?.("justEasy")) {
-        const nextCount = Number(p.justEasyCount ?? 0) + 1;
-        p.justEasyCount = nextCount;
-        const augObj = p.augments?.find((a) => a?.id === "justEasy");
-        if (augObj) augObj.justEasyCount = nextCount;
+    team.forEach((pokemon) => {
+      if (pokemon.hasAugment?.("justEasy")) {
+        pokemon.justEasyCount = Number(pokemon.justEasyCount || 0) + 1;
       }
     });
   }
@@ -238,7 +235,9 @@ export const useBattleStore = createStore((set, get) => ({
           if (p && Array.isArray(carriedAugments[targetIdx])) {
             carriedAugments[targetIdx].forEach((savedAug, augIdx) => {
               if (savedAug?.isStackMeta || savedAug?.id === "__synergy_stacks__") return;
-              const augId = typeof savedAug === "string" ? savedAug : savedAug?.id;
+              const savedAugId = typeof savedAug === "string" ? savedAug : savedAug?.id;
+              const augId =
+                savedAugId === "montyHallSuccess" || savedAugId === "montyHallFail" ? "montyHallResult" : savedAugId;
               const fullAug = AUGMENT_LIST.find((a) => a.id === augId);
               if (fullAug && getAugmentType(fullAug) === AUGMENT_TYPE.SYNERGY) {
                 if (savedAug?.isForced && isBufPass) {
@@ -250,6 +249,7 @@ export const useBattleStore = createStore((set, get) => ({
                     selectedSkillName: savedAug?.selectedSkillName,
                     nailPunchHits: savedAug?.nailPunchHits,
                     nailPunchPp: savedAug?.nailPunchPp,
+                    justEasyCount: savedAug?.justEasyCount,
                     swordLevel: savedAug?.swordLevel,
                     swordFailed: savedAug?.swordFailed,
                     swordBonusAtk: savedAug?.swordBonusAtk,
@@ -299,7 +299,14 @@ export const useBattleStore = createStore((set, get) => ({
               const isBufOrCurse = fullAug ? fullAugType === AUGMENT_TYPE.BUFF || fullAugType === AUGMENT_TYPE.CURSE : Boolean(savedAug?.buf || savedAug?.curse);
               if (fullAug && isBufOrCurse === isBufPass) {
                 const isDynamicNamedAug = fullAug.id === "arcaneShadeSword" || fullAug.id === "swordEnhance";
-                const augToApply = isDynamicNamedAug && savedAug?.name ? { ...fullAug, name: savedAug.name } : fullAug;
+                const augToApply =
+                  fullAug.id === "pokemonQuizExpert"
+                    ? { ...fullAug, pokemonQuizCorrect: savedAug?.pokemonQuizCorrect }
+                    : fullAug.id === "montyHallResult"
+                      ? { ...fullAug, montyHallCorrect: savedAug?.montyHallCorrect ?? savedAugId === "montyHallSuccess" }
+                    : isDynamicNamedAug && savedAug?.name
+                      ? { ...fullAug, name: savedAug.name }
+                      : fullAug;
                 p.applyAugment(augToApply, nextBattle, {
                   replaceSlot: savedAug?.replacedSlot,
                   selectedType: savedAug?.selectedType,
@@ -308,6 +315,7 @@ export const useBattleStore = createStore((set, get) => ({
                   selectedSkillName: savedAug?.selectedSkillName,
                   nailPunchHits: savedAug?.nailPunchHits,
                   nailPunchPp: savedAug?.nailPunchPp,
+                  justEasyCount: savedAug?.justEasyCount,
                   swordLevel: savedAug?.swordLevel,
                   swordFailed: savedAug?.swordFailed,
                   swordBonusAtk: savedAug?.swordBonusAtk,
@@ -1097,6 +1105,9 @@ export const useBattleStore = createStore((set, get) => ({
             revolutionResult: aug.revolutionResult ?? p?.revolutionResult,
             jeabongchimMultiplier: aug.jeabongchimMultiplier ?? p?.jeabongchimMultiplier,
             jeabongchimRecoilPct: aug.jeabongchimRecoilPct ?? p?.jeabongchimRecoilPct,
+            justEasyCount: aug.id === "justEasy" ? Number(p.justEasyCount ?? aug.justEasyCount ?? 0) : undefined,
+            pokemonQuizCorrect: aug.id === "pokemonQuizExpert" ? aug.pokemonQuizCorrect : undefined,
+            montyHallCorrect: aug.id === "montyHallResult" ? aug.montyHallCorrect : undefined,
             fatalStrikeSkillNames,
             ...extractSynergyStacks(aug, p),
             smashDownStage: aug.smashDownStage ?? p.smashDownStage ?? 0,
@@ -1199,6 +1210,9 @@ export const useBattleStore = createStore((set, get) => ({
           revolutionResult: aug.revolutionResult,
           jeabongchimMultiplier: aug.jeabongchimMultiplier,
           jeabongchimRecoilPct: aug.jeabongchimRecoilPct,
+          justEasyCount: aug.id === "justEasy" ? Number(aug.justEasyCount || 0) : undefined,
+          pokemonQuizCorrect: aug.pokemonQuizCorrect,
+          montyHallCorrect: aug.montyHallCorrect,
           cost: aug.cost,
         };
       });

@@ -386,14 +386,14 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += " * 1.3 (진안상애)";
     }
 
-    // 포잘알: 모든 능력치 1.3배
-    if (augId === "pokemonQuizExpert") {
+    // 포켓몬 퀴즈: 정답 시 모든 능력치 1.3배 (기존 저장 데이터는 정답으로 간주)
+    if (augId === "pokemonQuizExpert" && aug.pokemonQuizCorrect !== false) {
       val = Math.round(val * 1.3);
-      logText += " * 1.3 (포잘알)";
+      logText += " * 1.3 (포켓몬 퀴즈)";
     }
 
-    // 몬티 홀: 모든 능력치 1.5배
-    if (augId === "montyHallSuccess") {
+    // 몬티 홀: 정답 시 모든 능력치 1.5배 (기존 성공 버프 저장 데이터도 지원)
+    if ((augId === "montyHallResult" && aug.montyHallCorrect !== false) || augId === "montyHallSuccess") {
       val = Math.round(val * 1.5);
       logText += " * 1.5 (몬티 홀)";
     }
@@ -530,14 +530,13 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     logText += " * 1.4 (영웅의 메아리)";
   }
 
-  // 그냥 쉬움: 모든 포켓몬이 생존한 상태로 승리할 때마다 해당 포켓몬의 능력치가 0.7배 증가
+  // 그냥 쉬움: 전원 생존 승리 1회마다 모든 능력치가 100%씩 증가
   if (pokemon?.hasAugment?.("justEasy")) {
-    const augObj = pokemon.augments?.find((a) => (typeof a === "string" ? a === "justEasy" : a?.id === "justEasy"));
-    const count = Number(pokemon.justEasyCount ?? augObj?.justEasyCount ?? 0);
+    const count = Number(pokemon.justEasyCount ?? 0);
     if (count > 0) {
-      const mult = Number((1 + 0.7 * count).toFixed(2));
-      val = Math.round(val * mult);
-      logText += ` * ${mult} (그냥 쉬움 ${count}회)`;
+      const multiplier = 1 + count;
+      val = Math.round(val * multiplier);
+      logText += ` * ${multiplier} (그냥 쉬움 ${count}회)`;
     }
   }
 

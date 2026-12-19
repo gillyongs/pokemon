@@ -92,7 +92,6 @@ export const SYNERGY_STACK_FIELDS = [
   { synergyId: "practiceMakesCritical", key: "practiceCritStack", defaultValue: 0 },
   { synergyId: "giantAbsorption", key: "giantBonusHp", defaultValue: 0 },
   { synergyId: "airmanGaTaosenai", key: "airmanRemainCount", defaultValue: 20, restoreMode: "assign" },
-  { synergyId: "justEasy", key: "justEasyCount", defaultValue: 0 },
   { synergyId: "toothFairy", key: "toothFairyStack", defaultValue: 0 },
   { synergyId: "driveLens", key: "driveLensStack", defaultValue: 0 },
   { synergyId: "accelList", key: "accelListStack", defaultValue: 0 },

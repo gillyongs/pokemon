@@ -748,26 +748,17 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "justEasy",
     name: "그냥 쉬움",
-    desc: "모든 포켓몬이 생존한 상태로 승리할 때마다 해당 포켓몬의 능력치가 0.7배 증가합니다.",
-    cost: "-",
-    buf: true,
-    permanent: true,
+    desc: "모든 포켓몬이 생존한 상태로 승리할 때마다 해당 포켓몬의 능력치가 100% 증가합니다.",
+    cost: 3,
     noFirst: true,
     statusModalText: function (pokemon) {
-      const count = Number(pokemon?.justEasyCount ?? this?.justEasyCount ?? 0);
-      return `${this.desc} (현재 ${count}회)`;
-    },
-    getDesc: (pokemon) => {
-      const aug = pokemon?.augments?.find((a) => a.id === "justEasy");
-      const count = Number(pokemon?.justEasyCount ?? aug?.justEasyCount ?? 0);
-      return `모든 포켓몬이 생존한 상태로 승리할 때마다 해당 포켓몬의 능력치가 0.7배 증가합니다. (현재 ${count}회)`;
+      const count = Number(pokemon?.justEasyCount ?? 0);
+      return `${this.desc} (현재 ${count}회, 능력치 +${count * 100}%)`;
     },
     onApply: function (pokemon, battle, options) {
-      const count = Number(options?.justEasyCount ?? pokemon?.justEasyCount ?? this.justEasyCount ?? 0);
-      if (pokemon) {
-        pokemon.justEasyCount = count;
-      }
-      this.justEasyCount = count;
+      if (!pokemon) return;
+      pokemon.justEasyCount = Number(options?.justEasyCount ?? this.justEasyCount ?? pokemon.justEasyCount ?? 0);
+      delete this.justEasyCount;
     },
   },
   {

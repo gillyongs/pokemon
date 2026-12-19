@@ -137,6 +137,9 @@ const serializeCarriedAugment = (savedAugment, pokemon, index) => {
     cubeStats: data.cubeStats || pokemon.cubeStats,
     hasRolledCube: data.hasRolledCube ?? pokemon.hasRolledCube,
     pickedAbility: data.pickedAbility || pokemon.pickedAbility,
+    justEasyCount: augmentId === "justEasy" ? Number(data.justEasyCount ?? pokemon?.justEasyCount ?? 0) : undefined,
+    pokemonQuizCorrect: data.pokemonQuizCorrect,
+    montyHallCorrect: data.montyHallCorrect,
     fatalStrikeSkillNames: Array.from(
       new Set([
         ...Object.values(pokemon.skill || {})
@@ -262,15 +265,26 @@ export const parseBattleSave = (text) => {
 
 const mergeAugmentWithLatest = (savedAug) => {
   if (!savedAug) return savedAug;
-  const augId = typeof savedAug === "string" ? savedAug : savedAug.id;
+  const savedAugId = typeof savedAug === "string" ? savedAug : savedAug.id;
+  const augId =
+    savedAugId === "montyHallSuccess" || savedAugId === "montyHallFail" ? "montyHallResult" : savedAugId;
   if (!augId) return savedAug;
   const full = AUGMENT_LIST.find((a) => a.id === augId);
   if (!full) return savedAug;
-  if (typeof savedAug === "string") return { ...full };
+  if (typeof savedAug === "string") {
+    return {
+      ...full,
+      ...(augId === "montyHallResult" ? { montyHallCorrect: savedAugId === "montyHallSuccess" } : {}),
+    };
+  }
 
   return {
     ...full,
     ...savedAug,
+    id: augId,
+    ...(augId === "montyHallResult"
+      ? { montyHallCorrect: savedAug.montyHallCorrect ?? savedAugId === "montyHallSuccess" }
+      : {}),
     name: DYNAMIC_NAMED_AUGMENT_IDS.has(augId) && savedAug.name ? savedAug.name : full.name,
     cost: full.cost === "?" ? savedAug.cost : full.cost,
     desc: full.desc,
@@ -371,6 +385,13 @@ const reviveBattle = (data, routeState) => {
     poke.extraAugmentSlots = Number.isFinite(rawExtra) && rawExtra > 0 ? rawExtra : 0;
     if (Array.isArray(poke.augments)) {
       poke.augments = poke.augments.map(mergeAugmentWithLatest);
+      const justEasyAugment = poke.augments.find((augment) => augment?.id === "justEasy");
+      if (justEasyAugment) {
+        poke.justEasyCount = Math.max(Number(poke.justEasyCount || 0), Number(justEasyAugment.justEasyCount || 0));
+        delete justEasyAugment.justEasyCount;
+      } else {
+        poke.justEasyCount = 0;
+      }
     }
   });
   return revived;

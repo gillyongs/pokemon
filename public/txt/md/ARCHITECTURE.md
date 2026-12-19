@@ -415,7 +415,7 @@ flowchart LR
 
 ### 6.4 구현된 영구 버프 전체 목록
 
-아래 목록은 활성 증강 데이터에서 `permanent: true`이고 `getAugmentType()` 결과가 `BUFF`인 항목입니다. 현재 총 17개이며, 생성/분기 결과로 지급되는 버프도 포함합니다.
+아래 목록은 활성 증강 데이터에서 `permanent: true`이고 `getAugmentType()` 결과가 `BUFF`인 항목입니다. 현재 총 15개이며, 생성/분기 결과로 지급되는 버프도 포함합니다.
 
 | 증강 ID | 표시 이름 | 영구 효과 |
 | :--- | :--- | :--- |
@@ -423,7 +423,6 @@ flowchart LR
 | `swordEnhance` | 검 강화하기 | 강화 단계에 따라 공격·특수공격 증가. 강화 실패 시 증가 없음 |
 | `doubleMetronome` | 더블 메트로놈 | 메트로놈 기술 위력 증가량 100%; 기술이 막히거나 실패해도 효과 유지 |
 | `tripleMetronome` | 트리플 메트로놈 | 메트로놈 기술 위력 증가량 150%; 메트로놈 중첩 유지 |
-| `justEasy` | 그냥 쉬움 | 아군 전원이 생존한 채 승리할 때마다 능력치 +70% (누적: `×(1 + 0.7 × 승리 횟수)`) |
 | `revolution` | 실패하면 반역, 성공하면 혁명 아닙니까! | 룰렛 성공 시 확률 설정에 따라 공격·특수공격 증가 |
 | `firePunchThreeTimes` | "파이어 펀치!" "파이어 펀치!" | 불꽃 타입 펀치 기술이 연속 2회 공격 |
 | `firePunchHeIsGod` | "파이어 펀치 그는 신이야!" | 불꽃 타입 펀치 기술 우선도 +1 |
@@ -432,14 +431,15 @@ flowchart LR
 | `rememberPunishment` | 이봐. 지금 벌 받는 중인 건 기억하지? | HP 절반 이하에서 최대 회복; 발동할 때마다 해당 라운드 못 슬롯 +1 및 못 데미지 +10% |
 | `tigerSlash` | 호랭이를 잡을라 그랬으믄 느그도 잡아먹힐 각오를 했어야제! | KO마다 맹호표탄 +4; 탄환당 스피드 +3, 탄환 데미지 보너스는 상대와의 스피드 차이에 비례 |
 | `jinanSangae` | 진안상애 | 모든 능력치 ×1.3; 엔트리에서 교체 불가 |
-| `pokemonQuizExpert` | 포켓몬을 잘 아는 | 모든 능력치 ×1.3 |
+| `pokemonQuizExpert` | 포켓몬 퀴즈 | 정답 시 모든 능력치 ×1.3; 오답 시 효과 없음 (두 결과가 하나의 영구 버프) |
 | `highRiskBuff` | 하이 리턴 | 모든 공격 데미지 ×3 |
-| `montyHallSuccess` | 몬티 홀 | 모든 능력치 ×1.5 |
-| `montyHallFail` | 몬티 홀 | 효과 없음 (실패 결과를 기록하는 영구 버프 객체) |
+| `montyHallResult` | 몬티 홀 | 정답 시 모든 능력치 ×1.5; 오답 시 효과 없음 (두 결과가 하나의 영구 버프) |
 
 **범위 참고**: `highRiskCurse`는 `permanent: true`지만 `CURSE` 유형이므로 위 버프 목록에서 제외합니다. `SYNERGY` 유형은 영구 버프 분류가 아니라 시너지로 처리되며 라운드 이월 규칙에 따라 별도로 자동 승계됩니다. 목록의 데이터 출처는 `src/entity/Augment/list/normalAugments.js`, `buffAugments.js`, `synergyAugments.js`, `src/entity/Augment/special/swordEnhance.js`입니다.
 
 `axeOfDespair` (데몬의 도끼)는 영구 버프가 아니라 `noCarryover`가 적용된 라운드 한정 버프이며, 해당 라운드 동안 공격을 +1000 합니다.
+
+`justEasy` (그냥 쉬움)는 비용 3의 일반 증강이며, 아군 전원이 생존한 상태로 승리할 때마다 해당 포켓몬의 모든 능력치가 100%씩 누적 증가합니다. 누적 횟수는 `PokemonInstance.justEasyCount`에 저장하고 증강 이월 시 함께 전달합니다.
 
 ---
 

@@ -203,6 +203,7 @@ class PokemonInstance {
     this.charge = null; //충전중 여부 (파워풀허브 없이 충전 기술을 썼을때)
     this.recharge = null; //반동휴식 여부 (파괴광선 등)
     this.augments = [];
+    this.justEasyCount = 0;
     this.agument = {
       dragonKillCount: 0, // 용용죽겠지
       mejaiStack: 0, // 메자이
@@ -245,7 +246,6 @@ class PokemonInstance {
       ampItUpTurns: null, // [증강] 볼륨을 높여라!: 남은 턴 수
       swiftStrikeTurns: null, // [증강] 질풍참: 남은 턴 수 ("ready" 또는 1~3)
       airmanRemainCount: 20, // [시너지 버프] 에어맨이 쓰러지지 않아: 남은 버티기 횟수 (총 20회)
-      justEasyCount: 0, // [시너지 버프] 그냥 쉬움: 전원 생존 승리 횟수
       smashDownStage: 0, // [증강] 내려찍기 강화 단계
       sword: {
         level: 0, // 검 강화 레벨
