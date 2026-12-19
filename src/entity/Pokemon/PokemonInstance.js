@@ -223,6 +223,8 @@ class PokemonInstance {
       rapidFireScarfSlot: null, // 연속스카프로 강화된 슬롯 번호
       choiceAndFocusSkillName: null, // 선택과 집중으로 강화된 기술명
       choiceAndFocusSlot: null, // 선택과 집중으로 강화된 슬롯 번호
+      chainsOfHeavenSkillName: null, // 신을 속박하는 하늘의 쇠사슬로 선택한 기술명
+      chainsOfHeavenSlot: null, // 신을 속박하는 하늘의 쇠사슬로 선택한 슬롯 번호
       zeroSumBuffSkillName: null, // 제로섬게임으로 2배 강화된 기술명
       zeroSumBuffSlot: null, // 제로섬게임으로 5배 강화된 슬롯 번호
       zeroSumBuffSlots: null, // 제로섬게임으로 우선도 +1 강화된 슬롯 번호 목록

@@ -170,6 +170,8 @@ const AugmentCarryoverModal = ({ battle, onConfirm }) => {
           nimbleSlot: item.augment.nimbleSlot ?? item.pokemon?.nimbleSlot,
           choiceAndFocusSkillName: item.augment.choiceAndFocusSkillName || item.pokemon?.choiceAndFocusSkillName,
           choiceAndFocusSlot: item.augment.choiceAndFocusSlot ?? item.augment.chosenSlot ?? item.pokemon?.choiceAndFocusSlot,
+          chainsOfHeavenSkillName: item.augment.chainsOfHeavenSkillName || item.pokemon?.chainsOfHeavenSkillName,
+          chainsOfHeavenSlot: item.augment.chainsOfHeavenSlot ?? item.augment.chosenSlot ?? item.pokemon?.chainsOfHeavenSlot,
           zeroSumBuffSkillName: item.augment.zeroSumBuffSkillName || item.pokemon?.zeroSumBuffSkillName,
           zeroSumBuffSlot: item.augment.zeroSumBuffSlot ?? item.pokemon?.zeroSumBuffSlot,
           zeroSumBuffSlots: item.augment.zeroSumBuffSlots ?? item.pokemon?.zeroSumBuffSlots,

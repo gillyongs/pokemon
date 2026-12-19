@@ -558,6 +558,11 @@ export const IMAGE_AUGMENT_ICONS = {
     bg: "#0f172a",
     border: "#8b5cf6",
   },
+  chainsOfHeaven: {
+    src: "/pokemon/img/augment/chainsOfHeaven.png",
+    bg: "#081225",
+    border: "#60a5fa",
+  },
   furubeYurayura: {
     src: "/pokemon/img/augment/furubeYurayura.jpg",
     bg: "#071326",

@@ -19,11 +19,12 @@ import { typeCheck } from "../../../calc/typeEffectCalculate";
 import { SWORD_ENHANCE_AUGMENTS } from "../special/swordEnhance";
 
 export const JEABONGCHIM_LEVELS = [
-  { multiplier: 1.5, recoilPct: 20 },
-  { multiplier: 2, recoilPct: 40 },
-  { multiplier: 3, recoilPct: 60 },
-  { multiplier: 4, recoilPct: 80 },
-  { multiplier: 5, recoilPct: 100 },
+  { multiplier: 1.5, recoilPct: 10 },
+  { multiplier: 2, recoilPct: 20 },
+  { multiplier: 3, recoilPct: 30 },
+  { multiplier: 5, recoilPct: 50 },
+  { multiplier: 6, recoilPct: 90 },
+  { multiplier: 10, recoilPct: 100 },
 ];
 
 export const NORMAL_AUGMENTS = [
@@ -123,9 +124,9 @@ export const NORMAL_AUGMENTS = [
   {
     id: "choiceAndFocus",
     name: "선택과 집중",
-    desc: "기술 슬롯을 하나 선택합니다.\n해당 슬롯의 기술의 위력이 3배가 됩니다.\n다른 기술의 위력은 0.7배로 감소합니다.",
+    desc: "기술 슬롯을 하나 선택합니다.\n해당 슬롯의 기술 위력이 3배가 됩니다.\n다른 기술의 위력은 0.7배로 감소합니다.",
     cost: 3,
-    isEligible: (pokemon) => !pokemon?.hasAugment?.("choiceAndFocus") && pokemon.hasAttackSkill(),
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
     screenText: function (target, prevPokeName, options) {
       const slot = Number(options?.choiceAndFocusSlot ?? options?.chosenSlot ?? this?.choiceAndFocusSlot ?? this?.chosenSlot ?? target?.choiceAndFocusSlot ?? 0);
       return slot > 0 ? `[증강] ${slot}번 기술 슬롯의 위력이 증가하였다!` : "[증강] 선택한 기술 슬롯의 위력이 증가하였다!";
@@ -159,6 +160,52 @@ export const NORMAL_AUGMENTS = [
         options.chosenSkillName = finalSkillName;
         options.chosenSlot = slot;
         options.choiceAndFocusSlot = slot;
+      }
+    },
+  },
+  {
+    id: "chainsOfHeaven",
+    name: "신을 속박하는 하늘의 쇠사슬",
+    desc: "기술 슬롯 하나를 선택합니다.\n선택한 슬롯의 기술 위력이 10배가 됩니다.\n다른 슬롯의 기술은 쇠사슬에 봉인되어 사용할 수 없습니다.",
+    cost: 3,
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
+    screenText: function (target, prevPokeName, options) {
+      const slot = Number(options?.chainsOfHeavenSlot ?? options?.chosenSlot ?? this?.chainsOfHeavenSlot ?? target?.chainsOfHeavenSlot ?? 0);
+      return slot > 0 ? `[증강] ${slot}번 기술 슬롯의 위력이 증가하였다!` : "[증강] 선택한 기술 슬롯 외 다른 기술이 쇠사슬에 봉인되었다!";
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const slot = Number(options?.chainsOfHeavenSlot ?? options?.chosenSlot ?? this?.chainsOfHeavenSlot ?? target?.chainsOfHeavenSlot ?? 0);
+      return slot > 0 ? `${slot}번 외 다른 기술 슬롯이 봉인되었습니다.` : "선택한 기술 슬롯 외 다른 기술이 쇠사슬에 봉인되었습니다.";
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const slot = Number(options?.chainsOfHeavenSlot ?? options?.chosenSlot ?? this?.chainsOfHeavenSlot ?? pokemon?.chainsOfHeavenSlot ?? 0);
+      return slot > 0 ? `${slot}번 슬롯의 기술의 위력이 10배가 됩니다.\n나머지 슬롯은 봉인되어 사용할 수 없습니다.` : "기술 슬롯 하나를 선택합니다.\n선택한 기술의 위력이 10배가 되고, 나머지 세 슬롯은 봉인됩니다.";
+    },
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon?.skill) return;
+      const selectedSkillName = options?.chosenSkillName || options?.chainsOfHeavenSkillName || options?.replacedSkillName;
+      let slot = Number(options?.chainsOfHeavenSlot || options?.chosenSlot || options?.replaceSlot);
+      const isAttack = (skill) => skill?.stype === "atk" || skill?.stype === "catk";
+      if ((!slot || !isAttack(pokemon.skill[slot])) && selectedSkillName) {
+        slot = [1, 2, 3, 4].find((s) => pokemon.skill[s]?.name === selectedSkillName && isAttack(pokemon.skill[s]));
+      }
+      if (!slot || !isAttack(pokemon.skill[slot])) {
+        slot = [1, 2, 3, 4].find((s) => isAttack(pokemon.skill[s]));
+      }
+      if (!slot) return;
+
+      const finalSkillName = pokemon.skill[slot].name;
+      this.chosenSkillName = finalSkillName;
+      this.chosenSlot = slot;
+      this.chainsOfHeavenSkillName = finalSkillName;
+      this.chainsOfHeavenSlot = slot;
+      pokemon.chainsOfHeavenSkillName = finalSkillName;
+      pokemon.chainsOfHeavenSlot = slot;
+      if (options && typeof options === "object") {
+        options.chosenSkillName = finalSkillName;
+        options.chosenSlot = slot;
+        options.chainsOfHeavenSkillName = finalSkillName;
+        options.chainsOfHeavenSlot = slot;
       }
     },
   },

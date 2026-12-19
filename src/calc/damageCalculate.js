@@ -906,6 +906,12 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
+  // 신을 속박하는 하늘의 쇠사슬: 선택한 슬롯의 기술 피해 10배
+  if (attackPokemon?.isEnhancedSkill?.("chainsOfHeaven", "chainsOfHeavenSlot", skill, "chainsOfHeavenSkillName")) {
+    damage *= 10;
+    attackPokemon.log.damage1 += " * 10 (신을 속박하는 하늘의 쇠사슬)";
+  }
+
   // 신의 안배? 뭐, 그런 거야.: 모든 기술의 위력 3배
   if (attackPokemon?.hasAugment?.("godsProvidence")) {
     damage *= 3;

@@ -10,6 +10,11 @@ export const getSkillUnusableReason = (pokemon, skillIndex) => {
     return "해당 기술은 더 이상 사용할 수 없다!";
   }
 
+  const chainsOfHeavenSlot = Number(pokemon.chainsOfHeavenSlot || 0);
+  if (pokemon.hasAugment?.("chainsOfHeaven") && chainsOfHeavenSlot > 0 && chainsOfHeavenSlot !== Number(skillIndex) && Number(skillIndex) !== 5 && skill.name !== "발버둥") {
+    return "슬롯이 봉인되어 해당 기술을 사용할 수 없다!";
+  }
+
   const isDynamax = pokemon.tempStatus?.dynamax > 0;
 
   // 구애 시리즈 또는 무아지경으로 인해 사용 가능한 스킬이 고정된 경우 (다이맥스 중에는 무효)
@@ -70,6 +75,14 @@ export const checkSkillDisabled = (bt, enqueue, atkPokemon = null, skillObj = nu
   const isDynamax = atk.tempStatus?.dynamax > 0;
 
   const skillLabel = getSkillDisplayName(skill);
+
+  const skillSlot = Number(skill.skillNumber || atk.findSkillSlot?.((candidate) => candidate === skill || candidate?.name === skill.name) || 0);
+  const chainsOfHeavenSlot = Number(atk.chainsOfHeavenSlot || 0);
+  if (atk.hasAugment?.("chainsOfHeaven") && chainsOfHeavenSlot > 0 && chainsOfHeavenSlot !== skillSlot && skillSlot !== 5 && skill.name !== "발버둥") {
+    // 사실상 쓸모없는데 그냥 넣어둠
+    enqueue(bt, "슬로시 봉인되어 해당 기술을 사용할 수 없다!", "chk_chains_of_heaven_seal");
+    return false;
+  }
 
   // 상대 선도발을 맞고 변화기를 쓴 경우 (다이윌 제외)
   if (atk.tempStatus?.taunt !== null) {

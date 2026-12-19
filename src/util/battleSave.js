@@ -24,6 +24,8 @@ const AUGMENT_POKEMON_STATE_KEYS = [
   "rapidFireScarfSlot",
   "choiceAndFocusSkillName",
   "choiceAndFocusSlot",
+  "chainsOfHeavenSkillName",
+  "chainsOfHeavenSlot",
   "zeroSumBuffSkillName",
   "zeroSumBuffSlot",
   "zeroSumBuffSlots",

@@ -231,6 +231,22 @@ export const PokemonInstanceAccess = {
     this.agument.choiceAndFocusSlot = v;
   },
 
+  get chainsOfHeavenSkillName() {
+    return this.agument?.chainsOfHeavenSkillName ?? null;
+  },
+  set chainsOfHeavenSkillName(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.chainsOfHeavenSkillName = v;
+  },
+
+  get chainsOfHeavenSlot() {
+    return this.agument?.chainsOfHeavenSlot ?? null;
+  },
+  set chainsOfHeavenSlot(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.chainsOfHeavenSlot = v;
+  },
+
   get zeroSumBuffSkillName() {
     return this.agument?.zeroSumBuffSkillName ?? null;
   },

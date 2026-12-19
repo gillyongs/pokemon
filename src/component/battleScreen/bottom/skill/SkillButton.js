@@ -15,7 +15,9 @@ const SkillButton = ({ battle, skillNumber, queueObject, setText, battleStartByS
   const displayType = skillTypeCalculate(battle, skill, battle.player);
   const enhanceBadges = getSkillEnhanceBadges(battle.player, skill);
   const baseUnusableReason = getSkillUnusableReason(battle.player, skillNumber);
-  const unusableReason = dynamaxActive ? (!skill || pp <= 0 ? "해당 기술은 더 이상 사용할 수 없다!" : null) : baseUnusableReason;
+  const chainsOfHeavenSlot = Number(battle.player.chainsOfHeavenSlot || 0);
+  const isChainsOfHeavenSealed = Boolean(skill && battle.player.hasAugment?.("chainsOfHeaven") && chainsOfHeavenSlot > 0 && chainsOfHeavenSlot !== Number(skillNumber) && Number(skillNumber) !== 5 && skill.name !== "발버둥");
+  const unusableReason = dynamaxActive ? (!skill || pp <= 0 ? "해당 기술은 더 이상 사용할 수 없다!" : isChainsOfHeavenSealed ? baseUnusableReason : null) : baseUnusableReason;
   const isUnusable = Boolean(unusableReason);
   const isZTarget = Boolean(zMoveActive && zCrystal && !isUnusable && isEligibleSkillForZCrystal(skill, zCrystal, battle, battle.player));
   const zMoveSkill = isZTarget ? buildZMoveFromSkill(skill, zCrystal, skillNumber) : null;
@@ -37,19 +39,9 @@ const SkillButton = ({ battle, skillNumber, queueObject, setText, battleStartByS
   const shownSkill = zMoveSkill || dynamaxMoveSkill || skill;
   const shownDisplayType = dynamaxMoveSkill ? shownSkill.type : isTeraBurstPreview ? teraType : isMegaSkinPreview ? megaSkinType : displayType;
   const isDynamaxTarget = Boolean(dynamaxMoveSkill);
-  const isNailed = Boolean(
-    battle?.player?.hasAugment?.("godsProvidence") &&
-      Array.isArray(battle?.player?.godsProvidenceNailSlots) &&
-      battle.player.godsProvidenceNailSlots.map(Number).includes(Number(skillNumber))
-  );
+  const isNailed = Boolean(battle?.player?.hasAugment?.("godsProvidence") && Array.isArray(battle?.player?.godsProvidenceNailSlots) && battle.player.godsProvidenceNailSlots.map(Number).includes(Number(skillNumber)));
   const isOnceSpecialSkill = Boolean(!isUnusable && !isDynamaxTarget && !isZTarget && skill?.feature?.once);
-  const zTypeColor = isZTarget
-    ? TYPE_COLORS[zCrystal.type] || "#64ffda"
-    : isTeraBurstPreview
-      ? TYPE_COLORS[teraType] || null
-      : isOnceSpecialSkill
-        ? TYPE_COLORS[shownDisplayType] || null
-        : null;
+  const zTypeColor = isZTarget ? TYPE_COLORS[zCrystal.type] || "#64ffda" : isTeraBurstPreview ? TYPE_COLORS[teraType] || null : isOnceSpecialSkill ? TYPE_COLORS[shownDisplayType] || null : null;
 
   const sn = getNumberText(skillNumber);
 
@@ -166,15 +158,14 @@ const SkillButton = ({ battle, skillNumber, queueObject, setText, battleStartByS
                 <stop offset="100%" stopColor="#f59e0b" />
               </linearGradient>
             </defs>
-            <path
-              d="M42 9 L55 22 L51 25.5 L45.5 20 L40 25.5 L42.5 29.5 L35.5 31.5 L37.5 35.5 L30.5 37.5 L14 51 L12 52 L13 50 L26.5 33.5 L28.5 26.5 L32.5 28.5 L34.5 21.5 L38.5 24 L44 18.5 L38.5 13 Z"
-              fill={`url(#nailGold-${skillNumber})`}
-              stroke="#fef9c3"
-              strokeWidth="1.3"
-              strokeLinejoin="round"
-            />
+            <path d="M42 9 L55 22 L51 25.5 L45.5 20 L40 25.5 L42.5 29.5 L35.5 31.5 L37.5 35.5 L30.5 37.5 L14 51 L12 52 L13 50 L26.5 33.5 L28.5 26.5 L32.5 28.5 L34.5 21.5 L38.5 24 L44 18.5 L38.5 13 Z" fill={`url(#nailGold-${skillNumber})`} stroke="#fef9c3" strokeWidth="1.3" strokeLinejoin="round" />
           </NAIL_SVG>
         </NAIL_PIN>
+      )}
+      {isChainsOfHeavenSealed && (
+        <CHAIN_SEAL aria-hidden="true">
+          <CHAIN_SEAL_IMAGE src="/pokemon/img/augment/chainsOfHeavenSeal.png" alt="" draggable={false} />
+        </CHAIN_SEAL>
       )}
     </SKILL>
   );
@@ -202,28 +193,9 @@ const SKILL = styled.div`
   width: 47vw;
   height: 13vh;
   border-radius: 5px;
-  background-color: ${({ $isUnusable, $zTypeColor, $isNailed }) =>
-    $zTypeColor ? $zTypeColor : $isUnusable ? "rgba(127, 29, 29, 0.78)" : $isNailed ? "rgba(32, 22, 8, 0.84)" : "rgba(0, 0, 0, 0.7)"};
-  border: ${({ $isFocused, $zTypeColor, $isDynamaxTarget, $isNailed }) =>
-    $isFocused
-      ? "2px solid #fde047"
-      : $isDynamaxTarget
-        ? "2px solid #f43f5e"
-        : $zTypeColor
-          ? "1px solid rgba(255, 255, 255, 0.65)"
-          : $isNailed
-            ? "1.5px solid rgba(250, 204, 21, 0.75)"
-            : "none"};
-  box-shadow: ${({ $isFocused, $zTypeColor, $isDynamaxTarget, $isNailed }) =>
-    $isFocused
-      ? "0 0 12px rgba(253, 224, 71, 0.6)"
-      : $isDynamaxTarget
-        ? "0 0 10px rgba(244, 63, 94, 0.55)"
-        : $zTypeColor
-          ? `0 0 12px ${$zTypeColor}`
-          : $isNailed
-            ? "inset 0 0 14px rgba(250, 204, 21, 0.22), 0 0 10px rgba(250, 204, 21, 0.35)"
-            : "none"};
+  background-color: ${({ $isUnusable, $zTypeColor, $isNailed }) => ($zTypeColor ? $zTypeColor : $isUnusable ? "rgba(127, 29, 29, 0.78)" : $isNailed ? "rgba(32, 22, 8, 0.84)" : "rgba(0, 0, 0, 0.7)")};
+  border: ${({ $isFocused, $zTypeColor, $isDynamaxTarget, $isNailed }) => ($isFocused ? "2px solid #fde047" : $isDynamaxTarget ? "2px solid #f43f5e" : $zTypeColor ? "1px solid rgba(255, 255, 255, 0.65)" : $isNailed ? "1.5px solid rgba(250, 204, 21, 0.75)" : "none")};
+  box-shadow: ${({ $isFocused, $zTypeColor, $isDynamaxTarget, $isNailed }) => ($isFocused ? "0 0 12px rgba(253, 224, 71, 0.6)" : $isDynamaxTarget ? "0 0 10px rgba(244, 63, 94, 0.55)" : $zTypeColor ? `0 0 12px ${$zTypeColor}` : $isNailed ? "inset 0 0 14px rgba(250, 204, 21, 0.22), 0 0 10px rgba(250, 204, 21, 0.35)" : "none")};
   box-sizing: border-box;
   transition:
     background-color 0.18s ease,
@@ -355,6 +327,33 @@ const BADGE_ITEM = styled.div`
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
 `;
 
+const chainShimmer = keyframes`
+  0%, 100% { opacity: 0.82; filter: drop-shadow(0 0 3px rgba(125, 211, 252, 0.5)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 7px rgba(186, 230, 253, 0.9)); }
+`;
+
+const CHAIN_SEAL = styled.div`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: rgba(2, 6, 23, 0.28);
+  pointer-events: none;
+  z-index: 4;
+  animation: ${chainShimmer} 1.8s ease-in-out infinite;
+`;
+
+const CHAIN_SEAL_IMAGE = styled.img`
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  filter: brightness(1.55) drop-shadow(0 0 5px rgba(125, 211, 252, 0.7));
+`;
+
 // 기술 강화 증강 뱃지 목록 조회 (앞으로 추가될 강화 증강을 순서대로 배열로 확장 가능)
 export const getSkillEnhanceBadges = (pokemon, skill) => {
   if (!pokemon || !skill) return [];
@@ -386,6 +385,14 @@ export const getSkillEnhanceBadges = (pokemon, skill) => {
       id: "choiceAndFocus",
       title: "선택과 집중 (위력 3배)",
       render: () => <AugmentIcon key="choiceAndFocus" id="choiceAndFocus" size={19} />,
+    });
+  }
+
+  if (pokemon.isEnhancedSkill?.("chainsOfHeaven", "chainsOfHeavenSlot", skill, "chainsOfHeavenSkillName")) {
+    badges.push({
+      id: "chainsOfHeaven",
+      title: "신을 속박하는 하늘의 쇠사슬 (기술 위력 10배)",
+      render: () => <AugmentIcon key="chainsOfHeaven" id="chainsOfHeaven" size={19} />,
     });
   }
 

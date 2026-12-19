@@ -280,7 +280,7 @@ export const PERMANENT_BUFF_AUGMENTS = [
     cost: "-",
     buf: true,
     permanent: true,
-    weight: (pokemon) => 1000 - 500 * (Array.isArray(pokemon?.augments) ? pokemon.augments.length : 0),
+    weight: (pokemon) => 310 - 150 * (Array.isArray(pokemon?.augments) ? pokemon.augments.length : 0),
     isEligible: (pokemon, battle) => {
       if (battle?.teamOption !== "트레이드") return false;
       return !battle.hasAugmentOnTeam?.(pokemon, "jinanSangae");
