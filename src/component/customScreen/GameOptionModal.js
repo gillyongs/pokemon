@@ -6,8 +6,8 @@ const DEFAULT_DESCRIPTION = "게임의 난이도 및 옵션을 설정할 수 있
 
 const OPTION_DESCRIPTIONS = {
   이지: "매 라운드 적의 모든 능력치가 0.1배 증가합니다. (아수라장 기본 증강 3칸)",
-  노말: "매 라운드 적의 모든 능력치가 0.3배 증가합니다. (아수라장 기본 증강 4칸)",
-  하드: "매 라운드 적의 모든 능력치가 0.5배 증가합니다. (아수라장 기본 증강 5칸)",
+  노말: "매 라운드 적의 모든 능력치가 0.2배 증가합니다. (아수라장 기본 증강 4칸)",
+  하드: "매 라운드 적의 모든 능력치가 0.3배 증가합니다. (아수라장 기본 증강 5칸)",
   랜덤: "매 라운드 팀 엔트리가 랜덤하게 바뀝니다.",
   고정: "팀 엔트리가 바뀌지 않습니다.",
   트레이드: "매 라운드마다 상대 팀 엔트리에서 한명을 교환할 수 있습니다.",
@@ -93,7 +93,7 @@ const GameOptionModal = ({ difficulty, setDifficulty, teamOption, setTeamOption,
         }
       }
     },
-    true,
+    true
   );
 
   return (
@@ -101,7 +101,9 @@ const GameOptionModal = ({ difficulty, setDifficulty, teamOption, setTeamOption,
       <ModalContent onClick={(e) => e.stopPropagation()}>
         <ModalHeader>
           <ModalTitle>게임 옵션</ModalTitle>
-          <CloseIcon $isFocused={showFocus && focusPos.row === 0} onClick={onClose}>✕</CloseIcon>
+          <CloseIcon $isFocused={showFocus && focusPos.row === 0} onClick={onClose}>
+            ✕
+          </CloseIcon>
         </ModalHeader>
 
         <ModalSubTitle>난이도</ModalSubTitle>

@@ -8,12 +8,12 @@ describe("NPC difficulty & round stat scaling (linear additive)", () => {
     expect(getNpcRoundStatMultiplier("이지", 3)).toBeCloseTo(1.2);
 
     expect(getNpcRoundStatMultiplier("노말", 1)).toBeCloseTo(1.0);
-    expect(getNpcRoundStatMultiplier("노말", 2)).toBeCloseTo(1.3);
-    expect(getNpcRoundStatMultiplier("노말", 3)).toBeCloseTo(1.6);
+    expect(getNpcRoundStatMultiplier("노말", 2)).toBeCloseTo(1.2);
+    expect(getNpcRoundStatMultiplier("노말", 3)).toBeCloseTo(1.4);
 
     expect(getNpcRoundStatMultiplier("하드", 1)).toBeCloseTo(1.0);
-    expect(getNpcRoundStatMultiplier("하드", 2)).toBeCloseTo(1.5);
-    expect(getNpcRoundStatMultiplier("하드", 3)).toBeCloseTo(2.0);
+    expect(getNpcRoundStatMultiplier("하드", 2)).toBeCloseTo(1.3);
+    expect(getNpcRoundStatMultiplier("하드", 3)).toBeCloseTo(1.6);
   });
 
   test("scales all NPC stats (including HP, megaData, stanceData) while keeping player stats unchanged", () => {
@@ -32,13 +32,13 @@ describe("NPC difficulty & round stat scaling (linear additive)", () => {
     expect(npcEasyR2.o.megaData.stat.atk).toBe(Math.floor(scizorSample.megaData.stat.atk * 1.1));
 
     const npcNormalR3 = generatePokemonInstance(scizorSample, "npc", { difficulty: "노말", round: 3 });
-    expect(npcNormalR3.maxHp).toBe(Math.floor(scizorSample.hp * 1.6));
-    expect(npcNormalR3.o.stat.def).toBe(Math.floor(scizorSample.stat.def * 1.6));
-    expect(npcNormalR3.o.stat.cdef).toBe(Math.floor(scizorSample.stat.cdef * 1.6));
+    expect(npcNormalR3.maxHp).toBe(Math.floor(scizorSample.hp * 1.4));
+    expect(npcNormalR3.o.stat.def).toBe(Math.floor(scizorSample.stat.def * 1.4));
+    expect(npcNormalR3.o.stat.cdef).toBe(Math.floor(scizorSample.stat.cdef * 1.4));
 
     const npcHardAegiR3 = generatePokemonInstance(aegiSample, "npc", { difficulty: "하드", round: 3 });
-    expect(npcHardAegiR3.maxHp).toBe(Math.floor(aegiSample.hp * 2.0));
-    expect(npcHardAegiR3.o.stanceData.shieldStat.def).toBe(Math.floor(aegiSample.stanceData.shieldStat.def * 2.0));
-    expect(npcHardAegiR3.o.stanceData.bladeStat.atk).toBe(Math.floor(aegiSample.stanceData.bladeStat.atk * 2.0));
+    expect(npcHardAegiR3.maxHp).toBe(Math.floor(aegiSample.hp * 1.6));
+    expect(npcHardAegiR3.o.stanceData.shieldStat.def).toBe(Math.floor(aegiSample.stanceData.shieldStat.def * 1.6));
+    expect(npcHardAegiR3.o.stanceData.bladeStat.atk).toBe(Math.floor(aegiSample.stanceData.bladeStat.atk * 1.6));
   });
 });

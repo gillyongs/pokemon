@@ -247,8 +247,9 @@ export const NORMAL_AUGMENTS = [
   {
     id: "palermoDuel",
     name: "일대일 결투에선, 팔레르모를 익힌 제가 유리합니다.",
-    desc: "아군과 상대 모두 포켓몬이 하나씩만 남은 경우, 해당 포켓몬의 모든 능력치가 2배 증가합니다.",
+    desc: "아군과 상대 모두 포켓몬이 하나씩만 남은 경우, 해당 포켓몬의 모든 능력치가 5배 증가합니다.",
     cost: 3,
+    noFirst: true,
     // Battle.js, damageCalculate.js, speedCheck.js에 구현
   },
   {

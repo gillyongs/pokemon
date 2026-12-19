@@ -14,8 +14,8 @@ import { isMegaStoneItem, isZCrystalItem, isTeraOrbItem, isDynamaxBandItem } fro
 
 export const NPC_ROUND_STEP_BY_DIFFICULTY = {
   이지: 0.1,
-  노말: 0.3,
-  하드: 0.5,
+  노말: 0.2,
+  하드: 0.3,
 };
 
 export const getNpcRoundStatMultiplier = (difficulty = "이지", round = 1) => {

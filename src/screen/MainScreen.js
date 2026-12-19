@@ -7,7 +7,9 @@ import { testmode, subscribeTestMode } from "../config/testMode";
 import { gameOptionState } from "../store/recoilState";
 import { getRandomTeam } from "../calc/randomTeam";
 import FeedbackModal from "../component/mainScreen/FeedbackModal";
+import ReleaseNotesModal from "../component/mainScreen/ReleaseNotesModal";
 import GameOptionModal from "../component/customScreen/GameOptionModal";
+import { CURRENT_RELEASE } from "../config/releaseNotes";
 import { parseBattleSave } from "../util/battleSave";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../util/useKeyboardLayer";
 
@@ -18,6 +20,7 @@ const MainScreen = () => {
   const [isTestMode, setIsTestMode] = useState(testmode);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isOptionModalOpen, setIsOptionModalOpen] = useState(false);
+  const [isReleaseOpen, setIsReleaseOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(0);
   const saveFileInput = useRef(null);
   const [hostIp, setHostIp] = useState(() => {
@@ -133,7 +136,7 @@ const MainScreen = () => {
         else if (focusedIndex === 4) setIsFeedbackOpen(true);
       }
     },
-    Boolean(!isFeedbackOpen && !isOptionModalOpen),
+    Boolean(!isFeedbackOpen && !isOptionModalOpen && !isReleaseOpen),
   );
 
   return (
@@ -201,7 +204,13 @@ const MainScreen = () => {
             <FeedbackButtonImg src="/pokemon/img/ui/feedback_mailbox.png" alt="피드백환영" />
           </FeedbackImageButton>
         </FeedbackButtonContainer>
+        <ReleaseVersionContainer>
+          <ReleaseVersionButton type="button" onClick={() => setIsReleaseOpen(true)} title="릴리즈 노트 보기">
+            {CURRENT_RELEASE?.version}
+          </ReleaseVersionButton>
+        </ReleaseVersionContainer>
         {isFeedbackOpen && <FeedbackModal onClose={() => setIsFeedbackOpen(false)} />}
+        {isReleaseOpen && <ReleaseNotesModal onClose={() => setIsReleaseOpen(false)} />}
         {isOptionModalOpen && (
           <GameOptionModal
             difficulty={gameOption.difficulty}
@@ -633,5 +642,44 @@ const FeedbackButtonImg = styled.img`
 
   @media (max-width: 768px) {
     width: 74px;
+  }
+`;
+
+const ReleaseVersionContainer = styled.div`
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  z-index: 20;
+
+  @media (max-width: 768px) {
+    top: 14px;
+    right: 14px;
+  }
+`;
+
+const ReleaseVersionButton = styled.button`
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(8px);
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: rgba(56, 189, 248, 0.65);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: scale(0.97);
   }
 `;

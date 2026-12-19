@@ -453,10 +453,10 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
-  // 일대일 결투에선, 팔레르모를 익힌 제가 유리합니다.: 양측 모두 생존 포켓몬이 1마리뿐일 때 공격/특수공격 2배 증가
+  // 일대일 결투에선, 팔레르모를 익힌 제가 유리합니다.: 양측 모두 생존 포켓몬이 1마리뿐일 때 공격/특수공격 5배 증가
   if (attackPokemon.hasAugment("palermoDuel") && battle?.isOneOnOne?.()) {
-    atkStat *= 2;
-    atkStr += " * 2 (팔레르모)";
+    atkStat *= 5;
+    atkStr += " * 5 (팔레르모)";
   }
 
   // 참고로, 난 혼자인 편이 더 강하다고?: 마지막에 홀로 남았을 경우 2배, 그 외에는 0.9배
@@ -485,10 +485,10 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
-  // 일대일 결투에선, 팔레르모를 익힌 제가 유리합니다.: 양측 모두 생존 포켓몬이 1마리뿐일 때 방어/특수방어 2배 증가
+  // 일대일 결투에선, 팔레르모를 익힌 제가 유리합니다.: 양측 모두 생존 포켓몬이 1마리뿐일 때 방어/특수방어 5배 증가
   if (defensePokemon.hasAugment("palermoDuel") && battle?.isOneOnOne?.()) {
-    defStat *= 2;
-    defStr += " * 2 (팔레르모)";
+    defStat *= 5;
+    defStr += " * 5 (팔레르모)";
   }
 
   // 참고로, 난 혼자인 편이 더 강하다고?: 마지막에 홀로 남았을 경우 2배, 그 외에는 0.9배
