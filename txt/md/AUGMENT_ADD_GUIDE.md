@@ -10,7 +10,7 @@
 
 | 증강 효과 유형 | 수정 대상 파일 및 함수 | 핵심 구현 패턴 및 주의사항 |
 | :--- | :--- | :--- |
-| **1. 증강 메타데이터 / 등장조건 / 시너지 정의 (필수)** | `src/entity/Augment/AugmentData.js`<br>(`AUGMENT_LIST`, `AUGMENT_SYNERGY_MAP`, `SYNERGY_ACTIVATION_THRESHOLD`, `SYNERGY_INFO_MAP`) | - 모든 신규 증강의 필수 등록처.<br>- `isEligible` 내부 헬퍼 함수는 파일 최하단 non-export 영역에 작성. |
+| **1. 증강 메타데이터 / 등장조건 / 시너지 정의 (필수)** | `src/entity/Augment/list/*.js` (카테고리별 파일)<br>`src/entity/Augment/augmentSynergyData.js` (시너지 맵/정보)<br>`src/entity/Augment/augmentHelpers.js` (공용 조건 헬퍼)<br>`src/entity/Augment/AugmentData.js` (최종 조립/export 진입점) | - 신규 증강은 해당하는 `list/*.js` 파일에 넣으면 카테고리(`battle`, `item`, `shop`, `skill`, `replacement`, `gamble`)가 자동 태깅됩니다.<br>- 공용 `isEligible`/`weight` 헬퍼는 `augmentHelpers.js`에서 재사용합니다. |
 | **2. 증강 아이콘 렌더링 (필수)** | `src/component/battleScreen/augment/AugmentIcon.js`<br>`public/img/augment/{id}.png`<br>`build/img/augment/{id}.png` | - **Section 3의 아이콘 패턴(돌출형 배지 / 원형 클리핑 일러스트 / 기본 원 내부 그래픽 / 헤이스트형 사각 클리핑)** 중 하나를 선택.<br>- 자체 배경/링이 있는 아이콘은 반드시 **line ~1086의 베이스 배경 원 제외 조건(`id !== "{id}"`)**에 추가. |
 | **3. 기초 스탯(공/방/특공/특방/스피드) 증감** | `src/calc/getStat.js`<br>(`getAugmentedStat`) | - **합연산(+N)**: `for (const aug of augments)` 합적용 블록(또는 팀 버프 블록)에 `val += N; logText += ...` 추가.<br>- **곱연산(*N)**: 곱적용 블록(또는 팀 시너지 블록)에 `val = Math.round(val * N); logText += ...` 추가. |
 | **4. 최대 HP 증감** | `src/calc/hpCalculate.js`<br>(`hpCalculate`) | - `pokemon.o.hp`를 절대 직접 수정하지 말 것.<br>- 합연산(`giantAbsorption`) → 곱연산(`ironWall`, `hyperBody`, `growUp`, `praiseTheSun`) 순서로 계산하고 `logText` 기록. |
@@ -28,9 +28,9 @@
 
 ---
 
-## 1. 📋 `AugmentData.js` 증강 객체 표준 스키마
+## 1. 📋 증강 객체 표준 스키마 (`src/entity/Augment/list/*.js`)
 
-`src/entity/Augment/AugmentData.js`의 `AUGMENT_LIST` 배열에 아래 스키마에 맞춰 객체를 등록합니다.
+카테고리에 맞는 파일(`battleAugments.js`, `itemShopAugments.js`, `skillChangeAugments.js`, `replacementAugments.js`, `gambleAugments.js`, `pokemonAugments.js`, `synergyAugments.js`, `normalAugments.js`)에 아래 스키마로 등록하면 `AugmentData.js`가 자동으로 카테고리를 태깅해 `AUGMENT_LIST`로 합칩니다.
 
 ```javascript
 {
@@ -72,9 +72,9 @@
 }
 ```
 
-### 1.1 `AugmentData.js` 하단 내부 전용 헬퍼 함수 활용
+### 1.1 `augmentHelpers.js` 공용 조건 헬퍼 활용
 
-`isEligible`이나 `weight` 작성 시 `AugmentData.js` 최하단(line ~3885 이후)에 정의된 내부 헬퍼 함수를 적극 재사용하고, 새로운 공통 조건 함수가 필요하면 **파일 최하단에 `export` 없이** 추가합니다.
+`isEligible`이나 `weight` 작성 시 `src/entity/Augment/augmentHelpers.js`에 정의된 공용 헬퍼 함수를 적극 재사용합니다.
 
 - `isTankPokemon(pokemon)`: 역할군(`pokemon.role`)이 `"막이"`, `"물리막이"`, `"특수막이"`인지 확인
 - `isPhysicalPokemon(pokemon)`: `atk >= catk`이고 물리 공격기를 보유했는지 확인
@@ -91,7 +91,7 @@
 
 ## 2. 🔗 공명 시너지(Synergy) 추가 및 다중 시너지 규칙
 
-### 2.1 시너지 등록 4단계 (`src/entity/Augment/AugmentData.js`)
+### 2.1 시너지 등록 4단계 (`src/entity/Augment/list/synergyAugments.js` & `augmentSynergyData.js`)
 
 1. **`AUGMENT_LIST`에 시너지 버프 객체 등록**:
    ```javascript
@@ -119,18 +119,6 @@
    ```javascript
    export const AUGMENT_SYNERGY_MAP = {
      praiseTheSun: ["sunfireCape", "sunfireAegis", "aThousandBlazingSuns", "sunBreathing"],
-     // ...
-   };
-   ```
-4. **`SYNERGY_INFO_MAP`에 시너지 메타데이터 등록**:
-   ```javascript
-   const SYNERGY_INFO_MAP = {
-     praiseTheSun: {
-       emoji: "☀️",
-       theme: "태양 만세",
-       title: "태양 만세",
-       desc: "해당 포켓몬의 최대 HP가 1.5배 증가합니다.\n상대가 화상 데미지를 입었을 경우 해당 수치만큼 체력을 회복합니다.",
-     },
      // ...
    };
    ```
