@@ -10,7 +10,7 @@ export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = fa
   // 피격시 마다 발동되는 특성, 아이템, 부가효과 모음
   // 연속기면 여러번 터진다
   // 독치장(킬라플로르), 울퉁불퉁멧, 철가시(까칠한피부), 정전기, 풍선 터짐
-  // [증강] 연습이 치명타를 낳는다, 가시갑옷, 태양불꽃망토
+  // [증강] 연습이 치명타를 낳는다, 맞은 거 까먹기, 가시갑옷, 태양불꽃망토
 
   const atk = battle.turn.atk;
   const atkPokemon = battle[battle.turn.atk];
@@ -37,6 +37,12 @@ export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = fa
 
   if (substitute) return;
   // 대타출동 상태로 맞을땐 대부분의 피격 이벤트가 발생하지 않음
+
+  const recentDamageGet = Number(defPokemon.turn?.recentDamageGet || 0);
+  if (recentDamageGet > 0 && defPokemon.hasAugment?.("forgetGettingHit") && !defPokemon.faint && defPokemon.hp > 0) {
+    const healAmount = Math.max(1, Math.floor(recentDamageGet * 0.7));
+    defPokemon.recover(battle, healAmount, enqueue, `[증강 맞은 거 까먹기] ${defPokemon.names("는")} 맞은걸 까먹었다!`);
+  }
 
   const noBerryAbil = ["혼연일체(흑)", "혼연일체(백)", "긴장감"];
   if (defPokemon.item === "슈케열매" && useSkill.type === "땅" && !noBerryAbil.includes(atkPokemon.abil?.name)) {

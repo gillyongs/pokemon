@@ -193,7 +193,7 @@ export const isGimmickAugmentBlocked = (pokemon, augOrId, battle = null, team = 
 // =================================================================================================
 
 // 치유 관련 증강 (정령의 형상 가중치 상호 연동)
-export const HEAL_AUGMENT_IDS = ["warmogsArmor", "healingCrown", "luckyRecovery", "recovery", "turnUpTheVolume", "temmieArmor"];
+export const HEAL_AUGMENT_IDS = ["warmogsArmor", "healingCrown", "luckyRecovery", "recovery", "turnUpTheVolume", "temmieArmor", "forgetGettingHit"];
 
 // 추가 보호막 관련 증강 (팀 내 1종만 보유 가능)
 export const SHIELD_AUGMENT_IDS = ["soundBarrier", "graniteShield", "iAmYourShield", "bestDefense", "overkill"];
@@ -288,7 +288,7 @@ export const getBlockedAugmentIdsForPokemon = (pokemon, teamOrBattle = null) => 
 
 // 1회 추첨에 동시 등장 불가한 상호 배타 증강 그룹을 O(1) 조회 맵으로 생성
 export const buildMutuallyExclusiveMap = (replacementIds, fixedTeraIds = []) => {
-  const groups = [[...replacementIds], [...STAT_SWAP_AUGMENT_IDS], [...SHIELD_AUGMENT_IDS], [...JEABONGCHIM_AUGMENT_IDS], ["ksante", "allOut"], ["terastal", "terastalOrb", ...fixedTeraIds, "dynamax", "dynamaxBand"], ["nanoEnhancer", "youArePoweredUp"], ["easyToDodge", "easyToBlock", "easyToSeeThrough", "justEasy"]];
+  const groups = [[...replacementIds], [...STAT_SWAP_AUGMENT_IDS], [...SHIELD_AUGMENT_IDS], [...JEABONGCHIM_AUGMENT_IDS], ["forgetGettingHit", "spiritVisage"], ["ksante", "allOut"], ["terastal", "terastalOrb", ...fixedTeraIds, "dynamax", "dynamaxBand"], ["nanoEnhancer", "youArePoweredUp"], ["easyToDodge", "easyToBlock", "easyToSeeThrough", "justEasy"]];
 
   return groups.reduce((acc, group) => {
     group.forEach((id) => {

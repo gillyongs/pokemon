@@ -299,6 +299,15 @@ export const NORMAL_AUGMENTS = [
     // onHit.js에 구현
   },
   {
+    id: "forgetGettingHit",
+    name: "맞은 거 까먹기",
+    desc: "상대에게 공격을 받으면 해당 데미지의 70%만큼 회복합니다.",
+    cost: 2,
+    noFirst: true,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("spiritVisage"),
+    // onHit.js에 구현
+  },
+  {
     id: "strongerAlone",
     name: "참고로, 난 혼자인 편이 더 강하다고?",
     desc: "해당 포켓몬이 마지막에 홀로 남았을 경우 모든 능력치가 2배로 증가합니다.\n그 외의 경우 모든 능력치가 10% 감소합니다.",

@@ -109,7 +109,8 @@ export const SYNERGY_AUGMENTS = [
     name: "정령의 형상",
     desc: "체력 + 150, 특방 + 100\n해당 포켓몬이 받는 모든 회복 및 보호막 효과가 50% 증가합니다.",
     cost: 2,
-    isEligible: (pokemon, battle) => !(battle?.hasAugmentOnTeam?.(pokemon, "iAmYourShield") || pokemon?.hasAugment?.("iAmYourShield")),
+    isEligible: (pokemon, battle) =>
+      !(battle?.hasAugmentOnTeam?.(pokemon, "iAmYourShield") || pokemon?.hasAugment?.("iAmYourShield") || pokemon?.hasAugment?.("forgetGettingHit")),
     weight: (pokemon) => {
       const halfHealSkills = ["HP회복", "알낳기", "게으름피우기", "아침햇살", "달빛", "광합성", "날개쉬기", "희망사항"];
       const hasHalfHeal = pokemon?.getSkills?.().some((sk) => sk && halfHealSkills.includes(sk.name));
