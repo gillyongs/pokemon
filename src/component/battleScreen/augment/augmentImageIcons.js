@@ -563,6 +563,11 @@ export const IMAGE_AUGMENT_ICONS = {
     bg: "#0f172a",
     border: "#8b5cf6",
   },
+  choiceDance: {
+    src: "/pokemon/img/augment/choiceDance.png",
+    bg: "#0f172a",
+    border: "#38bdf8",
+  },
   chainsOfHeaven: {
     src: "/pokemon/img/augment/chainsOfHeaven.png",
     bg: "#081225",

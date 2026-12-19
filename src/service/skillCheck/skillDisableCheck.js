@@ -20,10 +20,11 @@ export const getSkillUnusableReason = (pokemon, skillIndex) => {
   // 구애 시리즈 또는 무아지경으로 인해 사용 가능한 스킬이 고정된 경우 (다이맥스 중에는 무효)
   const { onlySkill } = pokemon.tempStatus || {};
   const hasUnbound = pokemon.hasAugment?.("unboundChoice");
-  const isChoiceLocked = Boolean(pokemon.item?.startsWith("구애") && !hasUnbound && !isDynamax);
-  const isGorillaLocked = Boolean(pokemon.abil?.name === "무아지경" && !hasUnbound && !isDynamax);
-  if (onlySkill && (isChoiceLocked || isGorillaLocked) && onlySkill !== skill.name) {
-    const lockSource = isGorillaLocked ? "특성 무아지경" : pokemon.item;
+  const isChoiceLocked = Boolean(pokemon.item?.startsWith("구애"));
+  const isGorillaLocked = pokemon.abil?.name === "무아지경";
+  const isChoiceDanceLocked = pokemon.hasAugment?.("choiceDance");
+  if (onlySkill && (isChoiceLocked || isGorillaLocked || isChoiceDanceLocked) && !hasUnbound && !isDynamax && onlySkill !== skill.name) {
+    const lockSource = isGorillaLocked ? "특성 무아지경" : isChoiceDanceLocked ? "증강 구애의 춤" : pokemon.item;
     return `${lockSource} 효과로 인해 해당 기술은 사용할 수 없다!`;
   }
 

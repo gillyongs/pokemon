@@ -164,6 +164,19 @@ export const NORMAL_AUGMENTS = [
     },
   },
   {
+    id: "choiceDance",
+    name: "구애의 춤",
+    desc: "해당 포켓몬의 모든 능력치가 2배 상승하지만\n똑같은 기술밖에 사용할 수 없습니다.",
+    cost: 3,
+    weight: (pokemon) =>
+      100 +
+      (pokemon.item?.startsWith("구애") ? 100 : 0) +
+      (pokemon.abil?.name === "무아지경" ? 100 : 0) +
+      (pokemon.hasAugment?.("unboundChoice") ? 100 : 0),
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
+    // getStat.js, skillUse.js, skillDisableCheck.js에 구현
+  },
+  {
     id: "chainsOfHeaven",
     name: "신을 속박하는 하늘의 쇠사슬",
     desc: "기술 슬롯 하나를 선택합니다.\n선택한 슬롯의 기술 위력이 10배가 됩니다.\n다른 슬롯의 기술은 쇠사슬에 봉인되어 사용할 수 없습니다.",

@@ -72,10 +72,11 @@ export const skillUse = (bt, enqueue) => {
     // 구애 스킬 고정 처리 (구애 시리즈 또는 무아지경, 다이맥스 중에는 무효)
     const hasUnbound = atk.hasAugment?.("unboundChoice");
     const isDynamax = atk.tempStatus?.dynamax > 0;
-    const isChoiceItem = (atk.item === "구애스카프" || atk.item === "구애머리띠" || atk.item === "구애안경") && !hasUnbound && !isDynamax;
-    const isGorillaTactics = atk.abil?.name === "무아지경" && !hasUnbound && !isDynamax;
+    const isChoiceItem = atk.item === "구애스카프" || atk.item === "구애머리띠" || atk.item === "구애안경";
+    const isGorillaTactics = atk.abil?.name === "무아지경";
+    const isChoiceDance = atk.hasAugment?.("choiceDance");
 
-    if (!atk.charge && (isChoiceItem || isGorillaTactics) && skill.name !== "발버둥" && !skill.feature?.once) {
+    if (!atk.charge && (isChoiceItem || isGorillaTactics || isChoiceDance) && !hasUnbound && !isDynamax && skill.name !== "발버둥" && !skill.feature?.once) {
       atk.tempStatus.onlySkill = skill.name;
       // 상대방이 기절해서 스킬 실패해도 고정됨
     }
