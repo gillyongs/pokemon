@@ -336,6 +336,14 @@ export const skillUse = (bt, enqueue) => {
       atk.skill[skillNumber] = advanceSunBreathingSkill(atk.skill[skillNumber]);
     }
 
+    // 연속스카프: 강화된 슬롯의 기술을 사용할 때마다 우선도 +0.1 (stack +1)
+    if (skillAttempted && atk?.isEnhancedSkill?.("rapidFireScarf", "rapidFireScarfSlot", skill, "rapidFireScarfSkillName")) {
+      const scarfAug = atk.augments?.find((a) => a && a.id === "rapidFireScarf");
+      const nextStack = Number(atk.rapidFireScarfStack ?? scarfAug?.rapidFireScarfStack ?? 0) + 1;
+      atk.rapidFireScarfStack = nextStack;
+      if (scarfAug) scarfAug.rapidFireScarfStack = nextStack;
+    }
+
     // 1회용 강화 기술 사용 후 PP가 0 이하가 되면 원래 기술로 복구 (초절맹호살격난참, 용의 콧물 등)
     const remainingPp = atk?.pp?.[skillNumber];
     if (skillAttempted && skill?.feature?.once && skill?.baseSkillSnapshot && atk?.skill?.[skillNumber] && typeof remainingPp === "number" && remainingPp <= 0) {

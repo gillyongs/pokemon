@@ -925,7 +925,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "bringItOn",
     name: "다 쳐내줄게 얼마든지",
-    desc: "모든 능력치가 0.1배 증가합니다.\n생존한 상대 포켓몬 하나 당 모든 능력치가 0.3배 추가로 증가합니다.",
+    desc: "해당 포켓몬의 모든 능력치가 0.1배 증가합니다.\n생존한 상대 포켓몬 하나 당 0.3배 추가로 증가합니다.",
     cost: 2,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("bringItOn"),
     // getStat.js에 구현
@@ -1073,6 +1073,54 @@ export const NORMAL_AUGMENTS = [
     unlockCondition: "특수형 포켓몬에게만 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon) && !pokemon?.hasAugment?.("slickSpoon"),
     // damageCalculate.js에 구현
+  },
+  {
+    id: "rapidFireScarf",
+    name: "연속스카프",
+    desc: "기술 슬롯을 하나 강화합니다.\n해당 슬롯의 기술을 사용할 때마다 해당 슬롯 기술의 우선도가 0.1 증가합니다.",
+    statusModalText: function (pokemon) {
+      const slot = Number(pokemon?.rapidFireScarfSlot ?? this?.rapidFireScarfSlot ?? 0);
+      const stack = Number(pokemon?.rapidFireScarfStack ?? this?.rapidFireScarfStack ?? 0);
+      const bonus = Number((stack * 0.1).toFixed(1));
+      return slot > 0 ? `${slot}번 기술 슬롯을 사용할 때마다 우선도가 0.1 증가합니다.\n(현재 우선도 +${bonus})` : this.desc;
+    },
+    getDesc: (pokemon) => {
+      const aug = pokemon?.augments?.find((a) => a.id === "rapidFireScarf");
+      const slot = Number(pokemon?.rapidFireScarfSlot ?? aug?.rapidFireScarfSlot ?? 0);
+      const stack = Number(pokemon?.rapidFireScarfStack ?? aug?.rapidFireScarfStack ?? 0);
+      const bonus = Number((stack * 0.1).toFixed(1));
+      return slot > 0 ? `기술 슬롯을 하나 강화합니다.\n해당 슬롯의 기술을 사용할 때마다 해당 슬롯 기술의 우선도가 0.1 증가합니다.\n(${slot}번 슬롯 / 현재 우선도 +${bonus})` : "기술 슬롯을 하나 강화합니다.\n해당 슬롯의 기술을 사용할 때마다 해당 슬롯 기술의 우선도가 0.1 증가합니다.";
+    },
+    cost: 2,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("rapidFireScarf"),
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon?.skill) return;
+      const validSlots = [1, 2, 3, 4].filter((slot) => pokemon.skill[slot]);
+      if (validSlots.length === 0) return;
+
+      const skillName = options?.rapidFireScarfSkillName || options?.chosenSkillName || options?.replacedSkillName;
+      let targetSlot = Number(options?.rapidFireScarfSlot || options?.chosenSlot || options?.replaceSlot);
+      if ((!targetSlot || !pokemon.skill[targetSlot]) && skillName) {
+        targetSlot = validSlots.find((s) => pokemon.skill[s]?.name === skillName) || 0;
+      }
+      if (!targetSlot || !pokemon.skill[targetSlot]) {
+        targetSlot = validSlots[Math.floor(Math.random() * validSlots.length)];
+      }
+      const targetSkill = pokemon.skill[targetSlot];
+      if (!targetSkill) return;
+
+      const stack = Number(options?.rapidFireScarfStack ?? pokemon?.rapidFireScarfStack ?? this.rapidFireScarfStack ?? 0);
+      pokemon.rapidFireScarfSlot = targetSlot;
+      pokemon.rapidFireScarfSkillName = targetSkill.name;
+      pokemon.rapidFireScarfStack = stack;
+      this.rapidFireScarfSlot = targetSlot;
+      this.rapidFireScarfSkillName = targetSkill.name;
+      this.rapidFireScarfStack = stack;
+      if (options && typeof options === "object") {
+        options.rapidFireScarfSlot = targetSlot;
+        options.rapidFireScarfSkillName = targetSkill.name;
+      }
+    },
   },
 ];
 

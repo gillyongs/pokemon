@@ -369,6 +369,17 @@ export const getSkillEnhanceBadges = (pokemon, skill) => {
     });
   }
 
+  // 1-2. 연속스카프 (사용 시 우선도 +0.1)
+  if (pokemon.isEnhancedSkill?.("rapidFireScarf", "rapidFireScarfSlot", skill, "rapidFireScarfSkillName")) {
+    const scarfStack = Number(pokemon.rapidFireScarfStack ?? 0);
+    const scarfBonus = Number((scarfStack * 0.1).toFixed(1));
+    badges.push({
+      id: "rapidFireScarf",
+      title: `연속스카프 (우선도 +${scarfBonus})`,
+      render: () => <AugmentIcon key="rapidFireScarf" id="rapidFireScarf" size={19} />,
+    });
+  }
+
   // 2. 선택과 집중 (위력 3배)
   if (pokemon.isEnhancedSkill?.("choiceAndFocus", "choiceAndFocusSlot", skill, "choiceAndFocusSkillName")) {
     badges.push({

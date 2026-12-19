@@ -101,7 +101,7 @@ export const battleStart = (battle, actNumber, npcActNumber, queueObject, option
 
   if (isSwitch(actNumber) && isSwitch(npcActNumber)) {
     //맞교체
-    let fastUser = speedCheck(battle); // 우선도 없이 스피드만 체크
+    let fastUser = speedCheck(battle, { logSpeed: true }); // 우선도 없이 스피드만 체크
     battle.turn.fastActUser = fastUser; // 기습, 방어 성공여부 떄문에 넣는다
     if (fastUser === "player") {
       switchPlayer(battle, actNumber, enqueue);
@@ -134,7 +134,7 @@ export const battleStart = (battle, actNumber, npcActNumber, queueObject, option
     isAttack(actNumber) &&
     isAttack(npcActNumber)
   ) {
-    let fastUser = skillSpeedCheck(battle); // 우선도까지 고려한 스피드 체크
+    let fastUser = skillSpeedCheck(battle, { logSpeed: true }); // 우선도까지 고려한 스피드 체크
     battle.turn.fastActUser = fastUser; //기습 사용조건때문에 넣는다
 
     if (fastUser === "player") {

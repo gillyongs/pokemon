@@ -146,6 +146,16 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 52,
     fit: "contain",
   },
+  rapidFireScarf: {
+    src: "/pokemon/img/augment/rapidFireScarf.png",
+    bg: "#0f172a",
+    border: "#ef4444",
+    x: 6,
+    y: 6,
+    w: 52,
+    h: 52,
+    fit: "contain",
+  },
   luckyRecovery: {
     src: "/pokemon/img/augment/luckyRecovery.png?v=3",
     bg: "#0f172a",

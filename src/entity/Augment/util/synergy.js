@@ -102,6 +102,7 @@ export const SYNERGY_STACK_FIELDS = [
   { synergyId: "aeosCookie", key: "aeosCookieStack", defaultValue: 0 },
   { synergyId: "attackWeight", key: "attackWeightStack", defaultValue: 0 },
   { synergyId: "spAtkSpecs", key: "spAtkSpecsStack", defaultValue: 0 },
+  { synergyId: "rapidFireScarf", key: "rapidFireScarfStack", defaultValue: 0 },
 ];
 
 // 증강/포켓몬 객체에서 시너지 누적 스택 6종 값 추출

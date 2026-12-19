@@ -191,6 +191,30 @@ export const PokemonInstanceAccess = {
     this.agument.nimbleSlot = v;
   },
 
+  get rapidFireScarfSkillName() {
+    return this.agument?.rapidFireScarfSkillName ?? null;
+  },
+  set rapidFireScarfSkillName(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.rapidFireScarfSkillName = v;
+  },
+
+  get rapidFireScarfSlot() {
+    return this.agument?.rapidFireScarfSlot ?? null;
+  },
+  set rapidFireScarfSlot(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.rapidFireScarfSlot = v;
+  },
+
+  get rapidFireScarfStack() {
+    return this.agument?.rapidFireScarfStack ?? 0;
+  },
+  set rapidFireScarfStack(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.rapidFireScarfStack = v;
+  },
+
   get choiceAndFocusSkillName() {
     return this.agument?.choiceAndFocusSkillName ?? null;
   },

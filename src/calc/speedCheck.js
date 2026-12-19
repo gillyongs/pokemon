@@ -2,6 +2,7 @@ import { getMultiplier } from "./rankStat";
 import { getAugmentedStat, getHighestStatInfo } from "./getStat";
 import { skillTypeCalculate } from "./skillTypeCalculate";
 import { hasSomehowWorkOut } from "../util/randomCheck";
+import { consoleLog } from "../util/consoleLog";
 
 // 스피드 실 수치 계산 함수
 export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = pokemon?.abil?.name || pokemon?.abil, rankOverride = null, options = null) => {
@@ -149,7 +150,7 @@ export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = 
   return speed;
 };
 
-export const speedCheck = (battle) => {
+export const speedCheck = (battle, options = {}) => {
   // 스피드가 더 빠른쪽 리턴
   // battleScreen(맞특성)
   // battleStart(맞교체)
@@ -175,10 +176,13 @@ export const speedCheck = (battle) => {
     faster = faster === "player" ? "npc" : "player";
   }
   battle.player.log.speedVS += " => " + faster;
+  if (options?.logSpeed) {
+    consoleLog(`[스피드 비교] ${battle.player.log.speedVS}`);
+  }
   return faster;
 };
 
-export const skillSpeedCheck = (battle) => {
+export const skillSpeedCheck = (battle, options = {}) => {
   // 스킬의 우선도까지 고려하여 빠른쪽 리턴
   // battleStart.js에서 사용
   const playerPri = priCalculate(battle, "player", battle.player.turn.useSkill);
@@ -191,11 +195,17 @@ export const skillSpeedCheck = (battle) => {
   }
 
   if (playerPri > npcPri) {
+    if (options?.logSpeed) {
+      consoleLog(`[우선도 비교] Player: ${playerPri} vs NPC: ${npcPri} => player`);
+    }
     return "player";
   } else if (npcPri > playerPri) {
+    if (options?.logSpeed) {
+      consoleLog(`[우선도 비교] Player: ${playerPri} vs NPC: ${npcPri} => npc`);
+    }
     return "npc";
   } else {
-    return speedCheck(battle);
+    return speedCheck(battle, options);
   }
 };
 
@@ -228,6 +238,15 @@ export const priCalculate = (battle, pokemon, skill) => {
   // 민첩한 몸놀림: 증강 보유 중이고 강화 대상으로 선택된 슬롯과 일치할 때 우선도 +1
   if (pokeObj?.isEnhancedSkill?.("nimbleMoves", "nimbleSlot", skill, "nimbleSkillName")) {
     prior += 1;
+  }
+
+  // 연속스카프: 강화된 슬롯 사용 횟수당 우선도 +0.1
+  if (pokeObj?.isEnhancedSkill?.("rapidFireScarf", "rapidFireScarfSlot", skill, "rapidFireScarfSkillName")) {
+    const scarfAug = pokeObj.augments?.find((a) => a && a.id === "rapidFireScarf");
+    const stack = Number(pokeObj.rapidFireScarfStack ?? scarfAug?.rapidFireScarfStack ?? 0);
+    if (stack > 0) {
+      prior = Number((prior + stack * 0.1).toFixed(2));
+    }
   }
 
   // 제로섬게임: 강화된 슬롯 2개 우선도 +1, 다른 슬롯 2개 우선도 -1
