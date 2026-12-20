@@ -523,11 +523,16 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       val = Math.round(val * 1.3);
       logText += " * 1.3 (메이플 용사)";
     }
-    // 돌진: 공격·특공·스피드 70% 증가
     else if (augId === "rush" && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
       val = Math.round(val * 1.7);
       logText += " * 1.7 (돌진)";
     }
+  }
+
+  // 탈진: 공격, 특공, 스피드를 70% 감소
+  if (pokemon?.exhaustion && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
+    val = Math.round(val * 0.3);
+    logText += " * 0.3 (탈진)";
   }
 
   // 영웅의 메아리: 아군 모든 포켓몬의 공격과 특공 40% 상승

@@ -10,13 +10,37 @@ import { STAT_LABELS } from "../../../calc/getStat";
 
 export const BATTLE_AUGMENTS = [
   {
-    id: "fullRestore",
+    id: "exhaustion",
+    name: "탈진",
+    desc: "현재 필드 위 상대 포켓몬의 공격, 특공, 스피드를 이번 라운드 동안 70% 감소시킵니다.",
+    screenText: function (target) {
+      return `[증강] ${target.names("은")} 상대를 탈진시켰다!`;
+    },
+    cost: "-",
+    weight: 50,
+    isEligible: (pokemon, battle) => {
+      const opponent = pokemon?.team === "npc" ? battle?.player : battle?.npc;
+      return Boolean(opponent && !opponent.faint && !opponent.exhaustion);
+    },
+    onApply: function (pokemon, battle) {
+      const opponent = pokemon?.team === "npc" ? battle?.player : battle?.npc;
+      if (opponent && !opponent.faint) opponent.exhaustion = true;
+    },
+  },
+  {
+    id: "battleFullRestore",
     name: "회복",
     desc: "해당 포켓몬의 HP를 전부 회복시킵니다.",
     screenText: function (target) {
       return `[증강] ${target?.name || "포켓몬"}의 HP가 모두 회복됐다!`;
     },
     cost: "-",
+    isEligible: (pokemon) => {
+      if (!pokemon || pokemon.faint || pokemon.hp <= 0) return false;
+      const maxHp = pokemon.maxHp;
+      const isLowHp = pokemon.hp <= maxHp * 0.5;
+      return isLowHp;
+    },
     weight: (pokemon) => {
       const maxHp = Number(pokemon?.maxHp || 0);
       const hp = Number(pokemon?.hp || 0);

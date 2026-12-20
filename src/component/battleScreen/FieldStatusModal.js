@@ -185,6 +185,13 @@ export const extractPokemonStatuses = (pokemon, isNpc = false, opponent = null) 
   });
 
   const ts = pokemon.tempStatus || {};
+  if (pokemon.exhaustion) {
+    effects.push({
+      name: "탈진",
+      desc: "이번 라운드 동안 공격, 특공, 스피드가 70% 감소합니다.",
+      tone: "negative",
+    });
+  }
   const hasAugment = (augId) => Boolean(pokemon.hasAugment?.(augId) || pokemon.augments?.some((a) => (typeof a === "string" ? a : a?.id) === augId));
 
   if (pokemon.isTera) {

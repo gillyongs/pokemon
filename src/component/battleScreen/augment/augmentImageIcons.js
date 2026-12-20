@@ -1,7 +1,12 @@
 // 이미지 기반 증강 아이콘 메타데이터 맵
 // - HTML <img> + CSS 원형/둥근사각 프레임으로 렌더링하여 PC(1x DPR)에서의 SVG 축소/클리핑 깨짐 방지
 export const IMAGE_AUGMENT_ICONS = {
-  fullRestore: {
+  exhaustion: {
+    src: "/pokemon/img/augment/exhaustion.png",
+    bg: "#0f172a",
+    border: "#eab308",
+  },
+  battleFullRestore: {
     src: "/pokemon/img/augment/fullRestore.png",
     bg: "#0f172a",
     border: "#22c55e",
@@ -137,7 +142,7 @@ export const IMAGE_AUGMENT_ICONS = {
     fit: "contain",
   },
   healingCrown: {
-    src: "/pokemon/img/augment/fullRestore.png",
+    src: "/pokemon/img/augment/healingCrown.png",
     bg: "#0f172a",
     border: "#eab308",
   },

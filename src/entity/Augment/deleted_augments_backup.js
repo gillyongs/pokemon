@@ -479,5 +479,72 @@ export const deleted_augment = [
     cost: 1,
     // PokemonGetDamage.js에 구현
   },
+  {
+    id: "revivePiece",
+    name: "기력의 조각",
+    desc: "기절한 포켓몬의 HP를 절반 회복하고 부활시킵니다.",
+    screenText: function (target) {
+      return `[증강] ${target?.name || "포켓몬"}에게 기력의 조각을 사용했다!`;
+    },
+    logModalText: function (target) {
+      return josa(`${target?.name || "포켓몬"}#{이} HP를 절반 회복하고 부활했습니다.`);
+    },
+    statusModalText: function (pokemon) {
+      return josa(`${pokemon?.name || "포켓몬"}#{이} HP를 절반 회복하고 부활했습니다.`);
+    },
+    cost: "-",
+    weight: 70,
+    isEligible: (pokemon) => Boolean(pokemon && (pokemon.faint || pokemon.hp <= 0)),
+    onApply: function (pokemon, battle, options) {
+      pokemon.handleResurrection(battle, 0.5, options?.enqueue, options);
+    },
+  },
+  {
+    id: "maxRevive",
+    name: "기력의 덩어리",
+    desc: "기절한 포켓몬의 HP를 전부 회복하고 부활시킵니다.",
+    screenText: function (target) {
+      return `[증강] ${target?.name || "포켓몬"}에게 기력의 덩어리를 사용했다!`;
+    },
+    logModalText: function (target) {
+      return josa(`${target?.name || "포켓몬"}#{이} HP를 최대로 회복하고 부활했습니다.`);
+    },
+    statusModalText: function (pokemon) {
+      return josa(`${pokemon?.name || "포켓몬"}#{이} HP를 최대로 회복하고 부활했습니다.`);
+    },
+    cost: "-",
+    weight: 50,
+    isEligible: (pokemon) => Boolean(pokemon && (pokemon.faint || pokemon.hp <= 0)),
+    onApply: function (pokemon, battle, options) {
+      pokemon.handleResurrection(battle, 1.0, options?.enqueue, options);
+    },
+  },
+  {
+    id: "fullRestore",
+    name: "회복약",
+    desc: "해당 포켓몬의 HP를 모두 회복하고 모든 상태이상을 치료합니다.",
+    screenText: function (target) {
+      return josa(`[증강] ${target?.name || "포켓몬"}#{은} 회복약으로 건강해졌다!`);
+    },
+    logModalText: function (target) {
+      return josa(`${target?.name || "포켓몬"}#{이} 체력과 상태이상을 모두 회복했습니다.`);
+    },
+    statusModalText: function (pokemon) {
+      return josa(`${pokemon?.name || "포켓몬"}#{이} 체력과 상태이상을 모두 회복했습니다.`);
+    },
+    cost: "-",
+    isEligible: (pokemon) => {
+      if (!pokemon || pokemon.faint || pokemon.hp <= 0) return false;
+      const maxHp = pokemon.maxHp;
+      const isLowHp = pokemon.hp <= maxHp * 0.5;
+      const hasAilment = Boolean(pokemon.ailment && Object.values(pokemon.ailment).some((v) => v !== null));
+      return isLowHp || hasAilment;
+    },
+    onApply: function (pokemon) {
+      if (!pokemon) return;
+      pokemon.hp = pokemon.maxHp;
+      pokemon.resetAilment();
+      pokemon.tempStatus.confuse = null;
+    },
+  },
 ];
-

@@ -202,6 +202,7 @@ class PokemonInstance {
     this.autoSN = null;
     this.charge = null; //충전중 여부 (파워풀허브 없이 충전 기술을 썼을때)
     this.recharge = null; //반동휴식 여부 (파괴광선 등)
+    this.exhaustion = false; // 탈진: 상대 증강으로 공격·특공·스피드 70% 감소
     this.augments = [];
     this.justEasyCount = 0;
     this.agument = {
