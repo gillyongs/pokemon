@@ -30,6 +30,10 @@ export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = 
 
   pokemon.log = pokemon.log || {};
   pokemon.log.speedCalc = speedStatKey !== "speed" ? `${speed}(${speedStatKey})` : speed;
+  if (pokemon?.hasAugment?.("fluidity")) {
+    speed *= 2;
+    pokemon.log.speedCalc += " * 2 (유체화)";
+  }
   const rankMult = getMultiplier(rankNum);
   speed *= rankMult; // 랭크업
   if (rankNum !== 0) {

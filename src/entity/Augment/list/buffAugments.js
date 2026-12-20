@@ -36,6 +36,14 @@ export const BUFF_AUGMENTS = [
     isEligible: (pokemon) => !pokemon?.hasAugment?.("rush"),
   },
   {
+    id: "fluidity",
+    name: "유체화",
+    desc: "이번 라운드 동안 해당 포켓몬의 스피드가 2배 증가합니다.",
+    cost: "-",
+    buf: true,
+    noCarryover: true,
+  },
+  {
     id: "sandevistan",
     name: "산데비스탄",
     desc: "이번 라운드 동안 해당 포켓몬의 모든 기술의 우선도가 1 증가합니다.",
