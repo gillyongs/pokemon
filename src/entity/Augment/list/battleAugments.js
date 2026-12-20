@@ -10,6 +10,18 @@ import { STAT_LABELS } from "../../../calc/getStat";
 
 export const BATTLE_AUGMENTS = [
   {
+    id: "barrier",
+    name: "방어막",
+    desc: "400의 데미지를 흡수해주는 방어막을 획득합니다.",
+    cost: "-",
+    weight: 100,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("barrier"),
+    onApply: function (pokemon) {
+      if (!pokemon || typeof pokemon.addShield !== "function") return;
+      pokemon.addShield({ id: "barrier", name: "방어막", amount: 400, color: "#a8a29e", stripeColor: "#78716c" });
+    },
+  },
+  {
     id: "tailwind",
     name: "순풍",
     desc: "4턴 동안 순풍을 전개합니다. 아군 포켓몬의 스피드가 2배가 됩니다.",
