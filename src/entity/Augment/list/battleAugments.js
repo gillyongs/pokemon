@@ -10,6 +10,26 @@ import { STAT_LABELS } from "../../../calc/getStat";
 
 export const BATTLE_AUGMENTS = [
   {
+    id: "fullRestore",
+    name: "회복",
+    desc: "해당 포켓몬의 HP를 전부 회복시킵니다.",
+    screenText: function (target) {
+      return `[증강] ${target?.name || "포켓몬"}의 HP가 모두 회복됐다!`;
+    },
+    cost: "-",
+    weight: (pokemon) => {
+      const maxHp = Number(pokemon?.maxHp || 0);
+      const hp = Number(pokemon?.hp || 0);
+      if (maxHp <= 0) return 1;
+      const currentHpPercent = Math.max(0, Math.min(100, (hp / maxHp) * 100));
+      return Math.max(1, 100 - currentHpPercent);
+    },
+    onApply: function (pokemon) {
+      if (!pokemon || typeof pokemon.maxHp !== "number") return;
+      pokemon.hp = pokemon.maxHp;
+    },
+  },
+  {
     id: "barrier",
     name: "방어막",
     desc: "400의 데미지를 흡수해주는 방어막을 획득합니다.",
