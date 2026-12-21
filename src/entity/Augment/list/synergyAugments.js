@@ -1151,16 +1151,16 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "tigerMarkBulletSupply",
     name: "맹호표탄 보급",
-    desc: "맹호표탄을 5개 얻습니다.",
-    screenText: () => "[증강 맹호표탄 보급] 맹호표탄을 5개 획득했다!",
-    logModalText: () => "맹호표탄을 5개 획득했습니다.",
+    desc: "맹호표탄을 10개 얻습니다.",
+    screenText: () => "[증강 맹호표탄 보급] 맹호표탄을 10개 획득했다!",
+    logModalText: () => "맹호표탄을 10개 획득했습니다.",
     cost: "-",
     noCarryover: true,
     unlockCondition: "총알값 아까울 놈들은 아닌갑네? 보유 시 등장",
-    weight: (pokemon, battle) => Math.max(0, 200 - 20 * getBagItemCount(battle, "tigerMarkBullet")),
+    weight: (pokemon, battle) => Math.max(0, 2000 - 20 * getBagItemCount(battle, "tigerMarkBullet")),
     isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("worthTheBullets")),
     onApply: function (pokemon, battle) {
-      addBagItem(battle, "tigerMarkBullet", 5);
+      addBagItem(battle, "tigerMarkBullet", 10);
     },
   },
   // ============================================================================

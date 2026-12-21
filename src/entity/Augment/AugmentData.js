@@ -30,7 +30,7 @@ export { getSynergyThreshold, AUGMENT_SYNERGY_MAP, AUGMENT_LINKAGE_MAP, SYNERGY_
 
 export { BEAR_POKEMON_NAMES, BEAR_DEX_NOS };
 
-export { AUGMENT_TYPE, getAugmentType, isPermanentAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isBuffAugment, isItemAugment, isShopAugment, DIFFICULTY_BASE_AUGMENT_SLOTS, getMaxAugmentSlots, getNormalAugmentCount, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, getGimmickFamily, isGimmickAugment, getPokemonGimmickFamilies, hasPokemonAnyGimmick, getTeamBlockedGimmickFamilies, isGimmickAugmentBlocked } from "./util/augmentRules";
+export { AUGMENT_TYPE, getAugmentType, isPermanentAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isBuffAugment, isItemAugment, isShopAugment, isExclusiveAugment, DIFFICULTY_BASE_AUGMENT_SLOTS, getMaxAugmentSlots, getNormalAugmentCount, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, getGimmickFamily, isGimmickAugment, getPokemonGimmickFamilies, hasPokemonAnyGimmick, getTeamBlockedGimmickFamilies, isGimmickAugmentBlocked } from "./util/augmentRules";
 
 export { TOP_RIGHT_BADGE_STYLES, isUltimateSkillAugment, getAugmentTopRightBadge, getAugmentSelDesc, getAugmentDisplayName, getAugmentStatusName, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentDesc } from "./util/augmentText";
 
@@ -44,16 +44,31 @@ const DEFAULT_AUGMENT_WEIGHT = 100;
 // 필드 위 포켓몬에게만 등장하는 증강 분류
 const ACTIVE_ONLY_CATEGORIES = ["battle", "item", "shop"];
 
+const getSkillAugmentTargetSkill = (aug) => {
+  if (!Array.isArray(aug?.categories) || !aug.categories.includes("skill")) return null;
+  const targetName = aug.replaceSkillName || aug.enhanceSkillName;
+  return targetName ? skillList.search(targetName) : null;
+};
+
+const getDefaultSkillAugmentWeight = (aug) => {
+  if (Array.isArray(aug?.categories) && aug.categories.includes("exclusive")) return 10000;
+  const skill = getSkillAugmentTargetSkill(aug);
+  if (!skill) return DEFAULT_AUGMENT_WEIGHT;
+  if (skill.stype === "buf" || skill.stype === "natk") return 50;
+  const skillType = skill.type;
+  return (pokemon) => (pokemon?.type1 === skillType || pokemon?.type2 === skillType ? 70 : 25);
+};
+
 const isStatusSkillAugment = (aug) => {
-  if (!aug?.replaceSkillName || !Array.isArray(aug.categories) || !aug.categories.includes("skill")) return false;
-  const skill = skillList.search(aug.replaceSkillName);
+  if (!aug?.replaceSkillName) return false;
+  const skill = getSkillAugmentTargetSkill(aug);
   return Boolean(skill && (skill.stype === "buf" || skill.stype === "natk"));
 };
 
 // weight/color 기본값 적용 + 일반 버프에 noFirst 적용 + 돌격조끼/기믹 증강 일괄 차단 래핑
 const normalizeAugment = (aug) => {
   if (!aug) return aug;
-  let normalized = aug.weight === undefined ? { ...aug, weight: DEFAULT_AUGMENT_WEIGHT } : aug;
+  let normalized = aug.weight === undefined ? { ...aug, weight: getDefaultSkillAugmentWeight(aug) } : aug;
   if (normalized.color === undefined) {
     normalized = { ...normalized, color: null };
   }
@@ -94,7 +109,7 @@ const tagCategories = (list, categories) =>
   });
 
 // 모든 증강들을 모아 registry에 등록한다 (순환참조방지)
-export const AUGMENT_LIST = [...SYNERGY_AUGMENTS, ...NORMAL_AUGMENTS, ...STAT_SWAP_AUGMENTS, ...ARCANE_SWORD_AUGMENTS, ...ANVIL_STAT_AUGMENTS, ...tagCategories(SKILL_CHANGE_AUGMENTS, ["skill"]), ...tagCategories(SKILL_ENHANCE_AUGMENTS, ["skill"]), ...tagCategories(ONCE_SPECIAL_ATTACK_AUGMENTS, ["skill"]), ...tagCategories(SMASH_DOWN_AUGMENTS, ["skill"]), ...tagCategories(POKEMON_SKILL_AUGMENTS, ["skill"]), ...POKEMON_ABIL_AUGMENTS, ...POKEMON_AUGMENTS, ...REPLACEMENT_AUGMENTS, ...THREE_BEARS_AUGMENTS, ...tagCategories(BATTLE_AUGMENTS, ["battle"]), ...tagCategories(BUFF_AUGMENTS, ["buff"]), ...tagCategories(PERMANENT_BUFF_AUGMENTS, ["buff"]), ...tagCategories([PERMANENT_CURSE_AUGMENT], ["buff"]), ...tagCategories(ITEM_AUGMENTS, ["item"]), ...tagCategories(SHOP_AUGMENTS, ["shop"])].map(normalizeAugment);
+export const AUGMENT_LIST = [...SYNERGY_AUGMENTS, ...NORMAL_AUGMENTS, ...STAT_SWAP_AUGMENTS, ...ARCANE_SWORD_AUGMENTS, ...ANVIL_STAT_AUGMENTS, ...tagCategories(SKILL_CHANGE_AUGMENTS, ["skill"]), ...tagCategories(SKILL_ENHANCE_AUGMENTS, ["skill"]), ...tagCategories(ONCE_SPECIAL_ATTACK_AUGMENTS, ["skill"]), ...tagCategories(SMASH_DOWN_AUGMENTS, ["skill"]), ...tagCategories(POKEMON_SKILL_AUGMENTS, ["skill", "exclusive"]), ...tagCategories(POKEMON_ABIL_AUGMENTS, ["exclusive"]), ...tagCategories(POKEMON_AUGMENTS, ["exclusive"]), ...REPLACEMENT_AUGMENTS, ...THREE_BEARS_AUGMENTS, ...tagCategories(BATTLE_AUGMENTS, ["battle"]), ...tagCategories(BUFF_AUGMENTS, ["buff"]), ...tagCategories(PERMANENT_BUFF_AUGMENTS, ["buff"]), ...tagCategories([PERMANENT_CURSE_AUGMENT], ["buff"]), ...tagCategories(ITEM_AUGMENTS, ["item"]), ...tagCategories(SHOP_AUGMENTS, ["shop"])].map(normalizeAugment);
 
 initAugmentRegistry(AUGMENT_LIST);
 

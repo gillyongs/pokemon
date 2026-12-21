@@ -1,36 +1,38 @@
 // 특정 포켓몬 전용 증강
 import { josa } from "josa";
-import { hasPokemonName, hasCurrentAndOriginalAbil, createSkillChangeAugment } from "../util/augmentUtils";
+import { hasPokemonName, hasCurrentAndOriginalAbil, createSkillChangeAugment, isPhysicalPokemon } from "../util/augmentUtils";
 
 export const POKEMON_SKILL_AUGMENTS = [
   createSkillChangeAugment({
     id: "nameIsSalamence",
     name: "보 만 다 지 진 !!",
     skillName: "지진",
-    desc: '지닌 기술 중 하나를 "지진"으로 변경합니다.',
+    desc: "지닌 기술 중 하나를 지진과 교체합니다.\n추가로 지진의 위력이 2배 증가합니다.",
+    extraEffectDesc: "지진의 위력이 2배 증가합니다.",
     cost: 0,
-    weight: 300,
     shiftUp: true,
     imageOptions: { shiftUp: true, offsetY: -5.5, scale: 1.15 },
+    weight: 300,
     isEligible: (pokemon) => hasPokemonName(pokemon, "보만다") && !pokemon.hasSkill("지진"),
   }),
   createSkillChangeAugment({
     id: "danceOfGarchomp",
     name: "춤춰라 한카리아스",
     skillName: "용의춤",
-    desc: '지닌 기술 중 하나를 "용의춤"으로 변경합니다.',
+    desc: "지닌 기술 중 하나를 용의춤으로 변경합니다.",
     cost: 0,
     weight: 300,
-    isEligible: (pokemon) => hasPokemonName(pokemon, "한카리아스") && !pokemon.hasSkill("용의춤"),
+    isEligible: (pokemon) => hasPokemonName(pokemon, "한카리아스") && isPhysicalPokemon(pokemon) && !pokemon.hasSkill("용의춤"),
   }),
   createSkillChangeAugment({
     id: "giveMeKnockOff",
     name: "뭐야 내 탁떨 돌려줘요",
     skillName: "탁쳐서떨구기",
-    desc: "기술 중 하나를 탁쳐서떨구기와 교체합니다.",
+    desc: "기술 중 하나를 탁쳐서떨구기와 교체합니다.\n추가로 탁쳐서떨구기의 위력이 2배 증가합니다.",
+    extraEffectDesc: "탁쳐서떨구기의 위력이 2배 증가합니다.",
     cost: 0,
     weight: 300,
-    isEligible: (pokemon) => (hasPokemonName(pokemon, "절각참") || hasPokemonName(pokemon, "대도각참")) && !pokemon.hasSkill("탁쳐서떨구기"),
+    isEligible: (pokemon) => hasPokemonName(pokemon, "대도각참") && !pokemon.hasSkill("탁쳐서떨구기"),
   }),
 ];
 
@@ -40,7 +42,6 @@ export const POKEMON_ABIL_AUGMENTS = [
     name: "저 새는 해로운 새다",
     desc: "특성 질풍날개의 HP 조건이 삭제됩니다.",
     cost: 3,
-    weight: 500,
     shiftUp: true,
     imageOptions: { shiftUp: true, offsetY: -3.5, offsetX: 2.5, scale: 1.15 },
     isEligible: (pokemon) => hasPokemonName(pokemon, "파이어로") && pokemon?.abil?.name === "질풍날개",
@@ -64,7 +65,6 @@ export const POKEMON_ABIL_AUGMENTS = [
       return isHolding ? this.shortDesc : this.desc;
     },
     cost: 1,
-    weight: 300,
     shiftUp: true,
     imageOptions: { shiftUp: true, offsetY: -6, offsetX: 2, scale: 1.15 },
     isEligible: (pokemon) => hasPokemonName(pokemon, "따라큐"),
@@ -77,8 +77,8 @@ export const POKEMON_ABIL_AUGMENTS = [
     name: "리베로",
     desc: "특성 리베로가 매 공격마다 발동됩니다.",
     cost: 0,
-    weight: 200,
     shiftUp: true,
+    weight: 300,
     imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
     isEligible: (pokemon) => hasCurrentAndOriginalAbil(pokemon, "리베로") && !pokemon?.hasAugment?.("libero"),
     onApply: (pokemon) => {
@@ -97,8 +97,8 @@ export const POKEMON_ABIL_AUGMENTS = [
     name: "변환자재",
     desc: "특성 변환자재가 매 공격마다 발동됩니다.",
     cost: 0,
-    weight: 200,
     shiftUp: true,
+    weight: 300,
     imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
     isEligible: (pokemon) => hasCurrentAndOriginalAbil(pokemon, "변환자재") && !pokemon?.hasAugment?.("protean"),
     onApply: (pokemon) => {
@@ -116,8 +116,8 @@ export const POKEMON_ABIL_AUGMENTS = [
     id: "intrepidSword",
     name: "불요의 검",
     desc: "해당 포켓몬이 필드에 등장할 때마다 불요의 검 특성이 발동됩니다.",
+    weight: 300,
     cost: 0,
-    weight: 200,
     shiftUp: true,
     imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
     isEligible: (pokemon) => hasCurrentAndOriginalAbil(pokemon, "불요의검") && !pokemon?.hasAugment?.("intrepidSword"),
@@ -137,7 +137,6 @@ export const POKEMON_ABIL_AUGMENTS = [
     name: "불요의 검",
     desc: "메가진화 특성이 불요의검으로 변경됩니다.\n(배틀 중 단 한 번, 등장했을 때 공격이 1랭크 올라갑니다.)",
     cost: 0,
-    weight: 500,
     isEligible: (pokemon) => !pokemon?.isMega && pokemon?.uniqueKey === "0998" && pokemon?.item === "드닐레이브나이트" && Boolean(pokemon?.megaData),
     onApply: (pokemon) => {
       if (pokemon?.megaData) {
@@ -150,7 +149,7 @@ export const POKEMON_ABIL_AUGMENTS = [
     name: "불굴의 방패",
     desc: "해당 포켓몬이 필드에 등장할 때마다 불굴의 방패 특성이 발동됩니다.",
     cost: 0,
-    weight: 200,
+    weight: 300,
     shiftUp: true,
     imageOptions: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
     isEligible: (pokemon) => hasCurrentAndOriginalAbil(pokemon, "불굴의방패") && !pokemon?.hasAugment?.("dauntlessShield"),
@@ -173,7 +172,7 @@ export const POKEMON_AUGMENTS = [
     name: "우우우 쌀쌀쌀!",
     desc: "왜인지는 모르겠지만 라운드 승리시 얻는 소지금이 100% 증가합니다.",
     cost: 0,
-    weight: 300,
+    weight: 1000,
     isEligible: (pokemon) => hasPokemonName(pokemon, "버섯모") || hasPokemonName(pokemon, "사나운버섯") || hasPokemonName(pokemon, "뽀록나"),
     onApply: function (pokemon) {
       if (!pokemon || pokemon.megaed) return;
@@ -189,6 +188,7 @@ export const POKEMON_AUGMENTS = [
   {
     id: "soulDew",
     name: "마음의물방울",
+    weight: 500,
     desc: "지닌 물건을 마음의물방울로 교체합니다.\n라티아스나 라티오스가 지니게 하면 특공과 특방이 1.5배 상승합니다.",
     shortDesc: "라티아스나 라티오스가 지니게 하면 특공과 특방이 1.5배 상승합니다.",
     selDesc: function (pokemon) {
@@ -205,7 +205,6 @@ export const POKEMON_AUGMENTS = [
       return isHolding ? this.shortDesc : this.desc;
     },
     cost: 0,
-    weight: 200,
     isEligible: (pokemon) => {
       return Boolean(pokemon.name.includes("라티오스") || pokemon.name.includes("라티아스"));
     },
@@ -224,7 +223,7 @@ export const POKEMON_AUGMENTS = [
       return josa(`${target?.name || "무한다이노"}#{이} 무한다이맥스 상태가 되었다!`);
     },
     cost: 5,
-    weight: 500,
+    weight: 300,
     shiftUp: false,
     imageOptions: { shiftUp: false, offsetY: 2.5, scale: 1.02 },
     isEligible: (pokemon) => hasPokemonName(pokemon, "무한다이노"),

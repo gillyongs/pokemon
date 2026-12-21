@@ -3,7 +3,7 @@
 import { josa } from "josa";
 import { hasEligibleSkillForAnyMaxMove, isEligibleBaseSkillForAnyMaxMove, getMaxMoveConfigByType, buildMaxMoveFromSkill } from "../../Skill/DymaxMove";
 import { hasEligibleSkillForAnyZMove, isEligibleBaseSkillForAnyZMove, getZMoveConfigByType, buildZMoveFromSkill } from "../../Skill/ZMove";
-import { isSpecialPokemon, createSkillChangeAugment } from "../util/augmentUtils";
+import { createSkillChangeAugment } from "../util/augmentUtils";
 
 export const NAIL_PUNCH_OPTIONS = [
   { hits: 1, pp: 12 },
@@ -60,9 +60,9 @@ export const SKILL_CHANGE_AUGMENTS = [
   {
     id: "hiddenPower",
     name: "잠재파워",
-    desc: "기술 중 하나를 원하는 타입의 잠재파워로 교체합니다.",
+    desc: "기술 중 하나를 원하는 타입의 잠재파워와 교체합니다.\n위력 140의 공격기로 공격과 특수공격 중 높은 쪽을 사용합니다.",
     selDesc: function () {
-      return "기술 중 하나를 원하는 타입의 잠재파워로 교체합니다.";
+      return "기술 중 하나를 원하는 타입의 잠재파워와 교체합니다.\n위력 140의 공격기로 공격과 특수공격 중 높은 쪽을 사용합니다.";
     },
     screenText: function (target, prevPokeName, options) {
       const augOnPoke = target?.augments?.find((a) => a.id === "hiddenPower");
@@ -88,7 +88,7 @@ export const SKILL_CHANGE_AUGMENTS = [
       return this.desc;
     },
     cost: 0,
-    weight: (pokemon) => (isSpecialPokemon(pokemon) ? 100 : 50),
+    weight: 100,
     isEligible: (pokemon) => Boolean(pokemon?.hasReplaceableSkill?.()),
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
@@ -100,7 +100,15 @@ export const SKILL_CHANGE_AUGMENTS = [
       this.replacedSlot = slot;
       this.selectedType = chosenType;
       this.replacedSkillName = prevSkillName;
-      pokemon.replaceBaseSkill(slot, "잠재파워", { overrides: { type: chosenType } });
+      pokemon.replaceBaseSkill(slot, "잠재파워", {
+        overrides: {
+          type: chosenType,
+          power: 140,
+          text: "원하는 타입의 공격기. 공격과 특수공격 중 높은 쪽을 사용한다.",
+          originText: "원하는 타입의 공격기. 공격과 특수공격 중 높은 쪽을 사용한다.",
+          feature: { adaptiveAtk: true },
+        },
+      });
     },
   },
 
@@ -321,7 +329,7 @@ export const SKILL_CHANGE_AUGMENTS = [
     id: "dynamaxAttack",
     name: "다이맥스어택",
     desc: "해당 포켓몬의 공격기 중 하나를 선택하여 다이맥스 기술로 강화합니다.",
-    weight: 300,
+    weight: 100,
     cost: 5,
     unlockCondition: "다이맥스 기술로 강화 가능한 공격기 보유 및 다른 기믹 미보유 시 등장",
     isEligible: (pokemon) => hasEligibleSkillForAnyMaxMove(pokemon),
@@ -391,7 +399,7 @@ export const SKILL_CHANGE_AUGMENTS = [
     id: "zAttack",
     name: "Z어택",
     desc: "해당 포켓몬의 공격기 중 하나를 선택하여 Z기술로 강화합니다.",
-    weight: 300,
+    weight: 100,
     cost: 3,
     unlockCondition: "Z기술로 강화 가능한 공격기 보유 및 다른 기믹 미보유 시 등장",
     isEligible: (pokemon) => hasEligibleSkillForAnyZMove(pokemon),

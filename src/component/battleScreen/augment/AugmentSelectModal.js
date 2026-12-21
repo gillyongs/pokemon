@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import styled, { keyframes } from "styled-components";
 import { AugmentIcon, getAugmentCustomColor, getSkillAugmentTypeColor, hexToRgba, renderSkillTypeAccentedText } from "./AugmentIcon";
 import { PERM_BUFF_GRANTING_AUGMENTS, BUFF_GRANTING_AUGMENTS } from "./augmentPreviewConstants";
-import { AUGMENT_LIST, getAugmentSelDesc, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isLinkageAugment, isReplacementAugment, isSkillAugment, isUltimateSkillAugment, isBattleAugment, isBuffAugment, isItemAugment, isShopAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, getNormalAugmentCount, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, getSingleOnceSpecialAttackSkills } from "../../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, getAugmentSelDesc, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isLinkageAugment, isReplacementAugment, isSkillAugment, isUltimateSkillAugment, isBattleAugment, isBuffAugment, isItemAugment, isShopAugment, isExclusiveAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, getNormalAugmentCount, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, getSingleOnceSpecialAttackSkills } from "../../../entity/Augment/AugmentData";
 import { isMaxMoveAugment } from "../../../entity/Skill/DymaxMove";
 import { isZMoveAugment } from "../../../entity/Skill/ZMove";
 import { rollTeamAugments, getAugmentWeight, isActiveOnlyCategoryAugment } from "../../../entity/Augment/util/augmentRoll";
@@ -53,6 +53,7 @@ const TEST_FILTER_CYCLE = [
   { key: "replacement", label: "필터: 교체", variant: "purple" },
   { key: "item", label: "필터: 아이템", variant: "yellow" },
   { key: "shop", label: "필터: 상점", variant: "blue" },
+  { key: "exclusive", label: "필터: 전용", variant: "purple" },
   { key: "etc", label: "필터: etc", variant: "yellow" },
 ];
 
@@ -200,7 +201,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     (aug, pokemon) => {
       if (!pokemon) return false;
       if (isTitanSelection) return true;
-      const isSpecialAug = getAugmentType(aug) !== AUGMENT_TYPE.NORMAL || isSkillAugment(aug);
+      const isSpecialAug = getAugmentType(aug) !== AUGMENT_TYPE.NORMAL || isSkillAugment(aug) || isExclusiveAugment(aug);
       const isInstant = aug.cost === "-";
       if (isAugmentSlotsFull(pokemon, battle) && !isInstant && !isSpecialAug) {
         return false;
@@ -251,7 +252,8 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       if (categoryFilter === "buff" && !isBuffAugment(aug)) return;
       if (categoryFilter === "item" && !isItemAugment(aug)) return;
       if (categoryFilter === "shop" && !isShopAugment(aug)) return;
-      if (categoryFilter === "etc" && (isReplacementAugment(aug) || isSynergyOnly || isLinkage || isSkillAugment(aug) || isUltimateSkillAugment(aug) || isBattleAugment(aug) || isInstantOnly || isBuffAugment(aug) || isItemAugment(aug) || isShopAugment(aug))) return;
+      if (categoryFilter === "exclusive" && !isExclusiveAugment(aug)) return;
+      if (categoryFilter === "etc" && (isReplacementAugment(aug) || isSynergyOnly || isLinkage || isSkillAugment(aug) || isUltimateSkillAugment(aug) || isBattleAugment(aug) || isInstantOnly || isBuffAugment(aug) || isItemAugment(aug) || isShopAugment(aug) || isExclusiveAugment(aug))) return;
 
       if (checkEligibility(aug, activePokemon)) {
         eligible.push(aug);
@@ -1135,7 +1137,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                           const isNoUnfairMiss = aug.id === "noUnfairMiss";
                           const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
                           return (
-                            <AugmentCard key={aug.id || index} ref={isCardSelected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $skillTypeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} $isInstant={isInstant} onClick={(e) => handleCardClick(e, aug)}>
+                            <AugmentCard key={aug.id || index} ref={isCardSelected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isBattle={isBattleAugment(aug)} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $skillTypeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} onClick={(e) => handleCardClick(e, aug)}>
                               {topRightBadge && (
                                 <TopRightSynergyBadge $variant={topRightBadge.variant} $typeColor={getAugmentCustomColor(aug) || (isSkillAugment(aug) ? getSkillAugmentTypeColor(aug, activePokemon) : null)} $isUltimate={isUltimateSkillAugment(aug)}>
                                   {topRightBadge.label}
@@ -1160,6 +1162,8 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                                   <ItemBadge>아이템</ItemBadge>
                                 ) : isShopAugment(aug) ? (
                                   <ShopBadge>상점</ShopBadge>
+                                ) : isExclusiveAugment(aug) ? (
+                                  <ExclusiveBadge>전용</ExclusiveBadge>
                                 ) : isSkillAugment(aug) ? (
                                   <SkillBadge $typeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)}>
                                     기술
@@ -1208,7 +1212,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                               const isInstant = augType === AUGMENT_TYPE.NORMAL && aug?.cost === "-";
                               const topRightBadge = getAugmentTopRightBadge(aug);
                               return (
-                                <AugmentCard key={`ineligible-${aug.id || index}`} $isPeek={isPeekMode} $disabled={true} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $skillTypeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} $isInstant={isInstant} onClick={(e) => e.stopPropagation()} title="이 포켓몬은 해당 증강의 선택 조건을 만족하지 않거나 이미 보유 중입니다.">
+                                <AugmentCard key={`ineligible-${aug.id || index}`} $isPeek={isPeekMode} $disabled={true} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isBattle={isBattleAugment(aug)} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $skillTypeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} onClick={(e) => e.stopPropagation()} title="이 포켓몬은 해당 증강의 선택 조건을 만족하지 않거나 이미 보유 중입니다.">
                                   {topRightBadge && (
                                     <TopRightSynergyBadge $variant={topRightBadge.variant} $typeColor={getAugmentCustomColor(aug) || (isSkillAugment(aug) ? getSkillAugmentTypeColor(aug, activePokemon) : null)} $isUltimate={isUltimateSkillAugment(aug)}>
                                       {topRightBadge.label}
@@ -1233,6 +1237,8 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                                       <ItemBadge>아이템</ItemBadge>
                                     ) : isShopAugment(aug) ? (
                                       <ShopBadge>상점</ShopBadge>
+                                    ) : isExclusiveAugment(aug) ? (
+                                      <ExclusiveBadge>전용</ExclusiveBadge>
                                     ) : isSkillAugment(aug) ? (
                                       <SkillBadge $typeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)}>
                                         기술
@@ -1272,7 +1278,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                       const isNoUnfairMiss = aug.id === "noUnfairMiss";
                       const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
                       return (
-                        <AugmentCard key={aug.id || index} ref={isCardSelected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $skillTypeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} $isInstant={isInstant} onClick={(e) => handleCardClick(e, aug)}>
+                        <AugmentCard key={aug.id || index} ref={isCardSelected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isBattle={isBattleAugment(aug)} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $skillTypeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} onClick={(e) => handleCardClick(e, aug)}>
                           {topRightBadge && (
                             <TopRightSynergyBadge $variant={topRightBadge.variant} $typeColor={getAugmentCustomColor(aug) || (isSkillAugment(aug) ? getSkillAugmentTypeColor(aug, activePokemon) : null)} $isUltimate={isUltimateSkillAugment(aug)}>
                               {topRightBadge.label}
@@ -1297,6 +1303,8 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                               <ItemBadge>아이템</ItemBadge>
                             ) : isShopAugment(aug) ? (
                               <ShopBadge>상점</ShopBadge>
+                            ) : isExclusiveAugment(aug) ? (
+                              <ExclusiveBadge>전용</ExclusiveBadge>
                             ) : isSkillAugment(aug) ? (
                               <SkillBadge $typeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)}>
                                 기술
@@ -2089,9 +2097,23 @@ const InstantBadge = styled.span`
   padding: 1px 4px;
   font-size: 0.62rem;
   font-weight: 700;
-  color: #4ade80;
-  background: rgba(34, 197, 94, 0.2);
-  border: 1px solid rgba(34, 197, 94, 0.55);
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.2);
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  border-radius: 4px;
+  white-space: nowrap;
+`;
+
+const ExclusiveBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.2);
+  border: 1px solid rgba(148, 163, 184, 0.55);
   border-radius: 4px;
   white-space: nowrap;
 `;
@@ -2382,8 +2404,8 @@ const IconWrapper = styled.div`
 const AugmentCard = styled.div`
   position: relative;
   width: 100%;
-  background: ${(props) => (props.$disabled ? "rgba(15, 23, 42, 0.35)" : props.$customColor ? (props.$isSelected ? `linear-gradient(${hexToRgba(props.$customColor, 0.52)}, ${hexToRgba(props.$customColor, 0.52)}), rgba(10, 14, 22, 0.98)` : hexToRgba(props.$customColor, 0.28)) : props.$isCurse ? (props.$isSelected ? "rgba(68, 22, 26, 0.96)" : "rgba(239, 68, 68, 0.12)") : props.$isSynergy ? (props.$isSelected ? "rgba(50, 42, 16, 0.98)" : "rgba(255, 215, 0, 0.12)") : props.$isBuff || props.$isBuffGrant ? (props.$isSelected ? "rgba(14, 45, 68, 0.98)" : "rgba(56, 189, 248, 0.12)") : props.$isReplacement ? (props.$isSelected ? "rgba(48, 22, 74, 0.98)" : "rgba(168, 85, 247, 0.14)") : props.$isItem ? (props.$isSelected ? "rgba(62, 50, 14, 0.98)" : "rgba(234, 179, 8, 0.14)") : props.$isShop ? (props.$isSelected ? "rgba(23, 32, 84, 0.98)" : "rgba(30, 41, 107, 0.35)") : props.$skillTypeColor ? (props.$isSelected ? `linear-gradient(${hexToRgba(props.$skillTypeColor, 0.65)}, ${hexToRgba(props.$skillTypeColor, 0.65)}), rgba(10, 14, 22, 0.98)` : hexToRgba(props.$skillTypeColor, 0.45)) : props.$isUltimate || props.$isSkill ? (props.$isSelected ? "rgba(39, 44, 52, 0.98)" : "rgba(75, 85, 99, 0.36)") : props.$isInstant ? (props.$isSelected ? "rgba(16, 56, 32, 0.98)" : "rgba(34, 197, 94, 0.14)") : props.$isSelected ? "rgba(22, 45, 64, 0.98)" : "rgba(0, 0, 0, 0.45)")};
-  border: ${(props) => (props.$disabled ? "1px solid rgba(255, 255, 255, 0.14)" : props.$customColor ? (props.$isSelected ? `1.5px solid ${props.$customColor}` : `1.5px solid ${hexToRgba(props.$customColor, 0.85)}`) : props.$isCurse ? (props.$isSelected ? "1.5px solid #ef4444" : "1.5px solid rgba(239, 68, 68, 0.68)") : props.$isSynergy ? (props.$isSelected ? "1.5px solid #ffd700" : "1.5px solid rgba(255, 215, 0, 0.65)") : props.$isBuff || props.$isBuffGrant ? (props.$isSelected ? "1.5px solid #38bdf8" : "1.5px solid rgba(56, 189, 248, 0.68)") : props.$isReplacement ? (props.$isSelected ? "1.5px solid #c084fc" : "1.5px solid rgba(192, 132, 252, 0.68)") : props.$isItem ? (props.$isSelected ? "1.5px solid #facc15" : "1.5px solid rgba(250, 204, 21, 0.68)") : props.$isShop ? (props.$isSelected ? "1.5px solid #818cf8" : "1.5px solid rgba(99, 102, 241, 0.68)") : props.$skillTypeColor ? (props.$isSelected ? `1.5px solid ${props.$skillTypeColor}` : `1.5px solid ${hexToRgba(props.$skillTypeColor, 0.96)}`) : props.$isUltimate || props.$isSkill ? (props.$isSelected ? "1.5px solid #9ca3af" : "1.5px solid rgba(107, 114, 128, 0.78)") : props.$isInstant ? (props.$isSelected ? "1.5px solid #22c55e" : "1.5px solid rgba(34, 197, 94, 0.68)") : props.$isSelected ? "1.5px solid #64ffda" : "1.5px solid rgba(148, 163, 184, 0.5)")};
+  background: ${(props) => (props.$disabled ? "rgba(15, 23, 42, 0.35)" : props.$customColor ? (props.$isSelected ? `linear-gradient(${hexToRgba(props.$customColor, 0.52)}, ${hexToRgba(props.$customColor, 0.52)}), rgba(10, 14, 22, 0.98)` : hexToRgba(props.$customColor, 0.28)) : props.$isCurse ? (props.$isSelected ? "rgba(68, 22, 26, 0.96)" : "rgba(239, 68, 68, 0.12)") : props.$isSynergy ? (props.$isSelected ? "rgba(50, 42, 16, 0.98)" : "rgba(255, 215, 0, 0.12)") : props.$isBuff || props.$isBuffGrant ? (props.$isSelected ? "rgba(14, 45, 68, 0.98)" : "rgba(56, 189, 248, 0.12)") : props.$isReplacement ? (props.$isSelected ? "rgba(48, 22, 74, 0.98)" : "rgba(168, 85, 247, 0.14)") : props.$isItem ? (props.$isSelected ? "rgba(62, 50, 14, 0.98)" : "rgba(234, 179, 8, 0.14)") : props.$isShop ? (props.$isSelected ? "rgba(23, 32, 84, 0.98)" : "rgba(30, 41, 107, 0.35)") : props.$skillTypeColor ? (props.$isSelected ? `linear-gradient(${hexToRgba(props.$skillTypeColor, 0.65)}, ${hexToRgba(props.$skillTypeColor, 0.65)}), rgba(10, 14, 22, 0.98)` : hexToRgba(props.$skillTypeColor, 0.45)) : props.$isUltimate || props.$isSkill ? (props.$isSelected ? "rgba(39, 44, 52, 0.98)" : "rgba(75, 85, 99, 0.36)") : props.$isBattle ? (props.$isSelected ? "rgba(16, 56, 32, 0.98)" : "rgba(34, 197, 94, 0.14)") : props.$isSelected ? "rgba(22, 45, 64, 0.98)" : "rgba(0, 0, 0, 0.45)")};
+  border: ${(props) => (props.$disabled ? "1px solid rgba(255, 255, 255, 0.14)" : props.$customColor ? (props.$isSelected ? `1.5px solid ${props.$customColor}` : `1.5px solid ${hexToRgba(props.$customColor, 0.85)}`) : props.$isCurse ? (props.$isSelected ? "1.5px solid #ef4444" : "1.5px solid rgba(239, 68, 68, 0.68)") : props.$isSynergy ? (props.$isSelected ? "1.5px solid #ffd700" : "1.5px solid rgba(255, 215, 0, 0.65)") : props.$isBuff || props.$isBuffGrant ? (props.$isSelected ? "1.5px solid #38bdf8" : "1.5px solid rgba(56, 189, 248, 0.68)") : props.$isReplacement ? (props.$isSelected ? "1.5px solid #c084fc" : "1.5px solid rgba(192, 132, 252, 0.68)") : props.$isItem ? (props.$isSelected ? "1.5px solid #facc15" : "1.5px solid rgba(250, 204, 21, 0.68)") : props.$isShop ? (props.$isSelected ? "1.5px solid #818cf8" : "1.5px solid rgba(99, 102, 241, 0.68)") : props.$skillTypeColor ? (props.$isSelected ? `1.5px solid ${props.$skillTypeColor}` : `1.5px solid ${hexToRgba(props.$skillTypeColor, 0.96)}`) : props.$isUltimate || props.$isSkill ? (props.$isSelected ? "1.5px solid #9ca3af" : "1.5px solid rgba(107, 114, 128, 0.78)") : props.$isBattle ? (props.$isSelected ? "1.5px solid #22c55e" : "1.5px solid rgba(34, 197, 94, 0.68)") : props.$isSelected ? "1.5px solid #64ffda" : "1.5px solid rgba(148, 163, 184, 0.5)")};
   border-radius: 8px;
   padding: 12px 14px;
   display: flex;
@@ -2395,7 +2417,7 @@ const AugmentCard = styled.div`
   filter: ${(props) => (props.$disabled ? "grayscale(0.65)" : "none")};
   transition: all 0.2s ease;
   box-sizing: border-box;
-  box-shadow: ${(props) => (props.$isSelected ? (props.$customColor ? `0 0 16px ${hexToRgba(props.$customColor, 0.55)}, inset 0 0 10px ${hexToRgba(props.$customColor, 0.24)}` : props.$isCurse ? "0 0 14px rgba(239, 68, 68, 0.45), inset 0 0 8px rgba(239, 68, 68, 0.15)" : props.$isSynergy ? "0 0 14px rgba(255, 215, 0, 0.45), inset 0 0 8px rgba(255, 215, 0, 0.15)" : props.$isBuff || props.$isBuffGrant ? "0 0 14px rgba(56, 189, 248, 0.45), inset 0 0 8px rgba(56, 189, 248, 0.15)" : props.$isReplacement ? "0 0 14px rgba(168, 85, 247, 0.45), inset 0 0 8px rgba(168, 85, 247, 0.15)" : props.$isItem ? "0 0 14px rgba(250, 204, 21, 0.45), inset 0 0 8px rgba(250, 204, 21, 0.15)" : props.$isShop ? "0 0 14px rgba(99, 102, 241, 0.45), inset 0 0 8px rgba(99, 102, 241, 0.15)" : props.$skillTypeColor ? `0 0 18px ${hexToRgba(props.$skillTypeColor, 0.68)}, inset 0 0 12px ${hexToRgba(props.$skillTypeColor, 0.34)}` : props.$isUltimate || props.$isSkill ? "0 0 14px rgba(107, 114, 128, 0.45), inset 0 0 8px rgba(107, 114, 128, 0.18)" : props.$isInstant ? "0 0 14px rgba(34, 197, 94, 0.45), inset 0 0 8px rgba(34, 197, 94, 0.15)" : "0 0 14px rgba(100, 255, 218, 0.45), inset 0 0 8px rgba(100, 255, 218, 0.15)") : "none")};
+  box-shadow: ${(props) => (props.$isSelected ? (props.$customColor ? `0 0 16px ${hexToRgba(props.$customColor, 0.55)}, inset 0 0 10px ${hexToRgba(props.$customColor, 0.24)}` : props.$isCurse ? "0 0 14px rgba(239, 68, 68, 0.45), inset 0 0 8px rgba(239, 68, 68, 0.15)" : props.$isSynergy ? "0 0 14px rgba(255, 215, 0, 0.45), inset 0 0 8px rgba(255, 215, 0, 0.15)" : props.$isBuff || props.$isBuffGrant ? "0 0 14px rgba(56, 189, 248, 0.45), inset 0 0 8px rgba(56, 189, 248, 0.15)" : props.$isReplacement ? "0 0 14px rgba(168, 85, 247, 0.45), inset 0 0 8px rgba(168, 85, 247, 0.15)" : props.$isItem ? "0 0 14px rgba(250, 204, 21, 0.45), inset 0 0 8px rgba(250, 204, 21, 0.15)" : props.$isShop ? "0 0 14px rgba(99, 102, 241, 0.45), inset 0 0 8px rgba(99, 102, 241, 0.15)" : props.$skillTypeColor ? `0 0 18px ${hexToRgba(props.$skillTypeColor, 0.68)}, inset 0 0 12px ${hexToRgba(props.$skillTypeColor, 0.34)}` : props.$isUltimate || props.$isSkill ? "0 0 14px rgba(107, 114, 128, 0.45), inset 0 0 8px rgba(107, 114, 128, 0.18)" : props.$isBattle ? "0 0 14px rgba(34, 197, 94, 0.45), inset 0 0 8px rgba(34, 197, 94, 0.15)" : "0 0 14px rgba(100, 255, 218, 0.45), inset 0 0 8px rgba(100, 255, 218, 0.15)") : "none")};
 
   @media (max-width: 480px) {
     padding: 10px 10px;
@@ -2406,14 +2428,14 @@ const AugmentCard = styled.div`
     `
     &:hover {
       transform: none;
-      border-color: ${props.$isSelected ? (props.$customColor ? props.$customColor : props.$isCurse ? "#ef4444" : props.$isSynergy ? "#ffd700" : props.$isBuff || props.$isBuffGrant ? "#38bdf8" : props.$isReplacement ? "#c084fc" : props.$isItem ? "#facc15" : props.$isShop ? "#818cf8" : props.$skillTypeColor ? props.$skillTypeColor : props.$isUltimate || props.$isSkill ? "#9ca3af" : props.$isInstant ? "#22c55e" : "#64ffda") : props.$customColor ? hexToRgba(props.$customColor, 0.95) : props.$isCurse ? "rgba(239, 68, 68, 0.85)" : props.$isSynergy ? "rgba(255, 215, 0, 0.85)" : props.$isBuff || props.$isBuffGrant ? "rgba(56, 189, 248, 0.85)" : props.$isReplacement ? "rgba(192, 132, 252, 0.85)" : props.$isItem ? "rgba(250, 204, 21, 0.85)" : props.$isShop ? "rgba(129, 140, 248, 0.85)" : props.$skillTypeColor ? hexToRgba(props.$skillTypeColor, 0.96) : props.$isUltimate || props.$isSkill ? "rgba(156, 163, 175, 0.85)" : props.$isInstant ? "rgba(34, 197, 94, 0.85)" : "rgba(100, 255, 218, 0.78)"};
-      background: ${props.$isSelected ? (props.$customColor ? `linear-gradient(${hexToRgba(props.$customColor, 0.58)}, ${hexToRgba(props.$customColor, 0.58)}), rgba(10, 14, 22, 0.98)` : props.$isCurse ? "rgba(68, 22, 26, 0.98)" : props.$isSynergy ? "rgba(50, 42, 16, 0.98)" : props.$isBuff || props.$isBuffGrant ? "rgba(14, 45, 68, 0.98)" : props.$isReplacement ? "rgba(48, 22, 74, 0.98)" : props.$isItem ? "rgba(62, 50, 14, 0.98)" : props.$isShop ? "rgba(23, 32, 84, 0.98)" : props.$skillTypeColor ? `linear-gradient(${hexToRgba(props.$skillTypeColor, 0.7)}, ${hexToRgba(props.$skillTypeColor, 0.7)}), rgba(10, 14, 22, 0.98)` : props.$isUltimate || props.$isSkill ? "rgba(39, 44, 52, 0.98)" : props.$isInstant ? "rgba(16, 56, 32, 0.98)" : "rgba(22, 45, 64, 0.98)") : props.$customColor ? hexToRgba(props.$customColor, 0.38) : props.$isCurse ? "rgba(68, 22, 26, 0.3)" : props.$isSynergy ? "rgba(50, 42, 16, 0.3)" : props.$isBuff || props.$isBuffGrant ? "rgba(14, 45, 68, 0.3)" : props.$isReplacement ? "rgba(68, 30, 102, 0.35)" : props.$isItem ? "rgba(62, 50, 14, 0.35)" : props.$isShop ? "rgba(30, 41, 107, 0.5)" : props.$skillTypeColor ? hexToRgba(props.$skillTypeColor, 0.55) : props.$isUltimate || props.$isSkill ? "rgba(75, 85, 99, 0.5)" : props.$isInstant ? "rgba(20, 62, 36, 0.4)" : "rgba(20, 30, 44, 0.75)"};
-      box-shadow: 0 4px 12px ${props.$customColor ? hexToRgba(props.$customColor, 0.32) : props.$isCurse ? "rgba(239, 68, 68, 0.25)" : props.$isSynergy ? "rgba(255, 215, 0, 0.25)" : props.$isBuff || props.$isBuffGrant ? "rgba(56, 189, 248, 0.25)" : props.$isReplacement ? "rgba(168, 85, 247, 0.25)" : props.$isItem ? "rgba(250, 204, 21, 0.25)" : props.$isShop ? "rgba(99, 102, 241, 0.28)" : props.$skillTypeColor ? hexToRgba(props.$skillTypeColor, 0.28) : props.$isUltimate || props.$isSkill ? "rgba(107, 114, 128, 0.28)" : props.$isInstant ? "rgba(34, 197, 94, 0.25)" : "rgba(0, 0, 0, 0.4)"};
+      border-color: ${props.$isSelected ? (props.$customColor ? props.$customColor : props.$isCurse ? "#ef4444" : props.$isSynergy ? "#ffd700" : props.$isBuff || props.$isBuffGrant ? "#38bdf8" : props.$isReplacement ? "#c084fc" : props.$isItem ? "#facc15" : props.$isShop ? "#818cf8" : props.$skillTypeColor ? props.$skillTypeColor : props.$isUltimate || props.$isSkill ? "#9ca3af" : props.$isBattle ? "#22c55e" : "#64ffda") : props.$customColor ? hexToRgba(props.$customColor, 0.95) : props.$isCurse ? "rgba(239, 68, 68, 0.85)" : props.$isSynergy ? "rgba(255, 215, 0, 0.85)" : props.$isBuff || props.$isBuffGrant ? "rgba(56, 189, 248, 0.85)" : props.$isReplacement ? "rgba(192, 132, 252, 0.85)" : props.$isItem ? "rgba(250, 204, 21, 0.85)" : props.$isShop ? "rgba(129, 140, 248, 0.85)" : props.$skillTypeColor ? hexToRgba(props.$skillTypeColor, 0.96) : props.$isUltimate || props.$isSkill ? "rgba(156, 163, 175, 0.85)" : props.$isBattle ? "rgba(34, 197, 94, 0.85)" : "rgba(100, 255, 218, 0.78)"};
+      background: ${props.$isSelected ? (props.$customColor ? `linear-gradient(${hexToRgba(props.$customColor, 0.58)}, ${hexToRgba(props.$customColor, 0.58)}), rgba(10, 14, 22, 0.98)` : props.$isCurse ? "rgba(68, 22, 26, 0.98)" : props.$isSynergy ? "rgba(50, 42, 16, 0.98)" : props.$isBuff || props.$isBuffGrant ? "rgba(14, 45, 68, 0.98)" : props.$isReplacement ? "rgba(48, 22, 74, 0.98)" : props.$isItem ? "rgba(62, 50, 14, 0.98)" : props.$isShop ? "rgba(23, 32, 84, 0.98)" : props.$skillTypeColor ? `linear-gradient(${hexToRgba(props.$skillTypeColor, 0.7)}, ${hexToRgba(props.$skillTypeColor, 0.7)}), rgba(10, 14, 22, 0.98)` : props.$isUltimate || props.$isSkill ? "rgba(39, 44, 52, 0.98)" : props.$isBattle ? "rgba(16, 56, 32, 0.98)" : "rgba(22, 45, 64, 0.98)") : props.$customColor ? hexToRgba(props.$customColor, 0.38) : props.$isCurse ? "rgba(68, 22, 26, 0.3)" : props.$isSynergy ? "rgba(50, 42, 16, 0.3)" : props.$isBuff || props.$isBuffGrant ? "rgba(14, 45, 68, 0.3)" : props.$isReplacement ? "rgba(68, 30, 102, 0.35)" : props.$isItem ? "rgba(62, 50, 14, 0.35)" : props.$isShop ? "rgba(30, 41, 107, 0.5)" : props.$skillTypeColor ? hexToRgba(props.$skillTypeColor, 0.55) : props.$isUltimate || props.$isSkill ? "rgba(75, 85, 99, 0.5)" : props.$isBattle ? "rgba(20, 62, 36, 0.4)" : "rgba(20, 30, 44, 0.75)"};
+      box-shadow: 0 4px 12px ${props.$customColor ? hexToRgba(props.$customColor, 0.32) : props.$isCurse ? "rgba(239, 68, 68, 0.25)" : props.$isSynergy ? "rgba(255, 215, 0, 0.25)" : props.$isBuff || props.$isBuffGrant ? "rgba(56, 189, 248, 0.25)" : props.$isReplacement ? "rgba(168, 85, 247, 0.25)" : props.$isItem ? "rgba(250, 204, 21, 0.25)" : props.$isShop ? "rgba(99, 102, 241, 0.28)" : props.$skillTypeColor ? hexToRgba(props.$skillTypeColor, 0.28) : props.$isUltimate || props.$isSkill ? "rgba(107, 114, 128, 0.28)" : props.$isBattle ? "rgba(34, 197, 94, 0.25)" : "rgba(0, 0, 0, 0.4)"};
 
       ${IconWrapper} {
         transform: ${props.$isPeek ? "none" : "scale(1.05)"};
         filter: drop-shadow(
-          0 0 6px ${props.$customColor ? hexToRgba(props.$customColor, 0.55) : props.$isCurse ? "rgba(239, 68, 68, 0.5)" : props.$isSynergy ? "rgba(255, 215, 0, 0.5)" : props.$isBuff || props.$isBuffGrant ? "rgba(56, 189, 248, 0.5)" : props.$isReplacement ? "rgba(192, 132, 252, 0.5)" : props.$isItem ? "rgba(250, 204, 21, 0.5)" : props.$isShop ? "rgba(129, 140, 248, 0.5)" : props.$skillTypeColor ? hexToRgba(props.$skillTypeColor, 0.55) : props.$isUltimate || props.$isSkill ? "rgba(156, 163, 175, 0.5)" : props.$isInstant ? "rgba(34, 197, 94, 0.5)" : "rgba(100, 255, 218, 0.4)"}
+          0 0 6px ${props.$customColor ? hexToRgba(props.$customColor, 0.55) : props.$isCurse ? "rgba(239, 68, 68, 0.5)" : props.$isSynergy ? "rgba(255, 215, 0, 0.5)" : props.$isBuff || props.$isBuffGrant ? "rgba(56, 189, 248, 0.5)" : props.$isReplacement ? "rgba(192, 132, 252, 0.5)" : props.$isItem ? "rgba(250, 204, 21, 0.5)" : props.$isShop ? "rgba(129, 140, 248, 0.5)" : props.$skillTypeColor ? hexToRgba(props.$skillTypeColor, 0.55) : props.$isUltimate || props.$isSkill ? "rgba(156, 163, 175, 0.5)" : props.$isBattle ? "rgba(34, 197, 94, 0.5)" : "rgba(100, 255, 218, 0.4)"}
         );
       }
     }

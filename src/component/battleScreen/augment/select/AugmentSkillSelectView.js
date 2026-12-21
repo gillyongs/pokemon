@@ -139,7 +139,15 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
     }
     if (skillSelectAug?.id === "hiddenPower") {
       const base = skillList.search("잠재파워");
-      return base ? { ...base, type: selectedType || "노말" } : null;
+      return base
+        ? {
+            ...base,
+            type: selectedType || "노말",
+            power: 140,
+            text: "원하는 타입의 공격기. 공격과 특수공격 중 높은 쪽을 사용한다.",
+            originText: "원하는 타입의 공격기. 공격과 특수공격 중 높은 쪽을 사용한다.",
+          }
+        : null;
     }
     if (skillSelectAug?.id === "terastal") {
       const base = skillList.search("테라버스트");

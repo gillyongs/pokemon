@@ -16,6 +16,7 @@ const SMASH_DOWN_STAGE_IDS = ["smashDown", "hardSmashDown", "superHardSmashDown"
 const DEDICATED_AUGMENT_POKEMON = {
   danceOfGarchomp: "0445",
   nameIsSalamence: "0373",
+  giveMeKnockOff: "0983",
   fastStarter: "0486",
   legendaryTitan: "0486",
   soaring: "0330-m",
@@ -104,7 +105,7 @@ const DEDICATED_AUGMENT_IMAGE_OPTIONS = {
   "0889": { shiftUp: true, offsetY: -3.5, scale: 1.15 },
   "0382": { shiftUp: true, offsetY: -10, scale: 1.1 },
   "0382-m": { shiftUp: true, offsetY: -10, scale: 1.1 },
-  giveMeKnockOff: { shiftUp: true, offsetY: -7, scale: 1.35 },
+  giveMeKnockOff: { shiftUp: true, offsetY: -5, scale: 1.2 },
   "0625": { shiftUp: true, offsetY: -7, scale: 1.35 },
   "0983": { shiftUp: true, offsetY: -5, scale: 1.2 },
 };
@@ -290,7 +291,23 @@ export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, pok
     );
   }
 
-  const pokeId = pokemonId || ((id === "libero" || id === "protean" || id === "intrepidSword" || id === "dauntlessShield") && (pokemon?.uniqueKey || pokemon?.dexNo) ? pokemon.uniqueKey || pokemon.dexNo : null) || (pokemon?.uniqueKey && (id === "danceOfGarchomp" || id === "nameIsSalamence" || id === "giveMeKnockOff" || id === "harmfulBird" || id === "devilOfGen7") ? pokemon.uniqueKey : null) || DEDICATED_AUGMENT_POKEMON[id] || (id === "giveMeKnockOff" ? "0625" : null);
+  if (id === "intrepidSword" || id === "dauntlessShield") {
+    const isSword = id === "intrepidSword";
+    return renderHtmlImageIcon({
+      size,
+      noGlow,
+      src: getItemImageSrc(isSword ? "녹슨검" : "녹슨방패"),
+      bg: "#0f172a",
+      border: isSword ? "#60a5fa" : "#f87171",
+      borderWidth: 1,
+      fit: "contain",
+      padPct: 12,
+    });
+  }
+
+  const dedicatedDex = DEDICATED_AUGMENT_POKEMON[id];
+  const matchesDedicatedDex = dedicatedDex && (pokemon?.dexNo === dedicatedDex || String(pokemon?.uniqueKey || "").startsWith(dedicatedDex));
+  const pokeId = pokemonId || ((id === "libero" || id === "protean") && (pokemon?.uniqueKey || pokemon?.dexNo) ? pokemon.uniqueKey || pokemon.dexNo : null) || (id === "protean" && (pokemon?.uniqueKey || pokemon?.dexNo) ? pokemon.uniqueKey || pokemon.dexNo : null) || (matchesDedicatedDex && pokemon?.uniqueKey ? pokemon.uniqueKey : null) || dedicatedDex || null;
 
   const augOptions = imageOptions || DEDICATED_AUGMENT_IMAGE_OPTIONS[id] || (pokeId ? DEDICATED_AUGMENT_IMAGE_OPTIONS[pokeId] : null) || {};
 
@@ -317,7 +334,6 @@ export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, pok
             }
           }}
         />
-        <DedicatedRing />
       </DedicatedFrame>
     );
   }
@@ -4746,15 +4762,6 @@ const DedicatedImg = styled.img`
   user-select: none;
   -webkit-user-drag: none;
   transform: ${(props) => (props.$offsetX || props.$offsetY || (props.$scale && props.$scale !== 1) ? `translate(${props.$offsetX || 0}px, ${props.$offsetY || 0}px) scale(${props.$scale || 1})` : "none")};
-`;
-
-const DedicatedRing = styled.div`
-  position: absolute;
-  inset: 1px;
-  border-radius: 50%;
-  border: 1px dashed rgba(254, 240, 138, 0.6);
-  pointer-events: none;
-  z-index: 2;
 `;
 
 const renderHtmlImageIcon = ({ size, noGlow = false, src, bg = "#0f172a", border = null, borderWidth = null, x = 1, y = 1, w = 62, h = 62, fit = "cover", shape = "circle", radius = "12%", padPct = 0, rawScale = "106%", watermarkCover = null, overlay = null, boxShadow = null }) => {

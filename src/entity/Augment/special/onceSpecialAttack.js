@@ -41,8 +41,9 @@ const createOnceSpecialAttackAugment = ({ id, name, skillName, type, category = 
     },
     cost,
     weight: (pokemon) => {
-      if (pokemon?.type1 === type || pokemon?.type2 === type) return 100;
-      return 20;
+      if (category === "buf") return 50;
+      if (pokemon?.type1 === type || pokemon?.type2 === type) return 70;
+      return 25;
     },
     isEligible: (pokemon) => {
       const matchesCategory = typeof customIsEligible === "function" ? customIsEligible(pokemon) : category === "all" ? true : category === "atk" ? isPhysicalPokemon(pokemon) : isSpecialPokemon(pokemon);

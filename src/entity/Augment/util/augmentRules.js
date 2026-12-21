@@ -69,6 +69,9 @@ export const isItemAugment = (augmentOrId) => getCategorySets().itemIdSet.has(ge
 // 상점 증강 여부 판별
 export const isShopAugment = (augmentOrId) => getCategorySets().shopIdSet.has(getAugmentId(augmentOrId));
 
+// 특정 포켓몬/특성 전용 증강 여부 판별
+export const isExclusiveAugment = (augmentOrId) => getCategorySets().exclusiveIdSet.has(getAugmentId(augmentOrId));
+
 // =================================================================================================
 // 3. 증강 슬롯 제한
 // =================================================================================================
@@ -87,10 +90,10 @@ export const getMaxAugmentSlots = (pokemon = null, battle = null) => {
   return baseSlots + extraSlots;
 };
 
-// 포켓몬이 현재 보유 중인 일반 증강 개수 계산 (기술 증강은 슬롯을 차지하지 않음)
+// 포켓몬이 현재 보유 중인 일반 증강 개수 계산 (기술·전용 증강은 슬롯을 차지하지 않음)
 export const getNormalAugmentCount = (pokemon = null) => {
   if (!pokemon || !Array.isArray(pokemon.augments)) return 0;
-  return pokemon.augments.filter((a) => getAugmentType(a) === AUGMENT_TYPE.NORMAL && !isSkillAugment(a)).length;
+  return pokemon.augments.filter((a) => getAugmentType(a) === AUGMENT_TYPE.NORMAL && !isSkillAugment(a) && !isExclusiveAugment(a)).length;
 };
 
 // 포켓몬의 일반 증강 슬롯이 가득 찼는지 여부 판별

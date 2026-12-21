@@ -1399,6 +1399,12 @@ const powerCalculate = (battle, skill, num, ai) => {
       power += winCount * 50;
     }
   }
+  if (skill.name === "지진" && atk?.hasAugment?.("nameIsSalamence")) {
+    power *= 2;
+  }
+  if (skill.name === "탁쳐서떨구기" && atk?.hasAugment?.("giveMeKnockOff")) {
+    power *= 2;
+  }
   if (skill.name === "성묘") {
     // 쓰러진 아군 수만큼 위력 +50
     if (battle[battle.turn.atk + "Bench1"].faint) power += 50;

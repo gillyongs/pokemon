@@ -1,6 +1,6 @@
 import { hasSynergyStackOptions, syncPokemonSynergies } from "../../Augment/util/synergy";
 import { findAugmentById } from "../../Augment/util/augmentRegistry";
-import { AUGMENT_TYPE, getAugmentType, getMaxAugmentSlots, getNormalAugmentCount, isSkillAugment } from "../../Augment/util/augmentRules";
+import { AUGMENT_TYPE, getAugmentType, getMaxAugmentSlots, getNormalAugmentCount, isSkillAugment, isExclusiveAugment } from "../../Augment/util/augmentRules";
 
 export const PokemonAugment = {
   // 특정 증강을 지니고 있는지 체크
@@ -41,8 +41,8 @@ export const PokemonAugment = {
       delete augObj.synergy;
     }
 
-    // 일반 증강만 최대 슬롯 제한 적용 (버프, 저주, 시너지, 기술 증강은 슬롯 제한 없음)
-    if (augType === AUGMENT_TYPE.NORMAL && !isSkillAugment(augObj)) {
+    // 일반 증강만 최대 슬롯 제한 적용 (버프, 저주, 시너지, 기술, 전용 증강은 슬롯 제한 없음)
+    if (augType === AUGMENT_TYPE.NORMAL && !isSkillAugment(augObj) && !isExclusiveAugment(augObj)) {
       if (getNormalAugmentCount(this) >= getMaxAugmentSlots(this, battle) && !isInstant) return false;
     }
     if (!isInstant && this.hasAugment(augId)) {

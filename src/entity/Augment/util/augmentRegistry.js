@@ -7,6 +7,7 @@ let itemIdSet = new Set();
 let shopIdSet = new Set();
 let skillIdSet = new Set();
 let replacementIdSet = new Set();
+let exclusiveIdSet = new Set();
 
 // AUGMENT_LIST를 맨 처음 1회 등록해 이후 순환 참조를 방지
 export const initAugmentRegistry = (list) => {
@@ -17,6 +18,7 @@ export const initAugmentRegistry = (list) => {
   shopIdSet = new Set();
   skillIdSet = new Set();
   replacementIdSet = new Set();
+  exclusiveIdSet = new Set();
 
   list.forEach((aug) => {
     if (!aug || !aug.id) return;
@@ -27,6 +29,7 @@ export const initAugmentRegistry = (list) => {
     if (cats.includes("shop") || aug.isShop) shopIdSet.add(aug.id);
     if (cats.includes("skill") || aug.isSkill) skillIdSet.add(aug.id);
     if (cats.includes("replacement") || aug.isReplacement) replacementIdSet.add(aug.id);
+    if (cats.includes("exclusive") || aug.isExclusive) exclusiveIdSet.add(aug.id);
   });
 };
 
@@ -41,4 +44,5 @@ export const getCategorySets = () => ({
   shopIdSet,
   skillIdSet,
   replacementIdSet,
+  exclusiveIdSet,
 });
