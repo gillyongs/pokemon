@@ -61,8 +61,15 @@ export const PokemonSkillAccess = {
     return SKILL_SLOTS.find((slot) => pred(this.getBaseSkill(slot), slot)) ?? null;
   },
 
-  // 영구 기술 교체 증강으로 덮어씌울 수 있는 슬롯인지 판별 (증강 획득 기술 보호)
+  // 하늘을 속박하는 쇠사슬로 인해 봉인된 슬롯인지 판별
+  isChainsOfHeavenSealedSlot(slot) {
+    const chainsOfHeavenSlot = Number(this.chainsOfHeavenSlot || 0);
+    return Boolean(this.hasAugment?.("chainsOfHeaven") && chainsOfHeavenSlot > 0 && Number(slot) !== chainsOfHeavenSlot);
+  },
+
+  // 영구 기술 교체 증강으로 덮어씌울 수 있는 슬롯인지 판별 (증강 획득 기술 및 쇠사슬 봉인 슬롯 보호)
   isReplaceableSlot(slot) {
+    if (this.isChainsOfHeavenSealedSlot(slot)) return false;
     const base = this.getBaseSkill(slot);
     return Boolean(base && base.name !== "발버둥" && !base.fromAugment);
   },
@@ -76,8 +83,9 @@ export const PokemonSkillAccess = {
     });
   },
 
-  // 1회성 고위력기를 적용할 수 있는 슬롯인지 판별 (이미 1회성 강화 중이거나 이미 사용 완료된 슬롯 제외)
+  // 1회성 고위력기를 적용할 수 있는 슬롯인지 판별 (이미 1회성 강화 중이거나 이미 사용 완료된 슬롯, 쇠사슬 봉인 슬롯 제외)
   canApplyOnceSpecialAttack(slot) {
+    if (this.isChainsOfHeavenSealedSlot(slot)) return false;
     const sk = this.getSkill(slot);
     return Boolean(sk && sk.name !== "발버둥" && !sk.feature?.once && !sk.onceSpecialAttackAugmentId && !sk.onceSpecialAttackConsumed);
   },

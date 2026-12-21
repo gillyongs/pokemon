@@ -87,10 +87,10 @@ export const getMaxAugmentSlots = (pokemon = null, battle = null) => {
   return baseSlots + extraSlots;
 };
 
-// 포켓몬이 현재 보유 중인 일반 증강 개수 계산
+// 포켓몬이 현재 보유 중인 일반 증강 개수 계산 (기술 증강은 슬롯을 차지하지 않음)
 export const getNormalAugmentCount = (pokemon = null) => {
   if (!pokemon || !Array.isArray(pokemon.augments)) return 0;
-  return pokemon.augments.filter((a) => getAugmentType(a) === AUGMENT_TYPE.NORMAL).length;
+  return pokemon.augments.filter((a) => getAugmentType(a) === AUGMENT_TYPE.NORMAL && !isSkillAugment(a)).length;
 };
 
 // 포켓몬의 일반 증강 슬롯이 가득 찼는지 여부 판별

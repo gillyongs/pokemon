@@ -242,34 +242,6 @@ export const BATTLE_AUGMENTS = [
     },
   },
   {
-    id: "oneDollar",
-    name: "Give me a One Dollar!",
-    desc: "1달러를 획득합니다.",
-    selDesc: function () {
-      const amount = getUsdKrwRate();
-      return `소지금을 ${amount}원 획득합니다.`;
-    },
-    screenText: function (target, prevPokeName, options) {
-      const amount = options && options.gainedMoney !== undefined ? options.gainedMoney : this.gainedMoney !== undefined ? this.gainedMoney : getUsdKrwRate();
-      return `[증강 Give me a One Dollar!] 소지금을 ${amount}원 획득했다!`;
-    },
-    logModalText: function (target, prevPokeName, options) {
-      const amount = options && options.gainedMoney !== undefined ? options.gainedMoney : this.gainedMoney !== undefined ? this.gainedMoney : getUsdKrwRate();
-      return `소지금을 ${amount}원 획득했다!`;
-    },
-    cost: "-",
-    noCarryover: true,
-    noFirst: true,
-    onApply: function (pokemon, battle, options) {
-      const amount = getUsdKrwRate();
-      this.gainedMoney = amount;
-      if (options && typeof options === "object") {
-        options.gainedMoney = amount;
-      }
-      battle.addMoney(amount);
-    },
-  },
-  {
     id: "fourDollars",
     name: "4딸라!",
     desc: "4달러를 획득합니다.",

@@ -1,5 +1,4 @@
-import { isMaxMoveAugment } from "../../Skill/DymaxMove";
-import { isZMoveAugment } from "../../Skill/ZMove";
+import { isOnceSpecialAttackAugment } from "../special/onceSpecialAttack";
 import { isSynergyComponentAugment, isLinkageAugment } from "./synergy";
 import { findAugmentById } from "./augmentRegistry";
 import {
@@ -8,7 +7,6 @@ import {
   getAugmentType,
   isPermanentAugment,
   isReplacementAugment,
-  isSkillAugment,
   isBattleAugment,
 } from "./augmentRules";
 
@@ -127,11 +125,19 @@ export const TOP_RIGHT_BADGE_STYLES = {
   purple: { color: "#c084fc", bg: "rgba(168, 85, 247, 0.2)", border: "rgba(192, 132, 252, 0.55)" },
   pink: { color: "#f472b6", bg: "rgba(236, 72, 153, 0.2)", border: "rgba(244, 114, 182, 0.55)" },
   orange: { color: "#fb923c", bg: "rgba(249, 115, 22, 0.2)", border: "rgba(251, 146, 60, 0.55)" },
+  lightGray: { color: "#e2e8f0", bg: "rgba(226, 232, 240, 0.2)", border: "rgba(226, 232, 240, 0.6)" },
+  darkGray: { color: "#9ca3af", bg: "rgba(75, 85, 99, 0.38)", border: "rgba(107, 114, 128, 0.65)" },
   green: { color: "#34d399", bg: "rgba(16, 185, 129, 0.2)", border: "rgba(52, 211, 153, 0.55)" },
   lime: { color: "#a3e635", bg: "rgba(132, 204, 22, 0.2)", border: "rgba(163, 230, 53, 0.55)" },
   red: { color: "#f87171", bg: "rgba(239, 68, 68, 0.2)", border: "rgba(248, 113, 113, 0.55)" },
   cyan: { color: "#22d3ee", bg: "rgba(6, 182, 212, 0.18)", border: "rgba(34, 211, 238, 0.55)" },
   yellow: { color: "#ffd700", bg: "rgba(255, 215, 0, 0.18)", border: "rgba(255, 215, 0, 0.5)" },
+};
+
+// 궁극기(1회성 강화 기술) 증강 판정
+export const isUltimateSkillAugment = (augment) => {
+  const id = getAugmentId(augment);
+  return Boolean(id && (isOnceSpecialAttackAugment(id) || id === "thunderclapAndFlashSixfold"));
 };
 
 // 증강 카드 우상단 표시 배지(라벨·색상) 결정
@@ -142,9 +148,6 @@ export const getAugmentTopRightBadge = (augment, { includeSynergyComponent = tru
   if (includeSynergyComponent && isSynergyComponentAugment(augment)) return { label: "시너지", variant: "blue" };
   if (includeSynergyComponent && isLinkageAugment(augment)) return { label: "연계", variant: "cyan" };
   if (isReplacementAugment(augment)) return { label: "교체", variant: "purple" };
-  if (isMaxMoveAugment(id)) return { label: "다이기술", variant: "orange" };
-  if (isZMoveAugment(id)) return { label: "Z기술", variant: "orange" };
-  if (isSkillAugment(augment)) return { label: "기술", variant: "orange" };
   if (augment?.hideBattleBadge || findAugmentById(id)?.hideBattleBadge) return null;
   if (isBattleAugment(id)) return { label: "배틀", variant: "green" };
   return null;

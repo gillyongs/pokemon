@@ -4,6 +4,10 @@ import styled from "styled-components";
 import { getMaxMoveConfig } from "../../../entity/Skill/DymaxMove";
 import { getZMoveConfig } from "../../../entity/Skill/ZMove";
 import { getItemImageSrc } from "../../../entity/Item";
+import { ALL_POKEMON_TYPES, TYPE_COLORS } from "../../../entity/TypeData";
+import skillList from "../../../entity/Skill/skillList";
+import { isSkillAugment } from "../../../entity/Augment/AugmentData";
+import { findAugmentById } from "../../../entity/Augment/util/augmentRegistry";
 
 const SMASH_DOWN_STAGE_IDS = ["smashDown", "hardSmashDown", "superHardSmashDown", "reallySuperHardSmashDown", "fuckingReallySuperHardSmashDown", "megaFuckingReallySuperHardSmashDown", "fullPowerSmashDown"];
 
@@ -114,6 +118,105 @@ const ICON_ALIAS_MAP = {
   mapleWarriorBuff: "mapleWarrior",
 };
 
+const SKILL_TYPE_PHRASE_REGEX = new RegExp(`((?:${ALL_POKEMON_TYPES.join("|")})\\s*타입)`, "g");
+
+const getReadableTypeTextColor = (hex) => {
+  if (!hex || typeof hex !== "string") return "#e2e8f0";
+  const normalized = hex.replace("#", "").trim();
+  if (!/^[0-9a-fA-F]{6}$/.test(normalized)) return hex;
+  const r = parseInt(normalized.slice(0, 2), 16);
+  const g = parseInt(normalized.slice(2, 4), 16);
+  const b = parseInt(normalized.slice(4, 6), 16);
+  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  if (lum >= 0.32) return hex;
+  const mix = lum < 0.28 ? 0.42 : 0.28;
+  const nr = Math.round(r + (255 - r) * mix);
+  const ng = Math.round(g + (255 - g) * mix);
+  const nb = Math.round(b + (255 - b) * mix);
+  return `rgb(${nr}, ${ng}, ${nb})`;
+};
+
+export const renderSkillTypeAccentedText = (text) => {
+  if (typeof text !== "string" || !text) return text;
+  const parts = text.split(SKILL_TYPE_PHRASE_REGEX);
+  if (parts.length <= 1) return text;
+  return parts.map((part, idx) => {
+    if (!part) return null;
+    if (idx % 2 === 1) {
+      const typeName = part.replace(/\s*타입$/, "");
+      const rawColor = TYPE_COLORS[typeName];
+      if (rawColor) {
+        return (
+          <span
+            key={idx}
+            style={{
+              color: getReadableTypeTextColor(rawColor),
+              fontWeight: 700,
+              textShadow: "0 1px 2px rgba(0, 0, 0, 0.7)",
+            }}
+          >
+            {part}
+          </span>
+        );
+      }
+    }
+    return part;
+  });
+};
+
+export const hexToRgba = (hex, alpha = 1) => {
+  if (!hex || typeof hex !== "string") return `rgba(148, 163, 184, ${alpha})`;
+  const normalized = hex.replace("#", "").trim();
+  const full = normalized.length === 3 ? normalized.split("").map((c) => c + c).join("") : normalized;
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return `rgba(148, 163, 184, ${alpha})`;
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
+export const resolveSkillAugmentType = (augOrId, pokemon = null) => {
+  const id = typeof augOrId === "string" ? augOrId : augOrId?.id;
+  if (!id) return null;
+  if (SMASH_DOWN_STAGE_IDS.includes(id)) return skillList.search("내려찍기")?.type || "노말";
+  if (id === "thunderclapAndFlashSixfold") return "전기";
+
+  const zMoveConfig = getZMoveConfig(id);
+  if (zMoveConfig?.type) return zMoveConfig.type;
+
+  const maxMoveConfig = getMaxMoveConfig(id);
+  if (maxMoveConfig?.type) return maxMoveConfig.type;
+
+  if (!isSkillAugment(id)) return null;
+
+  const ownedAug = pokemon?.augments?.find((a) => a && a.id === id);
+  const augObj = typeof augOrId === "object" ? augOrId : null;
+  if (id === "hiddenPower") {
+    return augObj?.selectedType || ownedAug?.selectedType || null;
+  }
+  const selectedSkill = augObj?.selectedSkillName || ownedAug?.selectedSkillName;
+  if (selectedSkill) {
+    return skillList.search(selectedSkill)?.type || null;
+  }
+
+  const def = findAugmentById(id);
+  const skillName = def?.replaceSkillName;
+  if (!skillName) return null;
+  return skillList.search(skillName)?.type || null;
+};
+
+export const getSkillAugmentTypeColor = (augOrId, pokemon = null) => {
+  const skillType = resolveSkillAugmentType(augOrId, pokemon);
+  return skillType ? TYPE_COLORS[skillType] || null : null;
+};
+
+export const getAugmentCustomColor = (augOrId) => {
+  if (!augOrId) return null;
+  if (typeof augOrId === "object" && augOrId.color) return augOrId.color;
+  const id = typeof augOrId === "string" ? augOrId : augOrId.id;
+  return (id ? findAugmentById(id)?.color : null) || null;
+};
+
 export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, pokemonId = null, shiftUp = false, offsetY = null, offsetX = null, scale = null, imageOptions = null, sign = null, noGlow = false }) => {
   const size =
     typeof rawSize === "number"
@@ -124,6 +227,10 @@ export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, pok
   const uid = useId();
   const lwClipId = `lwClip-${uid}`;
   const id = ICON_ALIAS_MAP[rawId] || rawId;
+  const customColor = getAugmentCustomColor(id);
+  const skillType = resolveSkillAugmentType(id, pokemon);
+  const skillTypeColor = skillType ? TYPE_COLORS[skillType] || null : null;
+  const iconBorderColor = customColor || skillTypeColor;
   if (id === "nanoEnhancer") {
     return (
       <HtmlRawFrame $size={size}>
@@ -193,7 +300,7 @@ export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, pok
 
   if (pokeId) {
     return (
-      <DedicatedFrame $size={size}>
+      <DedicatedFrame $size={size} $border={iconBorderColor}>
         <DedicatedBg />
         <DedicatedImg
           src={`/pokemon/img/pokemon/${pokeId}.webp`}
@@ -244,7 +351,7 @@ export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, pok
       noGlow,
       src: `/pokemon/img/augment/${smashImgId}.png`,
       bg: "#172436",
-      border: "#fb923c",
+      border: iconBorderColor || "#fb923c",
     });
   }
 
@@ -252,7 +359,12 @@ export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, pok
   const matchedVariant = Array.isArray(baseImageConfig?.variants) && pokemon ? baseImageConfig.variants.find((v) => typeof v?.when === "function" && v.when(pokemon)) : null;
   const imageConfig = matchedVariant ? { ...baseImageConfig, ...matchedVariant } : baseImageConfig;
   if (imageConfig) {
-    return renderHtmlImageIcon({ size, noGlow, ...imageConfig });
+    return renderHtmlImageIcon({
+      size,
+      noGlow,
+      ...imageConfig,
+      ...(iconBorderColor ? { border: iconBorderColor } : {}),
+    });
   }
 
   if (id === "terastalOrb" || id === "dynamaxBand") {
@@ -277,7 +389,7 @@ export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, pok
       noGlow,
       src: getItemImageSrc(`${zMoveConfig.type}Z`),
       bg: MAX_MOVE_TYPE_BACKGROUND[zMoveConfig.type] || "#0f172a",
-      border: "#f59e0b",
+      border: TYPE_COLORS[zMoveConfig.type] || "#f59e0b",
       borderWidth: 1,
       fit: "contain",
       padPct: 12,
@@ -299,7 +411,7 @@ export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, pok
       noGlow,
       src: `/pokemon/img/type/${maxMoveConfig.type}.svg`,
       bg: MAX_MOVE_TYPE_BACKGROUND[maxMoveConfig.type] || "#0f172a",
-      border: "#38bdf8",
+      border: TYPE_COLORS[maxMoveConfig.type] || "#38bdf8",
       borderWidth: 1,
       fit: "contain",
       padPct: 15,
@@ -1282,7 +1394,7 @@ export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, pok
         </defs>
 
         {/* 베이스 배경 원 */}
-        {id !== "infinityEdge" && id !== "rabadonsDeathcap" && id !== "voidStaff" && id !== "ludensEcho" && id !== "collector" && id !== "practiceMakesCritical" && id !== "thornmail" && id !== "bladeOfTheRuinedKing" && id !== "sunfireAegis" && id !== "warmogsArmor" && id !== "giantAbsorption" && id !== "mejaisSoulstealer" && id !== "lastWarrior" && id !== "lastSamurai" && id !== "lastManStanding" && id !== "wujuStyle" && id !== "soulMinion" && id !== "sacrificeGod" && id !== "highRiskCurse" && id !== "swordAndShield" && id !== "threeBearsHouse" && id !== "threeBears" && id !== "oneBear" && id !== "twoBears" && id !== "threeBearsBuff" && id !== "axeOfDespair" && id !== "powerOfKing" && id !== "revolution" && id !== "threeThousandYears" && id !== "rush" && id !== "growUp" && id !== "spiritVisage" && id !== "geniusOfTransformation" && id !== "butItRefused" && id !== "arcaneShadeSword" && id !== "greatTuskSoul" && id !== "starforce" && id !== "cleanSlateScroll" && id !== "cube" && id !== "choiceAndFocus" && id !== "zeroSumGame" && id !== "furubeYurayura" && id !== "allInDefense" && id !== "limiterRemoval" && id !== "rudePureLove" && id !== "jinanSangae" && id !== "dragonSlayer" && id !== "dragonKiller" && id !== "dragonHunter" && id !== "dragonDie" && id !== "believeInMyself" && id !== "pokemonQuiz" && id !== "pokemonQuizExpert" && id !== "luckyRecovery" && id !== "rampagingPower" && id !== "armorBreak" && id !== "hyperBody" && id !== "haste" && id !== "sharpEyes" && id !== "mapleWarrior" && id !== "powerStrike" && id !== "dragonRoar" && id !== "berserk" && id !== "ironWall" && id !== "sanctuary" && id !== "tigerSlash" && id !== "siljangGwonbeop" && id !== "jeodolMaengjin" && id !== "tooSlow" && id !== "speedIsWeight" && id !== "ksante" && id !== "heartOfWinter" && id !== "doubleUpChance" && id !== "symphonyFor100Metronomes" && id !== "nothingHappened" && id !== "airmanGaTaosenai" && id !== "flamingKatana" && id !== "aThousandBlazingSuns" && id !== "sunfireCape" && id !== "superheatedGladius" && id !== "sunBreathing" && id !== "praiseTheSun" && id !== "restAndStrike" && id !== "readyToDie" && id !== "brionac" && id !== "gungnir" && id !== "trishula" && id !== "scout" && id !== "nigerundayo" && id !== "dynamax" && id !== "childrenOfDarkness" && id !== "strongestAttackFirst" && id !== "annoyingDog" && !["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3", "somehowWorkOut"].includes(id) && id !== "temmieArmor" && id !== "easyToDodge" && id !== "easyToBlock" && id !== "easyToSeeThrough" && id !== "justEasy" && id !== "dragonSnivel" && id !== "heavenAndEarth" && id !== "unlimitedVoid" && id !== "hinokamiKagura" && id !== "worldCuttingSlash" && id !== "domainExpansion" && id !== "honoikazuchi" && id !== "chaosThunderSword" && id !== "mancheonhwau" && id !== "gworenda" && id !== "mandokbulchim" && id !== "muhyeongjidok" && id !== "mandoksingun" && id !== "godok" && id !== "youArePoweredUp" && id !== "justiceRainsFromAbove" && id !== "powerBond" && id !== "futureFusion" && id !== "cyberneticFusionSupport" && id !== "finalFusion" && id !== "soundBarrier" && id !== "ampItUp" && id !== "oneShotIsEnough" && id !== "swiftStrike" && id !== "ryuuYoWagaTekiWoKurae" && id !== "timeRewind" && !SMASH_DOWN_STAGE_IDS.includes(id) && <circle cx="32" cy="32" r="30" fill="url(#bgGlow)" stroke="url(#prismRing)" strokeWidth="1.5" strokeOpacity="0.7" />}
+        {id !== "infinityEdge" && id !== "rabadonsDeathcap" && id !== "voidStaff" && id !== "ludensEcho" && id !== "collector" && id !== "practiceMakesCritical" && id !== "thornmail" && id !== "bladeOfTheRuinedKing" && id !== "sunfireAegis" && id !== "warmogsArmor" && id !== "giantAbsorption" && id !== "mejaisSoulstealer" && id !== "lastWarrior" && id !== "lastSamurai" && id !== "lastManStanding" && id !== "wujuStyle" && id !== "soulMinion" && id !== "sacrificeGod" && id !== "highRiskCurse" && id !== "swordAndShield" && id !== "threeBearsHouse" && id !== "threeBears" && id !== "oneBear" && id !== "twoBears" && id !== "threeBearsBuff" && id !== "axeOfDespair" && id !== "powerOfKing" && id !== "revolution" && id !== "threeThousandYears" && id !== "rush" && id !== "growUp" && id !== "spiritVisage" && id !== "geniusOfTransformation" && id !== "butItRefused" && id !== "arcaneShadeSword" && id !== "greatTuskSoul" && id !== "starforce" && id !== "cleanSlateScroll" && id !== "cube" && id !== "choiceAndFocus" && id !== "zeroSumGame" && id !== "furubeYurayura" && id !== "allInDefense" && id !== "limiterRemoval" && id !== "rudePureLove" && id !== "jinanSangae" && id !== "dragonSlayer" && id !== "dragonKiller" && id !== "dragonHunter" && id !== "dragonDie" && id !== "believeInMyself" && id !== "pokemonQuiz" && id !== "pokemonQuizExpert" && id !== "luckyRecovery" && id !== "rampagingPower" && id !== "armorBreak" && id !== "hyperBody" && id !== "haste" && id !== "sharpEyes" && id !== "mapleWarrior" && id !== "powerStrike" && id !== "dragonRoar" && id !== "berserk" && id !== "ironWall" && id !== "sanctuary" && id !== "tigerSlash" && id !== "siljangGwonbeop" && id !== "jeodolMaengjin" && id !== "tooSlow" && id !== "speedIsWeight" && id !== "ksante" && id !== "heartOfWinter" && id !== "doubleUpChance" && id !== "symphonyFor100Metronomes" && id !== "nothingHappened" && id !== "airmanGaTaosenai" && id !== "flamingKatana" && id !== "aThousandBlazingSuns" && id !== "sunfireCape" && id !== "superheatedGladius" && id !== "sunBreathing" && id !== "praiseTheSun" && id !== "restAndStrike" && id !== "readyToDie" && id !== "brionac" && id !== "gungnir" && id !== "trishula" && id !== "scout" && id !== "nigerundayo" && id !== "dynamax" && id !== "childrenOfDarkness" && id !== "strongestAttackFirst" && id !== "annoyingDog" && !["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3", "somehowWorkOut"].includes(id) && id !== "temmieArmor" && id !== "easyToDodge" && id !== "easyToBlock" && id !== "easyToSeeThrough" && id !== "justEasy" && id !== "dragonSnivel" && id !== "heavenAndEarth" && id !== "unlimitedVoid" && id !== "hinokamiKagura" && id !== "worldCuttingSlash" && id !== "domainExpansion" && id !== "honoikazuchi" && id !== "chaosThunderSword" && id !== "mancheonhwau" && id !== "gworenda" && id !== "mandokbulchim" && id !== "muhyeongjidok" && id !== "mandoksingun" && id !== "godok" && id !== "youArePoweredUp" && id !== "justiceRainsFromAbove" && id !== "powerBond" && id !== "futureFusion" && id !== "cyberneticFusionSupport" && id !== "finalFusion" && id !== "soundBarrier" && id !== "ampItUp" && id !== "oneShotIsEnough" && id !== "swiftStrike" && id !== "ryuuYoWagaTekiWoKurae" && id !== "timeRewind" && !["highRiskCurse", ...SMASH_DOWN_STAGE_IDS].includes(id) && <circle cx="32" cy="32" r="30" fill="url(#bgGlow)" stroke={iconBorderColor || "url(#prismRing)"} strokeWidth="1.5" strokeOpacity={iconBorderColor ? "0.95" : "0.7"} />}
         {id === "highRiskCurse" && <circle cx="32" cy="32" r="30" fill="url(#banDarkBg)" stroke="url(#banRedGrad)" strokeWidth="1.6" strokeOpacity="0.9" />}
 
         {/* 진화의 휘석 */}
@@ -4474,7 +4586,7 @@ export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, pok
         {(id === "abilityInversion" || id === "changeSkill") && (
           <g>
             {/* 백그라운드 원 & 듀얼 링 */}
-            <circle cx="32" cy="32" r="29.5" fill="url(#inversionBgGrad)" stroke="url(#inversionRingGrad)" strokeWidth="1.8" />
+            <circle cx="32" cy="32" r="29.5" fill="url(#inversionBgGrad)" stroke={iconBorderColor || "url(#inversionRingGrad)"} strokeWidth="1.8" />
             <circle cx="32" cy="32" r="27.5" fill="none" stroke="#1e293b" strokeWidth="0.8" />
 
             {/* 상단 화살표 (태양/골드 - 시계방향 우측 스왑) */}
@@ -4613,10 +4725,11 @@ const DedicatedFrame = styled.div`
   overflow: hidden;
   box-sizing: border-box;
   background: radial-gradient(circle, #1e293b 0%, #0f172a 70%, #090d16 100%);
-  border: 1.5px solid #38bdf8;
-  box-shadow:
-    0 0 8px rgba(56, 189, 248, 0.5),
-    inset 0 0 6px rgba(100, 255, 218, 0.3);
+  border: 1.5px solid ${(props) => props.$border || "#38bdf8"};
+  box-shadow: ${(props) =>
+    props.$border
+      ? `0 0 8px ${props.$border}80, inset 0 0 6px ${props.$border}4D`
+      : "0 0 8px rgba(56, 189, 248, 0.5), inset 0 0 6px rgba(100, 255, 218, 0.3)"};
 `;
 
 const DedicatedBg = styled.div`

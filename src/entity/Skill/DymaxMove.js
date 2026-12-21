@@ -83,7 +83,7 @@ const hasEligibleSkillForMaxMove = (pokemon, configOrAugId) => {
   if (pokemon.hasAugment?.("terastalOrb") || pokemon.hasAugment?.("dynamaxBand")) return false;
   if (pokemon.uniqueKey === "0890-m" || pokemon.isEternamax || pokemon.hasAugment?.("eternamax")) return false;
   if (hasMaxMove(pokemon) || pokemon.getBaseSkills().some((sk) => sk.feature?.isZMove)) return false;
-  return pokemon.getBaseSkills().some((sk) => isEligibleBaseSkillForMaxMove(sk, configOrAugId));
+  return [1, 2, 3, 4].some((slot) => !pokemon.isChainsOfHeavenSealedSlot?.(slot) && isEligibleBaseSkillForMaxMove(pokemon.getBaseSkill?.(slot) ?? pokemon.skill?.[slot], configOrAugId));
 };
 
 // 해당 기술이 특정 다이기술 증강으로 변환 가능한 공격 기술인지 판정

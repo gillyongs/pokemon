@@ -407,7 +407,7 @@ function getPriorityTopAugment(pokemon) {
 function getAvailableAugmentsForPokemon(pokemon, isFull, battle, team, options) {
   const blockedIds = getBlockedAugmentIdsForPokemon(pokemon, team);
   return AUGMENT_LIST.filter((aug) => {
-    if (isFull && aug.cost !== "-") return false;
+    if (isFull && aug.cost !== "-" && !isSkillAugment(aug)) return false;
     if (!isRollableAugmentType(aug) || aug.isRandom === false || aug.weight === "-" || getAugmentWeight(aug, pokemon, battle) <= 0) return false;
     if (blockedIds.has(aug.id) || pokemon.hasAugment?.(aug.id)) return false;
     if (typeof aug.isEligible === "function" && !aug.isEligible(pokemon, battle, team, options)) return false;
@@ -418,7 +418,7 @@ function getAvailableAugmentsForPokemon(pokemon, isFull, battle, team, options) 
 // 슬롯이 가득 찬 경우까지 고려해 최상단 확정 증강 적용 여부 결정
 function resolvePriorityTopAugment(pokemon, isFull) {
   const priorityTopRaw = getPriorityTopAugment(pokemon);
-  return priorityTopRaw && (!isFull || priorityTopRaw.cost === "-" || getAugmentType(priorityTopRaw) !== AUGMENT_TYPE.NORMAL) ? priorityTopRaw : null;
+  return priorityTopRaw && (!isFull || priorityTopRaw.cost === "-" || getAugmentType(priorityTopRaw) !== AUGMENT_TYPE.NORMAL || isSkillAugment(priorityTopRaw)) ? priorityTopRaw : null;
 }
 
 // 배열 인플레이스 셔플

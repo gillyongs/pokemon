@@ -1,5 +1,6 @@
 import { josa } from "josa";
 import { isTeraAble, applyTerastal } from "../../Skill/Terastal";
+import { TYPE_COLORS } from "../../TypeData";
 import { getAugmentedStat } from "../../../calc/getStat";
 import { hasMegaCapability } from "../../Item";
 
@@ -182,7 +183,19 @@ export const createFixedTerastalAugment = ({ id, name, teraType, cost = 1, desc 
   id,
   name,
   fixedTeraType: teraType,
+  color: TYPE_COLORS[teraType] || null,
   desc: desc || `${teraType} 타입으로 테라스탈합니다.`,
+  weight: (pokemon) => {
+    let w = 10;
+    const skills = pokemon?.getSkills?.() || [];
+    if (skills.some((sk) => sk?.type === teraType)) {
+      w += 30;
+    }
+    if (pokemon?.type1 === teraType || pokemon?.type2 === teraType) {
+      w += 60;
+    }
+    return w;
+  },
   screenText: function (target) {
     const names = target?.names ? target.names("는") : "포켓몬은";
     return `[증강] ${names} ${teraType} 타입으로 테라스탈했다!`;

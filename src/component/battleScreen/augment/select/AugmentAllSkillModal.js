@@ -34,6 +34,7 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
     const term = searchTerm.trim().toLowerCase();
     const list = candidates.filter((skill) => {
       if (equippedNames.has(skill.name)) return false;
+      if (!customCandidates && activePokemon?.item === "돌격조끼" && (skill.stype === "natk" || skill.stype === "buf")) return false;
       if (term && !skill.name.toLowerCase().includes(term)) return false;
       const category = STYPE_LABEL[skill.stype] || "변화";
       if (selectedCategory !== "전체" && category !== selectedCategory) return false;
@@ -48,7 +49,7 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
       }
       return a.name.localeCompare(b.name, "ko");
     });
-  }, [candidates, equippedNames, searchTerm, selectedCategory, selectedType, onlyPriority, sortByPower]);
+  }, [candidates, equippedNames, customCandidates, activePokemon?.item, searchTerm, selectedCategory, selectedType, onlyPriority, sortByPower]);
 
   const hasFilter = selectedCategory !== "전체" || selectedType !== "전체" || onlyPriority;
 

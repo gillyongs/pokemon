@@ -15,6 +15,7 @@ import { ANVIL_STAT_AUGMENTS, hasAnvilStats, getAnvilStatsStatusDesc } from "./s
 import { POKEMON_SKILL_AUGMENTS, POKEMON_ABIL_AUGMENTS, POKEMON_AUGMENTS } from "./list/pokemonAugments";
 import { SYNERGY_AUGMENTS, getRevolutionSuccessProbability, getRevolutionMultiplier, rollRevolutionResult } from "./list/synergyAugments";
 import { NORMAL_AUGMENTS } from "./list/normalAugments";
+import skillList from "../Skill/skillList";
 
 export { hasPokemonName } from "./util/augmentUtils";
 export { getRevolutionSuccessProbability, getRevolutionMultiplier, rollRevolutionResult };
@@ -29,7 +30,7 @@ export { BEAR_POKEMON_NAMES, BEAR_DEX_NOS };
 
 export { AUGMENT_TYPE, getAugmentType, isPermanentAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isBuffAugment, isItemAugment, isShopAugment, DIFFICULTY_BASE_AUGMENT_SLOTS, getMaxAugmentSlots, getNormalAugmentCount, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, getGimmickFamily, isGimmickAugment, getPokemonGimmickFamilies, hasPokemonAnyGimmick, getTeamBlockedGimmickFamilies, isGimmickAugmentBlocked } from "./util/augmentRules";
 
-export { TOP_RIGHT_BADGE_STYLES, getAugmentTopRightBadge, getAugmentSelDesc, getAugmentDisplayName, getAugmentStatusName, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentDesc } from "./util/augmentText";
+export { TOP_RIGHT_BADGE_STYLES, isUltimateSkillAugment, getAugmentTopRightBadge, getAugmentSelDesc, getAugmentDisplayName, getAugmentStatusName, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentDesc } from "./util/augmentText";
 
 const THREE_BEARS_AUGMENTS = createThreeBearsAugments(createReplacementAugment, pickUniqueReplacementCandidate);
 
@@ -41,18 +42,33 @@ const DEFAULT_AUGMENT_WEIGHT = 100;
 // 필드 위 포켓몬에게만 등장하는 증강 분류
 const ACTIVE_ONLY_CATEGORIES = ["battle", "item", "shop"];
 
-// weight 기본값 적용 + 일반 버프에 noFirst 적용 + 기믹 증강 일괄 차단 래핑
+const isStatusSkillAugment = (aug) => {
+  if (!aug?.replaceSkillName || !Array.isArray(aug.categories) || !aug.categories.includes("skill")) return false;
+  const skill = skillList.search(aug.replaceSkillName);
+  return Boolean(skill && (skill.stype === "buf" || skill.stype === "natk"));
+};
+
+// weight/color 기본값 적용 + 일반 버프에 noFirst 적용 + 돌격조끼/기믹 증강 일괄 차단 래핑
 const normalizeAugment = (aug) => {
   if (!aug) return aug;
   let normalized = aug.weight === undefined ? { ...aug, weight: DEFAULT_AUGMENT_WEIGHT } : aug;
+  if (normalized.color === undefined) {
+    normalized = { ...normalized, color: null };
+  }
   if (!normalized.permanent && Array.isArray(normalized.categories) && normalized.categories.includes("buff") && !normalized.noFirst) {
     normalized = { ...normalized, noFirst: true };
   }
-  if (!isGimmickAugment(normalized)) return normalized;
+  const blockAssaultVest = isStatusSkillAugment(normalized);
+  const blockGimmick = isGimmickAugment(normalized);
+  if (!blockAssaultVest && !blockGimmick) return normalized;
   const origIsEligible = normalized.isEligible;
   return {
     ...normalized,
-    isEligible: (pokemon, battle, team, options) => !isGimmickAugmentBlocked(pokemon, normalized.id, battle, team) && (typeof origIsEligible !== "function" || origIsEligible(pokemon, battle, team, options)),
+    isEligible: (pokemon, battle, team, options) => {
+      if (blockAssaultVest && pokemon?.item === "돌격조끼") return false;
+      if (blockGimmick && isGimmickAugmentBlocked(pokemon, normalized.id, battle, team)) return false;
+      return typeof origIsEligible !== "function" || origIsEligible(pokemon, battle, team, options);
+    },
   };
 };
 

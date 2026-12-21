@@ -166,7 +166,7 @@ const AugmentSynergyPreviewModal = ({ synergy, activeAugmentId = null, activePok
     return getPriority(a) - getPriority(b);
   });
 
-  const subtitleText = isLinkage ? "해당 증강 보유 시 높은 확률로 연계 증강이 등장합니다." : `시너지 증강 1개 보유 시 50%, 2개 이상 보유 시 30% 확률로 다른 증강이 등장하며, ${threshold}개 보유 시 시너지 버프가 활성화됩니다.`;
+  const subtitleText = isLinkage ? "해당 증강 보유 시 높은 확률로 연계 증강이 등장합니다." : `다른 시너지 증강의 등장확률이 증가하며, ${threshold}개 이상 보유 시 시너지 버프가 활성화됩니다.`;
 
   return (
     <ModalOverlay

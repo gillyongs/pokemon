@@ -86,7 +86,7 @@ const hasEligibleSkillForZMove = (pokemon, configOrAugId) => {
   if (pokemon.hasAugment?.("terastalOrb") || pokemon.hasAugment?.("dynamaxBand")) return false;
   if (pokemon.uniqueKey === "0890-m" || pokemon.isEternamax || pokemon.hasAugment?.("eternamax")) return false;
   if (hasZMove(pokemon) || hasMaxMove(pokemon)) return false;
-  return pokemon.getBaseSkills().some((sk) => isEligibleBaseSkillForZMove(sk, configOrAugId));
+  return [1, 2, 3, 4].some((slot) => !pokemon.isChainsOfHeavenSealedSlot?.(slot) && isEligibleBaseSkillForZMove(pokemon.getBaseSkill?.(slot) ?? pokemon.skill?.[slot], configOrAugId));
 };
 
 // 선택한 원본 기술을 기반으로 실시간 위력 및 물리/특수가 반영된 Z기술 객체를 생성
