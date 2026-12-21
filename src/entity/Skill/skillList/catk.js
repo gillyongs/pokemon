@@ -130,7 +130,7 @@ export const catkSkills = [
   new Skill("파이어펀치", "불꽃", 150, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, punch: true, adaptiveAtk: true, onlyAugment: true }),
   new Skill("내려찍기", "노말", 50, 100, 10, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, adaptiveAtk: true, onlyAugment: true }),
   new Skill("천마펀치", "악", 150, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, punch: true, adaptiveAtk: true, onlyAugment: true }),
-  new Skill("벽력일섬", "전기", 100, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, adaptiveAtk: true, onlyAugment: true }),
+  new Skill("벽력일섬", "전기", 100, 100, 30, 1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. (우선도 +1)", [], { touch: true, slice: true, adaptiveAtk: true, onlyAugment: true }),
   new Skill("원무", "불꽃", 100, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 기술을 사용할 때마다 위력이 30 증가하고 다른 기술을 사용하면 초기화된다.", [], { touch: true, slice: true, adaptiveAtk: true, onlyAugment: true }),
   new Skill("지진의파편", "바위", 100, 100, 30, 0, "catk", "3턴간 상대방을 30% 둔화시키고 그만큼 자신의 스피드가 증가한다.", [{ name: "지진의파편" }], { adaptiveAtk: true, onlyAugment: true }),
   new Skill("순애포", "노말", 50, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 해당 포켓몬과 라운드를 승리할 때마다 위력이 50 증가한다.", [], { adaptiveAtk: true, onlyAugment: true }),
@@ -156,7 +156,7 @@ export const catkSkills = [
   new Skill("기가드릴브레이크", "강철", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
   new Skill("베놈데몬", "독", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 상대를 반드시 맹독 상태로 만든다.", [{ name: "맹독", probability: 100 }], { once: true, adaptiveAtk: true }),
   // 연속기
-  new Skill("실장권법", "격투", 100, "-", 1, 0, "catk", "5회 연속으로 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, serial: "five", once: true, adaptiveAtk: true }),
+  new Skill("쿠이쿠이", "격투", 100, "-", 1, 0, "catk", "5회 연속으로 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, serial: "five", once: true, adaptiveAtk: true }),
   new Skill("만천화우", "독", 100, "-", 1, 0, "catk", "5회 연속으로 상대를 공격하며 반드시 맹독 상태로 만든다. 공격과 특수공격 중 높은 쪽을 사용한다.", [{ name: "맹독", probability: 100 }], { serial: "five", once: true, adaptiveAtk: true }),
   new Skill("에볼루션리절트버스트", "강철", 100, "-", 1, 0, "catk", "5회 연속으로 강철의 폭격을 쏟아 붓는다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
   new Skill("포화", "불꽃", 100, "-", 1, 0, "catk", "5회 연속으로 미사일을 퍼부어 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),

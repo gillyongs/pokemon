@@ -183,7 +183,7 @@ export const SKILL_CHANGE_AUGMENTS = [
     id: "thunderclapAndFlash",
     name: "벽력일섬",
     skillName: "벽력일섬",
-    desc: "기술 중 하나를 벽력일섬과 교체합니다.\n위력 100의 전기타입 베기 기술이며, 공격과 특수공격 중 높은 쪽을 사용합니다.",
+    desc: "해당 포켓몬의 기술 중 하나를 위력 100의 전기타입 공격기와 교체합니다. (우선도 +1)\n공격과 특수공격 중 높은 쪽을 사용합니다.",
     cost: 1,
     isEligible: (pokemon) => !pokemon.hasSkill("벽력일섬"),
   }),

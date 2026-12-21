@@ -5,7 +5,7 @@ import { AugmentIcon, renderTypeListAccentedText } from "../augment/AugmentIcon"
 
 const RANDOM_TYPE_AFFINITY_IDS = new Set(["veryStrong", "veryTough", "superDamage"]);
 
-const HIDDEN_SOURCE_BUFF_AUGMENTS = new Set(["hyperBody", "sharpEyes", "haste", "mapleWarrior"]);
+const HIDDEN_SOURCE_BUFF_AUGMENTS = new Set(["hyperBody", "sharpEyes", "haste", "mapleWarrior", "ironWall"]);
 
 function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
   if (!pokemon) return true;
@@ -55,6 +55,10 @@ function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
       const currentKills = Number(aug?.kingCurrentKills ?? pokemon?.kingCurrentKills ?? 0);
       return targetKills > 0 && currentKills >= targetKills;
     }
+    case "dragonRoar":
+      return (pokemon.hp || 0) >= Math.round((pokemon.maxHp || 1) / 2);
+    case "berserk":
+      return (pokemon.hp || 0) <= Math.round((pokemon.maxHp || 1) / 2);
     case "revolution": {
       const result = augObj?.revolutionResult ?? pokemon?.revolutionResult;
       return result === "success";

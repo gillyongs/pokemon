@@ -197,11 +197,17 @@ export const applyAilment = (ailment, battle, get, enqueue, textOption, attacker
   // 독: 부가효과(skillEffect.js), 독압정(field.js)
   if (ailment === "독" || ailment === "poison") {
     pokemon.ailment.poison = true;
+    if (inflicter && inflicter !== pokemon && inflicter.hasAugment?.("muhyeongjidok")) {
+      pokemon.ailment.muhyeongjidok = true;
+    }
     text = textOption || `${pokemon.names("는")} 독에 걸렸다!`;
   }
   // 맹독: 부가효과(skillEffect.js), 맹독압정(field.js)
   if (ailment === "맹독" || ailment === "mpoison") {
     pokemon.ailment.mpoison = 1; // 맹독 카운터 시작
+    if (inflicter && inflicter !== pokemon && inflicter.hasAugment?.("muhyeongjidok")) {
+      pokemon.ailment.muhyeongjidok = true;
+    }
     text = textOption || `${pokemon.names("는")} 맹독에 걸렸다!`;
   }
 

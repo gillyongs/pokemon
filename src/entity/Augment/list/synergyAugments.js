@@ -222,7 +222,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "ironWall",
     name: "아이언 월",
-    desc: "매 라운드가 시작될 때 해당 포켓몬에게 최대 HP가 100% 증가하는 버프를 겁니다. (현재 HP는 유지됩니다.)",
+    desc: "매 라운드가 시작될 때 해당 포켓몬에게 최대 HP, 방어, 특수방어가 100% 증가하는 버프를 겁니다. (현재 HP는 유지됩니다.)",
     cost: 2,
     onApply: function (pokemon, battle) {
       const buffAug = findAugmentById("ironWallBuff");
@@ -234,18 +234,37 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "ironWallBuff",
     name: "아이언 월",
-    desc: "최대 HP가 100% 증가합니다.",
+    desc: "최대 HP, 방어, 특수방어가 100% 증가합니다.",
     buf: true,
     isRandom: false,
     weight: "-",
-    // hpCalculate.js에 구현
+    // hpCalculate.js, getStat.js에 구현
   },
   {
     id: "dragonRoar",
     name: "드래곤 로어",
-    desc: "HP가 절반 이상일 때 스피드가 2배 증가합니다.\nHP가 절반 이하일 때 적에게 입히는 데미지가 2배 증가합니다.",
+    desc: "HP가 절반 이상일 때 모든 능력치가 2배가 됩니다.",
     cost: 3,
-    // getStat.js, damageCalculate.js에 구현
+    unlockCondition: "필요 스킬 : 아이언 월 1레벨 이상",
+    isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("ironWall")),
+    // getStat.js에 구현
+  },
+  {
+    id: "beholder",
+    name: "비홀더스 힐링",
+    desc: "매 턴 최대 HP의 40%만큼 회복합니다.\n최대 HP의 절반 이상으로는 회복할 수 없습니다.",
+    cost: 2,
+    weight: getHalfStatWeight("hp"),
+    // turnEnd.js에 구현
+  },
+  {
+    id: "berserk",
+    name: "버서크",
+    desc: "HP가 절반 이하일 때 기술의 위력이 3배가 됩니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // damageCalculate.js에 구현
   },
   // ==============================================================================================================================
 
@@ -327,7 +346,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "echoOfHero",
     name: "영웅의 메아리",
-    desc: "아군 모든 포켓몬의 공격과 특공을 40% 상승시킨다.",
+    desc: "아군 모든 포켓몬의 공격과 특공을 40% 상승시킵니다.",
     synergy: true,
     isRandom: false,
     weight: "-",
@@ -968,10 +987,9 @@ export const SYNERGY_AUGMENTS = [
     id: "mandoksingun",
     name: "만독신군",
     desc: "중독된 적에게 독이나 맹독을 입힐 경우 상대 필드를 맹독지대로 만듭니다.\n맹독지대는 매 턴 상대를 맹독 상태로 만들고 이미 중독된 상대에겐 데미지를 입힙니다.\n누적될수록 데미지가 강해집니다.",
-    cost: 3,
-    weight: (pokemon) => (pokemon?.type1 === "독" || pokemon?.type2 === "독" ? 100 : 50),
-    unlockCondition: "상대에게 독 또는 맹독을 걸 수 있을 경우 등장",
-    isEligible: (pokemon) => canInflictPoison(pokemon),
+    synergy: true,
+    isRandom: false,
+    weight: "-",
     // ailment.js, turnEnd.js, FieldStatusModal.js에 구현
   },
   {
@@ -987,14 +1005,14 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "muhyeongjidok",
     name: "무형지독",
-    desc: "공격 시 상대를 독 상태로 만듭니다.\n타입과 특성에 상관없이 상대를 중독시킬 수 있게 되며 중독된 상대는 해당 포켓몬을 상대로 모든 능력치가 30% 감소합니다.",
+    desc: "공격 시 상대를 독 상태로 만듭니다.\n타입과 특성에 상관없이 상대를 중독시킬 수 있게 되며 중독된 상대는 모든 능력치가 30% 감소합니다.",
     cost: 3,
     // SkillEffect.js, ailment.js, getStat.js, FieldStatusModal.js에 구현
   },
   {
     id: "godok",
     name: "고독",
-    desc: "공격 시 상대를 독 상태로 만듭니다.\n중독된 포켓몬을 상대로 모든 능력치가 2배로 증가합니다.",
+    desc: "공격 시 상대를 독 상태로 만듭니다.\n중독된 포켓몬을 상대로 모든 능력치가 1.5배로 증가합니다.",
     cost: 3,
     weight: (pokemon) => (pokemon?.type1 === "독" || pokemon?.type2 === "독" ? 100 : 50),
     // SkillEffect.js, damageCalculate.js, speedCheck.js에 구현
@@ -1079,15 +1097,6 @@ export const SYNERGY_AUGMENTS = [
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] chaosThunderSword, manilaClam, cocytusBreath, dragonSnivel
   // ============================================================================
 
-  {
-    id: "thunderclapAndFlashGodspeed",
-    name: "벽력일섬 「신속」",
-    desc: "전기타입 베기 기술의 위력이 1.5배, 우선도가 1 증가합니다.",
-    cost: 3,
-    unlockCondition: "벽력일섬 보유 시 등장",
-    isEligible: (pokemon) => Boolean(pokemon?.hasSkill?.("벽력일섬")),
-    // speedCheck.js(priCalculate), damageCalculate.js에 구현
-  },
   // [기술교체 증강 -> skillChangeAugments.js] thunderclapAndFlash, thunderclapAndFlashSixfold
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] honoikazuchi (화뢰신)
   // ============================================================================

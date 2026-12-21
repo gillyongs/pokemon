@@ -399,12 +399,11 @@ export const extractPokemonStatuses = (pokemon, isNpc = false, opponent = null) 
     });
   }
   const isPoisoned = Boolean(pokemon.ailment?.poison || pokemon.ailment?.mpoison);
-  const opponentHasMuhyeongjidok = Boolean(opponent && !opponent.faint && (opponent.hasAugment?.("muhyeongjidok") || opponent.augments?.some((a) => (typeof a === "string" ? a : a?.id) === "muhyeongjidok")));
-  if (isPoisoned && opponentHasMuhyeongjidok) {
+  if (isPoisoned && pokemon.ailment?.muhyeongjidok) {
     effects.push({
       name: "무형지독",
       badge: "-30%",
-      desc: "상대 무형지독 효과로 중독 상태인 동안 모든 능력치가 30% 감소합니다.",
+      desc: "무형지독 효과로 중독 상태인 동안 모든 능력치가 30% 감소합니다.",
       tone: "negative",
     });
   }

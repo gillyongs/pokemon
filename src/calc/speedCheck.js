@@ -100,8 +100,8 @@ export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = 
       pokemon.log.speedCalc += " * 2 (역천개명)";
     }
     if (opponent && pokemon?.hasAugment?.("godok") && (opponent.ailment?.poison || opponent.ailment?.mpoison)) {
-      speed *= 2;
-      pokemon.log.speedCalc += " * 2 (고독)";
+      speed *= 1.5;
+      pokemon.log.speedCalc += " * 1.5 (고독)";
     }
   }
   if (pokemon?.hasAugment?.("lifePartner")) {

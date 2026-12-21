@@ -8,6 +8,8 @@ export const AUGMENT_SYNERGY_MAP = {
   lostTechnologyCritical: ["specialSwordAndShield", "lostTechnologyBlizzard", "lostTechnologyPsychic", "lostTechnologyHyperBeam"],
   noHopeLeft: ["chaosThunderSword", "manilaClam", "cocytusBreath", "dragonSnivel"],
   monolithFaith: ["graniteShield", "seismicShard", "brutalStrikes", "unstoppableForce"],
+  berserk: ["ironWall", "dragonRoar", "beholder"],
+  mandoksingun: ["mancheonhwau", "muhyeongjidok", "godok"],
 };
 
 // 연계 그룹 ID -> 연계 이름 및 소속 증강 목록 (시너지 버프 없이 등장 확률 보정만 적용)
@@ -16,21 +18,13 @@ export const AUGMENT_LINKAGE_MAP = {
     name: "천마",
     members: ["cheonmaPunch", "cheonmaDeathBeam", "cheonmaSingong", "heavenlyDemonDescent", "cheonmaGunrimbo"],
   },
-  dragonRoarLinkage: {
-    name: "드래곤 로어",
-    members: ["ironWall", "dragonRoar"],
-  },
   firePunchLinkage: {
     name: "파이어 펀치",
     members: ["becomeFirePunch", "iWillBecomeFirePunch", "firePunchHeIsGod"],
   },
-  mandokLinkage: {
-    name: "만독",
-    members: ["mancheonhwau", "muhyeongjidok", "godok", "mandoksingun"],
-  },
   thunderBreathingLinkage: {
     name: "벽력일섬",
-    members: ["thunderclapAndFlash", "thunderclapAndFlashSixfold", "thunderclapAndFlashGodspeed"],
+    members: ["thunderclapAndFlash", "thunderclapAndFlashSixfold"],
   },
   superheatedGladiusLinkage: {
     name: "초고열 글라디우스",

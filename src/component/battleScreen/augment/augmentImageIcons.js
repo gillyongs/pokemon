@@ -242,10 +242,14 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 74,
   },
   siljangGwonbeop: {
-    src: "/pokemon/img/augment/siljangGwonbeop.jpg",
+    src: "/pokemon/img/augment/siljangGwonbeop.jpg?v=2",
     bg: "#0f172a",
     border: "#38bdf8",
     borderWidth: 1,
+    x: -3,
+    y: -3,
+    w: 70,
+    h: 70,
   },
   jeodolMaengjin: {
     src: "/pokemon/img/augment/jeodolMaengjin.jpg",
@@ -557,6 +561,10 @@ export const IMAGE_AUGMENT_ICONS = {
   },
   dragonRoar: {
     src: "/pokemon/img/augment/dragonRoar.png?v=3",
+    shape: "rounded",
+  },
+  beholder: {
+    src: "/pokemon/img/augment/beholder.png",
     shape: "rounded",
   },
   berserk: {
@@ -1068,9 +1076,9 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 68,
   },
   mancheonhwau: {
-    src: "/pokemon/img/augment/mancheonhwau.jpg?v=1",
-    bg: "#160a26",
-    border: "#a855f7",
+    src: "/pokemon/img/augment/mancheonhwau.jpg?v=2",
+    bg: "#0f172a",
+    border: "#38bdf8",
     x: -5,
     y: -5,
     w: 74,

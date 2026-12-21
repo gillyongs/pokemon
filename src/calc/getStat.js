@@ -529,16 +529,14 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
         logText += ` * ${mult} (미래융합[${count}])`;
       }
     }
-    // 드래곤 로어: HP가 절반 이상일 때 스피드 2배 증가
+    // 드래곤 로어: HP가 절반 이상일 때 모든 능력치 2배 증가
     else if (augId === "dragonRoar") {
-      if (statKey === "speed") {
-        const curHp = pokemon.hp;
-        const maxHp = pokemon?.maxHp;
-        const halfHp = Math.round(maxHp / 2);
-        if (curHp >= halfHp) {
-          val = Math.round(val * 2);
-          logText += " * 2 (드래곤 로어)";
-        }
+      const curHp = pokemon.hp;
+      const maxHp = pokemon?.maxHp;
+      const halfHp = Math.round(maxHp / 2);
+      if (curHp >= halfHp) {
+        val = Math.round(val * 2);
+        logText += " * 2 (드래곤 로어)";
       }
     }
     // 헤이스트 버프: 스피드 1.3배 증가
@@ -550,6 +548,11 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     else if (augId === "mapleWarriorBuff") {
       val = Math.round(val * 1.3);
       logText += " * 1.3 (메이플 용사)";
+    }
+    // 아이언 월 버프: 방어, 특수방어 100% 증가
+    else if (augId === "ironWallBuff" && (statKey === "def" || statKey === "cdef")) {
+      val = Math.round(val * 2);
+      logText += " * 2 (아이언 월)";
     }
     else if (augId === "rush" && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
       val = Math.round(val * 1.7);
@@ -667,13 +670,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     logText += " * 0.3 (뇌진탕 -70%)";
   }
 
-  // 무형지독: 필드에 무형지독 증강을 지닌 상대가 있을 때 독/맹독 상태인 포켓몬의 모든 능력치 30% 감소 (* 0.7)
-  if (battle && (pokemon?.ailment?.poison || pokemon?.ailment?.mpoison)) {
-    const opponent = battle.player === pokemon ? battle.npc : battle.npc === pokemon ? battle.player : null;
-    if (opponent?.hasAugment?.("muhyeongjidok")) {
-      val = Math.max(1, Math.round(val * 0.7));
-      logText += " * 0.7 (무형지독)";
-    }
+  // 무형지독: 무형지독 증강을 지닌 포켓몬에게 독/맹독에 걸린 경우 모든 능력치 30% 감소 (* 0.7)
+  if ((pokemon?.ailment?.poison || pokemon?.ailment?.mpoison) && pokemon?.ailment?.muhyeongjidok) {
+    val = Math.max(1, Math.round(val * 0.7));
+    logText += " * 0.7 (무형지독)";
   }
 
   // 볼륨을 높여라!: 보유한 생존 아군이 교체 대기중일 경우 모든 아군 포켓몬의 스피드 30% 증가

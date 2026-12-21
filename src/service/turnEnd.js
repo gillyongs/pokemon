@@ -51,6 +51,10 @@ export const turnEnd = (battle, enqueue) => {
   applyTemmieArmor(battle, enqueue, fastUser);
   applyTemmieArmor(battle, enqueue, slowUser);
 
+  // [증강] 비홀더 (매 턴 최대 HP의 40% 회복, 최대 HP의 절반 이상 회복 불가)
+  applyBeholder(battle, enqueue, fastUser);
+  applyBeholder(battle, enqueue, slowUser);
+
   // 기술 ==========================================================================================
 
   // 씨뿌리기
@@ -374,6 +378,22 @@ function applyTemmieArmor(battle, enqueue, user) {
 
   const text = `[증강 테미 갑빠옷!!!] ${p.names("는")} 체력을 10 회복했다!`;
   p.recover(battle, 10, enqueue, text);
+}
+
+function applyBeholder(battle, enqueue, user) {
+  const p = battle[user];
+  if (!p || p.faint || p.hp <= 0) return;
+  if (!p.hasAugment?.("beholder")) return;
+
+  const halfMaxHp = Math.floor((p.maxHp || 1) * 0.5);
+  if (p.hp >= halfMaxHp) return;
+
+  const rawHeal = Math.max(1, Math.floor((p.maxHp || 1) * 0.4));
+  const heal = Math.min(rawHeal, halfMaxHp - p.hp);
+  if (heal <= 0) return;
+
+  const text = `[증강 비홀더스 힐링] ${p.names("는")} 체력을 회복했다!`;
+  p.recover(battle, heal, enqueue, text);
 }
 
 function applyGraniteShield(battle, enqueue, p) {

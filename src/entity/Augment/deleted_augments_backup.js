@@ -629,4 +629,13 @@ export const deleted_augment = [
       });
     },
   },
+  {
+    id: "thunderclapAndFlashGodspeed",
+    name: "벽력일섬 「신속」",
+    desc: "전기타입 베기 기술의 위력이 1.5배, 우선도가 1 증가합니다.",
+    cost: 3,
+    unlockCondition: "벽력일섬 보유 시 등장",
+    isEligible: (pokemon) => Boolean(pokemon?.hasSkill?.("벽력일섬")),
+    // speedCheck.js(priCalculate), damageCalculate.js에 구현
+  },
 ];

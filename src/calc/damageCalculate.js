@@ -413,17 +413,17 @@ export const damageCalculate = (battle, num, ai) => {
     defStr += " * 2 (역천개명)";
   }
 
-  // 고독: 중독된 포켓몬을 상대로 모든 능력치가 2배 증가
+  // 고독: 중독된 포켓몬을 상대로 모든 능력치가 1.5배 증가
   const isDefPoisoned = Boolean(defensePokemon?.ailment?.poison || defensePokemon?.ailment?.mpoison);
   if (attackPokemon?.hasAugment?.("godok") && isDefPoisoned) {
-    atkStat *= 2;
-    atkStr += " * 2 (고독)";
+    atkStat *= 1.5;
+    atkStr += " * 1.5 (고독)";
   }
 
   const isAtkPoisoned = Boolean(attackPokemon?.ailment?.poison || attackPokemon?.ailment?.mpoison);
   if (defensePokemon?.hasAugment?.("godok") && isAtkPoisoned) {
-    defStat *= 2;
-    defStr += " * 2 (고독)";
+    defStat *= 1.5;
+    defStr += " * 1.5 (고독)";
   }
 
   // 인생의 동반자: 모든 능력치가 1.1배 증가
@@ -1070,14 +1070,14 @@ export const damageCalculate = (battle, num, ai) => {
 
   // 증강 =====================================================================
 
-  // [증강] 드래곤 로어: 현재 HP가 절반 이하일 때 적에게 입히는 데미지가 2배로 증가
-  if (attackPokemon?.hasAugment?.("dragonRoar")) {
+  // [증강] 버서크: 현재 HP가 절반 이하일 때 기술의 위력이 3배로 증가
+  if (attackPokemon?.hasAugment?.("berserk")) {
     const curHp = attackPokemon.hp;
     const maxHp = attackPokemon.maxHp;
     const halfHp = Math.round(maxHp / 2);
     if (curHp <= halfHp) {
-      damage *= 2;
-      attackPokemon.log.damage2 += " * 2 (드래곤 로어)";
+      damage *= 3;
+      attackPokemon.log.damage2 += " * 3 (버서크)";
     }
   }
 
