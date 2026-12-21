@@ -26,12 +26,12 @@ const ALL_OR_NOTHING_SLICES = [
 ];
 
 const HIGH_RISK_SLICES = [
-  { result: "buff", label: "버프", sub: "3배" },
-  { result: "curse", label: "디버프", sub: "절반" },
-  { result: "buff", label: "버프", sub: "3배" },
-  { result: "curse", label: "디버프", sub: "절반" },
-  { result: "buff", label: "버프", sub: "3배" },
-  { result: "curse", label: "디버프", sub: "절반" },
+  { result: "buff", label: "버프", sub: "10배" },
+  { result: "curse", label: "디버프", sub: "0.1배" },
+  { result: "buff", label: "버프", sub: "10배" },
+  { result: "curse", label: "디버프", sub: "0.1배" },
+  { result: "buff", label: "버프", sub: "10배" },
+  { result: "curse", label: "디버프", sub: "0.1배" },
 ];
 
 const formatDeltaText = (val) => (val > 0 ? `+${val}` : `${val}`);
@@ -379,7 +379,7 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
       return `${targetName} 기절!`;
     }
     if (rouletteAug.id === "highRiskHighReturn") {
-      return rouletteResult === "buff" ? "하이 리턴! 모든 공격 데미지 3배" : "하이 리스크... 모든 공격 데미지 절반";
+      return rouletteResult === "buff" ? "하이 리턴! 이번 라운드 모든 능력치 10배" : "하이 리스크... 이번 라운드 모든 능력치 0.1배";
     }
     if (rouletteAug.id === "randomAbility") {
       const prevAbil = activePokemon?.abil?.name || activePokemon?.abil;

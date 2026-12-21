@@ -362,6 +362,16 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += " * 1.5 (병사 한 명을 조심하라고?)";
     }
 
+    // 하이리스크 하이리턴: 이번 라운드 동안 모든 능력치 10배 또는 0.1배
+    if (augId === "highRiskBuff") {
+      val = Math.round(val * 10);
+      logText += " * 10 (하이 리턴)";
+    }
+    if (augId === "highRiskCurse") {
+      val = Math.max(1, Math.round(val * 0.1));
+      logText += " * 0.1 (하이 리스크)";
+    }
+
     // 제아봉침 이십 오만배: 이번 라운드 동안 모든 능력치 25만배
     if (augId === "jeabongchim250000") {
       val = Math.round(val * 250000);

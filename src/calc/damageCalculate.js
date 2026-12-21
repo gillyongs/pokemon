@@ -872,17 +872,6 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 1.5 (벽력일섬 「신속」)";
   }
 
-  // 하이리스크 하이리턴 (버프: 3배, 저주: 0.5배)
-  if (attackPokemon?.hasAugment?.("highRiskBuff")) {
-    damage *= 3;
-    attackPokemon.log.damage1 += " * 3 (하이 리턴)";
-  }
-
-  if (attackPokemon?.hasAugment?.("highRiskCurse")) {
-    damage *= 0.5;
-    attackPokemon.log.damage1 += " * 0.5 (하이 리스크)";
-  }
-
   if (attackPokemon.hasAugment?.("nanoEnhancer")) {
     damage *= 1.5;
     attackPokemon.log.damage1 += " * 1.5 (나노강화제 공격)";

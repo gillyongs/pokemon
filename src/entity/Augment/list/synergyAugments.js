@@ -1092,9 +1092,7 @@ export const SYNERGY_AUGMENTS = [
     id: "rememberPunishment",
     name: "이봐. 지금 벌 받는 중인 건 기억하지?",
     desc: "HP가 절반 이하가 되면 즉시 최대로 회복합니다.\n해당 효과가 발동될 때마다 이번 라운드에 못 박히는 슬롯 개수가 1개, 못 데미지가 10%씩 증가합니다.",
-    cost: "-",
-    buf: true,
-    permanent: true,
+    cost: 2,
     unlockCondition: "신의 안배? 뭐, 그런 거야. 보유 시 등장",
     isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("godsProvidence")) && !pokemon?.hasAugment?.("rememberPunishment"),
     // PokemonGetDamage.js, normalAugments.js, skillUse.js에 구현

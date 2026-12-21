@@ -9,7 +9,7 @@ export const BUFF_AUGMENTS = [
   {
     id: "nanoEnhancer",
     name: "나노강화제",
-    desc: "해당 포켓몬의 HP를 250 회복시키고\n입히는 피해량을 50% 증가, 받는 피해량이 50% 감소시킵니다.",
+    desc: "HP를 250 회복하고\n이번 라운드동안 입히는 피해량이 50% 증가, 받는 피해량이 50% 감소합니다.",
     screenText: function (pokemon) {
       return `[증강 나노강화제] ${pokemon?.names?.("는")} 나노강화 효과를 받았다!`;
     },
@@ -301,35 +301,31 @@ export const BUFF_AUGMENTS = [
     isRandom: false,
     weight: "-",
   },
-];
-
-export const PERMANENT_BUFF_AUGMENTS = [
   {
     id: "highRiskHighReturn",
     name: "하이리스크 하이리턴",
-    desc: "모든 공격의 데미지가 3배가 되는 영구 버프 또는 절반이 되는 영구 디버프를 얻습니다.",
+    desc: "이번 라운드 동안 모든 능력치가 10배가 되는 버프 또는 0.1배가 되는 디버프를 얻습니다.",
     screenText: function (target, prevPokeName, options) {
       const res = options?.resolvedHighRiskResult || options?.highRiskResult;
       const names = target ? target.names("는") : "포켓몬은";
-      if (res === "buff") return `[증강] ${names} "하이 리턴" 영구 버프를 얻었다!`;
-      if (res === "curse") return `[증강] ${names} "하이 리스크" 영구 디버프를 얻었다!`;
+      if (res === "buff") return `[증강] ${names} "하이 리턴" 버프를 얻었다!`;
+      if (res === "curse") return `[증강] ${names} "하이 리스크" 디버프를 얻었다!`;
       return `[증강] ${names} "하이리스크 하이리턴" 효과를 얻었다!`;
     },
     logModalText: function (target, prevPokeName, options) {
       const res = options?.resolvedHighRiskResult || options?.highRiskResult;
-      if (res === "buff") return "모든 공격의 데미지가 3배가 됩니다.";
-      if (res === "curse") return "모든 공격의 데미지가 절반이 됩니다.";
+      if (res === "buff") return "이번 라운드 동안 모든 능력치가 10배가 됩니다.";
+      if (res === "curse") return "이번 라운드 동안 모든 능력치가 0.1배가 됩니다.";
       return this.desc;
     },
     statusModalText: function (pokemon, battle, options) {
       const res = options?.resolvedHighRiskResult || options?.highRiskResult;
-      if (res === "buff") return "모든 공격의 데미지가 3배가 됩니다.";
-      if (res === "curse") return "모든 공격의 데미지가 절반이 됩니다.";
+      if (res === "buff") return "이번 라운드 동안 모든 능력치가 10배가 됩니다.";
+      if (res === "curse") return "이번 라운드 동안 모든 능력치가 0.1배가 됩니다.";
       return this.desc;
     },
     cost: "-",
-    buf: true,
-    permanent: true,
+    noCarryover: true,
     weight: (pokemon) => 1 + (Array.isArray(pokemon?.augments) ? pokemon.augments.length : 0) * 30,
     isEligible: (pokemon) => !pokemon.hasAugment?.("highRiskBuff") && !pokemon.hasAugment?.("highRiskCurse"),
     onApply: function (pokemon, battle, options) {
@@ -348,20 +344,22 @@ export const PERMANENT_BUFF_AUGMENTS = [
   {
     id: "highRiskBuff",
     name: "하이 리턴",
-    desc: "모든 공격의 데미지가 3배가 됩니다.",
+    desc: "이번 라운드 동안 모든 능력치가 10배가 됩니다.",
     buf: true,
-    permanent: true,
+    noCarryover: true,
     isRandom: false,
     weight: "-",
   },
 ];
 
+export const PERMANENT_BUFF_AUGMENTS = [];
+
 export const PERMANENT_CURSE_AUGMENT = {
   id: "highRiskCurse",
   name: "하이 리스크",
-  desc: "모든 공격의 데미지가 절반이 됩니다.",
+  desc: "이번 라운드 동안 모든 능력치가 0.1배가 됩니다.",
   curse: true,
-  permanent: true,
+  noCarryover: true,
   isRandom: false,
   weight: "-",
 };
