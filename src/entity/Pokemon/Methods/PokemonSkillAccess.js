@@ -109,9 +109,13 @@ export const PokemonSkillAccess = {
   setSkill(slot, newSkill, { resetPp = false } = {}) {
     const numSlot = Number(slot);
     if (!this.skill || !SKILL_SLOTS.includes(numSlot) || !newSkill) return false;
-    this.skill[numSlot] = { ...newSkill, skillNumber: numSlot };
-    if (resetPp && this.pp && newSkill.pp !== undefined) {
-      this.pp[numSlot] = newSkill.pp;
+    const hasFourChances = Boolean(this.hasAugment?.("fourChances"));
+    const resolvedSkill = hasFourChances ? { ...newSkill, pp: 1 } : newSkill;
+    this.skill[numSlot] = { ...resolvedSkill, skillNumber: numSlot };
+    if (resetPp && this.pp && resolvedSkill.pp !== undefined) {
+      this.pp[numSlot] = resolvedSkill.pp;
+    } else if (hasFourChances && this.pp && this.pp[numSlot] > 1) {
+      this.pp[numSlot] = 1;
     }
     return true;
   },

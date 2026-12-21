@@ -903,6 +903,28 @@ export const NORMAL_AUGMENTS = [
     // skillFailCheck.js, typeEffectCalculate.js, damageCalculate.js, skillUse.js에 구현
   },
   {
+    id: "fourChances",
+    name: "4번의 기회",
+    desc: "해당 포켓몬이 사용하는 모든 기술의 PP가 1이 됩니다.\n해당 기술의 위력이 4배로 증가합니다.",
+    cost: 3,
+    onApply: function (pokemon) {
+      if (!pokemon?.skill) return;
+      [1, 2, 3, 4].forEach((slot) => {
+        const sk = pokemon.skill[slot];
+        if (!sk) return;
+        pokemon.skill[slot] = {
+          ...sk,
+          pp: 1,
+          ...(sk.baseSkillSnapshot ? { baseSkillSnapshot: { ...sk.baseSkillSnapshot, pp: 1 } } : {}),
+        };
+        if (pokemon.pp && pokemon.pp[slot] !== undefined) {
+          pokemon.pp[slot] = pokemon.pp[slot] > 0 ? 1 : 0;
+        }
+      });
+    },
+    // PokemonSkillAccess.js, damageCalculate.js에 구현
+  },
+  {
     id: "bringItOn",
     name: "다 쳐내줄게 얼마든지",
     desc: "해당 포켓몬의 모든 능력치가 0.1배 증가합니다.\n생존한 상대 포켓몬 하나 당 0.3배 추가로 증가합니다.",

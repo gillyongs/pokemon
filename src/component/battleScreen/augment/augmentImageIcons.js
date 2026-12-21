@@ -444,6 +444,15 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 68,
     h: 68,
   },
+  fourChances: {
+    src: "/pokemon/img/augment/fourChances.jpg?v=1",
+    bg: "#d6cbb8",
+    border: "#dc2626",
+    x: -4,
+    y: -4,
+    w: 72,
+    h: 72,
+  },
   concussionPunch: {
     src: "/pokemon/img/augment/concussionPunchUpgrade.jpg",
     bg: "#071326",

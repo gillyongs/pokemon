@@ -924,6 +924,12 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 15 (잔화태도)";
   }
 
+  // 4번의 기회: 사용하는 모든 기술의 위력 4배
+  if (attackPokemon?.hasAugment?.("fourChances")) {
+    damage *= 4;
+    attackPokemon.log.damage1 += " * 4 (4번의 기회)";
+  }
+
   // 불굴의방패: 상대 필드에 불굴의방패가 활성화된 경우 공격 기술 데미지 50% 감소
   if (battle.field?.[battle.turn.def]?.unbreakableShield && (skill.stype === "atk" || skill.stype === "catk")) {
     damage *= 0.5;
