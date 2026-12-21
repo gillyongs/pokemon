@@ -134,9 +134,9 @@ export const SKILL_CHANGE_AUGMENTS = [
 
   createSkillChangeAugment({
     id: "sunBreathingThirteenthForm",
-    name: "해의 호흡 제13형",
+    name: "해의 호흡 제 13형",
     skillName: "원무",
-    desc: "기술 중 하나를 원무와 교체합니다.\n해당 기술을 사용할 때마다 위력이 영구적으로 30 증가합니다.\n다른 기술을 사용하면 초기화됩니다.",
+    desc: "해당 포켓몬의 기술 중 하나를 위력 100의 불꽃타입 공격기와 교체합니다.\n해당 기술을 연속하여 사용할 때마다 위력이 30 증가합니다. 다른 기술을 사용하면 초기화됩니다.",
     cost: 2,
     isEligible: (pokemon) => !pokemon.hasSkill("원무"),
   }),

@@ -145,6 +145,7 @@ const AugmentCarryoverModal = ({ battle, onConfirm }) => {
           cost: item.augment.cost,
           replacedSlot: item.augment.replacedSlot,
           selectedType: item.augment.selectedType,
+          selectedTypes: Array.isArray(item.augment.selectedTypes) ? [...item.augment.selectedTypes] : undefined,
           allOrNothingResult: item.augment.allOrNothingResult,
           replacedSkillName: item.augment.replacedSkillName,
           selectedSkillName: item.augment.selectedSkillName,

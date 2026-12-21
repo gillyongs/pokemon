@@ -1,9 +1,9 @@
 import React from "react";
 import styled, { keyframes } from "styled-components";
-import { AugmentIcon } from "./AugmentIcon";
+import { AugmentIcon, getAugmentCustomColor, getSkillAugmentTypeColor, hexToRgba, renderSkillTypeAccentedText } from "./AugmentIcon";
 import { PERM_BUFF_GRANTING_AUGMENTS, BUFF_GRANTING_AUGMENTS } from "./augmentPreviewConstants";
 import { getAugmentDesc } from "../../../entity/Augment/AugmentData";
-import { AUGMENT_LIST, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isItemAugment, isShopAugment, MUTUALLY_EXCLUSIVE_MAP, getBlockedAugmentIdsForPokemon, hasPokemonAnyGimmick, isGimmickAugmentBlocked } from "../../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isBattleAugment, isBuffAugment, isReplacementAugment, isItemAugment, isShopAugment, isExclusiveAugment, isSkillAugment, isUltimateSkillAugment, MUTUALLY_EXCLUSIVE_MAP, getBlockedAugmentIdsForPokemon, hasPokemonAnyGimmick, isGimmickAugmentBlocked } from "../../../entity/Augment/AugmentData";
 import { getAugmentWeight } from "../../../entity/Augment/util/augmentRoll";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
@@ -166,7 +166,7 @@ const AugmentSynergyPreviewModal = ({ synergy, activeAugmentId = null, activePok
     return getPriority(a) - getPriority(b);
   });
 
-  const subtitleText = isLinkage ? "해당 증강 보유 시 높은 확률로 연계 증강이 등장합니다." : `다른 시너지 증강의 등장확률이 증가하며, ${threshold}개 이상 보유 시 시너지 버프가 활성화됩니다.`;
+  const subtitleText = isLinkage ? "해당 증강 보유 시 높은 확률로 연계 증강이 등장합니다." : `해당 증강 보유 시 다른 시너지 증강의 등장확률이 증가하며, ${threshold}개 이상 보유 시 시너지 버프가 활성화됩니다.`;
 
   return (
     <ModalOverlay
@@ -196,22 +196,48 @@ const AugmentSynergyPreviewModal = ({ synergy, activeAugmentId = null, activePok
             const statusLabel = isOwned ? "보유 중" : isViewing ? "선택 중" : isUnobtainable ? "획득 불가" : "미보유";
             const augType = getAugmentType(aug);
             const isCurse = augType === AUGMENT_TYPE.CURSE;
+            const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
             const isBuff = augType === AUGMENT_TYPE.BUFF;
+            const isInstant = augType === AUGMENT_TYPE.NORMAL && aug?.cost === "-";
+            const customColor = getAugmentCustomColor(aug);
+            const skillTypeColor = getSkillAugmentTypeColor(aug, activePokemon);
 
             return (
-              <AugmentRowCard key={aug.id} $isOwned={isOwned} $isViewing={isViewing} $isUnobtainable={isUnobtainable} title={unobtainableReason || undefined}>
+              <AugmentRowCard key={aug.id} $isSelected={isViewing} $isOwned={isOwned} $isViewing={isViewing} $isUnobtainable={isUnobtainable} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isBattle={isBattleAugment(aug)} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={customColor} title={unobtainableReason || undefined}>
+                <StatusBadge $isOwned={isOwned} $isViewing={isViewing} $isUnobtainable={isUnobtainable}>
+                  {statusLabel}
+                </StatusBadge>
                 <IconCol>
                   <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
-                  {isCurse ? <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge> : isBuff ? <BuffBadge>{isPermanentAugment(aug) ? "영구버프" : "버프"}</BuffBadge> : PERM_BUFF_GRANTING_AUGMENTS.has(aug.id) ? <BuffBadge>영구버프</BuffBadge> : BUFF_GRANTING_AUGMENTS.has(aug.id) ? <BuffBadge>버프</BuffBadge> : isItemAugment(aug) ? <ItemBadge>아이템</ItemBadge> : isShopAugment(aug) ? <ShopBadge>상점</ShopBadge> : null}
+                  {isCurse ? (
+                    <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge>
+                  ) : isBattleAugment(aug) ? (
+                    <FieldBadge>필드</FieldBadge>
+                  ) : isBuff ? (
+                    <BuffBadge>{isPermanentAugment(aug) ? "영구버프" : "버프"}</BuffBadge>
+                  ) : PERM_BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
+                    <BuffBadge>영구버프</BuffBadge>
+                  ) : BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
+                    <BuffBadge>버프</BuffBadge>
+                  ) : isItemAugment(aug) ? (
+                    <ItemBadge>아이템</ItemBadge>
+                  ) : isShopAugment(aug) ? (
+                    <ShopBadge>상점</ShopBadge>
+                  ) : isExclusiveAugment(aug) ? (
+                    <ExclusiveBadge>전용</ExclusiveBadge>
+                  ) : isSkillAugment(aug) ? (
+                    <SkillBadge $typeColor={skillTypeColor} $isUltimate={isUltimateSkillAugment(aug)}>
+                      기술
+                    </SkillBadge>
+                  ) : isInstant ? (
+                    <InstantBadge>즉발</InstantBadge>
+                  ) : null}
                 </IconCol>
                 <AugmentMeta>
                   <AugNameRow>
                     <AugName>{aug.name}</AugName>
-                    <StatusBadge $isOwned={isOwned} $isViewing={isViewing} $isUnobtainable={isUnobtainable}>
-                      {statusLabel}
-                    </StatusBadge>
                   </AugNameRow>
-                  <AugDesc>{getAugmentDesc(aug)}</AugDesc>
+                  <AugDesc>{isSkillAugment(aug) ? renderSkillTypeAccentedText(getAugmentDesc(aug)) : aug?.fixedTeraType ? renderSkillTypeAccentedText(getAugmentDesc(aug), { firstOnly: true }) : getAugmentDesc(aug)}</AugDesc>
                   {isUnobtainable && unobtainableReason && <UnobtainableHint>{unobtainableReason}</UnobtainableHint>}
                 </AugmentMeta>
               </AugmentRowCard>
@@ -445,15 +471,17 @@ const FixedFooterArea = styled.div`
 `;
 
 const AugmentRowCard = styled.div`
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border-radius: 8px;
-  background: ${(props) => (props.$isViewing ? "rgba(34, 56, 82, 0.85)" : props.$isOwned ? "rgba(22, 45, 40, 0.65)" : props.$isUnobtainable ? "rgba(34, 20, 25, 0.55)" : "rgba(15, 23, 42, 0.6)")};
-  border: ${(props) => (props.$isViewing ? "1.5px solid #64ffda" : props.$isOwned ? "1px solid rgba(100, 255, 218, 0.4)" : props.$isUnobtainable ? "1px solid rgba(244, 63, 94, 0.28)" : "1px solid rgba(255, 255, 255, 0.08)")};
-  box-shadow: ${(props) => (props.$isViewing ? "0 0 10px rgba(100, 255, 218, 0.3)" : "none")};
-  opacity: ${(props) => (props.$isUnobtainable ? 0.65 : 1)};
+  background: ${(props) => (props.$isUnobtainable ? "rgba(15, 23, 42, 0.35)" : props.$customColor ? (props.$isSelected ? `linear-gradient(${hexToRgba(props.$customColor, 0.52)}, ${hexToRgba(props.$customColor, 0.52)}), rgba(10, 14, 22, 0.98)` : hexToRgba(props.$customColor, 0.28)) : props.$isCurse ? (props.$isSelected ? "rgba(68, 22, 26, 0.96)" : "rgba(239, 68, 68, 0.12)") : props.$isSynergy ? (props.$isSelected ? "rgba(50, 42, 16, 0.98)" : "rgba(255, 215, 0, 0.12)") : props.$isBuff || props.$isBuffGrant ? (props.$isSelected ? "rgba(14, 45, 68, 0.98)" : "rgba(56, 189, 248, 0.12)") : props.$isReplacement ? (props.$isSelected ? "rgba(48, 22, 74, 0.98)" : "rgba(168, 85, 247, 0.14)") : props.$isItem ? (props.$isSelected ? "rgba(62, 50, 14, 0.98)" : "rgba(234, 179, 8, 0.14)") : props.$isShop ? (props.$isSelected ? "rgba(23, 32, 84, 0.98)" : "rgba(30, 41, 107, 0.35)") : props.$isBattle ? (props.$isSelected ? "rgba(16, 56, 32, 0.98)" : "rgba(34, 197, 94, 0.14)") : props.$isSelected ? "rgba(22, 45, 64, 0.98)" : "rgba(0, 0, 0, 0.45)")};
+  border: ${(props) => (props.$isUnobtainable ? "1px solid rgba(255, 255, 255, 0.14)" : props.$customColor ? (props.$isSelected ? `1.5px solid ${props.$customColor}` : `1.5px solid ${hexToRgba(props.$customColor, 0.85)}`) : props.$isCurse ? (props.$isSelected ? "1.5px solid #ef4444" : "1.5px solid rgba(239, 68, 68, 0.68)") : props.$isSynergy ? (props.$isSelected ? "1.5px solid #ffd700" : "1.5px solid rgba(255, 215, 0, 0.65)") : props.$isBuff || props.$isBuffGrant ? (props.$isSelected ? "1.5px solid #38bdf8" : "1.5px solid rgba(56, 189, 248, 0.68)") : props.$isReplacement ? (props.$isSelected ? "1.5px solid #c084fc" : "1.5px solid rgba(192, 132, 252, 0.68)") : props.$isItem ? (props.$isSelected ? "1.5px solid #facc15" : "1.5px solid rgba(250, 204, 21, 0.68)") : props.$isShop ? (props.$isSelected ? "1.5px solid #818cf8" : "1.5px solid rgba(99, 102, 241, 0.68)") : props.$isBattle ? (props.$isSelected ? "1.5px solid #22c55e" : "1.5px solid rgba(34, 197, 94, 0.68)") : props.$isSelected ? "1.5px solid #64ffda" : "1.5px solid rgba(148, 163, 184, 0.5)")};
+  box-shadow: ${(props) => (props.$isSelected ? (props.$customColor ? `0 0 16px ${hexToRgba(props.$customColor, 0.55)}, inset 0 0 10px ${hexToRgba(props.$customColor, 0.24)}` : props.$isCurse ? "0 0 14px rgba(239, 68, 68, 0.45), inset 0 0 8px rgba(239, 68, 68, 0.15)" : props.$isSynergy ? "0 0 14px rgba(255, 215, 0, 0.45), inset 0 0 8px rgba(255, 215, 0, 0.15)" : props.$isBuff || props.$isBuffGrant ? "0 0 14px rgba(56, 189, 248, 0.45), inset 0 0 8px rgba(56, 189, 248, 0.15)" : props.$isReplacement ? "0 0 14px rgba(168, 85, 247, 0.45), inset 0 0 8px rgba(168, 85, 247, 0.15)" : props.$isItem ? "0 0 14px rgba(250, 204, 21, 0.45), inset 0 0 8px rgba(250, 204, 21, 0.15)" : props.$isShop ? "0 0 14px rgba(99, 102, 241, 0.45), inset 0 0 8px rgba(99, 102, 241, 0.15)" : props.$isBattle ? "0 0 14px rgba(34, 197, 94, 0.45), inset 0 0 8px rgba(34, 197, 94, 0.15)" : "0 0 14px rgba(100, 255, 218, 0.45), inset 0 0 8px rgba(100, 255, 218, 0.15)") : "none")};
+  opacity: ${(props) => (props.$isUnobtainable ? 0.45 : 1)};
+  filter: ${(props) => (props.$isUnobtainable ? "grayscale(0.65)" : "none")};
   transition: all 0.2s ease;
 `;
 
@@ -523,6 +551,63 @@ const ShopBadge = styled.span`
   white-space: nowrap;
 `;
 
+const FieldBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  border-radius: 4px;
+  white-space: nowrap;
+`;
+
+const ExclusiveBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.2);
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  border-radius: 4px;
+  white-space: nowrap;
+`;
+
+const InstantBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.2);
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  border-radius: 4px;
+  white-space: nowrap;
+`;
+
+const SkillBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: ${(props) => (props.$typeColor ? "#ffffff" : "#cbd5e1")};
+  background: ${(props) => (props.$typeColor ? hexToRgba(props.$typeColor, 0.55) : "rgba(148, 163, 184, 0.2)")};
+  border: 1px solid ${(props) => (props.$typeColor ? props.$typeColor : "rgba(148, 163, 184, 0.55)")};
+  ${(props) => (props.$typeColor ? "text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);" : "")}
+  border-radius: 4px;
+  white-space: nowrap;
+`;
+
 const CostTag = styled.span`
   display: inline-flex;
   align-items: center;
@@ -553,6 +638,7 @@ const AugNameRow = styled.div`
   justify-content: space-between;
   gap: 6px;
   margin-bottom: 2px;
+  padding-right: 52px;
 `;
 
 const AugName = styled.span`
@@ -563,35 +649,43 @@ const AugName = styled.span`
 `;
 
 const StatusBadge = styled.span`
-  font-size: 0.68rem;
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 2px 7px;
+  font-size: 0.64rem;
   font-weight: 700;
-  padding: 1px 3px;
-  border-radius: 4px;
+  border-radius: 0 7px 0 6px;
   white-space: nowrap;
-  right: -5px;
+  z-index: 2;
+  pointer-events: none;
   ${(props) =>
     props.$isOwned
       ? `
       background: rgba(100, 255, 218, 0.18);
       color: #64ffda;
-      border: 1px solid rgba(100, 255, 218, 0.45);
+      border-bottom: 1px solid rgba(100, 255, 218, 0.45);
+      border-left: 1px solid rgba(100, 255, 218, 0.45);
     `
       : props.$isViewing
         ? `
       background: rgba(255, 215, 0, 0.18);
       color: #ffd700;
-      border: 1px solid rgba(255, 215, 0, 0.45);
+      border-bottom: 1px solid rgba(255, 215, 0, 0.45);
+      border-left: 1px solid rgba(255, 215, 0, 0.45);
     `
         : props.$isUnobtainable
           ? `
-      background: rgba(244, 63, 94, 0.16);
-      color: #f43f5e;
-      border: 1px solid rgba(244, 63, 94, 0.4);
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border-bottom: 1px solid rgba(244, 63, 94, 0.45);
+      border-left: 1px solid rgba(244, 63, 94, 0.45);
     `
           : `
-      background: rgba(148, 163, 184, 0.1);
-      color: #64748b;
-      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+      border-left: 1px solid rgba(148, 163, 184, 0.35);
     `}
 `;
 

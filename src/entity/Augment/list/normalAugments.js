@@ -14,9 +14,47 @@ import { isDynamaxAble } from "../../Skill/DymaxMove";
 import { isTeraAble } from "../../Skill/Terastal";
 import { findAugmentById } from "../util/augmentRegistry";
 import { hasPokemonName, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, isSpecialPokemon, canInflictBurn, getHalfStatWeight, isAbilityChangeEligible } from "../util/augmentUtils";
-import { TYPE_CHART } from "../../TypeData";
+import { TYPE_CHART, ALL_POKEMON_TYPES } from "../../TypeData";
 import { typeCheck } from "../../../calc/typeEffectCalculate";
 import { SWORD_ENHANCE_AUGMENTS } from "../special/swordEnhance";
+
+const pickRandomPokemonTypes = (count = 7) => {
+  const pool = [...ALL_POKEMON_TYPES];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count);
+};
+
+const createRandomTypeAffinityAugment = ({ id, name, desc, statusPrefix, cost = 2 }) => ({
+  id,
+  name,
+  desc,
+  cost,
+  isEligible: (pokemon) => !pokemon?.hasAugment?.(id),
+  statusModalText: function (pokemon, battle, options) {
+    const augOnPoke = pokemon?.augments?.find((a) => a && a.id === id);
+    const types = options?.selectedTypes || this?.selectedTypes || augOnPoke?.selectedTypes;
+    if (Array.isArray(types) && types.length > 0) {
+      return `${statusPrefix}\n(${types.join(", ")})`;
+    }
+    return this.desc;
+  },
+  onApply: function (pokemon, battle, options) {
+    const augOnPoke = pokemon?.augments?.find((a) => a && a.id === id);
+    const existing = options?.selectedTypes || this?.selectedTypes || augOnPoke?.selectedTypes;
+    const chosen = Array.isArray(existing) && existing.length > 0 ? [...existing] : pickRandomPokemonTypes(7);
+    this.selectedTypes = chosen;
+    if (augOnPoke) {
+      augOnPoke.selectedTypes = chosen;
+    }
+    if (options && typeof options === "object") {
+      options.selectedTypes = chosen;
+    }
+  },
+  // damageCalculate.js에 구현
+});
 
 export const JEABONGCHIM_LEVELS = [
   { multiplier: 1.5, recoilPct: 10 },
@@ -1186,6 +1224,27 @@ export const NORMAL_AUGMENTS = [
       return !battle.hasAugmentOnTeam?.(pokemon, "jinanSangae");
     },
   },
+  createRandomTypeAffinityAugment({
+    id: "veryStrong",
+    name: "엄청 강하다",
+    desc: "랜덤한 7개의 타입에 엄청 강해집니다.\n해당 타입 포켓몬에게 입는 데미지가 절반으로 감소하고 입히는 데미지가 2배가 됩니다.",
+    statusPrefix: "다음 타입 포켓몬에게 입는 데미지가 절반으로 감소하고 입히는 데미지가 2배가 됩니다.",
+    cost: 2,
+  }),
+  createRandomTypeAffinityAugment({
+    id: "veryTough",
+    name: "맷집이 좋다",
+    desc: "랜덤한 7개의 타입에 맷집이 좋아집니다.\n해당 타입 포켓몬에게 받는 데미지가 1/4로 감소합니다.",
+    statusPrefix: "다음 타입 포켓몬에게 받는 데미지가 1/4로 감소합니다.",
+    cost: 2,
+  }),
+  createRandomTypeAffinityAugment({
+    id: "superDamage",
+    name: "초 데미지",
+    desc: "랜덤한 7개의 타입에 초 데미지를 입힙니다.\n해당 타입 포켓몬에게 입히는 데미지가 4배가 됩니다.",
+    statusPrefix: "다음 타입 포켓몬에게 입히는 데미지가 4배가 됩니다.",
+    cost: 2,
+  }),
   ...SWORD_ENHANCE_AUGMENTS,
 ];
 

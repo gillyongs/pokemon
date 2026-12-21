@@ -118,6 +118,7 @@ const serializeCarriedAugment = (savedAugment, pokemon, index) => {
     acquiredOrder: data.acquiredOrder ?? index,
     replacedSlot: data.replacedSlot,
     selectedType: data.selectedType,
+    selectedTypes: Array.isArray(data.selectedTypes) ? [...data.selectedTypes] : undefined,
     targetStat: data.targetStat ?? data.allOrNothingResult,
     allOrNothingResult: data.allOrNothingResult,
     replacedSkillName: data.replacedSkillName,

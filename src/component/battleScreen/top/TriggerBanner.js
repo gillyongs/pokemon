@@ -72,7 +72,7 @@ const BannerWrapper = styled.div`
           border-bottom-right-radius: 5px;
           animation: ${slideInLeft} 0.16s ease-out;
         `}
-  z-index: 15;
+  z-index: 40;
   pointer-events: none;
 `;
 

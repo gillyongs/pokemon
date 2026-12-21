@@ -137,16 +137,18 @@ const getReadableTypeTextColor = (hex) => {
   return `rgb(${nr}, ${ng}, ${nb})`;
 };
 
-export const renderSkillTypeAccentedText = (text) => {
+export const renderSkillTypeAccentedText = (text, { firstOnly = false } = {}) => {
   if (typeof text !== "string" || !text) return text;
   const parts = text.split(SKILL_TYPE_PHRASE_REGEX);
   if (parts.length <= 1) return text;
+  let highlightedOnce = false;
   return parts.map((part, idx) => {
     if (!part) return null;
-    if (idx % 2 === 1) {
+    if (idx % 2 === 1 && (!firstOnly || !highlightedOnce)) {
       const typeName = part.replace(/\s*타입$/, "");
       const rawColor = TYPE_COLORS[typeName];
       if (rawColor) {
+        highlightedOnce = true;
         return (
           <span
             key={idx}
@@ -163,6 +165,40 @@ export const renderSkillTypeAccentedText = (text) => {
     }
     return part;
   });
+};
+
+export const renderTypeListAccentedText = (text, opponent = null) => {
+  if (typeof text !== "string" || !text) return text;
+  const idx = text.lastIndexOf("(");
+  if (idx === -1) return text;
+  const opponentTypes = new Set([opponent?.type1, opponent?.type2].filter(Boolean));
+  if (opponentTypes.size === 0) return text;
+  const prefix = text.slice(0, idx);
+  const suffix = text.slice(idx);
+  const parts = suffix.split(/([가-힣]+)/g);
+  return (
+    <>
+      {prefix}
+      {parts.map((part, i) => {
+        const rawColor = opponentTypes.has(part) ? TYPE_COLORS[part] : null;
+        if (rawColor) {
+          return (
+            <span
+              key={i}
+              style={{
+                color: getReadableTypeTextColor(rawColor),
+                fontWeight: 700,
+                textShadow: "0 1px 2px rgba(0, 0, 0, 0.7)",
+              }}
+            >
+              {part}
+            </span>
+          );
+        }
+        return part;
+      })}
+    </>
+  );
 };
 
 export const hexToRgba = (hex, alpha = 1) => {

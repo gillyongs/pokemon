@@ -915,6 +915,31 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 10 (집착광공)";
   }
 
+  // 랜덤 7타입 상성 증강 (엄청 강하다, 맷집이 좋다, 초 데미지)
+  const hasAugmentTargetType = (ownerPokemon, augId, targetPokemon) => {
+    if (!ownerPokemon?.hasAugment?.(augId) || !targetPokemon) return false;
+    const aug = ownerPokemon.augments?.find((a) => a && a.id === augId);
+    const types = Array.isArray(aug?.selectedTypes) ? aug.selectedTypes : [];
+    if (types.length === 0) return false;
+    return types.includes(targetPokemon.type1) || (targetPokemon.type2 && types.includes(targetPokemon.type2));
+  };
+  if (hasAugmentTargetType(attackPokemon, "veryStrong", defensePokemon)) {
+    damage *= 2;
+    attackPokemon.log.damage1 += " * 2 (엄청 강하다)";
+  }
+  if (hasAugmentTargetType(defensePokemon, "veryStrong", attackPokemon)) {
+    damage *= 0.5;
+    attackPokemon.log.damage1 += " * 0.5 (엄청 강하다)";
+  }
+  if (hasAugmentTargetType(defensePokemon, "veryTough", attackPokemon)) {
+    damage *= 0.25;
+    attackPokemon.log.damage1 += " * 0.25 (맷집이 좋다)";
+  }
+  if (hasAugmentTargetType(attackPokemon, "superDamage", defensePokemon)) {
+    damage *= 4;
+    attackPokemon.log.damage1 += " * 4 (초 데미지)";
+  }
+
   // 불굴의방패: 상대 필드에 불굴의방패가 활성화된 경우 공격 기술 데미지 50% 감소
   if (battle.field?.[battle.turn.def]?.unbreakableShield && (skill.stype === "atk" || skill.stype === "catk")) {
     damage *= 0.5;

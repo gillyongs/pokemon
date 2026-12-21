@@ -473,7 +473,7 @@ export const SYNERGY_AUGMENTS = [
     id: "standOnTheSky",
     name: "내가 하늘에 서겠다.",
     teraType: "비행",
-    desc: "비행타입으로 테라스탈합니다.\n비행타입 기술의 데미지가 2배 상승합니다.",
+    desc: "비행타입으로 테라스탈합니다.\n모든 비행타입 기술의 데미지가 2배 상승합니다.",
     unlockCondition: "테라스탈 가능 및 비행타입 공격기 보유 시 등장",
     isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "비행"),
   }),
@@ -481,7 +481,7 @@ export const SYNERGY_AUGMENTS = [
     id: "mythicalBeastAmber",
     name: "볼륨을 높여라! 생전 장례식이다!",
     teraType: "전기",
-    desc: "전기타입으로 테라스탈합니다.\n전기타입 기술의 데미지가 2배 상승합니다.",
+    desc: "전기타입으로 테라스탈합니다.\n모든 전기타입 기술의 데미지가 2배 상승합니다.",
     unlockCondition: "테라스탈 가능 및 전기타입 공격기 보유 시 등장",
     isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "전기"),
   }),
@@ -506,7 +506,7 @@ export const SYNERGY_AUGMENTS = [
     id: "heavenlyDemonDescent",
     name: "천마 강림",
     teraType: "악",
-    desc: "악타입으로 테라스탈합니다.\n악타입 기술의 데미지가 2배 상승합니다.",
+    desc: "악타입으로 테라스탈합니다.\n모든 악타입 기술의 데미지가 2배 상승합니다.",
     unlockCondition: "테라스탈 가능 및 악타입 공격기 보유 시 등장",
     isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "악"),
   }),
@@ -709,10 +709,7 @@ export const SYNERGY_AUGMENTS = [
         }
         return baseDesc;
       }
-      const baseDesc =
-        tier === 2
-          ? "똑같은 기술을 연속으로 사용하면 위력이 200%씩 최대 5번 증가합니다. 다른 기술을 사용하면 초기화됩니다."
-          : this.desc;
+      const baseDesc = tier === 2 ? "똑같은 기술을 연속으로 사용하면 위력이 200%씩 최대 5번 증가합니다. 다른 기술을 사용하면 초기화됩니다." : this.desc;
       const count = Number(pokemon?.tempStatus?.sameSkillCount || 0);
       const skillName = pokemon?.tempStatus?.sameSkillName;
       if (skillName && count > 0) {

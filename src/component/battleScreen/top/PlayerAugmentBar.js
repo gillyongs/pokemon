@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import { AUGMENT_LIST, getAugmentDesc, getAugmentDisplayName, getAugmentStatusName, getAugmentStatusModalText } from "../../../entity/Augment/AugmentData";
-import { AugmentIcon } from "../augment/AugmentIcon";
+import { AugmentIcon, renderTypeListAccentedText } from "../augment/AugmentIcon";
+
+const RANDOM_TYPE_AFFINITY_IDS = new Set(["veryStrong", "veryTough", "superDamage"]);
 
 const HIDDEN_SOURCE_BUFF_AUGMENTS = new Set(["hyperBody", "sharpEyes", "haste", "mapleWarrior"]);
 
@@ -57,6 +59,13 @@ function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
       const result = augObj?.revolutionResult ?? pokemon?.revolutionResult;
       return result === "success";
     }
+    case "veryStrong":
+    case "veryTough":
+    case "superDamage": {
+      if (!opponent) return false;
+      const types = Array.isArray(augObj?.selectedTypes) ? augObj.selectedTypes : [];
+      return types.includes(opponent.type1) || Boolean(opponent.type2 && types.includes(opponent.type2));
+    }
     default:
       return true;
   }
@@ -98,7 +107,7 @@ const PlayerAugmentBar = ({ battle }) => {
             {selectedAug.name}
             {!selectedAug.isActive ? " (비활성화)" : ""}
           </TooltipTitle>
-          <TooltipDesc>{selectedAug.desc}</TooltipDesc>
+          <TooltipDesc>{RANDOM_TYPE_AFFINITY_IDS.has(selectedAug.id) ? renderTypeListAccentedText(selectedAug.desc, battle?.npc) : selectedAug.desc}</TooltipDesc>
         </TooltipCard>
       )}
       <IconRow>

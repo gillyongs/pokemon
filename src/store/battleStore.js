@@ -248,6 +248,7 @@ export const useBattleStore = createStore((set, get) => ({
                   p.applyAugment(fullAug, nextBattle, {
                     replaceSlot: savedAug?.replacedSlot,
                     selectedType: savedAug?.selectedType,
+                    selectedTypes: Array.isArray(savedAug?.selectedTypes) ? [...savedAug.selectedTypes] : undefined,
                     targetStat: savedAug?.allOrNothingResult,
                     replacedSkillName: savedAug?.replacedSkillName,
                     selectedSkillName: savedAug?.selectedSkillName,
@@ -310,6 +311,7 @@ export const useBattleStore = createStore((set, get) => ({
                 p.applyAugment(augToApply, nextBattle, {
                   replaceSlot: savedAug?.replacedSlot,
                   selectedType: savedAug?.selectedType,
+                    selectedTypes: Array.isArray(savedAug?.selectedTypes) ? [...savedAug.selectedTypes] : undefined,
                   targetStat: savedAug?.allOrNothingResult,
                   replacedSkillName: savedAug?.replacedSkillName,
                   selectedSkillName: savedAug?.selectedSkillName,
@@ -1080,6 +1082,7 @@ export const useBattleStore = createStore((set, get) => ({
             isForced: Boolean(aug.isForced),
             replacedSlot: aug.replacedSlot,
             selectedType: aug.selectedType,
+            selectedTypes: Array.isArray(aug.selectedTypes) ? [...aug.selectedTypes] : undefined,
             targetStat: aug.targetStat ?? aug.allOrNothingResult,
             allOrNothingResult: aug.allOrNothingResult,
             replacedSkillName: aug.replacedSkillName,
@@ -1173,6 +1176,7 @@ export const useBattleStore = createStore((set, get) => ({
           acquiredOrder: aug.acquiredOrder !== undefined ? aug.acquiredOrder : augIdx,
           replacedSlot: aug.replacedSlot,
           selectedType: aug.selectedType,
+            selectedTypes: Array.isArray(aug.selectedTypes) ? [...aug.selectedTypes] : undefined,
           targetStat: aug.targetStat ?? aug.allOrNothingResult,
           allOrNothingResult: aug.allOrNothingResult,
           replacedSkillName: aug.replacedSkillName,
