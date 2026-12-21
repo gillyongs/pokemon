@@ -73,7 +73,26 @@ const buildMaxMoveAugmentDesc = (config) => {
 // 기술 교체 모달 호출할때 사용
 export const isMaxMoveAugment = (augOrId) => {
   const id = typeof augOrId === "string" ? augOrId : augOrId?.id;
-  return Boolean(id && MAX_MOVE_AUGMENT_CONFIGS[id]);
+  return Boolean(id && (id === "dynamaxAttack" || MAX_MOVE_AUGMENT_CONFIGS[id]));
+};
+
+// 해당 기술이 다이맥스 기술로 변환 가능한 공격 기술인지 판정 (타입 무관)
+export const isEligibleBaseSkillForAnyMaxMove = (skill) => {
+  if (!skill) return false;
+  if (skill.fromAugment) return false;
+  if (skill.stype !== "atk" && skill.stype !== "catk") return false;
+  if (skill.feature?.isMaxMove || skill.feature?.isZMove) return false;
+  return Boolean(getMaxMoveConfigByType(skill.type));
+};
+
+// 다이맥스 기술로 변하게 할 공격 기술이 하나 이상 있는지 확인 (다이맥스어택용)
+export const hasEligibleSkillForAnyMaxMove = (pokemon) => {
+  if (!pokemon?.skill) return false;
+  if (pokemon.isGimmik || hasGimmickItem(pokemon) || pokemon.hasDynamaxed) return false;
+  if (pokemon.hasAugment?.("terastalOrb") || pokemon.hasAugment?.("dynamaxBand")) return false;
+  if (pokemon.uniqueKey === "0890-m" || pokemon.isEternamax || pokemon.hasAugment?.("eternamax")) return false;
+  if (hasMaxMove(pokemon) || pokemon.getBaseSkills().some((sk) => sk.feature?.isZMove)) return false;
+  return [1, 2, 3, 4].some((slot) => !pokemon.isChainsOfHeavenSealedSlot?.(slot) && isEligibleBaseSkillForAnyMaxMove(pokemon.getBaseSkill?.(slot) ?? pokemon.skill?.[slot]));
 };
 
 // 다이맥스 기술로 변하게 할 해당 타입의 기술이 있는지 확인

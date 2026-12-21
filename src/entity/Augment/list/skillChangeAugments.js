@@ -1,8 +1,8 @@
 // 궈렌다!!! 등 시너지에 속한 기술 증강은 뱃지는 시너지로 나오지만 코드는 여기에 작성 (공통 함수가 여깄으므로)
 
 import { josa } from "josa";
-import { createMaxMoveAugments } from "../../Skill/DymaxMove";
-import { createZMoveAugments } from "../../Skill/ZMove";
+import { hasEligibleSkillForAnyMaxMove, isEligibleBaseSkillForAnyMaxMove, getMaxMoveConfigByType, buildMaxMoveFromSkill } from "../../Skill/DymaxMove";
+import { hasEligibleSkillForAnyZMove, isEligibleBaseSkillForAnyZMove, getZMoveConfigByType, buildZMoveFromSkill } from "../../Skill/ZMove";
 import { isSpecialPokemon, createSkillChangeAugment } from "../util/augmentUtils";
 
 export const NAIL_PUNCH_OPTIONS = [
@@ -290,9 +290,143 @@ export const SKILL_CHANGE_AUGMENTS = [
     },
   }),
 
-  // 다이기술
-  ...createMaxMoveAugments(),
+  // 다이기술 (통합 증강: 다이맥스어택)
+  {
+    id: "dynamaxAttack",
+    name: "다이맥스어택",
+    desc: "해당 포켓몬의 공격기 중 하나를 선택하여 다이맥스 기술로 강화합니다.",
+    weight: 300,
+    cost: 5,
+    unlockCondition: "다이맥스 기술로 강화 가능한 공격기 보유 및 다른 기믹 미보유 시 등장",
+    isEligible: (pokemon) => hasEligibleSkillForAnyMaxMove(pokemon),
+    screenText: function (target, prevPokeName, options) {
+      const augOnPoke = target?.augments?.find((a) => a.id === "dynamaxAttack");
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || augOnPoke?.replacedSkillName || "기존 기술";
+      const newMoveName = options?.newMoveName || this?.newMoveName || augOnPoke?.newMoveName || "다이맥스 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`[증강] ${names} ${prevSkillName}#{을} ${newMoveName}#{으로} 변경했다!`);
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const augOnPoke = target?.augments?.find((a) => a.id === "dynamaxAttack");
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || augOnPoke?.replacedSkillName || "기존 기술";
+      const newMoveName = options?.newMoveName || this?.newMoveName || augOnPoke?.newMoveName || "다이맥스 기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`${names} ${prevSkillName}#{을} ${newMoveName}#{으로} 변경했다!`);
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const augOnPoke = pokemon?.augments?.find((a) => a.id === "dynamaxAttack");
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || augOnPoke?.replacedSkillName;
+      const newMoveName = options?.newMoveName || this?.newMoveName || augOnPoke?.newMoveName;
+      if (prevSkillName && newMoveName) return josa(`${prevSkillName}#{을} ${newMoveName}#{으로} 변경했습니다.`);
+      return `${this.desc}`;
+    },
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon?.skill) return;
+      let slot = Number(options?.replaceSlot || options?.chosenSlot || this?.replacedSlot);
+      const targetPrevName = options?.replacedSkillName || this?.replacedSkillName;
 
-  // z기술
-  ...createZMoveAugments(),
+      if ((!slot || !pokemon.getBaseSkill(slot)) && targetPrevName) {
+        slot = pokemon.findBaseSkillSlot((sk) => sk?.name === targetPrevName || sk?.originalName === targetPrevName);
+      }
+      if (!slot || !pokemon.getBaseSkill(slot)) {
+        slot = pokemon.findBaseSkillSlot((sk) => isEligibleBaseSkillForAnyMaxMove(sk));
+      }
+      if (!slot || !pokemon.getBaseSkill(slot)) return;
+
+      const prevSkill = pokemon.getBaseSkill(slot);
+      const config = getMaxMoveConfigByType(prevSkill?.type);
+      if (!config) return;
+
+      const rawPrevName = (targetPrevName && targetPrevName !== config.moveName ? targetPrevName : null) || prevSkill?.baseSkillSnapshot?.name || (prevSkill?.originalName && prevSkill.originalName !== config.moveName ? prevSkill.originalName : null) || (prevSkill?.name && prevSkill.name !== config.moveName ? prevSkill.name : null) || "기존 기술";
+      const maxMoveSkill = buildMaxMoveFromSkill(prevSkill, config, slot);
+
+      this.replacedSlot = slot;
+      this.replacedSkillName = rawPrevName;
+      this.newMoveName = config.moveName;
+      const augOnPoke = pokemon.augments?.find((a) => a && a.id === "dynamaxAttack");
+      if (augOnPoke) {
+        augOnPoke.replacedSlot = slot;
+        augOnPoke.replacedSkillName = rawPrevName;
+        augOnPoke.newMoveName = config.moveName;
+      }
+      if (options && typeof options === "object") {
+        options.replaceSlot = slot;
+        options.replacedSkillName = rawPrevName;
+        options.newMoveName = config.moveName;
+      }
+
+      pokemon.isGimmik = true;
+      pokemon.replaceBaseSkill(slot, maxMoveSkill, { resetPp: true });
+    },
+  },
+
+  // z기술 (통합 증강: Z어택)
+  {
+    id: "zAttack",
+    name: "Z어택",
+    desc: "해당 포켓몬의 공격기 중 하나를 선택하여 Z기술로 강화합니다.",
+    weight: 300,
+    cost: 3,
+    unlockCondition: "Z기술로 강화 가능한 공격기 보유 및 다른 기믹 미보유 시 등장",
+    isEligible: (pokemon) => hasEligibleSkillForAnyZMove(pokemon),
+    screenText: function (target, prevPokeName, options) {
+      const augOnPoke = target?.augments?.find((a) => a.id === "zAttack");
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || augOnPoke?.replacedSkillName || "기존 기술";
+      const newMoveName = options?.newMoveName || this?.newMoveName || augOnPoke?.newMoveName || "Z기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`[증강] ${names} ${prevSkillName}#{을} ${newMoveName}#{으로} 변경했다!`);
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const augOnPoke = target?.augments?.find((a) => a.id === "zAttack");
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || augOnPoke?.replacedSkillName || "기존 기술";
+      const newMoveName = options?.newMoveName || this?.newMoveName || augOnPoke?.newMoveName || "Z기술";
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      return josa(`${names} ${prevSkillName}#{을} ${newMoveName}#{으로} 변경했다!`);
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const augOnPoke = pokemon?.augments?.find((a) => a.id === "zAttack");
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || augOnPoke?.replacedSkillName;
+      const newMoveName = options?.newMoveName || this?.newMoveName || augOnPoke?.newMoveName;
+      if (prevSkillName && newMoveName) return josa(`${prevSkillName}#{을} ${newMoveName}#{으로} 변경했습니다.`);
+      return `${this.desc}`;
+    },
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon?.skill) return;
+      let slot = Number(options?.replaceSlot || options?.chosenSlot || this?.replacedSlot);
+      const targetPrevName = options?.replacedSkillName || this?.replacedSkillName;
+
+      if ((!slot || !pokemon.getBaseSkill(slot)) && targetPrevName) {
+        slot = pokemon.findBaseSkillSlot((sk) => sk?.name === targetPrevName || sk?.originalName === targetPrevName);
+      }
+      if (!slot || !pokemon.getBaseSkill(slot)) {
+        slot = pokemon.findBaseSkillSlot((sk) => isEligibleBaseSkillForAnyZMove(sk));
+      }
+      if (!slot || !pokemon.getBaseSkill(slot)) return;
+
+      const prevSkill = pokemon.getBaseSkill(slot);
+      const config = getZMoveConfigByType(prevSkill?.type);
+      if (!config) return;
+
+      const rawPrevName = (targetPrevName && targetPrevName !== config.moveName ? targetPrevName : null) || prevSkill?.baseSkillSnapshot?.name || (prevSkill?.originalName && prevSkill.originalName !== config.moveName ? prevSkill.originalName : null) || (prevSkill?.name && prevSkill.name !== config.moveName ? prevSkill.name : null) || "기존 기술";
+      const zMoveSkill = buildZMoveFromSkill(prevSkill, config, slot);
+
+      this.replacedSlot = slot;
+      this.replacedSkillName = rawPrevName;
+      this.newMoveName = config.moveName;
+      const augOnPoke = pokemon.augments?.find((a) => a && a.id === "zAttack");
+      if (augOnPoke) {
+        augOnPoke.replacedSlot = slot;
+        augOnPoke.replacedSkillName = rawPrevName;
+        augOnPoke.newMoveName = config.moveName;
+      }
+      if (options && typeof options === "object") {
+        options.replaceSlot = slot;
+        options.replacedSkillName = rawPrevName;
+        options.newMoveName = config.moveName;
+      }
+
+      pokemon.isGimmik = true;
+      pokemon.replaceBaseSkill(slot, zMoveSkill, { resetPp: true });
+    },
+  },
 ];

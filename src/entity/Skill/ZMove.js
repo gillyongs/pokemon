@@ -241,7 +241,7 @@ const buildZMoveAugmentDesc = (config) => {
 // 사용처: AugmentSelectModal.js
 export const isZMoveAugment = (augOrId) => {
   const id = typeof augOrId === "string" ? augOrId : augOrId?.id;
-  return Boolean(id && Z_MOVE_AUGMENT_CONFIGS[id]);
+  return Boolean(id && (id === "zAttack" || Z_MOVE_AUGMENT_CONFIGS[id]));
 };
 
 // 증강 ID 또는 객체로 Z기술 설정 조회
@@ -249,6 +249,31 @@ export const isZMoveAugment = (augOrId) => {
 export const getZMoveConfig = (augOrId) => {
   const id = typeof augOrId === "string" ? augOrId : augOrId?.id;
   return (id && Z_MOVE_AUGMENT_CONFIGS[id]) || null;
+};
+
+// 타입명으로 Z기술 설정 조회 (Z어택용)
+export const getZMoveConfigByType = (type) => {
+  if (!type) return null;
+  return Object.values(Z_MOVE_AUGMENT_CONFIGS).find((cfg) => cfg.type === type) || null;
+};
+
+// 해당 기술이 Z기술로 변환 가능한 공격 기술인지 판정 (타입 무관)
+export const isEligibleBaseSkillForAnyZMove = (skill) => {
+  if (!skill) return false;
+  if (skill.fromAugment) return false;
+  if (skill.stype !== "atk" && skill.stype !== "catk") return false;
+  if (skill.feature?.isMaxMove || skill.feature?.isZMove) return false;
+  return Boolean(getZMoveConfigByType(skill.type));
+};
+
+// Z기술로 변하게 할 공격 기술이 하나 이상 있는지 확인 (Z어택용)
+export const hasEligibleSkillForAnyZMove = (pokemon) => {
+  if (!pokemon?.skill) return false;
+  if (pokemon.isGimmik || hasGimmickItem(pokemon) || pokemon.hasDynamaxed) return false;
+  if (pokemon.hasAugment?.("terastalOrb") || pokemon.hasAugment?.("dynamaxBand")) return false;
+  if (pokemon.uniqueKey === "0890-m" || pokemon.isEternamax || pokemon.hasAugment?.("eternamax")) return false;
+  if (hasZMove(pokemon) || hasMaxMove(pokemon)) return false;
+  return [1, 2, 3, 4].some((slot) => !pokemon.isChainsOfHeavenSealedSlot?.(slot) && isEligibleBaseSkillForAnyZMove(pokemon.getBaseSkill?.(slot) ?? pokemon.skill?.[slot]));
 };
 
 // 포켓몬이 이미 Z기술(isZMove)을 보유하고 있는지 판정

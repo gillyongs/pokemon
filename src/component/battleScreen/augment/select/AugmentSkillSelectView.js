@@ -5,8 +5,8 @@ import { skillTypeCalculate } from "../../../../calc/skillTypeCalculate";
 import { getTypeEffectText } from "../../../../calc/typeEffectCalculate";
 import { isAttackSkill, getSkillDisplayName } from "../../../../entity/Skill/Skill";
 import { isOnceSpecialAttackAugment } from "../../../../entity/Augment/AugmentData";
-import { getMaxMoveConfig, isEligibleBaseSkillForMaxMove, buildMaxMoveFromSkill } from "../../../../entity/Skill/DymaxMove";
-import { getZMoveConfig, isEligibleBaseSkillForZMove, buildZMoveFromSkill } from "../../../../entity/Skill/ZMove";
+import { getMaxMoveConfig, getMaxMoveConfigByType, isEligibleBaseSkillForMaxMove, isEligibleBaseSkillForAnyMaxMove, buildMaxMoveFromSkill } from "../../../../entity/Skill/DymaxMove";
+import { getZMoveConfig, getZMoveConfigByType, isEligibleBaseSkillForZMove, isEligibleBaseSkillForAnyZMove, buildZMoveFromSkill } from "../../../../entity/Skill/ZMove";
 import skillList from "../../../../entity/Skill/skillList";
 import { NAIL_PUNCH_OPTIONS } from "../../../../entity/Augment/list/skillChangeAugments";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText, CloseButton, ButtonGroup, ActionButton } from "./selectStyles";
@@ -26,13 +26,15 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
   };
   const maxMoveConfig = getMaxMoveConfig(skillSelectAug);
   const zMoveConfig = getZMoveConfig(skillSelectAug);
+  const isDynamaxAttack = skillSelectAug?.id === "dynamaxAttack";
+  const isZAttack = skillSelectAug?.id === "zAttack";
   const specialMoveConfig = maxMoveConfig || zMoveConfig;
   const isOnceSpecial = isOnceSpecialAttackAugment(skillSelectAug?.id);
   const isChoiceAndFocus = skillSelectAug?.id === "choiceAndFocus";
   const isChainsOfHeaven = skillSelectAug?.id === "chainsOfHeaven";
   const isNimbleMoves = skillSelectAug?.id === "nimbleMoves";
   const isRapidFireScarf = skillSelectAug?.id === "rapidFireScarf";
-  const isEligibleSpecialBase = (sk) => (maxMoveConfig ? isEligibleBaseSkillForMaxMove(sk, maxMoveConfig) : zMoveConfig ? isEligibleBaseSkillForZMove(sk, zMoveConfig) : false);
+  const isEligibleSpecialBase = (sk) => (isDynamaxAttack ? isEligibleBaseSkillForAnyMaxMove(sk) : isZAttack ? isEligibleBaseSkillForAnyZMove(sk) : maxMoveConfig ? isEligibleBaseSkillForMaxMove(sk, maxMoveConfig) : zMoveConfig ? isEligibleBaseSkillForZMove(sk, zMoveConfig) : false);
   const getSlotDisplaySkill = (slot) => {
     if (!slot || !activePokemon) return null;
     if (isOnceSpecial) return activePokemon.getSkill?.(slot) ?? activePokemon.skill?.[slot] ?? null;
@@ -55,11 +57,17 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
     }
     const replaceable = activePokemon?.isReplaceableSlot ? activePokemon.isReplaceableSlot(slot) : !sk.fromAugment;
     if (!replaceable) return true;
-    if (specialMoveConfig) return !isEligibleSpecialBase(sk);
+    if (specialMoveConfig || isDynamaxAttack || isZAttack) return !isEligibleSpecialBase(sk);
     return false;
   };
 
   const getSubTitle = () => {
+    if (isDynamaxAttack) {
+      return "다이맥스 기술로 강화할 공격 기술을 선택해주세요.";
+    }
+    if (isZAttack) {
+      return "Z기술로 강화할 공격 기술을 선택해주세요.";
+    }
     if (skillSelectAug?.id === "choiceAndFocus") {
       return "위력을 3배로 강화할 기술을 선택해주세요.";
     }
@@ -82,6 +90,38 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
   };
 
   const getIncomingSkill = () => {
+    if (isDynamaxAttack) {
+      const selectedBase = selectedSlot ? getSlotDisplaySkill(selectedSlot) : null;
+      if (selectedBase && isEligibleSpecialBase(selectedBase)) {
+        const cfg = getMaxMoveConfigByType(selectedBase.type);
+        if (cfg) return buildMaxMoveFromSkill(selectedBase, cfg, selectedSlot);
+      }
+      return {
+        name: "다이맥스 기술",
+        type: null,
+        power: "?",
+        stype: null,
+        pp: "-",
+        isPendingMaxMove: true,
+        originText: "선택한 공격기의 타입에 맞는 다이맥스 기술로 강화됩니다.",
+      };
+    }
+    if (isZAttack) {
+      const selectedBase = selectedSlot ? getSlotDisplaySkill(selectedSlot) : null;
+      if (selectedBase && isEligibleSpecialBase(selectedBase)) {
+        const cfg = getZMoveConfigByType(selectedBase.type);
+        if (cfg) return buildZMoveFromSkill(selectedBase, cfg, selectedSlot);
+      }
+      return {
+        name: "Z기술",
+        type: null,
+        power: "?",
+        stype: null,
+        pp: "-",
+        isPendingMaxMove: true,
+        originText: "선택한 공격기의 타입에 맞는 Z기술로 강화됩니다.",
+      };
+    }
     if (specialMoveConfig) {
       const selectedBase = selectedSlot ? getSlotDisplaySkill(selectedSlot) : null;
       if (selectedBase && isEligibleSpecialBase(selectedBase)) {
@@ -252,7 +292,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
     <>
       <HeaderArea>
         <HeaderTopRow>
-          <Title>{skillSelectAug?.id === "choiceAndFocus" ? "선택과 집중" : isChainsOfHeaven ? "신을 속박하는 하늘의 쇠사슬" : isNimbleMoves ? "민첩한 몸놀림" : isRapidFireScarf ? "연타스카프" : "교체할 기술 선택"}</Title>
+          <Title>{isDynamaxAttack ? "다이맥스어택" : isZAttack ? "Z어택" : skillSelectAug?.id === "choiceAndFocus" ? "선택과 집중" : isChainsOfHeaven ? "신을 속박하는 하늘의 쇠사슬" : isNimbleMoves ? "민첩한 몸놀림" : isRapidFireScarf ? "연타스카프" : "교체할 기술 선택"}</Title>
           <CloseButton onClick={handleBack} title="되돌아가기">
             ✕
           </CloseButton>
@@ -271,9 +311,9 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
 
             <IncomingCardWrapper $sideBySide={isNailPunch}>
               <IncomingSkillCard
-                $isSelected={Boolean(specialMoveConfig && selectedSlot)}
+                $isSelected={Boolean((specialMoveConfig || isDynamaxAttack || isZAttack) && selectedSlot)}
                 $isFocused={showFocus && focusState.zone === "incoming"}
-                $isDimmed={Boolean(specialMoveConfig && !selectedSlot)}
+                $isDimmed={Boolean((specialMoveConfig || isDynamaxAttack || isZAttack) && !selectedSlot)}
                 title={incomingSkill.originText || incomingSkill.text || ""}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -284,19 +324,21 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
                 }}
               >
                 <SkillTopRow>
-                  <SkillTypeIcon
-                    src={`/pokemon/img/type/${incomingType}.svg`}
-                    alt={incomingType}
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                    }}
-                  />
+                  {incomingType && (
+                    <SkillTypeIcon
+                      src={`/pokemon/img/type/${incomingType}.svg`}
+                      alt={incomingType}
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                    />
+                  )}
                   <SkillName $len={incomingSkill.name?.length || 0} title={incomingSkill.name}>
                     {incomingSkill.name}
                   </SkillName>
                 </SkillTopRow>
                 <SkillEffectText>
-                  {specialMoveConfig ? (
+                  {specialMoveConfig || isDynamaxAttack || isZAttack ? (
                     incomingSkill.isPendingMaxMove ? (
                       <></>
                     ) : (

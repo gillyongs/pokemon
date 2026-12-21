@@ -55,7 +55,7 @@ export const BUFF_AUGMENTS = [
   },
   {
     id: "jeabongchim250000",
-    name: "제아봉침 이십 오만배",
+    name: `"제아봉침 이십 오만배."`,
     desc: "이번 라운드 동안 해당 포켓몬의 모든 능력치가 25만배 증가합니다.",
     cost: "-",
     buf: true,
