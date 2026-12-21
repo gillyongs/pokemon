@@ -395,6 +395,25 @@ export const BAG_ITEMS = {
       return true;
     },
   },
+  hellfireBomb: {
+    id: "hellfireBomb",
+    name: "지옥화염폭탄",
+    price: 3000,
+    desc: "모든 상대 포켓몬에게 300의 데미지를 줍니다.",
+    image: "/pokemon/img/item/bag/지옥화염폭탄.jpg?v=1",
+    needsTarget: false,
+    instant: true,
+    requiresEnqueue: true,
+    canUse: (battle) => [battle?.npc, battle?.npcBench1, battle?.npcBench2].some((p) => p && !p.faint && p.hp > 0),
+    apply: (battle, targetPoke, enqueue) => {
+      const enemies = [battle?.npc, battle?.npcBench1, battle?.npcBench2].filter((p) => p && !p.faint && p.hp > 0);
+      if (enemies.length === 0) return false;
+      enemies.forEach((enemy) => {
+        enemy.getDamage(battle, enqueue, 300, josa(`${enemy.names("는")} 지옥화염폭탄으로 인해 데미지를 입었다!`));
+      });
+      return true;
+    },
+  },
   merchantTicket: {
     id: "merchantTicket",
     name: "떠돌이 상인 호출권",

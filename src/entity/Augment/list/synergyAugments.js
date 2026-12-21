@@ -35,7 +35,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "giantAbsorption",
     name: "거인의 흡수",
-    desc: "체력 + 300\n상대를 공격 시 내 최대 HP의 5%만큼 추가 피해를 입히고 그 데미지의 절반만큼 내 최대 HP가 증가합니다.\n한 포켓몬당 한 번만 적용됩니다.",
+    desc: "HP + 300\n상대를 공격 시 내 최대 HP의 5%만큼 추가 피해를 입히고 그 데미지의 절반만큼 내 최대 HP가 증가합니다.\n한 포켓몬당 한 번만 적용됩니다.",
     statusModalText: function (pokemon) {
       const bonusHp = Number(pokemon?.giantBonusHp ?? this?.giantBonusHp ?? 0);
       return `${this.desc}\n(현재 누적 추가 HP: +${bonusHp})`;
@@ -43,7 +43,7 @@ export const SYNERGY_AUGMENTS = [
     getDesc: (pokemon) => {
       const aug = pokemon?.augments?.find((a) => a.id === "giantAbsorption");
       const bonusHp = Number(pokemon?.giantBonusHp ?? aug?.giantBonusHp ?? 0);
-      return `체력 + 300\n상대를 공격 시 내 최대 HP의 5%만큼 추가 피해를 입히고 그 데미지의 절반만큼 내 최대 HP가 증가합니다.\n한 포켓몬당 한 번만 적용됩니다.\n(현재 누적 추가 HP: +${bonusHp})`;
+      return `HP + 300\n상대를 공격 시 내 최대 HP의 5%만큼 추가 피해를 입히고 그 데미지의 절반만큼 내 최대 HP가 증가합니다.\n한 포켓몬당 한 번만 적용됩니다.\n(현재 누적 추가 HP: +${bonusHp})`;
     },
     cost: 2,
     weight: getHalfStatWeight("hp"),
@@ -75,10 +75,10 @@ export const SYNERGY_AUGMENTS = [
     id: "thornmail",
     name: "가시갑옷",
     desc: function (pokemon, battle) {
-      if (!pokemon) return "체력 + 150, 방어 + 75\n공격에 맞으면 적에게 자신의 방어 수치의 절반만큼 피해를 입힙니다.";
+      if (!pokemon) return "HP + 150, 방어 + 75\n공격에 맞으면 적에게 자신의 방어 수치의 절반만큼 피해를 입힙니다.";
       const defense = Math.floor(getAugmentedStat(pokemon, "def", battle) * getMultiplier(pokemon?.tempStatus?.rank?.def ?? 0));
       const damage = Math.max(1, Math.floor(defense * 0.5));
-      return `체력 + 150, 방어 + 75\n공격에 맞으면 적에게 자신의 방어 수치의 절반(${damage})만큼 피해를 입힙니다.`;
+      return `HP + 150, 방어 + 75\n공격에 맞으면 적에게 자신의 방어 수치의 절반(${damage})만큼 피해를 입힙니다.`;
     },
     cost: 2,
     weight: getHalfStatWeight("def"),
@@ -93,7 +93,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "warmogsArmor",
     name: "워모그의 갑옷",
-    desc: "체력 + 300\n매 턴 최대 HP의 5%를 회복합니다.\n데미지를 입지 않은 턴엔 15% 회복합니다.",
+    desc: "HP + 300\n매 턴 최대 HP의 5%를 회복합니다.\n데미지를 입지 않은 턴엔 15% 회복합니다.",
     cost: 2,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 200 : 30),
     onApply: function (pokemon) {
@@ -107,7 +107,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "spiritVisage",
     name: "정령의 형상",
-    desc: "체력 + 150, 특방 + 100\n해당 포켓몬이 받는 모든 회복 및 보호막 효과가 50% 증가합니다.",
+    desc: "HP + 150, 특방 + 100\n해당 포켓몬이 받는 모든 회복 및 보호막 효과가 50% 증가합니다.",
     cost: 2,
     isEligible: (pokemon, battle) => !(battle?.hasAugmentOnTeam?.(pokemon, "iAmYourShield") || pokemon?.hasAugment?.("iAmYourShield") || pokemon?.hasAugment?.("forgetGettingHit")),
     weight: (pokemon) => {
@@ -130,7 +130,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "sunfireCape",
     name: "태양불꽃망토",
-    desc: "체력 + 250\n상대방에게 피격 시 적에게 화상을 입힙니다.\n매 턴 내 최대 HP의 10%만큼 상대에게 데미지를 입힙니다. 화상 상태인 상대에겐 데미지가 2배가 됩니다.",
+    desc: "HP + 250\n상대방에게 피격 시 적에게 화상을 입힙니다.\n매 턴 내 최대 HP의 10%만큼 상대에게 데미지를 입힙니다. 화상 상태인 상대에겐 데미지가 2배가 됩니다.",
     cost: 2,
     weight: getHalfStatWeight("hp"),
     onApply: function (pokemon) {
@@ -144,7 +144,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "sunfireAegis",
     name: "태양불꽃방패",
-    desc: "체력 + 100, 방어 + 100\n상대방에게 피격 시 적에게 화상을 입힙니다.\n화상을 입은 상대에게 받는 데미지가 50% 감소합니다.",
+    desc: "HP + 100, 방어 + 100\n상대방에게 피격 시 적에게 화상을 입힙니다.\n화상을 입은 상대에게 받는 데미지가 50% 감소합니다.",
     cost: 2,
     weight: getHalfStatWeight("hp"),
     onApply: function (pokemon) {
@@ -305,7 +305,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "hyperBody",
     name: "하이퍼 바디",
-    desc: "매 라운드가 시작될 때 파티 전원에게 최대 HP가 60% 증가하는 버프를 겁니다.\n(현재 체력은 유지됩니다.)",
+    desc: "매 라운드가 시작될 때 파티 전원에게 최대 HP가 60% 증가하는 버프를 겁니다.\n(현재 HP는 유지됩니다.)",
     cost: 3,
     noFirst: true,
     onApply: function (pokemon, battle) {
@@ -644,14 +644,14 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "bladeOfTheRuinedKing",
     name: "몰락한 왕의 검",
-    desc: "공격 시 적의 현재 체력의 30%만큼 추가 데미지를 입힙니다.",
+    desc: "공격 시 적의 현재 HP의 30%만큼 추가 데미지를 입힙니다.",
     cost: 1,
     // damageCalculate.js에 구현
   },
   {
     id: "collector",
     name: "징수의 총",
-    desc: "급소 확률이 50% 증가합니다.\n공격 후 상대 포켓몬의 체력이 5% 이하일 경우 처형합니다.",
+    desc: "급소 확률이 50% 증가합니다.\n공격 후 상대 포켓몬의 HP가 5% 이하일 경우 처형합니다.",
     cost: 2,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 30 : 100),
     // damage.js에 구현
@@ -993,7 +993,7 @@ export const SYNERGY_AUGMENTS = [
       const used = Boolean(pokemon?.agument?.timeRewindUsed);
       return `${this.name} (${used ? "사용됨" : "사용 가능"})`;
     },
-    desc: "상대 공격을 받고 기절했을 때 3턴 전 체력으로 한번 되돌아갑니다.",
+    desc: "상대 공격을 받고 기절했을 때 3턴 전 HP로 한번 되돌아갑니다.",
     cost: 3,
     noFirst: true,
     onApply: function (pokemon) {
@@ -1261,14 +1261,14 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "doransBlade",
     name: "도란의 검",
-    desc: "공격 + 200, 체력 + 200",
+    desc: "공격 + 150, HP + 150",
     cost: 2,
     unlockCondition: "물리형 포켓몬에게만 등장",
     isEligible: (pokemon) => isPhysicalPokemon(pokemon),
     onApply: function (pokemon) {
       if (pokemon && !pokemon._doransBladeHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
         pokemon._doransBladeHpApplied = true;
-        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 200);
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 150);
       }
     },
     // hpCalculate.js, getStat.js에 구현
@@ -1276,14 +1276,14 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "doransRing",
     name: "도란의 반지",
-    desc: "특공 + 200, 체력 + 200",
+    desc: "특공 + 150, HP + 150",
     cost: 2,
     unlockCondition: "특수형 포켓몬에게만 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon),
     onApply: function (pokemon) {
       if (pokemon && !pokemon._doransRingHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
         pokemon._doransRingHpApplied = true;
-        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 200);
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 150);
       }
     },
     // hpCalculate.js, getStat.js에 구현
@@ -1291,15 +1291,15 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "doransShield",
     name: "도란의 방패",
-    desc: "체력 + 500",
+    desc: "HP + 150, 방어 + 150, 특방 + 150",
     cost: 2,
     onApply: function (pokemon) {
       if (pokemon && !pokemon._doransShieldHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
         pokemon._doransShieldHpApplied = true;
-        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 500);
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 150);
       }
     },
-    // hpCalculate.js에 구현
+    // hpCalculate.js, getStat.js에 구현
   },
 ];
 

@@ -170,4 +170,10 @@ export const SHOP_AUGMENTS = [
     merchantName: "물약 상인",
     desc: "회복약을 구매할 수 있습니다.",
   }),
+  createShopAugment({
+    id: "bombShop",
+    name: "폭탄 세일!",
+    merchantName: "폭탄 상인",
+    desc: "폭탄을 구매할 수 있습니다.",
+  }),
 ];

@@ -324,7 +324,7 @@ export const BATTLE_AUGMENTS = [
   {
     id: "youArePoweredUp",
     name: "넌 강해졌다 돌격해!",
-    desc: "아군 포켓몬 하나를 지정하여 나노강화제를 부여합니다. 해당 포켓몬의 체력을 250 회복시키고 입히는 피해량을 50% 증가, 받는 피해량을 50% 감소시킵니다.",
+    desc: "아군 포켓몬 하나를 지정하여 나노강화제를 부여합니다. 해당 포켓몬의 HP를 250 회복시키고 입히는 피해량을 50% 증가, 받는 피해량을 50% 감소시킵니다.",
     screenText: function (pokemon) {
       const targetName = typeof pokemon?.names === "function" ? pokemon.names("는") : `${pokemon?.name || "포켓몬"}은`;
       return `[증강 넌 강해졌다 돌격해!] ${targetName} 나노강화 효과를 받았다!`;
@@ -415,7 +415,7 @@ export const BATTLE_AUGMENTS = [
   {
     id: "dynamax",
     name: "다이맥스",
-    desc: "3턴동안 다이맥스하여 체력이 2배가 되고 모든 기술이 강화됩니다.",
+    desc: "3턴동안 다이맥스하여 HP가 2배가 되고 모든 기술이 강화됩니다.",
     screenText: function (target) {
       const names = target?.names ? target.names("는") : "포켓몬은";
       return `[증강] ${names} 다이맥스했다!`;

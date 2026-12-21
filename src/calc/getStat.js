@@ -215,11 +215,14 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
         logText += ` + ${bonus} (맹호표탄 ${bulletCount}개)`;
       }
     } else if (augId === "doransBlade" && statKey === "atk") {
-      val += 200;
-      logText += " + 200 (도란의 검)";
+      val += 150;
+      logText += " + 150 (도란의 검)";
     } else if (augId === "doransRing" && statKey === "catk") {
-      val += 200;
-      logText += " + 200 (도란의 반지)";
+      val += 150;
+      logText += " + 150 (도란의 반지)";
+    } else if (augId === "doransShield" && (statKey === "def" || statKey === "cdef")) {
+      val += 150;
+      logText += " + 150 (도란의 방패)";
     } else if (augId === "ludensEcho" && statKey === "catk") {
       val += 100;
       logText += " + 100 (루덴의 메아리)";

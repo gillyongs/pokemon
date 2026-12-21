@@ -1074,7 +1074,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "healingCrown",
     name: "치유왕관",
-    desc: "HP + 200\n적에게 입힌 공격 데미지의 70%만큼 체력을 회복합니다.",
+    desc: "HP + 200\n적에게 입힌 공격 데미지의 70%만큼 HP를 회복합니다.",
     cost: 2,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("healingCrown"),
     onApply: function (pokemon, battle, options) {

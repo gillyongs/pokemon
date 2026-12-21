@@ -5,28 +5,16 @@ import { KEYBOARD_PRIORITY, useKeyboardLayer } from "../../util/useKeyboardLayer
 import { testmode, subscribeTestMode } from "../../config/testMode";
 import BagItemIcon from "./BagItemIcon";
 
-const POTION_SHOP_ITEM_IDS = [
-  "potion",
-  "superPotion",
-  "hyperPotion",
-  "maxPotion",
-  "fullRestore",
-  "antidote",
-  "paralyzeHeal",
-  "burnHeal",
-  "awakening",
-  "iceHeal",
-  "fullHeal",
-  "elixirOfSorcery",
-  "elixirOfWrath",
-  "elixirOfIron",
-];
+const POTION_SHOP_ITEM_IDS = ["potion", "superPotion", "hyperPotion", "maxPotion", "fullRestore", "antidote", "paralyzeHeal", "burnHeal", "awakening", "iceHeal", "fullHeal", "elixirOfSorcery", "elixirOfWrath", "elixirOfIron"];
+
+const BOMB_SHOP_ITEM_IDS = ["bomb", "portableExplosive", "hextechMinefield", "hellfireBomb"];
 
 const ShopModal = ({ battle, shopType = "merchant", onComplete, onCancel = null }) => {
   const isGemShop = shopType === "gem";
   const isPotionShop = shopType === "potion";
+  const isBombShop = shopType === "bomb";
   const isTestShop = shopType === "test";
-  const isFixedCatalog = isGemShop || isPotionShop || isTestShop;
+  const isFixedCatalog = isGemShop || isPotionShop || isBombShop || isTestShop;
   const [activeTab, setActiveTab] = useState("buy");
   const [shopItems, setShopItems] = useState(() => {
     if (isTestShop) {
@@ -39,6 +27,9 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete, onCancel = null 
     }
     if (isPotionShop) {
       return POTION_SHOP_ITEM_IDS.map((id) => getBagItemDef(id)).filter(Boolean);
+    }
+    if (isBombShop) {
+      return BOMB_SHOP_ITEM_IDS.map((id) => getBagItemDef(id)).filter(Boolean);
     }
     return rollShopItems(5, battle);
   });
@@ -164,9 +155,7 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete, onCancel = null 
       }
 
       if (activeTab === "buy") {
-        const affordableList = shopItems
-          .map((def, slotIndex) => ({ def, slotIndex }))
-          .filter(({ def }) => localMoney >= getBuyPrice(def));
+        const affordableList = shopItems.map((def, slotIndex) => ({ def, slotIndex })).filter(({ def }) => localMoney >= getBuyPrice(def));
 
         if (e.key >= "1" && e.key <= "9") {
           const idx = Number(e.key) - 1;
@@ -185,12 +174,7 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete, onCancel = null 
         if ((e.key === "ArrowDown" || e.key === "ArrowUp") && affordableList.length > 0) {
           e.preventDefault();
           const curIdx = affordableList.findIndex(({ def }) => def.id === selectedId);
-          const nextIdx =
-            curIdx === -1
-              ? 0
-              : e.key === "ArrowDown"
-                ? (curIdx + 1) % affordableList.length
-                : (curIdx - 1 + affordableList.length) % affordableList.length;
+          const nextIdx = curIdx === -1 ? 0 : e.key === "ArrowDown" ? (curIdx + 1) % affordableList.length : (curIdx - 1 + affordableList.length) % affordableList.length;
           setSelectedId(affordableList[nextIdx].def.id);
           return;
         }
@@ -221,12 +205,7 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete, onCancel = null 
       if ((e.key === "ArrowDown" || e.key === "ArrowUp") && sellEntries.length > 0) {
         e.preventDefault();
         const curIdx = sellEntries.findIndex((entry) => entry.id === selectedId);
-        const nextIdx =
-          curIdx === -1
-            ? 0
-            : e.key === "ArrowDown"
-              ? (curIdx + 1) % sellEntries.length
-              : (curIdx - 1 + sellEntries.length) % sellEntries.length;
+        const nextIdx = curIdx === -1 ? 0 : e.key === "ArrowDown" ? (curIdx + 1) % sellEntries.length : (curIdx - 1 + sellEntries.length) % sellEntries.length;
         setSelectedId(sellEntries[nextIdx].id);
         return;
       }
@@ -239,7 +218,7 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete, onCancel = null 
         setSelectedId(null);
       }
     },
-    true,
+    true
   );
 
   return (
@@ -247,17 +226,8 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete, onCancel = null 
       <ModalContainer onClick={(e) => e.stopPropagation()}>
         <Header>
           <TitleRow>
-            <MerchantImg
-              src={
-                isGemShop
-                  ? "/pokemon/img/augment/gemShop.jpg?v=2"
-                  : isPotionShop
-                    ? "/pokemon/img/augment/potionShop.jpg"
-                    : "/pokemon/img/augment/wanderingMerchant.jpg"
-              }
-              alt={isGemShop ? "보석 상인" : isPotionShop ? "물약 상점" : "떠돌이 상인"}
-            />
-            <Title>{isTestShop ? "테스트 상점" : isGemShop ? "보석 상인" : isPotionShop ? "물약 상점" : "떠돌이 상인"}</Title>
+            <MerchantImg src={isGemShop ? "/pokemon/img/augment/gemShop.jpg?v=2" : isPotionShop ? "/pokemon/img/augment/potionShop.jpg" : isBombShop ? "/pokemon/img/augment/bombShop.jpg?v=3" : "/pokemon/img/augment/wanderingMerchant.jpg"} alt={isGemShop ? "보석 상인" : isPotionShop ? "물약 상점" : isBombShop ? "폭탄 세일!" : "떠돌이 상인"} />
+            <Title>{isTestShop ? "테스트 상점" : isGemShop ? "보석 상인" : isPotionShop ? "물약 상점" : isBombShop ? "폭탄 세일!" : "떠돌이 상인"}</Title>
           </TitleRow>
           <MoneyWrap>
             <MoneyLabel>소지금</MoneyLabel>

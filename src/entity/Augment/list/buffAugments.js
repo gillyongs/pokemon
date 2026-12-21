@@ -9,7 +9,7 @@ export const BUFF_AUGMENTS = [
   {
     id: "nanoEnhancer",
     name: "나노강화제",
-    desc: "해당 포켓몬의 체력을 250 회복시키고\n입히는 피해량을 50% 증가, 받는 피해량이 50% 감소시킵니다.",
+    desc: "해당 포켓몬의 HP를 250 회복시키고\n입히는 피해량을 50% 증가, 받는 피해량이 50% 감소시킵니다.",
     screenText: function (pokemon) {
       return `[증강 나노강화제] ${pokemon?.names?.("는")} 나노강화 효과를 받았다!`;
     },
@@ -67,7 +67,7 @@ export const BUFF_AUGMENTS = [
   {
     id: "growUp",
     name: "커져라!",
-    desc: "이번 라운드 동안 해당 포켓몬의 체력이 2.5배가 됩니다.",
+    desc: "이번 라운드 동안 해당 포켓몬의 HP가 2.5배가 됩니다.",
     cost: "-",
     buf: true,
     noCarryover: true,
@@ -81,7 +81,7 @@ export const BUFF_AUGMENTS = [
   {
     id: "millenniumShield",
     name: "천년 방패",
-    desc: "이번 라운드 동안 해당 포켓몬의 방어와 특수방어, 체력이 2배가 됩니다.",
+    desc: "이번 라운드 동안 해당 포켓몬의 방어와 특수방어, HP가 2배가 됩니다.",
     cost: "-",
     buf: true,
     noCarryover: true,

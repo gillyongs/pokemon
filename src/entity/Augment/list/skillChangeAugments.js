@@ -110,7 +110,7 @@ export const SKILL_CHANGE_AUGMENTS = [
     id: "sanctuary",
     name: "생츄어리",
     skillName: "생츄어리",
-    desc: "기술 중 하나를 생츄어리와 교체합니다. 생츄어리는 적의 체력을 1로 만들지만 다음턴 움직일 수 없습니다.",
+    desc: "기술 중 하나를 생츄어리와 교체합니다. 생츄어리는 적의 HP를 1로 만들지만 다음턴 움직일 수 없습니다.",
     cost: 1,
     isEligible: (pokemon) => !pokemon.hasSkill("생츄어리"),
   }),

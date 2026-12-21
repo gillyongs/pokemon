@@ -48,9 +48,9 @@ export const POKEMON_ABIL_AUGMENTS = [
   {
     id: "devilOfGen7",
     name: "7세대의 악마",
-    screenText: "[증강] 특성 탈이 체력을 소모하지 않게 되었다!",
-    desc: "특성 탈이 체력을 소모하지 않습니다.\n추가로 지닌 물건을 기합의 띠와 교체합니다.",
-    shortDesc: "특성 탈이 체력을 소모하지 않습니다.",
+    screenText: "[증강] 특성 탈이 HP를 소모하지 않게 되었다!",
+    desc: "특성 탈이 HP를 소모하지 않습니다.\n추가로 지닌 물건을 기합의 띠와 교체합니다.",
+    shortDesc: "특성 탈이 HP를 소모하지 않습니다.",
     selDesc: function (pokemon) {
       const isHolding = pokemon?.item === "기합의띠";
       return isHolding ? this.shortDesc : this.desc;

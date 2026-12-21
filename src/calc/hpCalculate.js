@@ -35,16 +35,16 @@ export const hpCalculate = (pokemon) => {
     }
   }
 
-  // 도란의 검: 최대 HP 200 증가
+  // 도란의 검: 최대 HP 150 증가
   if (hasAugmentId(pokemon, "doransBlade")) {
-    hp += 200;
-    logText += " + 200 (도란의 검)";
+    hp += 150;
+    logText += " + 150 (도란의 검)";
   }
 
-  // 도란의 반지: 최대 HP 200 증가
+  // 도란의 반지: 최대 HP 150 증가
   if (hasAugmentId(pokemon, "doransRing")) {
-    hp += 200;
-    logText += " + 200 (도란의 반지)";
+    hp += 150;
+    logText += " + 150 (도란의 반지)";
   }
 
   // 치유왕관: 최대 HP 200 증가
@@ -53,10 +53,10 @@ export const hpCalculate = (pokemon) => {
     logText += " + 200 (치유왕관)";
   }
 
-  // 도란의 방패: 최대 HP 500 증가
+  // 도란의 방패: 최대 HP 150 증가
   if (hasAugmentId(pokemon, "doransShield")) {
-    hp += 500;
-    logText += " + 500 (도란의 방패)";
+    hp += 150;
+    logText += " + 150 (도란의 방패)";
   }
 
   // 가시갑옷: 최대 HP 150 증가

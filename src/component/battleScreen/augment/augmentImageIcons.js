@@ -1441,6 +1441,15 @@ export const IMAGE_AUGMENT_ICONS = {
       r: 3,
     },
   },
+  bombShop: {
+    src: "/pokemon/img/augment/bombShop.jpg?v=3",
+    bg: "#2b1d12",
+    border: "#f59e0b",
+    x: -4,
+    y: -4,
+    w: 72,
+    h: 72,
+  },
   rainbowAllOutAttack: {
     src: "/pokemon/img/augment/rainbowAllOutAttack.jpg?v=2",
     bg: "#13233e",
