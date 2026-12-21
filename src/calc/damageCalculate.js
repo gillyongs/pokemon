@@ -1402,6 +1402,13 @@ const powerCalculate = (battle, skill, num, ai) => {
     const stack = Number(skill.stack || 0);
     power += stack * 30;
   }
+  if (skill.name === "순애포") {
+    // 무례하긴, 순애야.: 라운드 승리 시마다 위력 +50
+    const winCount = Number(atk?.rudePureLoveWinCount || 0);
+    if (winCount > 0) {
+      power += winCount * 50;
+    }
+  }
   if (skill.name === "성묘") {
     // 쓰러진 아군 수만큼 위력 +50
     if (battle[battle.turn.atk + "Bench1"].faint) power += 50;

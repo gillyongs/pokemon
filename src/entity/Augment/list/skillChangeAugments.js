@@ -134,6 +134,33 @@ export const SKILL_CHANGE_AUGMENTS = [
   }),
 
   createSkillChangeAugment({
+    id: "rudePureLove",
+    name: "무례하긴, 순애야.",
+    skillName: "순애포",
+    desc: "해당 포켓몬의 기술 중 하나를 순애포와 교체합니다.\n해당 포켓몬과 라운드를 승리할 때마다 위력이 50 증가합니다.",
+    cost: 2,
+    unlockCondition: "진안상애 증강을 지니고 있을 때 등장",
+    isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("jinanSangae")) && !pokemon.hasSkill("순애포"),
+    statusModalText: function (pokemon, battle, options) {
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName;
+      const winCount = Number(pokemon?.rudePureLoveWinCount ?? this?.rudePureLoveWinCount ?? 0);
+      const powerText = ` (현재 승리 ${winCount}회, 위력 ${50 + winCount * 50})`;
+      if (prevSkillName) {
+        return josa(`${prevSkillName}#{을} 순애포와 교체했습니다.\n라운드를 승리할 때마다 위력이 50 증가합니다.\n${powerText}`);
+      }
+      return `${this.desc}${powerText}`;
+    },
+    afterReplace: function (pokemon, battle, options) {
+      if (!pokemon) return;
+      if (options?.rudePureLoveWinCount !== undefined) {
+        pokemon.rudePureLoveWinCount = Math.max(Number(pokemon.rudePureLoveWinCount || 0), Number(options.rudePureLoveWinCount || 0));
+      } else if (pokemon.rudePureLoveWinCount === undefined) {
+        pokemon.rudePureLoveWinCount = 0;
+      }
+    },
+  }),
+
+  createSkillChangeAugment({
     id: "seismicShard",
     name: "지진의파편",
     skillName: "지진의파편",

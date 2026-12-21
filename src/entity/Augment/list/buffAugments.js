@@ -346,34 +346,6 @@ export const PERMANENT_BUFF_AUGMENTS = [
     },
   },
   {
-    id: "rudePureLove",
-    name: "무례하긴, 순애야.",
-    desc: "모든 능력치가 1.3배 증가하는 영구적인 버프를 얻습니다. 해당 포켓몬은 엔트리에서 교체할 수 없습니다.",
-    cost: "-",
-    buf: true,
-    permanent: true,
-    weight: (pokemon) => 310 - 150 * (Array.isArray(pokemon?.augments) ? pokemon.augments.length : 0),
-    isEligible: (pokemon, battle) => {
-      if (battle?.teamOption !== "트레이드") return false;
-      return !battle.hasAugmentOnTeam?.(pokemon, "jinanSangae");
-    },
-    onApply: function (pokemon, battle, options) {
-      if (!pokemon) return;
-      const buffAug = findAugmentById("jinanSangae");
-      pokemon.applyAugment(buffAug, battle, options);
-    },
-  },
-  {
-    id: "jinanSangae",
-    name: "진안상애",
-    desc: "모든 능력치가 1.3배 증가합니다.\n해당 포켓몬은 엔트리에서 교체할 수 없습니다.",
-    buf: true,
-    permanent: true,
-    isRandom: false,
-    weight: "-",
-    isEligible: () => false,
-  },
-  {
     id: "highRiskBuff",
     name: "하이 리턴",
     desc: "모든 공격의 데미지가 3배가 됩니다.",

@@ -205,6 +205,7 @@ class PokemonInstance {
     this.exhaustion = false; // 탈진: 상대 증강으로 공격·특공·스피드 70% 감소
     this.augments = [];
     this.justEasyCount = 0;
+    this.rudePureLoveWinCount = 0;
     this.agument = {
       dragonKillCount: 0, // 용용죽겠지
       mejaiStack: 0, // 메자이

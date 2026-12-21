@@ -211,7 +211,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       if (blockedIds.has(aug.id)) {
         return false;
       }
-      if (isReplacementAugment(aug) && (pokemon.hasAugment?.("jinanSangae") || pokemon.hasAugment?.("rudePureLove"))) {
+      if (isReplacementAugment(aug) && pokemon.hasAugment?.("jinanSangae")) {
         return false;
       }
       if (typeof aug.isEligible === "function") {

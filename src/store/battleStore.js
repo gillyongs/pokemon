@@ -37,6 +37,11 @@ export const applyWinAugments = (...battles) => {
     const riceBonusCount = team.reduce((sum, p) => sum + (Array.isArray(p?.augments) ? p.augments.filter((a) => a?.id === "woooRiceRiceRice").length : p?.hasAugment?.("woooRiceRiceRice") ? 1 : 0), 0);
     const rewardMoney = baseRewardMoney * (1 + riceBonusCount);
     b.addMoney?.(rewardMoney);
+    team.forEach((pokemon) => {
+      if (pokemon.hasAugment?.("rudePureLove")) {
+        pokemon.rudePureLoveWinCount = Number(pokemon.rudePureLoveWinCount || 0) + 1;
+      }
+    });
     const allAlive = team.length > 0 && team.every((p) => !p.faint && p.hp > 0);
     if (!allAlive) continue;
     team.forEach((pokemon) => {

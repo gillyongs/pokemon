@@ -26,7 +26,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
     : [];
 
   const checkIsLegendary = (p) => isLegendary(p);
-  const checkIsPureLoveLocked = (p) => Boolean(p?.hasAugment?.("jinanSangae") || p?.hasAugment?.("rudePureLove"));
+  const checkIsPureLoveLocked = (p) => Boolean(p?.hasAugment?.("jinanSangae"));
 
   const canTrade = (playerPoke, npcPoke) => {
     if (!playerPoke || !npcPoke) return false;
@@ -217,7 +217,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
                   $disabled={isDisabled}
                   $pureLoveLocked={isPureLoveLocked}
                   onClick={() => handlePlayerCardClick(idx, p)}
-                  title={isPureLoveLocked ? "진안상애 버프 효과로 트레이드할 수 없습니다." : undefined}
+                  title={isPureLoveLocked ? "진안상애 증강 효과로 트레이드할 수 없습니다." : undefined}
                 >
                   <div
                     style={{

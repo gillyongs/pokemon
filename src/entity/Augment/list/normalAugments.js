@@ -1176,6 +1176,16 @@ export const NORMAL_AUGMENTS = [
       this.airmanEndureChance = 100;
     },
   },
+  {
+    id: "jinanSangae",
+    name: "진안상애",
+    desc: "해당 포켓몬의 모든 능력치가 1.5배 상승합니다.\n해당 포켓몬은 엔트리에서 교체할 수 없습니다.",
+    cost: 2,
+    isEligible: (pokemon, battle) => {
+      if (battle?.teamOption !== "트레이드") return false;
+      return !battle.hasAugmentOnTeam?.(pokemon, "jinanSangae");
+    },
+  },
   ...SWORD_ENHANCE_AUGMENTS,
 ];
 

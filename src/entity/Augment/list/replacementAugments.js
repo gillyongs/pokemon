@@ -111,9 +111,9 @@ export const REPLACEMENT_AUGMENTS = [
 
 // --- 내부 헬퍼 함수 ---
 
-// 교체 증강 가중치: 일반 증강 0개 -> 100, 1개 -> 50, 2개 이상 -> 0 (진안상애/무례하긴 순애야 보유 시 0)
+// 교체 증강 가중치: 일반 증강 0개 -> 100, 1개 -> 50, 2개 이상 -> 0 (진안상애 보유 시 0)
 function getReplacementAugmentWeight(pokemon) {
-  if (pokemon?.hasAugment?.("jinanSangae") || pokemon?.hasAugment?.("rudePureLove")) return 0;
+  if (pokemon?.hasAugment?.("jinanSangae")) return 0;
   const count = getNormalAugmentCount(pokemon);
   if (count === 0) return 100;
   if (count === 1) return 50;

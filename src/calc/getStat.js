@@ -395,10 +395,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += ` * ${mult} (거석신앙${isShieldActive ? "-화강암방패" : ""})`;
     }
 
-    // 진안상애: 모든 능력치 1.3배
+    // 진안상애: 모든 능력치 1.5배
     if (augId === "jinanSangae") {
-      val = Math.round(val * 1.3);
-      logText += " * 1.3 (진안상애)";
+      val = Math.round(val * 1.5);
+      logText += " * 1.5 (진안상애)";
     }
 
     // 포켓몬 퀴즈: 정답 시 이번 라운드 모든 능력치 2배 (기존 저장 데이터는 정답으로 간주)
