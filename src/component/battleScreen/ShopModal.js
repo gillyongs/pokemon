@@ -7,7 +7,7 @@ import BagItemIcon from "./BagItemIcon";
 
 const POTION_SHOP_ITEM_IDS = ["potion", "superPotion", "hyperPotion", "maxPotion", "fullRestore", "antidote", "paralyzeHeal", "burnHeal", "awakening", "iceHeal", "fullHeal", "elixirOfSorcery", "elixirOfWrath", "elixirOfIron"];
 
-const BOMB_SHOP_ITEM_IDS = ["bomb", "portableExplosive", "hextechMinefield", "hellfireBomb"];
+const BOMB_SHOP_ITEM_IDS = ["bomb", "portableExplosive", "hextechMinefield", "ripTire", "hellfireBomb"];
 
 const ShopModal = ({ battle, shopType = "merchant", onComplete, onCancel = null }) => {
   const isGemShop = shopType === "gem";

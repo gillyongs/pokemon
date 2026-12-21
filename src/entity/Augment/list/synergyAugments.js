@@ -1218,9 +1218,9 @@ export const SYNERGY_AUGMENTS = [
     id: "brutalStrikes",
     name: "난폭한 일격",
     desc: function (pokemon, battle) {
-      if (!pokemon) return "상대를 공격 시 자신의 방어력만큼 추가 데미지를 입힙니다.";
-      const defense = Math.floor(getAugmentedStat(pokemon, "def", battle) * getMultiplier(pokemon?.tempStatus?.rank?.def ?? 0));
-      return `상대를 공격 시 자신의 방어력(${defense})만큼 추가 데미지를 입힙니다.`;
+      if (!pokemon) return "상대를 공격 시 자신의 방어력의 절반만큼 추가 데미지를 입힙니다.";
+      const halfDefense = Math.floor(getAugmentedStat(pokemon, "def", battle) * getMultiplier(pokemon?.tempStatus?.rank?.def ?? 0) * 0.5);
+      return `상대를 공격 시 자신의 방어력의 절반(${halfDefense})만큼 추가 데미지를 입힙니다.`;
     },
     cost: 2,
     weight: getHalfStatWeight("def"),
@@ -1232,9 +1232,9 @@ export const SYNERGY_AUGMENTS = [
     id: "speedIsWeight",
     name: "속도는 곧 무게",
     desc: function (pokemon, battle) {
-      if (!pokemon) return "상대를 공격 시 자신의 스피드만큼 추가 데미지를 입힙니다.";
-      const speed = Math.floor(speedCalculate(pokemon, null, battle || {}));
-      return `상대를 공격 시 자신의 스피드(${speed})만큼 추가 데미지를 입힙니다.`;
+      if (!pokemon) return "상대를 공격 시 자신의 스피드의 절반만큼 추가 데미지를 입힙니다.";
+      const halfSpeed = Math.floor(speedCalculate(pokemon, null, battle || {}) * 0.5);
+      return `상대를 공격 시 자신의 스피드의 절반(${halfSpeed})만큼 추가 데미지를 입힙니다.`;
     },
     cost: 2,
     weight: getHalfStatWeight("speed"),

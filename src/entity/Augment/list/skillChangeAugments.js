@@ -247,7 +247,7 @@ export const SKILL_CHANGE_AUGMENTS = [
     id: "becomeFirePunch",
     name: '"파이어 펀치가 되어줘"',
     skillName: "파이어펀치",
-    desc: "기술 중 하나를 파이어펀치와 교체합니다.\n위력 150의 불꽃타입 펀치 기술입니다.",
+    desc: "해당 포켓몬의 기술 중 하나를 위력 150의 불꽃타입 펀치기술과 교체합니다.",
     cost: 3,
     isEligible: (pokemon) => !pokemon.hasSkill("파이어펀치"),
   }),

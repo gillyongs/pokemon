@@ -126,61 +126,6 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
     skillDesc: "상대 필드에 용의 영혼을 소환하여 11턴 동안 66의 고정 데미지를 입힙니다.",
     isEligible: () => true,
   }),
-
-  // 단발 고위력기 자유 선택 증강
-  {
-    id: "oneHitWonder",
-    name: "원 히트 원더",
-    desc: "해당 포켓몬의 기술 중 하나를 위력 500의 강력한 공격기로 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다.",
-    screenText: function (target, prevPokeName, options) {
-      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
-      const nextSkillName = options?.selectedSkillName || this?.selectedSkillName || "단발 고위력기";
-      const names = target?.names ? target.names("는") : "포켓몬은";
-      return josa(`[증강] ${names} ${prevSkillName}#{을} ${nextSkillName}#{으로} 강화했다!`);
-    },
-    logModalText: function (target, prevPokeName, options) {
-      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
-      const nextSkillName = options?.selectedSkillName || this?.selectedSkillName || "단발 고위력기";
-      const names = target?.names ? target.names("는") : "포켓몬은";
-      return josa(`${names} ${prevSkillName}#{을} ${nextSkillName}#{으로} 강화했다!`);
-    },
-    statusModalText: function (pokemon, battle, options) {
-      const augOnPoke = pokemon?.augments?.find((a) => a && a.id === "oneHitWonder");
-      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || augOnPoke?.replacedSkillName;
-      const nextSkillName = options?.selectedSkillName || this?.selectedSkillName || augOnPoke?.selectedSkillName;
-      if (prevSkillName && nextSkillName) {
-        return josa(`${prevSkillName}#{을} ${nextSkillName}#{으로} 강화했습니다.\n한번 사용 후 원래 기술로 되돌아갑니다.`);
-      }
-      return this.desc;
-    },
-    cost: 3,
-    isEligible: (pokemon) => Boolean(pokemon?.hasOnceSpecialAttackSlot?.()),
-    onApply: function (pokemon, battle, options) {
-      if (!pokemon?.skill || options?.onceSpecialAttackUsed || this?.onceSpecialAttackUsed) return;
-      const slot = Number(options?.replaceSlot || options?.chosenSlot || this?.replacedSlot) || 4;
-      const prevSkill = pokemon.skill[slot];
-      const nextSkillName = options?.selectedSkillName || this?.selectedSkillName;
-      if (!prevSkill || !nextSkillName || !pokemon.canApplyOnceSpecialAttack?.(slot)) return;
-      const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
-      const prevPp = pokemon.pp?.[slot];
-
-      this.replacedSlot = slot;
-      this.replacedSkillName = prevSkillName;
-      this.selectedSkillName = nextSkillName;
-      const augOnPoke = pokemon.augments?.find((a) => a && a.id === "oneHitWonder");
-      if (augOnPoke) {
-        augOnPoke.replacedSlot = slot;
-        augOnPoke.replacedSkillName = prevSkillName;
-        augOnPoke.selectedSkillName = nextSkillName;
-      }
-
-      pokemon.replaceSkill(slot, nextSkillName, {
-        onceSpecialAttackAugmentId: "oneHitWonder",
-        baseSkillSnapshot: { ...prevSkill },
-        prevPpSnapshot: typeof prevPp === "number" ? prevPp : prevSkill.pp,
-      });
-    },
-  },
 ];
 
 // 1회용 강화 기술 증강 ID -> 기술명 매핑 (ONCE_SPECIAL_ATTACK_AUGMENTS에서 자동 파생)

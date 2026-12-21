@@ -927,7 +927,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "obsessiveAlpha",
     name: "집착광공",
-    desc: "처음 마주친 포켓몬을 상대로 모든 능력치가 10배 상승합니다. 해당 포켓몬을 쓰러뜨리면 같이 기절합니다.",
+    desc: "처음 마주친 포켓몬에게 입히는 데미지가 10배가 됩니다. 해당 포켓몬을 쓰러뜨리면 같이 기절합니다.",
     cost: 3,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("butItRefused"),
     onApply: function (pokemon, battle) {

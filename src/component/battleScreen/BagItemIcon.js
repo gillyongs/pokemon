@@ -31,6 +31,12 @@ const BAG_ITEM_ICON_CONFIG = {
     bg: "#1c0503",
     border: "#f97316",
   },
+  ripTire: {
+    fullCover: true,
+    scale: 1.12,
+    bg: "#0f172a",
+    border: "#f59e0b",
+  },
   elixirOfIron: {
     fullCover: true,
     bg: "#1c1405",

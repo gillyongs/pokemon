@@ -103,10 +103,6 @@ export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = 
       speed *= 2;
       pokemon.log.speedCalc += " * 2 (고독)";
     }
-    if (opponent && pokemon?.hasAugment?.("obsessiveAlpha") && opponent.baseName && opponent.baseName === pokemon.obsessiveTarget) {
-      speed *= 10;
-      pokemon.log.speedCalc += " * 10 (집착광공)";
-    }
   }
   if (pokemon?.hasAugment?.("lifePartner")) {
     speed *= 1.1;

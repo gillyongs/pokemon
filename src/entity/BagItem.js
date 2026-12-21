@@ -35,7 +35,7 @@ const createGemBagItem = (type) => {
     id,
     name,
     gemType: type,
-    price: 100,
+    price: 50,
     desc: `해당 아이템을 사용한 턴 ${type}타입 기술의 위력이 50% 증가한다.`,
     image: getItemImageSrc(name),
     instant: true,
@@ -97,7 +97,7 @@ const createAilmentHealBagItem = ({ id, name, ailmentKeys, statusLabel, image })
   return {
     id,
     name,
-    price: 200,
+    price: 100,
     desc: `포켓몬 1마리의 ${statusLabel} 상태를 회복한다.`,
     image,
     instant: true,
@@ -123,13 +123,13 @@ const createAilmentHealBagItem = ({ id, name, ailmentKeys, statusLabel, image })
   };
 };
 
-const createElixirBagItem = ({ id, name, statKey, statLabel, price = 500, bonus = 100, image }) => {
+const createElixirBagItem = ({ id, name, statKey, statLabel, price = 300, bonus = 100, image }) => {
   const isTargetEligible = (pokemon) => Boolean(pokemon && !pokemon.faint && pokemon.hp > 0 && !(pokemon.elixirStats?.[statKey] > 0));
   return {
     id,
     name,
     price,
-    desc: `이번 라운드 동안 포켓몬 1마리의 ${statLabel}이 ${bonus} 상승한다.`,
+    desc: `이번 라운드 동안 포켓몬 1마리의 ${josa(`${statLabel}#{을}`)} ${bonus} 상승시킨다.`,
     image,
     instant: true,
     needsTarget: true,
@@ -157,7 +157,7 @@ export const BAG_ITEMS = {
   potion: createPotionBagItem({
     id: "potion",
     name: "상처약",
-    price: 100,
+    price: 50,
     healAmount: 20,
     image: "/pokemon/img/item/bag/상처약.png",
     shopBuyable: false,
@@ -165,21 +165,21 @@ export const BAG_ITEMS = {
   superPotion: createPotionBagItem({
     id: "superPotion",
     name: "좋은상처약",
-    price: 300,
+    price: 150,
     healAmount: 60,
     image: "/pokemon/img/item/bag/좋은상처약.png",
   }),
   hyperPotion: createPotionBagItem({
     id: "hyperPotion",
     name: "고급상처약",
-    price: 600,
+    price: 300,
     healAmount: 120,
     image: "/pokemon/img/item/bag/고급상처약.png",
   }),
   maxPotion: createPotionBagItem({
     id: "maxPotion",
     name: "풀회복약",
-    price: 1500,
+    price: 500,
     fullHp: true,
     image: "/pokemon/img/item/bag/풀회복약.png",
   }),
@@ -221,7 +221,7 @@ export const BAG_ITEMS = {
   fullHeal: {
     id: "fullHeal",
     name: "만병통치제",
-    price: 600,
+    price: 300,
     desc: "포켓몬 1마리의 상태이상과 혼란을 모두 회복한다.",
     image: "/pokemon/img/item/bag/만병통치제.png",
     instant: true,
@@ -252,7 +252,7 @@ export const BAG_ITEMS = {
   revivePiece: {
     id: "revivePiece",
     name: "기력의 조각",
-    price: 2000,
+    price: 1000,
     desc: "기절해 버린 포켓몬 1마리의 HP를 절반까지 회복한다.",
     image: "/pokemon/img/item/bag/기력의조각.png",
     instant: true,
@@ -274,7 +274,7 @@ export const BAG_ITEMS = {
   maxRevive: {
     id: "maxRevive",
     name: "기력의 덩어리",
-    price: 5000,
+    price: 1500,
     desc: "기절해 버린 포켓몬 1마리의 HP를 모두 회복한다.",
     image: "/pokemon/img/item/bag/기력의덩어리.png",
     instant: true,
@@ -296,7 +296,7 @@ export const BAG_ITEMS = {
   fullRestore: {
     id: "fullRestore",
     name: "회복약",
-    price: 2000,
+    price: 700,
     desc: "포켓몬 1마리의 HP와 상태이상을 모두 치료한다.",
     image: "/pokemon/img/item/bag/회복약.png",
     instant: true,
@@ -331,7 +331,7 @@ export const BAG_ITEMS = {
     name: "금구슬",
     price: 10000,
     shopBuyable: false,
-    desc: "상점에서 판매하면 5,000원을 획득할 수 있다.",
+    desc: "상점에 판매하면 5,000원을 획득한다.",
     image: "/pokemon/img/item/bag/금구슬.png",
     needsTarget: false,
     canUse: () => false,
@@ -340,8 +340,8 @@ export const BAG_ITEMS = {
   bomb: {
     id: "bomb",
     name: "폭탄",
-    price: 500,
-    desc: "상대 포켓몬에게 100의 데미지를 줍니다.",
+    price: 300,
+    desc: "상대 포켓몬에게 100의 데미지를 준다.",
     image: "/pokemon/img/item/bag/bomb.jpg?v=1",
     needsTarget: false,
     instant: true,
@@ -358,7 +358,7 @@ export const BAG_ITEMS = {
     id: "portableExplosive",
     name: "휴대용 폭약",
     price: 500,
-    desc: "상대 포켓몬에게 50의 데미지를 주고 다른 포켓몬과 교체시킵니다.",
+    desc: "상대 포켓몬에게 50의 데미지를 주고 다른 포켓몬과 교체시킨다.",
     image: "/pokemon/img/item/bag/휴대용폭약.jpg?v=1",
     needsTarget: false,
     instant: true,
@@ -382,7 +382,7 @@ export const BAG_ITEMS = {
     id: "hextechMinefield",
     name: "마법공학 지뢰밭",
     price: 500,
-    desc: "상대 필드를 지뢰밭으로 만들어 교체로 나온 상대 포켓몬에게 50의 데미지를 줍니다.",
+    desc: "상대 필드를 지뢰밭으로 만들어 교체로 나온 상대 포켓몬에게 50의 데미지를 준다.",
     image: "/pokemon/img/item/bag/마법공학지뢰밭.jpg?v=1",
     needsTarget: false,
     instant: true,
@@ -399,7 +399,7 @@ export const BAG_ITEMS = {
     id: "hellfireBomb",
     name: "지옥화염폭탄",
     price: 3000,
-    desc: "모든 상대 포켓몬에게 300의 데미지를 줍니다.",
+    desc: "모든 상대 포켓몬에게 300의 데미지를 준다.",
     image: "/pokemon/img/item/bag/지옥화염폭탄.jpg?v=1",
     needsTarget: false,
     instant: true,
@@ -411,6 +411,25 @@ export const BAG_ITEMS = {
       enemies.forEach((enemy) => {
         enemy.getDamage(battle, enqueue, 300, josa(`${enemy.names("는")} 지옥화염폭탄으로 인해 데미지를 입었다!`));
       });
+      return true;
+    },
+  },
+  ripTire: {
+    id: "ripTire",
+    name: "죽이는 타이어",
+    price: 1500,
+    desc: "상대 포켓몬 하나를 지정하여 600의 데미지를 준다.",
+    image: "/pokemon/img/item/bag/죽이는타이어.jpg?v=1",
+    instant: true,
+    requiresEnqueue: true,
+    needsTarget: true,
+    targetSide: "enemy",
+    noBackOnTarget: true,
+    isTargetEligible: (pokemon) => Boolean(pokemon && !pokemon.faint && pokemon.hp > 0),
+    canUse: (battle) => [battle?.npc, battle?.npcBench1, battle?.npcBench2].some((p) => p && !p.faint && p.hp > 0),
+    apply: (battle, targetPoke, enqueue) => {
+      if (!targetPoke || targetPoke.faint || targetPoke.hp <= 0) return false;
+      targetPoke.getDamage(battle, enqueue, 600, josa(`${targetPoke.names("는")} 죽이는 타이어로 인해 데미지를 입었다!`));
       return true;
     },
   },
@@ -432,7 +451,7 @@ export const BAG_ITEMS = {
     price: 0,
     shopBuyable: false,
     sellable: false,
-    desc: "상대를 공격할 때 자동으로 1개 소모하여 데미지를 30% 증가시킨다.",
+    desc: "상대를 공격할 때 자동으로 1개 소모하여 데미지를 100% 증가시킨다.",
     image: "/pokemon/img/item/bag/맹호표탄.png",
     needsTarget: false,
     canUse: () => false,
@@ -479,7 +498,7 @@ export const BAG_ITEMS = {
     id: "elixirOfIron",
     name: "강철의 영약",
     price: 500,
-    desc: "이번 라운드 동안 포켓몬 1마리의 최대 HP가 1.5배 증가한다.",
+    desc: "이번 라운드 동안 포켓몬 1마리의 최대 HP를 1.5배 증가시킨다.",
     image: "/pokemon/img/item/bag/강철의영약.jpg?v=1",
     instant: true,
     needsTarget: true,

@@ -12,6 +12,12 @@ const PARTY_SLOTS = [
   { key: "playerBench2", label: "대기", isActive: false },
 ];
 
+const ENEMY_SLOTS = [
+  { key: "npc", label: "출전", isActive: true },
+  { key: "npcBench1", label: "대기", isActive: false },
+  { key: "npcBench2", label: "대기", isActive: false },
+];
+
 const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem, onOpenTestShop }) => {
   const [selectedItemId, setSelectedItemId] = useState(null);
   const [selectedInstantId, setSelectedInstantId] = useState(null);
@@ -38,6 +44,8 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem, onOpenTestShop }
     return (a.def.name || "").localeCompare(b.def.name || "", "ko");
   });
   const selectedEntry = items.find((entry) => entry.id === selectedItemId) || null;
+  const targetSlots = selectedEntry?.def?.targetSide === "enemy" ? ENEMY_SLOTS : PARTY_SLOTS;
+  const isTargetLocked = Boolean(selectedEntry?.def?.noBackOnTarget);
 
   useKeyboardLayer(
     KEYBOARD_PRIORITY.BAG_MODAL,
@@ -45,11 +53,13 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem, onOpenTestShop }
       if (selectedEntry) {
         if (e.key === "Escape" || e.key === "Backspace") {
           e.preventDefault();
-          setSelectedItemId(null);
+          if (!isTargetLocked) {
+            setSelectedItemId(null);
+          }
           return;
         }
         if (e.key === "1" || e.key === "2" || e.key === "3") {
-          const presentSlots = PARTY_SLOTS.filter(({ key }) => Boolean(battle?.[key]));
+          const presentSlots = targetSlots.filter(({ key }) => Boolean(battle?.[key]));
           const targetSlot = presentSlots[Number(e.key) - 1];
           if (!targetSlot) return;
           const poke = battle?.[targetSlot.key];
@@ -125,7 +135,9 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem, onOpenTestShop }
     <ModalBackground
       onClick={(e) => {
         e.stopPropagation();
-        onClose();
+        if (!isTargetLocked) {
+          onClose();
+        }
       }}
     >
       <ModalContainer onClick={(e) => e.stopPropagation()}>
@@ -136,7 +148,7 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem, onOpenTestShop }
           </MoneyWrap>
           <Title>가방</Title>
           <HeaderRightActions>
-            {isTestMode && onOpenTestShop && (
+            {isTestMode && onOpenTestShop && !isTargetLocked && (
               <TestShopButton
                 type="button"
                 onClick={(e) => {
@@ -147,9 +159,11 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem, onOpenTestShop }
                 상점
               </TestShopButton>
             )}
-            <HeaderCloseButton type="button" onClick={onClose} aria-label="닫기">
-              ✕
-            </HeaderCloseButton>
+            {!isTargetLocked && (
+              <HeaderCloseButton type="button" onClick={onClose} aria-label="닫기">
+                ✕
+              </HeaderCloseButton>
+            )}
           </HeaderRightActions>
         </Header>
 
@@ -158,11 +172,11 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem, onOpenTestShop }
             <TargetHeader>
               <TargetTitle>
                 <ItemThumb src={selectedEntry.def.image} alt={selectedEntry.def.name} />
-                <span>{josa(`${selectedEntry.def.name}#{을} 누구에게 사용할까?`)}</span>
+                <span>{selectedEntry.def.targetSide === "enemy" ? josa(`${selectedEntry.def.name}#{을} 어느 상대에게 사용할까?`) : josa(`${selectedEntry.def.name}#{을} 누구에게 사용할까?`)}</span>
               </TargetTitle>
             </TargetHeader>
             <PartyList>
-              {PARTY_SLOTS.map(({ key, label, isActive }) => {
+              {targetSlots.map(({ key, label, isActive }) => {
                 const poke = battle?.[key];
                 if (!poke) return null;
                 const eligible = Boolean(selectedEntry.def.isTargetEligible?.(poke, battle));
@@ -256,7 +270,7 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem, onOpenTestShop }
           </ItemList>
         )}
 
-        <FooterRow>{selectedEntry ? <BackButton onClick={() => setSelectedItemId(null)}>뒤로</BackButton> : <CloseButton onClick={onClose}>닫기</CloseButton>}</FooterRow>
+        <FooterRow>{selectedEntry ? (!isTargetLocked ? <BackButton onClick={() => setSelectedItemId(null)}>뒤로</BackButton> : null) : <CloseButton onClick={onClose}>닫기</CloseButton>}</FooterRow>
       </ModalContainer>
     </ModalBackground>
   );

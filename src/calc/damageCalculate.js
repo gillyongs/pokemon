@@ -420,15 +420,6 @@ export const damageCalculate = (battle, num, ai) => {
     atkStr += " * 2 (고독)";
   }
 
-  // 집착광공: 처음 마주친 포켓몬을 상대로 모든 능력치가 10배 상승
-  if (attackPokemon?.hasAugment?.("obsessiveAlpha") && defensePokemon?.baseName && defensePokemon.baseName === attackPokemon.obsessiveTarget) {
-    atkStat *= 10;
-    atkStr += " * 10 (집착광공)";
-  }
-  if (defensePokemon?.hasAugment?.("obsessiveAlpha") && attackPokemon?.baseName && attackPokemon.baseName === defensePokemon.obsessiveTarget) {
-    defStat *= 10;
-    defStr += " * 10 (집착광공)";
-  }
   const isAtkPoisoned = Boolean(attackPokemon?.ailment?.poison || attackPokemon?.ailment?.mpoison);
   if (defensePokemon?.hasAugment?.("godok") && isAtkPoisoned) {
     defStat *= 2;
@@ -918,6 +909,12 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 4 (4번의 기회)";
   }
 
+  // 집착광공: 처음 마주친 포켓몬에게 입히는 데미지가 10배
+  if (attackPokemon?.hasAugment?.("obsessiveAlpha") && defensePokemon?.baseName && defensePokemon.baseName === attackPokemon.obsessiveTarget) {
+    damage *= 10;
+    attackPokemon.log.damage1 += " * 10 (집착광공)";
+  }
+
   // 불굴의방패: 상대 필드에 불굴의방패가 활성화된 경우 공격 기술 데미지 50% 감소
   if (battle.field?.[battle.turn.def]?.unbreakableShield && (skill.stype === "atk" || skill.stype === "catk")) {
     damage *= 0.5;
@@ -1201,12 +1198,12 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
-  // [증강] 난폭한 일격: 자신의 방어력만큼 추가 데미지
+  // [증강] 난폭한 일격: 자신의 방어력의 절반만큼 추가 데미지
   if (attackPokemon?.hasAugment?.("brutalStrikes") && finalDamage > 0) {
     const baseDef = getAugmentedStat(attackPokemon, "def", battle);
     const defRankMult = getMultiplier(attackPokemon?.tempStatus?.rank?.def ?? 0);
     const curDef = Math.floor(baseDef * defRankMult);
-    const brutalBonus = curDef;
+    const brutalBonus = Math.floor(curDef * 0.5);
     if (brutalBonus > 0) {
       finalDamage += brutalBonus;
       if (attackPokemon?.log) {
@@ -1215,9 +1212,9 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
-  // [증강] 속도는 곧 무게: 자신의 스피드만큼 추가 데미지
+  // [증강] 속도는 곧 무게: 자신의 스피드의 절반만큼 추가 데미지
   if (attackPokemon?.hasAugment?.("speedIsWeight") && finalDamage > 0) {
-    const speedBonus = Math.floor(speedCalculate(attackPokemon, null, battle));
+    const speedBonus = Math.floor(speedCalculate(attackPokemon, null, battle) * 0.5);
     if (speedBonus > 0) {
       finalDamage += speedBonus;
       if (attackPokemon?.log) {
