@@ -112,10 +112,6 @@ export const turnEnd = (battle, enqueue) => {
   flameOrb(battle, enqueue, fastUser);
   flameOrb(battle, enqueue, slowUser);
 
-  // [증강] 타오르는 천 개의 태양 (매 턴 필드 위 모든 포켓몬에게 화상을 입힘)
-  applyAThousandBlazingSuns(battle, enqueue, fastUser);
-  applyAThousandBlazingSuns(battle, enqueue, slowUser);
-
   // [시너지] 만독신군 - 맹독지대 (이미 맹독 상태면 중첩 데미지, 아니면 맹독 부여)
   applyToxicZone(battle, enqueue, fastUser);
   applyToxicZone(battle, enqueue, slowUser);
@@ -343,19 +339,6 @@ function applySunfireCape(battle, enqueue, user) {
   const damage = opponent?.ailment?.burn ? baseDamage * 2 : baseDamage;
   const text = `[증강 태양불꽃망토] ${opponent.names("는")} 불사르기 데미지를 입었다!`;
   opponent.getDamage(battle, enqueue, damage, text);
-}
-
-function applyAThousandBlazingSuns(battle, enqueue, user) {
-  const p = battle[user];
-  if (!p || p.faint || p.hp <= 0) return;
-  if (!p.hasAugment?.("aThousandBlazingSuns")) return;
-
-  const opponentSide = user === "player" ? "npc" : "player";
-  const opponent = battle[opponentSide];
-
-  if (opponent && !opponent.faint && opponent.hp > 0) {
-    applyAilment("화상", battle, opponentSide, enqueue, `[증강 타오르는 천 개의 태양] ${opponent.names("는")} 화상을 입었다!`, p);
-  }
 }
 
 function applyWarmogsArmor(battle, enqueue, user) {

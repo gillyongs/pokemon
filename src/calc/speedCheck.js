@@ -223,6 +223,11 @@ export const priCalculate = (battle, pokemon, skill) => {
     prior += 1;
   }
 
+  // 과거의 영광: 파괴광선의 우선도 +1
+  if (skill.name === "파괴광선" && pokeObj?.hasAugment?.("lostTechnologyHyperBeam")) {
+    prior += 1;
+  }
+
   // 천마 군림보: 악 타입 기술의 우선도 +1
   if (pokeObj?.hasAugment?.("cheonmaGunrimbo") && skillType === "악") {
     prior += 1;

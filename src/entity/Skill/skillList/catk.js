@@ -134,6 +134,7 @@ export const catkSkills = [
   new Skill("원무", "불꽃", 100, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 기술을 사용할 때마다 위력이 30 증가하고 다른 기술을 사용하면 초기화된다.", [], { touch: true, slice: true, adaptiveAtk: true, onlyAugment: true }),
   new Skill("지진의파편", "바위", 100, 100, 30, 0, "catk", "3턴간 상대방을 30% 둔화시키고 그만큼 자신의 스피드가 증가한다.", [{ name: "지진의파편" }], { adaptiveAtk: true, onlyAugment: true }),
   new Skill("순애포", "노말", 50, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 해당 포켓몬과 라운드를 승리할 때마다 위력이 50 증가한다.", [], { adaptiveAtk: true, onlyAugment: true }),
+  new Skill("에네르기파", "노말", 300, 100, 30, 1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 다음 턴 움직일 수 없지만 적을 쓰러뜨리면 반동을 받지 않는다. (우선도 +1)", [{ name: "반동휴식" }], { adaptiveAtk: true, onlyAugment: true }),
 
  // 1회성 강화기
   new Skill("청천대정", "비행", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),

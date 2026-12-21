@@ -189,21 +189,6 @@ export const skillUse = (bt, enqueue) => {
       // [특성 내용물분출] 공격 받기 전 체력 기록 (연속기는 1타 시작 전 체력)
       def.turn.hpBeforeAttack = def.hp;
 
-      // [증강: 초고열 글라디우스] 공격 시 상대에게 화상을 입힌 후 공격
-      if (atk.hasAugment("superheatedGladius") && !def.faint) {
-        const hitSub = Boolean(def.turn?.substitute || def.tempStatus?.substitute);
-        const penetrates = atk.abil?.name === "틈새포착" || Boolean(skill?.feature?.sound);
-        if (!hitSub || penetrates) {
-          applyAilment("화상", bt, bt.turn.def, enqueue, `[증강 초고열 글라디우스] ${def.names("는")} 화상을 입었다!`);
-          if (def.faint) {
-            if (def.team === "npc" && bt.turn.atk === "player") {
-              atk.turn.knockedOutNpcThisTurn = true;
-            }
-            return;
-          }
-        }
-      }
-
       //연속기
       const isFirePunchDouble = Boolean(skill.name === "파이어펀치" && !skill.feature?.serial && atk.hasAugment?.("firePunchHeIsGod"));
       if (skill.feature?.serial || isFirePunchDouble) {
@@ -241,7 +226,7 @@ export const skillUse = (bt, enqueue) => {
             atk.turn.critical = true;
           }
           // 급소확정
-          if (skill.feature?.mustCritical || skill.fatalStrike) {
+          if (skill.feature?.mustCritical || skill.fatalStrike || (atk.hasAugment("aThousandBlazingSuns") && Boolean(def?.ailment?.burn))) {
             atk.turn.critical = true;
           }
           if (atk.hasAugment("fatalStrike") && atk.turn.critical) {
@@ -269,7 +254,7 @@ export const skillUse = (bt, enqueue) => {
           atk.turn.critical = true;
         }
         // 급소확정
-        if (skill.feature?.mustCritical || skill.fatalStrike) {
+        if (skill.feature?.mustCritical || skill.fatalStrike || (atk.hasAugment("aThousandBlazingSuns") && Boolean(def?.ailment?.burn))) {
           atk.turn.critical = true;
         }
         if (atk.hasAugment("fatalStrike") && atk.turn.critical) {

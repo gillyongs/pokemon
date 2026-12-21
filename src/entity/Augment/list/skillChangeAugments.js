@@ -142,6 +142,16 @@ export const SKILL_CHANGE_AUGMENTS = [
   }),
 
   createSkillChangeAugment({
+    id: "kamehameha",
+    name: "카메하메파",
+    skillName: "에네르기파",
+    desc: "해당 포켓몬의 기술 중 하나를 에네르기파와 교체합니다.\n위력 300, 우선도 1의 노말타입 공격기로 다음 턴 움직일 수 없습니다. 해당 기술로 적을 쓰러뜨리면 반동을 받지 않습니다.",
+    cost: 2,
+    unlockCondition: "파괴광선을 지니고 있지 않을 때 등장",
+    isEligible: (pokemon) => !pokemon.hasSkill("에네르기파") && !pokemon.hasSkill("파괴광선"),
+  }),
+
+  createSkillChangeAugment({
     id: "rudePureLove",
     name: "무례하긴, 순애야.",
     skillName: "순애포",

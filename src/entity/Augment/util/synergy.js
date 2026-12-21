@@ -11,6 +11,7 @@ export const AUGMENT_SYNERGY_MAP = {
   berserk: ["ironWall", "dragonRoar", "beholder"],
   mandoksingun: ["mancheonhwau", "muhyeongjidok", "godok"],
   ekzahar: ["brionac", "gungnir", "trishula"],
+  superheatedGladius: ["salamandra", "flamingKatana", "aThousandBlazingSuns", "sunfireCape", "sunfireAegis"],
 };
 
 // 연계 그룹 ID -> 연계 이름 및 소속 증강 목록 (시너지 버프 없이 등장 확률 보정만 적용)
@@ -26,10 +27,6 @@ export const AUGMENT_LINKAGE_MAP = {
   thunderBreathingLinkage: {
     name: "벽력일섬",
     members: ["thunderclapAndFlash", "thunderclapAndFlashSixfold"],
-  },
-  superheatedGladiusLinkage: {
-    name: "초고열 글라디우스",
-    members: ["superheatedGladius", "salamandra", "flamingKatana", "aThousandBlazingSuns"],
   },
   metronomeLinkage: {
     name: "메트로놈",

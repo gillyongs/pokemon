@@ -156,6 +156,12 @@ function skillEffectSearch(name) {
         applyAilment("화상", battle, battle.turn.def, enqueue, `[증강 화염의 카타나] ${def.names("는")} 화상을 입었다!`);
       }
 
+      // [증강: 타오르는 천 개의 태양] 공격 시 상대에게 화상을 입힘
+      const hasAThousandBlazingSuns = atkPokemon.hasAugment("aThousandBlazingSuns");
+      if (hasAThousandBlazingSuns && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
+        applyAilment("화상", battle, battle.turn.def, enqueue, `[증강 타오르는 천 개의 태양] ${def.names("는")} 화상을 입었다!`);
+      }
+
       // [증강: 무형지독 / 고독] 공격 시 상대를 독 상태로 만듦
       const hasMuhyeongjidok = atkPokemon.hasAugment("muhyeongjidok");
       const hasGodok = atkPokemon.hasAugment("godok");
@@ -724,7 +730,7 @@ function skillEffectSearch(name) {
       let atkPokemon = battle[battle.turn.atk];
       let defPokemon = battle[battle.turn.def];
       const usedSkill = atkPokemon?.turn?.useSkill;
-      if (atkPokemon?.hasAugment?.("lostTechnologyHyperBeam") && usedSkill?.name === "파괴광선" && defPokemon?.faint) {
+      if ((atkPokemon?.hasAugment?.("lostTechnologyHyperBeam") && usedSkill?.name === "파괴광선" && defPokemon?.faint) || (usedSkill?.name === "에네르기파" && defPokemon?.faint)) {
         return;
       }
       atkPokemon.recharge = true;

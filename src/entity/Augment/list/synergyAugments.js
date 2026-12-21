@@ -130,7 +130,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "sunfireCape",
     name: "태양불꽃망토",
-    desc: "HP + 250\n상대방에게 피격 시 적에게 화상을 입힙니다.\n매 턴 내 최대 HP의 10%만큼 상대에게 데미지를 입힙니다. 화상 상태인 상대에겐 데미지가 2배가 됩니다.",
+    desc: "HP + 250\n피격 시 상대방에게 화상을 입힙니다.\n매 턴 내 최대 HP의 10%만큼 상대에게 데미지를 입힙니다. 화상 상태인 상대에겐 데미지가 2배가 됩니다.",
     cost: 2,
     weight: getHalfStatWeight("hp"),
     onApply: function (pokemon) {
@@ -144,7 +144,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "sunfireAegis",
     name: "태양불꽃방패",
-    desc: "HP + 100, 방어 + 100\n상대방에게 피격 시 적에게 화상을 입힙니다.\n화상을 입은 상대에게 받는 데미지가 50% 감소합니다.",
+    desc: "HP + 100, 방어 + 100\n피격 시 상대방에게 화상을 입힙니다.\n화상을 입은 상대에게 받는 데미지가 50% 감소합니다.",
     cost: 2,
     weight: getHalfStatWeight("hp"),
     onApply: function (pokemon) {
@@ -159,32 +159,34 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "aThousandBlazingSuns",
     name: "타오르는 천 개의 태양",
-    desc: "매 턴 상대에게 화상을 입힙니다. 화상 상태인 상대에게 입히는 데미지가 2배로 증가합니다.",
+    desc: "공격 시 상대에게 화상을 입힙니다.\n화상을 입은 적에게 모든 공격이 급소에 적중하고 데미지가 50% 증가합니다.",
     cost: 2,
-    // damageCalculate.js, turnEnd.js에 구현
+    // SkillEffect.js, skillUse.js, damageCalculate.js에 구현
   },
   // ===========================================================
   // [초고열 글라디우스]
   {
     id: "superheatedGladius",
     name: "초고열 글라디우스",
-    desc: "공격 전 상대에게 화상을 입힙니다.\n화상 상태인 상대에게 추가로 화상을 입힐 시 최대 HP의 25%의 데미지를 입힙니다.",
-    cost: 3,
-    // skillUse.js, ailment.js에 구현
+    desc: "화상 상태인 상대에게 추가로 화상을 입힐 시 최대 HP의 10%만큼 데미지를 입힙니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // ailment.js에 구현
   },
   {
     id: "salamandra",
     name: "사라만도라",
-    desc: "공격 시 적에게 화상을 입힙니다.\n불꽃타입 포켓몬의 경우 공격과 특수공격이 추가로 100 증가합니다.",
+    desc: "공격 시 상대에게 화상을 입힙니다.\n상대에게 화상을 입히면 공격과 특수공격이 1랭크 상승합니다.",
     cost: 1,
-    // getStat.js, SkillEffect.js에 구현
+    // SkillEffect.js, ailment.js에 구현
   },
   {
     id: "flamingKatana",
     name: "화염의 카타나",
-    desc: `공격 + 65, 특공 + 40, 스피드 + 17\n공격 시 상대에게 화상을 입힙니다.`,
+    desc: "공격 시 상대에게 화상을 입힙니다.\n상대에게 화상을 입히면 스피드가 1랭크 상승합니다.",
     cost: 1,
-    // getStat.js, SkillEffect.js에 구현
+    // SkillEffect.js, ailment.js에 구현
   },
   // =================================================================================================================================
   {
@@ -929,15 +931,15 @@ export const SYNERGY_AUGMENTS = [
   },
   {
     id: "lostTechnologyHyperBeam",
-    name: "과거의 영광 (파괴광선)",
+    name: "과거의 영광",
     isSkill: true,
-    desc: "파괴광선으로 적을 쓰러뜨리면 반동을 받지 않습니다. 공격, 특수공격 중 더 높은 능력치를 사용합니다.추가로 데미지가 2배가 됩니다.",
+    desc: "파괴광선의 위력이 2배, 우선도가 1 증가하고 공격과 특수공격 중 더 높은 쪽을 사용합니다.\n파괴광선으로 적을 쓰러뜨리면 반동을 받지 않습니다.",
     screenText: function (target) {
       return `[증강] 파괴광선이 과거의 위상을 되찾았다!`;
     },
     cost: 0,
-    unlockCondition: "켄타로스 전용 증강",
-    isEligible: (pokemon) => hasPokemonName(pokemon, "켄타로스") && pokemon.hasSkill("파괴광선"),
+    unlockCondition: "파괴광선 보유 시 등장",
+    isEligible: (pokemon) => Boolean(pokemon?.hasSkill?.("파괴광선")),
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill) return;
       let slot = Number(options?.replaceSlot);
@@ -964,7 +966,7 @@ export const SYNERGY_AUGMENTS = [
       const baseAtk = pokemon?.stat?.atk || 0;
       const baseCatk = pokemon?.stat?.catk || 0;
       const initialStype = baseAtk > baseCatk ? "atk" : "catk";
-      const upgradedHyperBeam = new Skill("파괴광선", "노말", 150, 90, 5, 0, initialStype, "빛의 광선으로 상대를 공격한다. 적을 쓰러뜨리면 반동을 받지 않는다. 공격, 특수공격 중 더 높은 능력치를 사용한다. 추가로 데미지가 2배가 된다.", [{ name: "반동휴식" }], {});
+      const upgradedHyperBeam = new Skill("파괴광선", "노말", 150, 90, 5, 0, initialStype, "빛의 광선으로 상대를 공격한다. 적을 쓰러뜨리면 반동을 받지 않는다. 공격과 특수공격 중 더 높은 쪽을 사용하며 위력이 2배, 우선도가 1 증가한다.", [{ name: "반동휴식" }], {});
       upgradedHyperBeam.skillNumber = slot;
 
       pokemon.skill[slot] = upgradedHyperBeam;

@@ -26,7 +26,6 @@ const DEDICATED_AUGMENT_POKEMON = {
   klinklangGear: "0601",
   magikarpJump: "0129-g",
   mewtwoStrikesBack: "0150-a",
-  lostTechnologyPsychic: "0150-a",
   veteranPrivilege: "0128-a",
   devilOfGen7: "0778",
   evioliteShuckle: "0213",

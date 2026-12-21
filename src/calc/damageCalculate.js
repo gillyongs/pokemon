@@ -43,7 +43,7 @@ export const damageCalculate = (battle, num, ai) => {
   const atkAbil = attackPokemon.abil?.name;
   const defAbil = defensePokemon.abil?.name;
 
-  const isMustCritical = Boolean(skill?.feature?.mustCritical || skill?.fatalStrike);
+  const isMustCritical = Boolean(skill?.feature?.mustCritical || skill?.fatalStrike || (attackPokemon?.hasAugment?.("aThousandBlazingSuns") && Boolean(defensePokemon?.ailment?.burn)));
   const isCritical = ai ? isMustCritical : Boolean(attackPokemon.turn.critical);
   // NPC 데미지 계산시엔 확정급소가 아니면 급소 보정을 하지 않는다 (난수 제거)
 
@@ -1083,8 +1083,8 @@ export const damageCalculate = (battle, num, ai) => {
 
   // [증강] 타오르는 천 개의 태양: 화상 상태인 상대에게 입히는 데미지가 2배로 증가
   if (attackPokemon.hasAugment("aThousandBlazingSuns") && Boolean(defensePokemon?.ailment?.burn)) {
-    damage *= 2;
-    attackPokemon.log.damage2 += " * 2 (타오르는 천 개의 태양)";
+    damage *= 1.5;
+    attackPokemon.log.damage2 += " * 1.5 (타오르는 천 개의 태양)";
   }
 
   // [증강] 태양불꽃방패: 화상 상태인 상대에게 받는 데미지 50% 감소

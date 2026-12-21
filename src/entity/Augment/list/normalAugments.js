@@ -213,7 +213,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "chainsOfHeaven",
     name: "신을 속박하는 하늘의 쇠사슬",
-    desc: "기술 슬롯 하나를 선택합니다.\n선택한 슬롯의 기술 위력이 10배가 됩니다.\n다른 슬롯의 기술은 쇠사슬에 봉인되어 사용할 수 없습니다.",
+    desc: "기술 슬롯 하나를 선택합니다.\n선택한 슬롯의 기술 위력이 10배가 됩니다.\n다른 슬롯은 봉인되어 사용할 수 없습니다.",
     cost: 3,
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
     screenText: function (target, prevPokeName, options) {

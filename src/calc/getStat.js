@@ -193,20 +193,6 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     } else if (augId === "holyElfBlessing" && (statKey === "def" || statKey === "cdef")) {
       val += 200;
       logText += ` + 200 (홀리엘프)`;
-    } else if (augId === "salamandra" && (pokemon?.type1 === "불꽃" || pokemon?.type2 === "불꽃") && (statKey === "atk" || statKey === "catk")) {
-      val += 100;
-      logText += ` + 100 (사라만도라)`;
-    } else if (augId === "flamingKatana") {
-      if (statKey === "atk") {
-        val += 65;
-        logText += ` + 65 (화염의 카타나)`;
-      } else if (statKey === "catk") {
-        val += 40;
-        logText += ` + 40 (화염의 카타나)`;
-      } else if (statKey === "speed") {
-        val += 17;
-        logText += ` + 17 (화염의 카타나)`;
-      }
     } else if (augId === "temmieArmor") {
       if (statKey === "def" || statKey === "cdef") {
         val += 200;

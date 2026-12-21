@@ -181,10 +181,20 @@ export const applyAilment = (ailment, battle, get, enqueue, textOption, attacker
       }
 
       if (hasSuperheatedGladius && !pokemon.faint) {
-        const extraBurnDamage = Math.floor(pokemon.maxHp * 0.25);
+        const extraBurnDamage = Math.max(1, Math.floor(pokemon.maxHp * 0.1));
         const gladiusText = `${prefix}${pokemon.names("는")} 추가 화상 데미지를 입었다!`;
         pokemon.getDamage(battle, enqueue, extraBurnDamage, gladiusText);
         burnApplied = true;
+      }
+
+      if (burnApplied && isOpponentInflicted && !burnInflicter.faint) {
+        if (burnInflicter.hasAugment?.("flamingKatana")) {
+          burnInflicter.rankUp?.(battle, enqueue, "speed", 1, "[증강 화염의 카타나]");
+        }
+        if (burnInflicter.hasAugment?.("salamandra")) {
+          burnInflicter.rankUp?.(battle, enqueue, "atk", 1, "[증강 사라만도라]");
+          burnInflicter.rankUp?.(battle, enqueue, "catk", 1, "[증강 사라만도라]");
+        }
       }
 
       return;
@@ -240,6 +250,18 @@ export const applyAilment = (ailment, battle, get, enqueue, textOption, attacker
 
   // 출력 텍스트
   enqueue(battle, text, "ail_apply");
+
+  // [증강: 화염의 카타나 / 사라만도라] 상대를 화상 상태로 만들면 랭크 상승
+  const isBurnApplied = ailment === "화상" || ailment === "burn";
+  if (isBurnApplied && inflicter && inflicter !== pokemon && !inflicter.faint) {
+    if (inflicter.hasAugment?.("flamingKatana")) {
+      inflicter.rankUp?.(battle, enqueue, "speed", 1, "[증강 화염의 카타나]");
+    }
+    if (inflicter.hasAugment?.("salamandra")) {
+      inflicter.rankUp?.(battle, enqueue, "atk", 1, "[증강 사라만도라]");
+      inflicter.rankUp?.(battle, enqueue, "catk", 1, "[증강 사라만도라]");
+    }
+  }
 
   // [증강: 빙룡창 브류나크 / 시너지: 빙결용운 에크하자르] 상대를 얼어붙게 만들면 발동
   const isFreezeApplied = ailment === "얼음" || ailment === "freeze" || ailment === "freezeBug";
