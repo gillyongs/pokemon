@@ -135,7 +135,7 @@ export const catkSkills = [
   new Skill("지진의파편", "바위", 100, 100, 30, 0, "catk", "3턴간 상대방을 30% 둔화시키고 그만큼 자신의 스피드가 증가한다.", [{ name: "지진의파편" }], { adaptiveAtk: true, onlyAugment: true }),
 
  // 1회성 강화기
-  new Skill("천상천하유아독존", "비행", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
+  new Skill("청천대정", "비행", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
   new Skill("무량공처", "에스퍼", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
   // new Skill("초절맹호살격난참", "격투", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, once: true, adaptiveAtk: true }),
   new Skill("로켓펀치", "격투", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, punch: true, once: true, adaptiveAtk: true }),

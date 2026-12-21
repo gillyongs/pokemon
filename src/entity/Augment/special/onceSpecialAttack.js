@@ -83,7 +83,7 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   createOnceSpecialAttackAugment({ id: "honoikazuchi", name: "화뢰신", type: "전기", category: "all", desc: "해당 포켓몬의 기술 중 하나를 위력 500의 강력한 전기타입 베기 기술로 강화합니다.\n한번 사용 후 원래 기술로 되돌아갑니다." }),
   createOnceSpecialAttackAugment({ id: "finituraFettuccia", name: "피니투라 페투치아", type: "페어리", category: "all" }),
   createOnceSpecialAttackAugment({ id: "centipedeDance", name: "백족사복", type: "벌레", category: "all" }),
-  createOnceSpecialAttackAugment({ id: "heavenAndEarth", name: "천상천하 유아독존", type: "비행", category: "all" }),
+  createOnceSpecialAttackAugment({ id: "cheongcheonDaejeong", name: "청천대정", type: "비행", category: "all" }),
   createOnceSpecialAttackAugment({ id: "cheonmaDeathBeam", name: "천마 데스빔", type: "악", category: "all" }),
   createOnceSpecialAttackAugment({ id: "dragonSnivel", name: "용의콧물", type: "드래곤", category: "all" }),
   createOnceSpecialAttackAugment({ id: "cocytusBreath", name: "썰렁포", type: "얼음", category: "all" }),

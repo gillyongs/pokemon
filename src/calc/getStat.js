@@ -341,6 +341,12 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += " * 2 (엎드려 살지 마라, 일어나 죽는 거다.)";
     }
 
+    // 천상천하 유아독존: 해당 포켓몬의 모든 능력치가 3배 증가
+    if (augId === "heavenAndEarth") {
+      val = Math.round(val * 3);
+      logText += " * 3 (천상천하 유아독존)";
+    }
+
     // 구애의 춤: 모든 능력치 2배
     if (augId === "choiceDance") {
       val = Math.round(val * 2);
@@ -617,6 +623,12 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       val = Math.max(1, Math.floor(val / 2));
       logText += " / 2 (파워 본드)";
     }
+  }
+
+  // 천상천하 유아독존 (타 아군): 보유 포켓몬 외 아군 포켓몬의 모든 능력치 절반 감소
+  if (!pokemon?.hasAugment?.("heavenAndEarth") && hasTeamAug("heavenAndEarth")) {
+    val = Math.max(1, Math.floor(val / 2));
+    logText += " / 2 (천상천하 유아독존)";
   }
 
   // 방어구 부수기: 피격 포켓몬의 방어와 특수방어 스택당 30% 감소 (최대 3스택 = 90%)

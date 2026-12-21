@@ -484,7 +484,13 @@ export const SYNERGY_AUGMENTS = [
     unlockCondition: "테라스탈 가능 및 전기타입 공격기 보유 시 등장",
     isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "전기"),
   }),
-  // [1회용 강화 기술 -> special/onceSpecialAttack.js] heavenAndEarth (천상천하 유아독존)
+  {
+    id: "heavenAndEarth",
+    name: "천상천하 유아독존",
+    desc: "해당 포켓몬의 모든 능력치가 3배 증가합니다. 그 외 아군 포켓몬의 모든 능력치가 절반으로 감소합니다.",
+    cost: 3,
+    // getStat.js에 구현
+  },
   // =============================================================================================================================
   {
     id: "cheonmaGunrimbo",

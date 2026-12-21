@@ -996,6 +996,15 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 66,
     h: 66,
   },
+  cheongcheonDaejeong: {
+    src: "/pokemon/img/augment/cheongcheonDaejeong.jpg?v=2",
+    bg: "#0b0b0f",
+    border: "#cbd5e1",
+    x: -4,
+    y: -4,
+    w: 72,
+    h: 72,
+  },
   unlimitedVoid: {
     src: "/pokemon/img/augment/unlimitedVoid.png",
     bg: "#0d1b2a",
