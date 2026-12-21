@@ -118,6 +118,14 @@ export const extractSideFieldEntries = (sideField, teamMembers = []) => {
       tone: "sRock",
     });
   }
+  if (sf.minefield) {
+    hazards.push({
+      name: "마법공학 지뢰밭",
+      badge: null,
+      desc: "교체로 등장하는 포켓몬에게 50의 고정 피해를 입힙니다.",
+      tone: "negative",
+    });
+  }
   if (sf.spikes) {
     const ratio = sf.spikes === 1 ? "1/8" : sf.spikes === 2 ? "1/6" : "1/4";
     hazards.push({

@@ -1175,13 +1175,13 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 104,
   },
   finituraFettuccia: {
-    src: "/pokemon/img/augment/finituraFettuccia.jpg?v=3",
+    src: "/pokemon/img/augment/finituraFettuccia.jpg?v=5",
     bg: "#14182b",
     border: "#f472b6",
-    x: -2,
-    y: -2,
-    w: 68,
-    h: 68,
+    x: -12,
+    y: -12,
+    w: 88,
+    h: 88,
   },
   cheonmaDeathBeam: {
     src: "/pokemon/img/augment/cheonmaDeathBeam.jpg",

@@ -69,6 +69,14 @@ export const applyFieldEffects = (bt, atks, enqueue) => {
     }
   }
 
+  // 마법공학 지뢰밭
+  if (bt.field[atks].minefield) {
+    atk.getDamage(bt, enqueue, 50, `${atk.names("는")} 마법공학 지뢰를 밟았다!`);
+    if (atk.faint) {
+      return;
+    }
+  }
+
   if (atk.isFlying(bt, true)) {
     return;
   }

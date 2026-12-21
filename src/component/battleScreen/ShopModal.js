@@ -3,6 +3,7 @@ import styled from "styled-components";
 import { BAG_ITEM_LIST, GEM_BAG_ITEM_IDS, getBagItemDef, getSellPrice, rollShopItems, rollShopSlotItem } from "../../entity/BagItem";
 import { KEYBOARD_PRIORITY, useKeyboardLayer } from "../../util/useKeyboardLayer";
 import { testmode, subscribeTestMode } from "../../config/testMode";
+import BagItemIcon from "./BagItemIcon";
 
 const POTION_SHOP_ITEM_IDS = [
   "potion",
@@ -305,9 +306,7 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete, onCancel = null 
                     setSelectedId((prev) => (prev === def.id ? null : def.id));
                   }}
                 >
-                  <ItemIconWrap>
-                    <ItemImg src={def.image} alt={def.name} $isNormalGem={def.id === "normalGem"} />
-                  </ItemIconWrap>
+                  <BagItemIcon item={def} size={40} />
                   <ItemInfo>
                     <ItemTitleRow>
                       <ItemName>{def.name}</ItemName>
@@ -354,9 +353,7 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete, onCancel = null 
                     setSelectedId((prev) => (prev === entry.id ? null : entry.id));
                   }}
                 >
-                  <ItemIconWrap>
-                    <ItemImg src={entry.def.image} alt={entry.def.name} $isNormalGem={entry.id === "normalGem"} />
-                  </ItemIconWrap>
+                  <BagItemIcon item={entry.def} size={40} />
                   <ItemInfo>
                     <ItemTitleRow>
                       <ItemName>{entry.def.name}</ItemName>
@@ -599,25 +596,6 @@ const CardActionButton = styled.button`
   &:active {
     transform: scale(0.97);
   }
-`;
-
-const ItemIconWrap = styled.div`
-  width: 38px;
-  height: 38px;
-  border-radius: 8px;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(250, 204, 21, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-`;
-
-const ItemImg = styled.img`
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-  transform: ${({ $isNormalGem }) => ($isNormalGem ? "scale(0.75)" : "none")};
 `;
 
 const ItemInfo = styled.div`

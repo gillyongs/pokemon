@@ -3,6 +3,7 @@ import { getItemImageSrc } from "./Item";
 import { ALL_POKEMON_TYPES } from "./TypeData";
 import { skillTypeCalculate } from "../calc/skillTypeCalculate";
 import { isAttackSkill } from "./Skill/Skill";
+import { switchNpc } from "../service/switch";
 
 export const GEM_ID_BY_TYPE = {
   노말: "normalGem",
@@ -341,7 +342,7 @@ export const BAG_ITEMS = {
     name: "폭탄",
     price: 500,
     desc: "상대 포켓몬에게 100의 데미지를 줍니다.",
-    image: "/pokemon/img/item/bag/bomb.png",
+    image: "/pokemon/img/item/bag/bomb.jpg?v=1",
     needsTarget: false,
     instant: true,
     requiresEnqueue: true,
@@ -350,6 +351,47 @@ export const BAG_ITEMS = {
       const opponent = battle?.npc;
       if (!opponent || opponent.faint || opponent.hp <= 0) return false;
       opponent.getDamage(battle, enqueue, 100, josa(`${opponent.names("는")} 폭탄으로 인해 데미지를 입었다!`));
+      return true;
+    },
+  },
+  portableExplosive: {
+    id: "portableExplosive",
+    name: "휴대용 폭약",
+    price: 500,
+    desc: "상대 포켓몬에게 50의 데미지를 주고 다른 포켓몬과 교체시킵니다.",
+    image: "/pokemon/img/item/bag/휴대용폭약.jpg?v=1",
+    needsTarget: false,
+    instant: true,
+    requiresEnqueue: true,
+    canUse: (battle) => Boolean(battle?.npc && !battle.npc.faint && battle.npc.hp > 0),
+    apply: (battle, targetPoke, enqueue) => {
+      const opponent = battle?.npc;
+      if (!opponent || opponent.faint || opponent.hp <= 0) return false;
+      opponent.getDamage(battle, enqueue, 50, josa(`${opponent.names("는")} 휴대용 폭약으로 인해 데미지를 입었다!`));
+      if (!opponent.faint) {
+        const aliveBenches = ["npcBench1", "npcBench2"].filter((k) => battle?.[k] && battle[k].faint !== true);
+        if (aliveBenches.length > 0) {
+          const choice = aliveBenches[Math.floor(Math.random() * aliveBenches.length)];
+          switchNpc(battle, choice, enqueue, true);
+        }
+      }
+      return true;
+    },
+  },
+  hextechMinefield: {
+    id: "hextechMinefield",
+    name: "마법공학 지뢰밭",
+    price: 500,
+    desc: "상대 필드를 지뢰밭으로 만들어 교체로 나온 상대 포켓몬에게 50의 데미지를 줍니다.",
+    image: "/pokemon/img/item/bag/마법공학지뢰밭.jpg?v=1",
+    needsTarget: false,
+    instant: true,
+    requiresEnqueue: true,
+    canUse: (battle) => Boolean(battle?.field?.npc && !battle.field.npc.minefield),
+    apply: (battle, targetPoke, enqueue) => {
+      if (!battle?.field?.npc || battle.field.npc.minefield) return false;
+      battle.field.npc.minefield = true;
+      enqueue?.(battle, "상대 필드가 마법공학 지뢰밭이 되었다!", "item_hextech_minefield");
       return true;
     },
   },
@@ -383,7 +425,7 @@ export const BAG_ITEMS = {
       name: "충전형 물약",
       price: 0,
       healAmount: 100,
-      image: "/pokemon/img/item/bag/충전형물약.png",
+      image: "/pokemon/img/augment/refillablePotion.jpg",
       shopBuyable: false,
     }),
     sellable: false,
@@ -403,7 +445,7 @@ export const BAG_ITEMS = {
     statLabel: "특수공격",
     price: 500,
     bonus: 100,
-    image: "/pokemon/img/item/bag/마법의영약.png",
+    image: "/pokemon/img/item/bag/마법의영약.jpg?v=1",
   }),
   elixirOfWrath: createElixirBagItem({
     id: "elixirOfWrath",
@@ -412,14 +454,14 @@ export const BAG_ITEMS = {
     statLabel: "공격",
     price: 500,
     bonus: 100,
-    image: "/pokemon/img/item/bag/분노의영약.png",
+    image: "/pokemon/img/item/bag/분노의영약.jpg?v=1",
   }),
   elixirOfIron: {
     id: "elixirOfIron",
     name: "강철의 영약",
     price: 500,
     desc: "이번 라운드 동안 포켓몬 1마리의 최대 HP가 1.5배 증가한다.",
-    image: "/pokemon/img/item/bag/강철의영약.png",
+    image: "/pokemon/img/item/bag/강철의영약.jpg?v=1",
     instant: true,
     needsTarget: true,
     isTargetEligible: (pokemon) => Boolean(pokemon && !pokemon.faint && pokemon.hp > 0 && !pokemon.elixirHp),

@@ -3,6 +3,7 @@ import styled from "styled-components";
 import { josa } from "josa";
 import { getBagItemsWithCount } from "../../entity/BagItem";
 import { KEYBOARD_PRIORITY, useKeyboardLayer } from "../../util/useKeyboardLayer";
+import BagItemIcon from "./BagItemIcon";
 import { testmode, subscribeTestMode } from "../../config/testMode";
 
 const PARTY_SLOTS = [
@@ -217,9 +218,7 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem, onOpenTestShop }
                       }
                     }}
                   >
-                    <ItemIconWrap>
-                      <ItemImg src={def.image} alt={def.name} $isNormalGem={id === "normalGem"} />
-                    </ItemIconWrap>
+                    <BagItemIcon item={def} size={42} />
                     <ItemInfo>
                       <ItemTitleRow>
                         <ItemName>{def.name}</ItemName>
@@ -465,25 +464,6 @@ const CardActionButton = styled.button`
   &:active {
     transform: scale(0.97);
   }
-`;
-
-const ItemIconWrap = styled.div`
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(250, 204, 21, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-`;
-
-const ItemImg = styled.img`
-  width: 34px;
-  height: 34px;
-  object-fit: contain;
-  transform: ${({ $isNormalGem }) => ($isNormalGem ? "scale(0.75)" : "none")};
 `;
 
 const ItemInfo = styled.div`
