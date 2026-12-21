@@ -326,6 +326,14 @@ export const PokemonInstanceAccess = {
     this.agument.focusOneTarget = v;
   },
 
+  get obsessiveTarget() {
+    return this.agument?.obsessiveTarget ?? null;
+  },
+  set obsessiveTarget(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.obsessiveTarget = v;
+  },
+
   get butItRefusedUsed() {
     return this.agument?.butItRefusedUsed ?? false;
   },

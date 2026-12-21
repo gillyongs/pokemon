@@ -100,6 +100,12 @@ export function handleOnKnockout({ battle, enqueue, atkPokemon, defPokemon, useS
     atkPokemon.rankUp(battle, enqueue, "all", 1, "[증강 역천개명]");
   }
 
+  // 집착광공 증강: 처음 마주친 포켓몬을 쓰러뜨리면 같이 기절
+  if (atkPokemon.hasAugment?.("obsessiveAlpha") && defPokemon?.baseName && defPokemon.baseName === atkPokemon.obsessiveTarget && !atkPokemon.faint) {
+    enqueue(battle, `[증강 집착광공] 우린 영원히 함께야...`, "dmg_obsessive_faint");
+    atkPokemon.handleFaint(battle, enqueue);
+  }
+
   // 폭주하는 힘 증강: 적을 쓰러뜨릴 때마다 모든 능력이 2랭크 상승
   if (atkPokemon.hasAugment?.("rampagingPower") && !atkPokemon.faint) {
     atkPokemon.rankUp(battle, enqueue, "all", 2, "[증강 폭주하는 힘]");

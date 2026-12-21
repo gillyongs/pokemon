@@ -1,6 +1,6 @@
 import { speedCheck, skillSpeedCheck } from "../calc/speedCheck";
 import { turnEnd } from "./turnEnd";
-import { switchNpc, switchPlayer } from "./switch";
+import { switchNpc, switchPlayer, recordObsessiveTarget } from "./switch";
 import { skillUse } from "./skillUse";
 import { getZCrystalByItem, isEligibleSkillForZCrystal, isRayquaza, buildZMoveFromSkill } from "../entity/Skill/ZMove";
 import { isTeraAble, applyTerastal } from "../entity/Skill/Terastal";
@@ -24,6 +24,7 @@ export const battleStart = (battle, actNumber, npcActNumber, queueObject, option
   battle.turnCount += 1;
 
   battle.resetBattleTurn();
+  recordObsessiveTarget(battle);
   battle.player.turn.choice = actNumber;
   battle.npc.turn.choice = npcActNumber;
 
@@ -103,13 +104,15 @@ export const battleStart = (battle, actNumber, npcActNumber, queueObject, option
     //맞교체
     let fastUser = speedCheck(battle, { logSpeed: true }); // 우선도 없이 스피드만 체크
     battle.turn.fastActUser = fastUser; // 기습, 방어 성공여부 떄문에 넣는다
+    const doubleSwitchOpt = { skipObsessiveRecord: true };
     if (fastUser === "player") {
-      switchPlayer(battle, actNumber, enqueue);
-      switchNpc(battle, npcActNumber, enqueue);
+      switchPlayer(battle, actNumber, enqueue, doubleSwitchOpt);
+      switchNpc(battle, npcActNumber, enqueue, false, doubleSwitchOpt);
     } else if (fastUser === "npc") {
-      switchNpc(battle, npcActNumber, enqueue);
-      switchPlayer(battle, actNumber, enqueue);
+      switchNpc(battle, npcActNumber, enqueue, false, doubleSwitchOpt);
+      switchPlayer(battle, actNumber, enqueue, doubleSwitchOpt);
     }
+    recordObsessiveTarget(battle);
   } else if (
     // 플레이어만 교체
     isSwitch(actNumber) &&

@@ -238,6 +238,7 @@ class PokemonInstance {
       jeabongchimMultiplier: null, // 제아봉침 능력치 배율
       jeabongchimRecoilPct: null, // 제아봉침 공격 시 반동 비율(%)
       focusOneTarget: null, // [증강] 한놈만: 맨 처음 공격한 상대 이름 (origin name)
+      obsessiveTarget: null, // [증강] 집착광공: 처음 마주친 상대 이름 (baseName)
       pickedAbility: null, // 특성 야바위 뽑은 특성 (증강 유지시 필요)
       butItRefusedUsed: false, // [증강] 하지만 버텨냈다: 배틀 중 1회 발동 여부
       nothingHappenedUsed: false, // [증강] 아무일도 없었다...!: 배틀 중 1회 발동 여부

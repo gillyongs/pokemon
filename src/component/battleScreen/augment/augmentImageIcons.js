@@ -453,6 +453,15 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 72,
     h: 72,
   },
+  obsessiveAlpha: {
+    src: "/pokemon/img/augment/obsessiveAlpha.jpg?v=1",
+    bg: "#091224",
+    border: "#64748b",
+    x: -4,
+    y: -4,
+    w: 72,
+    h: 72,
+  },
   concussionPunch: {
     src: "/pokemon/img/augment/concussionPunchUpgrade.jpg",
     bg: "#071326",
@@ -1035,9 +1044,13 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 68,
   },
   mancheonhwau: {
-    src: "/pokemon/img/augment/mancheonhwau.png",
-    bg: "#13251e",
-    border: "#34d399",
+    src: "/pokemon/img/augment/mancheonhwau.jpg?v=1",
+    bg: "#160a26",
+    border: "#a855f7",
+    x: -5,
+    y: -5,
+    w: 74,
+    h: 74,
   },
   gworenda: {
     src: "/pokemon/img/augment/gworenda.png",

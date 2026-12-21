@@ -925,6 +925,27 @@ export const NORMAL_AUGMENTS = [
     // PokemonSkillAccess.js, damageCalculate.js에 구현
   },
   {
+    id: "obsessiveAlpha",
+    name: "집착광공",
+    desc: "처음 마주친 포켓몬을 상대로 모든 능력치가 10배 상승합니다. 해당 포켓몬을 쓰러뜨리면 같이 기절합니다.",
+    cost: 3,
+    onApply: function (pokemon, battle) {
+      if (!pokemon || !battle || pokemon.obsessiveTarget) return;
+      const opponent = battle.player === pokemon ? battle.npc : battle.npc === pokemon ? battle.player : null;
+      if (opponent && !opponent.faint && opponent.baseName) {
+        pokemon.obsessiveTarget = opponent.baseName;
+      }
+    },
+    statusModalText: function (pokemon) {
+      const targetName = pokemon?.obsessiveTarget;
+      if (targetName) {
+        return `${this.desc}\n(현재 집착 대상: ${targetName})`;
+      }
+      return this.desc;
+    },
+    // switch.js, battleStart.js, damageCalculate.js, speedCheck.js, onKnockout.js에 구현
+  },
+  {
     id: "bringItOn",
     name: "다 쳐내줄게 얼마든지",
     desc: "해당 포켓몬의 모든 능력치가 0.1배 증가합니다.\n생존한 상대 포켓몬 하나 당 0.3배 추가로 증가합니다.",

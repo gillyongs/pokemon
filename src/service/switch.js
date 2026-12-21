@@ -21,6 +21,17 @@ const applyConcussionPunchBuff = (battle, side, enqueue) => {
   incomingPokemon.rankUp(battle, enqueue, "cdef", 2, "[증강 뇌진탕펀치]");
 };
 
+//[증강 집착광공]
+export const recordObsessiveTarget = (battle) => {
+  if (!battle) return;
+  if (battle.player?.hasAugment?.("obsessiveAlpha") && !battle.player.obsessiveTarget && battle.npc && !battle.npc.faint && battle.npc.baseName) {
+    battle.player.obsessiveTarget = battle.npc.baseName;
+  }
+  if (battle.npc?.hasAugment?.("obsessiveAlpha") && !battle.npc.obsessiveTarget && battle.player && !battle.player.faint && battle.player.baseName) {
+    battle.npc.obsessiveTarget = battle.player.baseName;
+  }
+};
+
 export const switchPlayer = (battle, actNumber, enqueue, options = {}) => {
   // 플레이어 교체 함수
   // 사용자가 교체를 골랐을 때 (BattleStart.js)
@@ -41,6 +52,9 @@ export const switchPlayer = (battle, actNumber, enqueue, options = {}) => {
 
   applyFieldEffects(battle, "player", enqueue); // 장판 효과가 특성보다 먼저임
   if (!battle.player.faint) {
+    if (!options?.skipObsessiveRecord) {
+      recordObsessiveTarget(battle);
+    }
     applyConcussionPunchBuff(battle, "player", enqueue);
     // 장판 데미지에 기절하면 특성 발동 안함
     applyAbilityEffects(battle, "player", enqueue);
@@ -68,6 +82,7 @@ export const switchPlayerForce = (battle, actNumber, enqueue) => {
   }
   applyFieldEffects(battle, "player", enqueue);
   if (!battle.player.faint) {
+    recordObsessiveTarget(battle);
     applyAbilityEffects(battle, "player", enqueue);
     battle.player.tryJamung?.(battle, enqueue);
   }
@@ -92,6 +107,9 @@ export const switchNpc = (battle, actNumber, enqueue, force, options = {}) => {
   }
   applyFieldEffects(battle, "npc", enqueue);
   if (!battle.npc.faint) {
+    if (!options?.skipObsessiveRecord) {
+      recordObsessiveTarget(battle);
+    }
     applyConcussionPunchBuff(battle, "npc", enqueue);
     applyAbilityEffects(battle, "npc", enqueue);
     if (options?.batonPass && !battle.npc.faint) {
@@ -165,6 +183,7 @@ export const switchBothFaint = (battle, actNumber, enqueue) => {
     applyAbilityEffects(battle, slowUser, enqueue);
     battle[slowUser].tryJamung?.(battle, enqueue);
   }
+  recordObsessiveTarget(battle);
 
   if (battle[fastUser].faint && battle[slowUser].faint) {
     // 맞교체일경우

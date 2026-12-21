@@ -419,6 +419,16 @@ export const damageCalculate = (battle, num, ai) => {
     atkStat *= 2;
     atkStr += " * 2 (고독)";
   }
+
+  // 집착광공: 처음 마주친 포켓몬을 상대로 모든 능력치가 10배 상승
+  if (attackPokemon?.hasAugment?.("obsessiveAlpha") && defensePokemon?.baseName && defensePokemon.baseName === attackPokemon.obsessiveTarget) {
+    atkStat *= 10;
+    atkStr += " * 10 (집착광공)";
+  }
+  if (defensePokemon?.hasAugment?.("obsessiveAlpha") && attackPokemon?.baseName && attackPokemon.baseName === defensePokemon.obsessiveTarget) {
+    defStat *= 10;
+    defStr += " * 10 (집착광공)";
+  }
   const isAtkPoisoned = Boolean(attackPokemon?.ailment?.poison || attackPokemon?.ailment?.mpoison);
   if (defensePokemon?.hasAugment?.("godok") && isAtkPoisoned) {
     defStat *= 2;
