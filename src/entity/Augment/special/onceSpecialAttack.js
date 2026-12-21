@@ -110,7 +110,7 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
     type: "바위",
     category: "all",
     cost: 3,
-    skillDesc: "위력 300, 우선도 +1이며 상대를 100% 확률로 풀죽게 만듭니다.",
+    skillDesc: "상대를 무조건 풀죽게 만듭니다. (우선도 +1)",
     excludeFromOneHitWonder: true,
   }),
 

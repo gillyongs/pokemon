@@ -46,6 +46,7 @@ const TEST_FILTER_CYCLE = [
   { key: "synergy", label: "필터: 시너지", variant: "blue" },
   { key: "linkage", label: "필터: 연계", variant: "cyan" },
   { key: "skill", label: "필터: 기술", variant: "lightGray" },
+  { key: "ultimate", label: "필터: 필살기", variant: "lightGray" },
   { key: "battle", label: "필터: 필드", variant: "green" },
   { key: "buff", label: "필터: 버프", variant: "blue" },
   { key: "replacement", label: "필터: 교체", variant: "purple" },
@@ -241,12 +242,13 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       if (categoryFilter === "replacement" && !isReplacementAugment(aug)) return;
       if (categoryFilter === "synergy" && !isSynergyOnly) return;
       if (categoryFilter === "linkage" && !isLinkage) return;
-      if (categoryFilter === "skill" && !isSkillAugment(aug)) return;
+      if (categoryFilter === "skill" && (!isSkillAugment(aug) || isUltimateSkillAugment(aug))) return;
+      if (categoryFilter === "ultimate" && !isUltimateSkillAugment(aug)) return;
       if (categoryFilter === "battle" && !isBattleAugment(aug)) return;
       if (categoryFilter === "buff" && !isBuffAugment(aug)) return;
       if (categoryFilter === "item" && !isItemAugment(aug)) return;
       if (categoryFilter === "shop" && !isShopAugment(aug)) return;
-      if (categoryFilter === "etc" && (isReplacementAugment(aug) || isSynergyOnly || isLinkage || isSkillAugment(aug) || isBattleAugment(aug) || isBuffAugment(aug) || isItemAugment(aug) || isShopAugment(aug))) return;
+      if (categoryFilter === "etc" && (isReplacementAugment(aug) || isSynergyOnly || isLinkage || isSkillAugment(aug) || isUltimateSkillAugment(aug) || isBattleAugment(aug) || isBuffAugment(aug) || isItemAugment(aug) || isShopAugment(aug))) return;
 
       if (checkEligibility(aug, activePokemon)) {
         eligible.push(aug);

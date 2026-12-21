@@ -56,10 +56,6 @@ export const AUGMENT_LINKAGE_MAP = {
     name: "재미있게 가는 정의",
     members: ["tengaiShinsei", "funJustice"],
   },
-  concussionPunchLinkage: {
-    name: "뇌진탕 펀치",
-    members: ["concussionPunch", "concussionPunchUpgrade", "unbreakableShield"],
-  },
   godsProvidenceLinkage: {
     name: "신의 안배",
     members: ["godsProvidence", "rememberPunishment"],

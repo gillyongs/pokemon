@@ -1104,17 +1104,6 @@ export const SYNERGY_AUGMENTS = [
     // damageCalculate.js, damage.js에 구현
   },
   {
-    id: "concussionPunchUpgrade",
-    name: "뇌진탕 펀치 강화",
-    desc: "뇌진탕 펀치가 적을 3턴간 뇌진탕 상태로 만듭니다.\n뇌진탕 상태인 적은 모든 능력치가 70% 감소하며, 공격을 받으면 뇌진탕 지속 턴이 3턴으로 갱신됩니다.",
-    cost: "-",
-    buf: true,
-    permanent: true,
-    unlockCondition: "뇌진탕펀치 기술 보유 시 등장",
-    isEligible: (pokemon) => Boolean(pokemon?.hasSkill?.("뇌진탕펀치")) && !pokemon?.hasAugment?.("concussionPunchUpgrade"),
-    // damage.js, getStat.js, FieldStatusModal.js에 구현
-  },
-  {
     id: "rememberPunishment",
     name: "이봐. 지금 벌 받는 중인 건 기억하지?",
     desc: "HP가 절반 이하가 되면 즉시 최대로 회복합니다.\n해당 효과가 발동될 때마다 이번 라운드에 못 박히는 슬롯 개수가 1개, 못 데미지가 10%씩 증가합니다.",

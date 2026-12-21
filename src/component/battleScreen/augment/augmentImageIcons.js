@@ -445,15 +445,6 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 68,
   },
   concussionPunch: {
-    src: "/pokemon/img/augment/concussionPunch.jpg",
-    bg: "#071326",
-    border: "#38bdf8",
-    x: -4,
-    y: -4,
-    w: 72,
-    h: 72,
-  },
-  concussionPunchUpgrade: {
     src: "/pokemon/img/augment/concussionPunchUpgrade.jpg",
     bg: "#071326",
     border: "#38bdf8",
@@ -463,7 +454,7 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 72,
   },
   unbreakableShield: {
-    src: "/pokemon/img/augment/unbreakableShield.jpg",
+    src: "/pokemon/img/augment/unbreakableShield.jpg?v=1",
     bg: "#071326",
     border: "#38bdf8",
     x: -4,

@@ -29,9 +29,7 @@ const createBagItemAugment = ({ id, name, itemId, itemDesc, count = 1, minCount 
     noCarryover: true,
     ...(weight !== undefined ? { weight } : {}),
     onApply: function (pokemon, battle, options) {
-      const resolvedCount = isRange
-        ? Math.floor(Math.random() * (maxCount - minCount + 1)) + minCount
-        : count;
+      const resolvedCount = isRange ? Math.floor(Math.random() * (maxCount - minCount + 1)) + minCount : count;
       this.gainedCount = resolvedCount;
       if (options && typeof options === "object") {
         options.gainedCount = resolvedCount;
@@ -157,14 +155,14 @@ export const SHOP_AUGMENTS = [
     id: "wanderingMerchant",
     name: "떠돌이 상인",
     merchantName: "떠돌이 상인",
-    desc: "떠돌이 상인에게서 아이템을 구매할 수 있습니다.",
+    desc: "떠돌이 상인에게서 다양한 아이템을 구매할 수 있습니다.",
   }),
   createShopAugment({
     id: "gemShop",
     name: "주얼 상점",
     merchantName: "보석 상인",
-    desc: "보석 상인에게서 주얼을 구매할 수 있습니다.",
-    selDescBody: "보석 상인에게서 주얼을 구매할 수 있습니다.\n주얼을 사용한 턴 해당 타입의 기술의 위력이 50% 증가합니다.",
+    desc: "주얼을 구매할 수 있습니다.",
+    selDescBody: "주얼을 구매할 수 있습니다.\n주얼을 사용한 턴 해당 타입의 기술의 위력이 50% 증가합니다.",
   }),
   createShopAugment({
     id: "potionShop",

@@ -21,7 +21,7 @@ const POTION_SHOP_ITEM_IDS = [
   "elixirOfIron",
 ];
 
-const ShopModal = ({ battle, shopType = "merchant", onComplete }) => {
+const ShopModal = ({ battle, shopType = "merchant", onComplete, onCancel = null }) => {
   const isGemShop = shopType === "gem";
   const isPotionShop = shopType === "potion";
   const isTestShop = shopType === "test";
@@ -128,6 +128,10 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete }) => {
   };
 
   const handleFinish = () => {
+    if (!hasTransacted && onCancel) {
+      onCancel();
+      return;
+    }
     if (onComplete) {
       onComplete({
         resolvedMoney: localMoney,
@@ -399,7 +403,7 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete }) => {
             </RerollButton>
           )}
           <CompleteButton type="button" onClick={handleFinish}>
-            {hasTransacted ? "거래 완료" : "닫기"}
+            {hasTransacted ? "거래 완료" : onCancel ? "취소" : "닫기"}
           </CompleteButton>
         </FooterRow>
       </ModalContainer>
