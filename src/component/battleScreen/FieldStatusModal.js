@@ -120,7 +120,7 @@ export const extractSideFieldEntries = (sideField, teamMembers = []) => {
   }
   if (sf.minefield) {
     hazards.push({
-      name: "마법공학 지뢰밭",
+      name: "지뢰밭",
       badge: null,
       desc: "교체로 등장하는 포켓몬에게 50의 고정 피해를 입힙니다.",
       tone: "negative",

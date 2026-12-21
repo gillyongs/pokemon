@@ -391,7 +391,7 @@ export const BAG_ITEMS = {
     apply: (battle, targetPoke, enqueue) => {
       if (!battle?.field?.npc || battle.field.npc.minefield) return false;
       battle.field.npc.minefield = true;
-      enqueue?.(battle, "상대 필드가 마법공학 지뢰밭이 되었다!", "item_hextech_minefield");
+      enqueue?.(battle, "상대 필드를 지뢰밭으로 만들었다!", "item_hextech_minefield");
       return true;
     },
   },
