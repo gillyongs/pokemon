@@ -73,7 +73,7 @@ const AugmentCarryoverModal = ({ battle, onConfirm }) => {
         const isSyn = augType === AUGMENT_TYPE.SYNERGY;
         if (aug.noCarryover) return;
         if (isPermBuf || isPermCurse || isSyn) {
-          const isArcaneSword = aug.id === "arcaneShadeSword";
+          const isArcaneSword = aug.id === "arcaneShadeSword" || aug.id === "arcaneShadeStaff";
           carriedMap[index].push({
             id: aug.id,
             name: aug.name,
@@ -126,7 +126,7 @@ const AugmentCarryoverModal = ({ battle, onConfirm }) => {
     });
     allOwnedAugments.forEach((item) => {
       if (selectedKeys.has(item.uniqueKey)) {
-        const isArcaneSword = item.augment.id === "arcaneShadeSword";
+        const isArcaneSword = item.augment.id === "arcaneShadeSword" || item.augment.id === "arcaneShadeStaff";
         const isSwordEnhance = item.augment.id === "swordEnhance";
         const isFatalStrike = item.augment.id === "fatalStrike";
         const fatalStrikeSkillNames = isFatalStrike

@@ -461,7 +461,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       return;
     }
 
-    if (targetAug.id === "arcaneShadeSword") {
+    if (targetAug.id === "amazingEquipEnhanceScroll") {
       setArcaneShadeSwordAug(targetAug);
       return;
     }
@@ -889,6 +889,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                   emitSelect(aug, opts);
                   setArcaneShadeSwordAug(null);
                 }}
+                onCancel={() => setArcaneShadeSwordAug(null)}
               />
             ) : starforceAug ? (
               <AugmentStarforceView
@@ -908,6 +909,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                   emitSelect(aug, opts);
                   setCleanSlateAug(null);
                 }}
+                onCancel={() => setCleanSlateAug(null)}
               />
             ) : cubeAug ? (
               <AugmentCubeView

@@ -384,17 +384,19 @@ function getForcedLinkageInfo(pokemon, availablePool = null, battle = null, team
   return { candidates, chance };
 }
 
-// 시너지/연계 보정 확률을 굴려 미보유 구성 증강 1개 반환
+// 시너지/연계 보정 확률을 굴려 미보유 구성 증강 1개 반환 (후보 내 가중치 비례 추첨)
 function getForcedSynergyAugment(pokemon, availablePool = null, battle = null, team = null, preferAvoidIds = null) {
   const linkageInfo = getForcedLinkageInfo(pokemon, availablePool, battle, team, preferAvoidIds);
   if (linkageInfo && Math.random() < linkageInfo.chance) {
-    return linkageInfo.candidates[Math.floor(Math.random() * linkageInfo.candidates.length)];
+    const idx = pickWeightedIndex(linkageInfo.candidates, pokemon, battle);
+    return idx >= 0 ? linkageInfo.candidates[idx] : null;
   }
   const info = getForcedSynergyInfo(pokemon, availablePool, battle, team, preferAvoidIds);
   if (!info || Math.random() >= info.chance) {
     return null;
   }
-  return info.candidates[Math.floor(Math.random() * info.candidates.length)];
+  const idx = pickWeightedIndex(info.candidates, pokemon, battle);
+  return idx >= 0 ? info.candidates[idx] : null;
 }
 
 // 최상단(0번 슬롯) 확정 등장 대상 증강 조회 (내려찍기 후속 강화 등)

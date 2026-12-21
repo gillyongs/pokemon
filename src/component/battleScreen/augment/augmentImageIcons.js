@@ -226,6 +226,21 @@ export const IMAGE_AUGMENT_ICONS = {
     shape: "raw",
     rawScale: "120%",
   },
+  arcaneShadeStaff: {
+    src: "/pokemon/img/augment/arcaneShadeStaff.png",
+    bg: "#121a2d",
+    border: "#c084fc",
+    borderWidth: 1,
+  },
+  amazingEquipEnhanceScroll: {
+    src: "/pokemon/img/augment/amazingEquipEnhanceScroll.jpg",
+    bg: "#121a2d",
+    border: "#fbbf24",
+    x: -5,
+    y: -5,
+    w: 74,
+    h: 74,
+  },
   siljangGwonbeop: {
     src: "/pokemon/img/augment/siljangGwonbeop.jpg",
     bg: "#0f172a",

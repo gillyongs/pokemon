@@ -15,7 +15,7 @@ const BATTLE_PARTY_KEYS = {
   player: ["player", "playerBench1", "playerBench2"],
   npc: ["npc", "npcBench1", "npcBench2"],
 };
-const DYNAMIC_NAMED_AUGMENT_IDS = new Set(["arcaneShadeSword", "swordEnhance", "smashDown"]);
+const DYNAMIC_NAMED_AUGMENT_IDS = new Set(["arcaneShadeSword", "arcaneShadeStaff", "swordEnhance", "smashDown"]);
 const POKEMON_REFERENCE_MARKER = "__pokemonRef";
 const AUGMENT_POKEMON_STATE_KEYS = [
   "nimbleSkillName",
@@ -104,7 +104,7 @@ const serializeCarriedAugment = (savedAugment, pokemon, index) => {
   const saved = {
     id: augmentId,
     name:
-      augmentId === "arcaneShadeSword"
+      augmentId === "arcaneShadeSword" || augmentId === "arcaneShadeStaff"
         ? data.arcaneSwordName || pokemon.arcaneSwordName || data.name
         : augmentId === "swordEnhance"
           ? data.swordName || data.name

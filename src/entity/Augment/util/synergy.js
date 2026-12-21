@@ -68,6 +68,10 @@ export const AUGMENT_LINKAGE_MAP = {
     name: "순애",
     members: ["jinanSangae", "rudePureLove"],
   },
+  arcaneShadeLinkage: {
+    name: "아케인셰이드",
+    members: ["arcaneShadeSword", "arcaneShadeStaff", "amazingEquipEnhanceScroll", "greatTuskSoul", "starforce", "cleanSlateScroll", "cube"],
+  },
 };
 
 // 시너지별 활성화 조건값 (기본 3)
@@ -100,6 +104,7 @@ export const SYNERGY_STACK_FIELDS = [
   { synergyId: "rapidFireScarf", key: "rapidFireScarfStack", defaultValue: 0 },
   { synergyId: "rudePureLove", key: "rudePureLoveWinCount", defaultValue: 0 },
   { synergyId: "metronome", key: "metronomeTier", defaultValue: 1 },
+  { synergyId: "arcaneShadeSword", key: "hasUsedArcaneEnhanceScroll", defaultValue: false },
 ];
 
 // 증강/포켓몬 객체에서 시너지 누적 스택 6종 값 추출

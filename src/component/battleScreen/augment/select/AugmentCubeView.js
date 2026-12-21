@@ -18,114 +18,114 @@ export const CUBE_POTENTIAL_POOLS = [
     type: "atkRate",
     label: "공격 %",
     tiers: [
-      { value: 6, text: "공격 : +6%", color: "#c084fc" },
-      { value: 9, text: "공격 : +9%", color: "#facc15" },
-      { value: 12, text: "공격 : +12%", color: "#4ade80" },
+      { value: 11, text: "공격 : +11%", color: "#c084fc" },
+      { value: 22, text: "공격 : +22%", color: "#facc15" },
+      { value: 33, text: "공격 : +33%", color: "#4ade80" },
     ],
   },
   {
     type: "catkRate",
     label: "특수공격 %",
     tiers: [
-      { value: 6, text: "특수공격 : +6%", color: "#c084fc" },
-      { value: 9, text: "특수공격 : +9%", color: "#facc15" },
-      { value: 12, text: "특수공격 : +12%", color: "#4ade80" },
+      { value: 11, text: "특수공격 : +11%", color: "#c084fc" },
+      { value: 22, text: "특수공격 : +22%", color: "#facc15" },
+      { value: 33, text: "특수공격 : +33%", color: "#4ade80" },
     ],
   },
   {
     type: "speedRate",
     label: "스피드 %",
     tiers: [
-      { value: 3, text: "스피드 : +3%", color: "#c084fc" },
-      { value: 6, text: "스피드 : +6%", color: "#facc15" },
-      { value: 9, text: "스피드 : +9%", color: "#4ade80" },
+      { value: 11, text: "스피드 : +11%", color: "#c084fc" },
+      { value: 22, text: "스피드 : +22%", color: "#facc15" },
+      { value: 33, text: "스피드 : +33%", color: "#4ade80" },
     ],
   },
   {
     type: "defRate",
     label: "방어 %",
     tiers: [
-      { value: 6, text: "방어 : +6%", color: "#c084fc" },
-      { value: 9, text: "방어 : +9%", color: "#facc15" },
-      { value: 12, text: "방어 : +12%", color: "#4ade80" },
+      { value: 11, text: "방어 : +11%", color: "#c084fc" },
+      { value: 22, text: "방어 : +22%", color: "#facc15" },
+      { value: 33, text: "방어 : +33%", color: "#4ade80" },
     ],
   },
   {
     type: "cdefRate",
     label: "특수방어 %",
     tiers: [
-      { value: 6, text: "특수방어 : +6%", color: "#c084fc" },
-      { value: 9, text: "특수방어 : +9%", color: "#facc15" },
-      { value: 12, text: "특수방어 : +12%", color: "#4ade80" },
+      { value: 11, text: "특수방어 : +11%", color: "#c084fc" },
+      { value: 22, text: "특수방어 : +22%", color: "#facc15" },
+      { value: 33, text: "특수방어 : +33%", color: "#4ade80" },
     ],
   },
   {
     type: "atkFlat",
     label: "공격 +",
     tiers: [
-      { value: 11, text: "공격 : +11", color: "#c084fc" },
-      { value: 22, text: "공격 : +22", color: "#facc15" },
-      { value: 33, text: "공격 : +33", color: "#4ade80" },
+      { value: 22, text: "공격 : +22", color: "#c084fc" },
+      { value: 33, text: "공격 : +33", color: "#facc15" },
+      { value: 44, text: "공격 : +44", color: "#4ade80" },
     ],
   },
   {
     type: "catkFlat",
     label: "특수공격 +",
     tiers: [
-      { value: 11, text: "특수공격 : +11", color: "#c084fc" },
-      { value: 22, text: "특수공격 : +22", color: "#facc15" },
-      { value: 33, text: "특수공격 : +33", color: "#4ade80" },
+      { value: 22, text: "특수공격 : +22", color: "#c084fc" },
+      { value: 33, text: "특수공격 : +33", color: "#facc15" },
+      { value: 44, text: "특수공격 : +44", color: "#4ade80" },
     ],
   },
   {
     type: "defFlat",
     label: "방어 +",
     tiers: [
-      { value: 11, text: "방어 : +11", color: "#c084fc" },
-      { value: 22, text: "방어 : +22", color: "#facc15" },
-      { value: 33, text: "방어 : +33", color: "#4ade80" },
+      { value: 22, text: "방어 : +22", color: "#c084fc" },
+      { value: 33, text: "방어 : +33", color: "#facc15" },
+      { value: 44, text: "방어 : +44", color: "#4ade80" },
     ],
   },
   {
     type: "cdefFlat",
     label: "특수방어 +",
     tiers: [
-      { value: 11, text: "특수방어 : +11", color: "#c084fc" },
-      { value: 22, text: "특수방어 : +22", color: "#facc15" },
-      { value: 33, text: "특수방어 : +33", color: "#4ade80" },
+      { value: 22, text: "특수방어 : +22", color: "#c084fc" },
+      { value: 33, text: "특수방어 : +33", color: "#facc15" },
+      { value: 44, text: "특수방어 : +44", color: "#4ade80" },
     ],
   },
   {
     type: "speedFlat",
     label: "스피드 +",
     tiers: [
-      { value: 5, text: "스피드 : +5", color: "#c084fc" },
-      { value: 11, text: "스피드 : +11", color: "#facc15" },
-      { value: 17, text: "스피드 : +17", color: "#4ade80" },
+      { value: 11, text: "스피드 : +11", color: "#c084fc" },
+      { value: 22, text: "스피드 : +22", color: "#facc15" },
+      { value: 33, text: "스피드 : +33", color: "#4ade80" },
     ],
   },
   {
     type: "damageRate",
     label: "데미지 %",
     tiers: [
-      { value: 6, text: "데미지 : +6%", color: "#c084fc" },
-      { value: 9, text: "데미지 : +9%", color: "#facc15" },
-      { value: 12, text: "데미지 : +12%", color: "#4ade80" },
+      { value: 11, text: "데미지 : +11%", color: "#c084fc" },
+      { value: 22, text: "데미지 : +22%", color: "#facc15" },
+      { value: 33, text: "데미지 : +33%", color: "#4ade80" },
     ],
   },
   {
     type: "critRate",
     label: "급소 확률 증가 %",
     tiers: [
-      { value: 6, text: "급소 확률 증가 : +6%", color: "#c084fc" },
-      { value: 9, text: "급소 확률 증가 : +9%", color: "#facc15" },
-      { value: 12, text: "급소 확률 증가 : +12%", color: "#4ade80" },
+      { value: 11, text: "급소 확률 증가 : +11%", color: "#c084fc" },
+      { value: 22, text: "급소 확률 증가 : +22%", color: "#facc15" },
+      { value: 33, text: "급소 확률 증가 : +33%", color: "#4ade80" },
     ],
   },
   {
     type: "poisonRate",
     label: "공격 시 맹독 부여",
-    tiers: [5, 10, 15, 20, 25, 30].map((v) => ({
+    tiers: [10, 20, 30].map((v) => ({
       value: v,
       text: `공격 시 ${v}% 확률로 맹독 부여`,
       color: "#c084fc", // 맹독/빙결 부여는 무조건 보라색
@@ -134,7 +134,7 @@ export const CUBE_POTENTIAL_POOLS = [
   {
     type: "freezeRate",
     label: "공격 시 빙결 부여",
-    tiers: [5, 10, 15].map((v) => ({
+    tiers: [10, 20, 30].map((v) => ({
       value: v,
       text: `공격 시 ${v}% 확률로 빙결 부여`,
       color: "#c084fc", // 맹독/빙결 부여는 무조건 보라색
@@ -311,7 +311,7 @@ const AugmentCubeView = ({ cubeAug, activePokemon, onSelect, onCancel }) => {
         <CubeContainer key={animKey} $rolling={isRolling}>
           <Isometric3DCubeSvg />
           <EquipWrap>
-            <EquipImage src="/pokemon/img/augment/arcaneShadeSword.png" alt="아케인셰이드 투핸드소드" />
+            <EquipImage src={getArcaneSwordData(activePokemon).weaponType === "staff" ? "/pokemon/img/augment/arcaneShadeStaff.png" : "/pokemon/img/augment/arcaneShadeSword.png"} alt="아케인 무기" />
           </EquipWrap>
           {isRolling && <FlashOverlay />}
         </CubeContainer>

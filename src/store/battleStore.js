@@ -304,8 +304,9 @@ export const useBattleStore = createStore((set, get) => ({
               const fullAugType = fullAug ? getAugmentType(fullAug) : null;
               const isBufOrCurse = fullAug ? fullAugType === AUGMENT_TYPE.BUFF || fullAugType === AUGMENT_TYPE.CURSE : Boolean(savedAug?.buf || savedAug?.curse);
               if (fullAug && isBufOrCurse === isBufPass) {
-                const isDynamicNamedAug = fullAug.id === "arcaneShadeSword" || fullAug.id === "swordEnhance";
+                const isDynamicNamedAug = fullAug.id === "arcaneShadeSword" || fullAug.id === "arcaneShadeStaff" || fullAug.id === "swordEnhance";
                 const augToApply = fullAug.id === "pokemonQuizExpert" ? { ...fullAug, pokemonQuizCorrect: savedAug?.pokemonQuizCorrect } : fullAug.id === "montyHallResult" ? { ...fullAug, montyHallCorrect: savedAug?.montyHallCorrect ?? savedAugId === "montyHallSuccess" } : isDynamicNamedAug && savedAug?.name ? { ...fullAug, name: savedAug.name } : fullAug;
+                const isArcaneFull = fullAug.id === "arcaneShadeSword" || fullAug.id === "arcaneShadeStaff";
                 p.applyAugment(augToApply, nextBattle, {
                   replaceSlot: savedAug?.replacedSlot,
                   selectedType: savedAug?.selectedType,
@@ -319,16 +320,16 @@ export const useBattleStore = createStore((set, get) => ({
                   swordFailed: savedAug?.swordFailed,
                   swordBonusAtk: savedAug?.swordBonusAtk,
                   swordName: savedAug?.swordName,
-                  arcaneSuccessCount: fullAug.id === "arcaneShadeSword" ? savedAug?.arcaneSuccessCount : undefined,
-                  arcaneStarCount: fullAug.id === "arcaneShadeSword" ? savedAug?.arcaneStarCount : undefined,
-                  arcaneScrollAtk: fullAug.id === "arcaneShadeSword" ? savedAug?.arcaneScrollAtk : undefined,
-                  arcaneScrollCatk: fullAug.id === "arcaneShadeSword" ? savedAug?.arcaneScrollCatk : undefined,
-                  arcaneScrollSpeed: fullAug.id === "arcaneShadeSword" ? savedAug?.arcaneScrollSpeed : undefined,
-                  arcaneSwordName: fullAug.id === "arcaneShadeSword" ? savedAug?.arcaneSwordName || savedAug?.name : undefined,
-                  hasGreatTuskSoul: fullAug.id === "arcaneShadeSword" ? savedAug?.hasGreatTuskSoul : undefined,
-                  cubeLines: fullAug.id === "arcaneShadeSword" ? savedAug?.cubeLines : undefined,
-                  cubeStats: fullAug.id === "arcaneShadeSword" ? savedAug?.cubeStats : undefined,
-                  hasRolledCube: fullAug.id === "arcaneShadeSword" ? savedAug?.hasRolledCube : undefined,
+                  arcaneSuccessCount: isArcaneFull ? savedAug?.arcaneSuccessCount : undefined,
+                  arcaneStarCount: isArcaneFull ? savedAug?.arcaneStarCount : undefined,
+                  arcaneScrollAtk: isArcaneFull ? savedAug?.arcaneScrollAtk : undefined,
+                  arcaneScrollCatk: isArcaneFull ? savedAug?.arcaneScrollCatk : undefined,
+                  arcaneScrollSpeed: isArcaneFull ? savedAug?.arcaneScrollSpeed : undefined,
+                  arcaneSwordName: isArcaneFull ? savedAug?.arcaneSwordName || savedAug?.name : undefined,
+                  hasGreatTuskSoul: isArcaneFull ? savedAug?.hasGreatTuskSoul : undefined,
+                  cubeLines: isArcaneFull ? savedAug?.cubeLines : undefined,
+                  cubeStats: isArcaneFull ? savedAug?.cubeStats : undefined,
+                  hasRolledCube: isArcaneFull ? savedAug?.hasRolledCube : undefined,
                   pickedAbility: savedAug?.pickedAbility,
                   nimbleSkillName: savedAug?.nimbleSkillName,
                   nimbleSlot: savedAug?.nimbleSlot,
@@ -1055,7 +1056,7 @@ export const useBattleStore = createStore((set, get) => ({
         const isAutoNormal = !carriedMap && augType === AUGMENT_TYPE.NORMAL;
         if (aug.noCarryover) return;
         if ((isPermBuf || isPermCurse || isSyn || isAutoNormal) && !effectiveCarriedMap[pIdx].some((a) => (a.id || a) === aug.id)) {
-          const isArcaneSword = aug.id === "arcaneShadeSword";
+          const isArcaneSword = aug.id === "arcaneShadeSword" || aug.id === "arcaneShadeStaff";
           const isSwordEnhance = aug.id === "swordEnhance";
           const isFatalStrike = aug.id === "fatalStrike";
           const fatalStrikeSkillNames = isFatalStrike
@@ -1158,7 +1159,7 @@ export const useBattleStore = createStore((set, get) => ({
     const serializedCarried = Object.entries(effectiveCarriedMap).reduce((acc, [idx, augs]) => {
       acc[idx] = (augs || []).map((aug, augIdx) => {
         const augId = aug.id || aug;
-        const isArcaneSword = augId === "arcaneShadeSword";
+        const isArcaneSword = augId === "arcaneShadeSword" || augId === "arcaneShadeStaff";
         const isSwordEnhance = augId === "swordEnhance";
         return {
           id: augId,

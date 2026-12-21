@@ -2,65 +2,65 @@ import React, { useState } from "react";
 import styled, { keyframes, css } from "styled-components";
 import { HeaderArea, HeaderTopRow, Title, SubTitleText } from "./selectStyles";
 import { getArcaneSwordFullName, getArcaneSwordData } from "../../../../entity/Augment/AugmentData";
-import AugmentGrantPreviewModal from "../AugmentGrantPreviewModal";
-import { getAugmentGrantInfo } from "../augmentPreviewConstants";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
 
-export const ARCANE_SCROLLS = [
-  {
-    id: "100",
-    name: "100% 주문서",
-    rate: 100,
-    atk: 5,
-    catk: 5,
-    speed: 0,
-    label: "공격 +5, 특공 +5",
-    color: "#38bdf8",
-    borderColor: "#0284c7",
-    glowColor: "rgba(56, 189, 248, 0.4)",
-  },
-  {
-    id: "70",
-    name: "70% 주문서",
-    rate: 70,
-    atk: 7,
-    catk: 7,
-    speed: 0,
-    label: "공격 +7, 특공 +7",
-    color: "#c084fc",
-    borderColor: "#9333ea",
-    glowColor: "rgba(192, 132, 252, 0.4)",
-  },
-  {
-    id: "30",
-    name: "30% 주문서",
-    rate: 30,
-    atk: 15,
-    catk: 15,
-    speed: 0,
-    label: "공격 +15, 특공 +15",
-    color: "#fbbf24",
-    borderColor: "#d97706",
-    glowColor: "rgba(251, 191, 36, 0.45)",
-  },
-  {
-    id: "15",
-    name: "15% 주문서",
-    rate: 15,
-    atk: 30,
-    catk: 30,
-    speed: 3,
-    label: "공격 +30, 특공 +30, 스피드 +3",
-    color: "#f87171",
-    borderColor: "#dc2626",
-    glowColor: "rgba(248, 113, 113, 0.45)",
-  },
-];
+const getArcaneScrollsForWeapon = (weaponType) => {
+  const isStaff = weaponType === "staff";
+  const statLabel = isStaff ? "특공" : "공격";
+  const makeStat = (val) => (isStaff ? { atk: 0, catk: val } : { atk: val, catk: 0 });
+  return [
+    {
+      id: "100",
+      name: "100% 주문서",
+      rate: 100,
+      ...makeStat(10),
+      speed: 0,
+      label: `${statLabel} +10`,
+      color: "#38bdf8",
+      borderColor: "#0284c7",
+      glowColor: "rgba(56, 189, 248, 0.4)",
+    },
+    {
+      id: "70",
+      name: "70% 주문서",
+      rate: 70,
+      ...makeStat(15),
+      speed: 0,
+      label: `${statLabel} +15`,
+      color: "#c084fc",
+      borderColor: "#9333ea",
+      glowColor: "rgba(192, 132, 252, 0.4)",
+    },
+    {
+      id: "30",
+      name: "30% 주문서",
+      rate: 30,
+      ...makeStat(30),
+      speed: 0,
+      label: `${statLabel} +30`,
+      color: "#fbbf24",
+      borderColor: "#d97706",
+      glowColor: "rgba(251, 191, 36, 0.45)",
+    },
+    {
+      id: "15",
+      name: "15% 주문서",
+      rate: 15,
+      ...makeStat(50),
+      speed: 10,
+      label: `${statLabel} +50, 스피드 +10`,
+      color: "#f87171",
+      borderColor: "#dc2626",
+      glowColor: "rgba(248, 113, 113, 0.45)",
+    },
+  ];
+};
 
-const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSelect }) => {
+const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSelect, onCancel }) => {
   const isCleanSlate = arcaneShadeSwordAug?.id === "cleanSlateScroll";
 
-  const { successes: currentSuccess, atk: currentAtk, catk: currentCatk, speed: currentSpeed, starCount: currentStar, hasSoul, failCount } = getArcaneSwordData(activePokemon);
+  const { successes: currentSuccess, atk: currentAtk, catk: currentCatk, speed: currentSpeed, starCount: currentStar, hasSoul, failCount, weaponType } = getArcaneSwordData(activePokemon);
+  const arcaneScrolls = getArcaneScrollsForWeapon(weaponType);
 
   const initialAttempts = isCleanSlate ? failCount : 10;
   const initialSuccess = isCleanSlate ? currentSuccess : 0;
@@ -79,18 +79,17 @@ const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSel
   const [lastResult, setLastResult] = useState(null);
   const [isEnhancing, setIsEnhancing] = useState(false);
   const [animKey, setAnimKey] = useState(0);
-  const [showGrantInfo, setShowGrantInfo] = useState(false);
   const showFocus = useKeyboardFocus();
   const [focusState, setFocusState] = useState({ zone: "action", idx: 0 }); // zone: "scrolls" (0..3) | "action"
 
-  const grantInfo = getAugmentGrantInfo("arcaneShadeSword");
-
-  const selectedScroll = ARCANE_SCROLLS.find((s) => s.id === selectedScrollId) || ARCANE_SCROLLS[0];
+  const selectedScroll = arcaneScrolls.find((s) => s.id === selectedScrollId) || arcaneScrolls[0];
+  const hasAttempted = remainingAttempts < initialAttempts;
 
   const currentSwordTitle = getArcaneSwordFullName({
     starCount: currentStar,
     hasSoul,
     scrollCount: successCount,
+    weaponType,
   });
 
   const handleEnhance = (e) => {
@@ -138,6 +137,7 @@ const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSel
       starCount: currentStar,
       hasSoul,
       scrollCount: successCount,
+      weaponType,
     });
 
     onSelect(arcaneShadeSwordAug, {
@@ -148,6 +148,7 @@ const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSel
       arcaneScrollSpeed: bonusSpeed,
       arcaneSwordName: finalName,
       arcaneStarCount: currentStar,
+      arcaneWeaponType: weaponType,
       hasGreatTuskSoul: hasSoul,
     });
   };
@@ -156,6 +157,13 @@ const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSel
     KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL + 2,
     (e) => {
       if (isEnhancing) return;
+      if (e.key === "Escape") {
+        if (!hasAttempted && onCancel) {
+          e.preventDefault();
+          onCancel();
+        }
+        return;
+      }
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         if (focusState.zone === "scrolls") {
@@ -164,12 +172,12 @@ const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSel
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
         if (focusState.zone === "scrolls") {
-          setFocusState((prev) => ({ ...prev, idx: Math.min(ARCANE_SCROLLS.length - 1, prev.idx + 1) }));
+          setFocusState((prev) => ({ ...prev, idx: Math.min(arcaneScrolls.length - 1, prev.idx + 1) }));
         }
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         if (focusState.zone === "action" && remainingAttempts > 0) {
-          const curIdx = ARCANE_SCROLLS.findIndex((s) => s.id === selectedScrollId);
+          const curIdx = arcaneScrolls.findIndex((s) => s.id === selectedScrollId);
           setFocusState({ zone: "scrolls", idx: Math.max(0, curIdx) });
         } else if (focusState.zone === "scrolls" && focusState.idx >= 2) {
           setFocusState((prev) => ({ ...prev, idx: prev.idx - 2 }));
@@ -177,7 +185,7 @@ const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSel
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
         if (focusState.zone === "scrolls") {
-          if (focusState.idx + 2 < ARCANE_SCROLLS.length) {
+          if (focusState.idx + 2 < arcaneScrolls.length) {
             setFocusState((prev) => ({ ...prev, idx: prev.idx + 2 }));
           } else {
             setFocusState({ zone: "action", idx: 0 });
@@ -186,7 +194,7 @@ const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSel
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         if (focusState.zone === "scrolls" && remainingAttempts > 0) {
-          const picked = ARCANE_SCROLLS[focusState.idx];
+          const picked = arcaneScrolls[focusState.idx];
           if (picked) {
             setSelectedScrollId(picked.id);
             setFocusState({ zone: "action", idx: 0 });
@@ -198,7 +206,7 @@ const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSel
         }
       }
     },
-    Boolean(!showGrantInfo),
+    true,
   );
 
   return (
@@ -206,35 +214,33 @@ const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSel
       <HeaderArea style={{ marginBottom: "8px" }}>
         <HeaderTopRow>
           <Title>{currentSwordTitle}</Title>
-          {grantInfo && (
-            <HeaderInfoButton type="button" onClick={() => setShowGrantInfo(true)} title="추가 획득 가능한 증강 안내 보기">
-              상세정보
-            </HeaderInfoButton>
-          )}
         </HeaderTopRow>
-        <SubTitleText>{isCleanSlate ? `순백의 주문서로 차감된 강화 횟수를 초기화했습니다.` : "검을 원하는 주문서로 강화할 수 있습니다. (최대 10회)"}</SubTitleText>
+        <SubTitleText>{isCleanSlate ? `순백의 주문서로 차감된 강화 횟수를 초기화했습니다.` : "아케인 무기를 원하는 주문서로 강화할 수 있습니다. (최대 10회)"}</SubTitleText>
       </HeaderArea>
 
       <ScrollContent>
-        {/* 검 비주얼 & 스탯 현황 박스 */}
+        {/* 무기 비주얼 & 스탯 현황 박스 */}
         <SwordBox key={animKey} $status={lastResult ? (lastResult.success ? "success" : "fail") : null}>
           <SwordTopRow>
-            {/* 좌측: 검 이미지 */}
+            {/* 좌측: 무기 이미지 */}
             <SwordVisualWrap>
-              <SwordImg src="/pokemon/img/augment/arcaneShadeSword.png" alt="아케인셰이드 투핸드소드" />
+              <SwordImg src={weaponType === "staff" ? "/pokemon/img/augment/arcaneShadeStaff.png" : "/pokemon/img/augment/arcaneShadeSword.png"} alt="아케인 무기" />
               <SwordAuraRing $status={lastResult ? (lastResult.success ? "success" : "fail") : null} />
             </SwordVisualWrap>
 
-            {/* 우측: 공격, 특공, 스피드 세로 배치 */}
+            {/* 우측: 무기 스탯 세로 배치 */}
             <StatValuesCol>
-              <StatItem $color="#f87171">
-                <StatName>공격</StatName>
-                <StatValue>+{bonusAtk}</StatValue>
-              </StatItem>
-              <StatItem $color="#c084fc">
-                <StatName>특공</StatName>
-                <StatValue>+{bonusCatk}</StatValue>
-              </StatItem>
+              {weaponType === "staff" ? (
+                <StatItem $color="#c084fc">
+                  <StatName>특공</StatName>
+                  <StatValue>+{bonusCatk}</StatValue>
+                </StatItem>
+              ) : (
+                <StatItem $color="#f87171">
+                  <StatName>공격</StatName>
+                  <StatValue>+{bonusAtk}</StatValue>
+                </StatItem>
+              )}
               <StatItem $color="#34d399">
                 <StatName>스피드</StatName>
                 <StatValue>+{bonusSpeed}</StatValue>
@@ -270,7 +276,7 @@ const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSel
         <ScrollSelectSection>
           <SectionTitle>주문서 선택</SectionTitle>
           <ScrollGrid>
-            {ARCANE_SCROLLS.map((scroll, idx) => {
+            {arcaneScrolls.map((scroll, idx) => {
               const isSelected = selectedScrollId === scroll.id;
               const isFocused = showFocus && focusState.zone === "scrolls" && focusState.idx === idx;
               const isDisabled = remainingAttempts <= 0 || isEnhancing;
@@ -304,24 +310,22 @@ const AugmentArcaneShadeSwordView = ({ arcaneShadeSwordAug, activePokemon, onSel
       {/* 맨 밑 버튼 1개: 진행 중에는 '강화하기', 끝나면 '완료' */}
       <FooterArea>
         {remainingAttempts > 0 ? (
-          <EnhanceButton type="button" style={{ outline: showFocus && focusState.zone === "action" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={isEnhancing} onClick={handleEnhance}>
-            {isEnhancing ? "주문서 마력 주입 중..." : `강화하기`}
-          </EnhanceButton>
+          <>
+            {!hasAttempted && onCancel && (
+              <CancelButton type="button" disabled={isEnhancing} onClick={onCancel}>
+                되돌아가기
+              </CancelButton>
+            )}
+            <EnhanceButton type="button" style={{ outline: showFocus && focusState.zone === "action" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={isEnhancing} onClick={handleEnhance}>
+              {isEnhancing ? "주문서 마력 주입 중..." : `강화하기`}
+            </EnhanceButton>
+          </>
         ) : (
           <FinishButton type="button" style={{ outline: showFocus ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={handleFinish}>
             완료
           </FinishButton>
         )}
       </FooterArea>
-
-      {showGrantInfo && grantInfo && (
-        <AugmentGrantPreviewModal
-          augmentId="arcaneShadeSword"
-          grantInfo={grantInfo}
-          pokemon={activePokemon}
-          onClose={() => setShowGrantInfo(false)}
-        />
-      )}
     </Container>
   );
 };
@@ -546,32 +550,6 @@ const SlotCircle = styled.div`
     `}
 `;
 
-const HeaderInfoButton = styled.button`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 10px;
-  background: rgba(168, 85, 247, 0.2);
-  border: 1px solid rgba(192, 132, 252, 0.55);
-  border-radius: 6px;
-  color: #e9d5ff;
-  font-size: 0.73rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.15s ease-in-out;
-
-  &:hover {
-    background: rgba(168, 85, 247, 0.38);
-    border-color: #c084fc;
-    color: #ffffff;
-    box-shadow: 0 0 10px rgba(168, 85, 247, 0.4);
-  }
-
-  &:active {
-    transform: translateY(1px);
-  }
-`;
-
 const ScrollSelectSection = styled.div`
   display: flex;
   flex-direction: column;
@@ -651,6 +629,29 @@ const FooterArea = styled.div`
   margin-top: auto;
   padding-top: 8px;
   box-sizing: border-box;
+  display: flex;
+  gap: 8px;
+`;
+
+const CancelButton = styled.button`
+  flex: 0 0 110px;
+  padding: 10px 0;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  user-select: none;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  color: #cbd5e1;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(51, 65, 85, 0.95);
+    border-color: #94a3b8;
+    color: #ffffff;
+  }
 `;
 
 const EnhanceButton = styled.button`

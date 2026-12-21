@@ -92,9 +92,18 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
   for (const aug of augments) {
     const augId = typeof aug === "string" ? aug : aug?.id;
 
-    // 아케인셰이드 투핸드소드
-    if (augId === "arcaneShadeSword") {
+    // 아케인셰이드 무기 (투핸드소드 / 스태프)
+    if (augId === "arcaneShadeSword" || augId === "arcaneShadeStaff") {
       const cubeStats = pokemon?.cubeStats;
+
+      // 0. 무기 기본 능력치 (투핸드소드: 공격 +200, 스태프: 특공 +200)
+      if (augId === "arcaneShadeSword" && statKey === "atk") {
+        val += 200;
+        logText += " + 200 (아케인셰이드 투핸드소드)";
+      } else if (augId === "arcaneShadeStaff" && statKey === "catk") {
+        val += 150;
+        logText += " + 150 (아케인셰이드 스태프)";
+      }
 
       // 1. 아케인 주문서 능력치
       let arcaneBonus = 0;
@@ -107,9 +116,9 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
         logText += ` + ${arcaneBonus} (주흔작)`;
       }
 
-      // 2. 스타포스 능력치 (공격, 특공만 증가)
-      if (statKey === "atk" || statKey === "catk") {
-        const starBonus = Number(pokemon?.arcaneStarCount || 0) * 10;
+      // 2. 스타포스 능력치 (투핸드소드: 공격, 스태프: 특공)
+      if ((augId === "arcaneShadeSword" && statKey === "atk") || (augId === "arcaneShadeStaff" && statKey === "catk")) {
+        const starBonus = Number(pokemon?.arcaneStarCount || 0) * 15;
         if (starBonus > 0) {
           val += starBonus;
           logText += ` + ${starBonus} (스타포스)`;
@@ -267,16 +276,16 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
   for (const aug of augments) {
     const augId = typeof aug === "string" ? aug : aug?.id;
 
-    // 위대한 엄니의 소울 (아케인셰이드 투핸드소드 장착 시 공격/특공 +30%)
-    if (augId === "arcaneShadeSword" && pokemon?.hasGreatTuskSoul) {
+    // 위대한 엄니의 소울 (아케인 무기 장착 시 공격/특공 +30%)
+    if ((augId === "arcaneShadeSword" || augId === "arcaneShadeStaff") && pokemon?.hasGreatTuskSoul) {
       if (statKey === "atk" || statKey === "catk") {
         val = Math.round(val * 1.3);
         logText += " * 1.3 (위대한 엄니의 소울)";
       }
     }
 
-    // 아케인셰이드 투핸드소드 잠재능력 (% 증가)
-    if (augId === "arcaneShadeSword") {
+    // 아케인 무기 잠재능력 (% 증가)
+    if (augId === "arcaneShadeSword" || augId === "arcaneShadeStaff") {
       const cubeStats = pokemon?.cubeStats;
       const rateMap = {
         atk: cubeStats?.atkRate,

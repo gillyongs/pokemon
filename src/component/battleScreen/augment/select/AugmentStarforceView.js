@@ -19,29 +19,30 @@ export const isSafeStarforceLevel = (star) => [0, 5, 10, 15, 20].includes(star);
 
 export const getStarforceCost = (currentStar) => (2 * currentStar + 1) * 10000;
 
+const MAX_STARFORCE_ATTEMPTS = 10;
+
 const AugmentStarforceView = ({ starforceAug, activePokemon, onSelect, onCancel }) => {
   const showFocus = useKeyboardFocus();
-  const { starCount: initialStar, successes: scrollCount, hasSoul } = getArcaneSwordData(activePokemon);
+  const { starCount: initialStar, successes: scrollCount, hasSoul, weaponType } = getArcaneSwordData(activePokemon);
 
   const [currentStar, setCurrentStar] = useState(initialStar);
-  const [meso, setMeso] = useState(1000000);
   const [attemptCount, setAttemptCount] = useState(0);
   const [lastResult, setLastResult] = useState(null);
   const [isEnhancing, setIsEnhancing] = useState(false);
   const [animKey, setAnimKey] = useState(0);
-  const [focusBtn, setFocusBtn] = useState("enhance"); // "enhance" | "close"
+  const [focusBtn, setFocusBtn] = useState("enhance"); // "close" | "enhance"
 
   const prob = getStarforceProb(currentStar);
-  const cost = getStarforceCost(currentStar);
   const isSafe = isSafeStarforceLevel(currentStar);
   const isMaxStar = currentStar >= 25;
-  const canAfford = meso >= cost && !isMaxStar;
+  const remainingAttempts = Math.max(0, MAX_STARFORCE_ATTEMPTS - attemptCount);
+  const canEnhance = remainingAttempts > 0 && !isMaxStar;
 
-  const currentFullName = getArcaneSwordFullName({ starCount: currentStar, hasSoul, scrollCount });
+  const currentFullName = getArcaneSwordFullName({ starCount: currentStar, hasSoul, scrollCount, weaponType });
 
   const handleEnhance = (e) => {
     e?.stopPropagation();
-    if (!canAfford || isEnhancing) return;
+    if (!canEnhance || isEnhancing) return;
 
     setIsEnhancing(true);
     setAnimKey((prev) => prev + 1);
@@ -50,7 +51,6 @@ const AugmentStarforceView = ({ starforceAug, activePokemon, onSelect, onCancel 
     const isSuccess = roll < prob;
 
     setTimeout(() => {
-      setMeso((prev) => Math.max(0, prev - cost));
       setAttemptCount((prev) => prev + 1);
 
       if (isSuccess) {
@@ -87,7 +87,7 @@ const AugmentStarforceView = ({ starforceAug, activePokemon, onSelect, onCancel 
       return;
     }
 
-    const finalName = getArcaneSwordFullName({ starCount: currentStar, hasSoul, scrollCount });
+    const finalName = getArcaneSwordFullName({ starCount: currentStar, hasSoul, scrollCount, weaponType });
     if (onSelect) {
       onSelect(starforceAug, {
         targetPokemon: activePokemon,
@@ -106,14 +106,14 @@ const AugmentStarforceView = ({ starforceAug, activePokemon, onSelect, onCancel 
         handleClose();
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        setFocusBtn("enhance");
+        setFocusBtn("close");
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        setFocusBtn("close");
+        setFocusBtn("enhance");
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        if (focusBtn === "enhance" && canAfford) handleEnhance();
-        else if (focusBtn === "close" || !canAfford) handleClose();
+        if (focusBtn === "enhance" && canEnhance) handleEnhance();
+        else if (focusBtn === "close" || !canEnhance) handleClose();
       }
     },
     true,
@@ -134,14 +134,14 @@ const AugmentStarforceView = ({ starforceAug, activePokemon, onSelect, onCancel 
       </TabsRow>
 
       {/* Yellow Subtitle */}
-      <SubtitleText>메소를 사용하여 장비를 강화합니다.</SubtitleText>
+      <SubtitleText>장비를 10회까지 강화할 수 있습니다.</SubtitleText>
 
       {/* Center Enchant Box */}
       <EnchantArea>
         {/* Left equipment slot */}
         <EquipSlotCol>
           <EquipBox key={animKey} $status={lastResult?.type}>
-            <EquipImg src="/pokemon/img/augment/arcaneShadeSword.png" alt="아케인셰이드 투핸드소드" />
+            <EquipImg src={weaponType === "staff" ? "/pokemon/img/augment/arcaneShadeStaff.png" : "/pokemon/img/augment/arcaneShadeSword.png"} alt="아케인 무기" />
             <DashedFrame />
           </EquipBox>
           <StarCountBadge>★ {currentStar}성</StarCountBadge>
@@ -165,12 +165,8 @@ const AugmentStarforceView = ({ starforceAug, activePokemon, onSelect, onCancel 
 
               <StatPreviewBox>
                 <StatPreviewRow>
-                  <StatName>공격 :</StatName>
-                  <StatGain>+10</StatGain>
-                </StatPreviewRow>
-                <StatPreviewRow>
-                  <StatName>특공 :</StatName>
-                  <StatGain>+10</StatGain>
+                  <StatName>{weaponType === "staff" ? "특공 :" : "공격 :"}</StatName>
+                  <StatGain>+15</StatGain>
                 </StatPreviewRow>
               </StatPreviewBox>
             </>
@@ -179,7 +175,7 @@ const AugmentStarforceView = ({ starforceAug, activePokemon, onSelect, onCancel 
           )}
 
           <CurrentTotalText>
-            (총 스탯 보너스: 공격 +{currentStar * 10}, 특공 +{currentStar * 10})
+            (총 스탯 보너스: {weaponType === "staff" ? "특공" : "공격"} +{currentStar * 15})
           </CurrentTotalText>
         </InfoCol>
       </EnchantArea>
@@ -187,37 +183,29 @@ const AugmentStarforceView = ({ starforceAug, activePokemon, onSelect, onCancel 
       {/* Weapon Name Display */}
       <WeaponNameBadge title={currentFullName}>{currentFullName}</WeaponNameBadge>
 
-      {/* Meso Bars */}
+      {/* Attempt Counter Bar */}
       <CostSection>
         <MesoRow>
           <MesoLabelWrap>
-            <MesoCoinIcon>●</MesoCoinIcon>
-            <span>필요한 메소 :</span>
+            <MesoCoinIcon>★</MesoCoinIcon>
+            <span>남은 강화 횟수 :</span>
           </MesoLabelWrap>
-          <MesoValueText $highlight={canAfford}>{isMaxStar ? "-" : `${cost.toLocaleString()} 메소`}</MesoValueText>
-        </MesoRow>
-
-        <MesoRow>
-          <MesoLabelWrap>
-            <MesoCoinIcon>●</MesoCoinIcon>
-            <span>보유 메소 :</span>
-          </MesoLabelWrap>
-          <MesoValueText>{meso.toLocaleString()} 메소</MesoValueText>
+          <MesoValueText $highlight={canEnhance}>{isMaxStar ? "최대" : `${remainingAttempts} / ${MAX_STARFORCE_ATTEMPTS}회`}</MesoValueText>
         </MesoRow>
       </CostSection>
 
       {/* Result message banner */}
       {lastResult && <ResultBanner $type={lastResult.type}>{lastResult.text}</ResultBanner>}
 
-      {/* Bottom Button Row */}
+      {/* Bottom Button Row: 취소/완료(왼쪽), 강화(오른쪽) */}
       <ButtonRow>
-        <EnhanceButton type="button" style={{ outline: showFocus && focusBtn === "enhance" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={!canAfford || isEnhancing} onClick={handleEnhance}>
-          {isEnhancing ? "강화 중..." : "강화"}
-        </EnhanceButton>
-
         <CloseButton type="button" style={{ outline: showFocus && focusBtn === "close" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={isEnhancing} onClick={handleClose}>
           {attemptCount > 0 ? "완료" : "취소"}
         </CloseButton>
+
+        <EnhanceButton type="button" style={{ outline: showFocus && focusBtn === "enhance" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={!canEnhance || isEnhancing} onClick={handleEnhance}>
+          {isEnhancing ? "강화 중..." : "강화"}
+        </EnhanceButton>
       </ButtonRow>
     </WindowFrame>
   );
