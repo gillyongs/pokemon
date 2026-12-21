@@ -8,7 +8,7 @@ import AugmentPokemonPreviewModal from "./AugmentPokemonPreviewModal";
 import AugmentSynergyPreviewModal from "./AugmentSynergyPreviewModal";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
 import TradeInfoModal from "../TradeInfoModal";
-import { getAugmentStatusName, getAugmentStatusModalText, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isBattleAugment, isBuffAugment, isReplacementAugment, isItemAugment, isShopAugment, isSkillAugment, isUltimateSkillAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, hasAnvilStats, getAnvilStatsStatusDesc, getMaxAugmentSlots, getNormalAugmentCount } from "../../../entity/Augment/AugmentData";
+import { getAugmentStatusName, getAugmentStatusModalText, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isBattleAugment, isBuffAugment, isReplacementAugment, isItemAugment, isShopAugment, isSkillAugment, isUltimateSkillAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, hasAnvilStats, getAnvilStatsStatusDesc, getMaxAugmentSlots, getNormalAugmentCount, findAugmentById, getOnceSpecialAttackSkillName } from "../../../entity/Augment/AugmentData";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
 const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose }) => {
@@ -54,7 +54,7 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
     if (isSkillAugment(aug)) return 4;
     return 0;
   };
-  const sortedAugments = [...currentAugments].sort((a, b) => {
+  const baseSortedAugments = [...currentAugments].sort((a, b) => {
     const catA = getAugmentSortCategory(a);
     const catB = getAugmentSortCategory(b);
     if (catA !== catB) return catA - catB;
@@ -63,6 +63,39 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
     const orderB = b.acquiredOrder ?? currentAugments.indexOf(b);
     return orderA - orderB;
   });
+
+  // 기술강화 증강이 강화 대상 기술을 부여하는 증강 바로 아래에 배치되도록 정렬
+  const getEnhanceSkillName = (aug) => aug?.enhanceSkillName || findAugmentById(aug?.id)?.enhanceSkillName || null;
+  const getGrantedSkillName = (aug) => {
+    const def = findAugmentById(aug?.id);
+    return aug?.selectedSkillName || aug?.replaceSkillName || def?.replaceSkillName || getOnceSpecialAttackSkillName?.(aug?.id) || null;
+  };
+  const enhanceAugs = [];
+  const nonEnhanceAugs = [];
+  for (const aug of baseSortedAugments) {
+    const targetSkill = getEnhanceSkillName(aug);
+    if (targetSkill && baseSortedAugments.some((other) => other !== aug && getGrantedSkillName(other) === targetSkill)) {
+      enhanceAugs.push({ aug, targetSkill, placed: false });
+    } else {
+      nonEnhanceAugs.push(aug);
+    }
+  }
+  const sortedAugments = [];
+  for (const aug of nonEnhanceAugs) {
+    sortedAugments.push(aug);
+    const grantedSkill = getGrantedSkillName(aug);
+    if (grantedSkill) {
+      for (const item of enhanceAugs) {
+        if (item.targetSkill === grantedSkill && !item.placed) {
+          item.placed = true;
+          sortedAugments.push(item.aug);
+        }
+      }
+    }
+  }
+  for (const item of enhanceAugs) {
+    if (!item.placed) sortedAugments.push(item.aug);
+  }
 
   const openAugmentPreview = (aug) => {
     if (!aug) return;

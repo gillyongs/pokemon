@@ -204,6 +204,7 @@ export const SYNERGY_AUGMENTS = [
     },
     desc: "기절할 공격을 받을 때 한번 HP 1로 버팁니다. 해당 턴 무슨 일이 있어도 기절하지 않습니다.",
     cost: 1,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("obsessiveAlpha"),
     // damage.js, PokemonGetDamage.js에 구현
   },
   // =========================================================================
@@ -1040,7 +1041,7 @@ export const SYNERGY_AUGMENTS = [
   },
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] ryuuYoWagaTekiWoKurae (류요 와가테키오 쿠라에!)
   // =========================================================================================================================================
-  // 파이어펀치 연계 (becomeFirePunch는 skillChangeAugments.js)
+  // 파이어펀치 연계 (becomeFirePunch는 skillChangeAugments.js, firePunchHeIsGod는 skillEnhanceAugments.js)
   createFixedTerastalAugment({
     id: "iWillBecomeFirePunch",
     name: '"내가 파이어펀치가 될게"',
@@ -1049,28 +1050,6 @@ export const SYNERGY_AUGMENTS = [
     unlockCondition: "테라스탈 가능 및 불꽃타입 공격기 보유 시 등장",
     isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "불꽃") || pokemon.hasSkill?.("파이어펀치"),
   }),
-  {
-    id: "firePunchThreeTimes",
-    name: '"파이어 펀치!" "파이어 펀치!"',
-    desc: "불꽃타입 펀치 기술이 연속으로 2번 공격하게 바뀝니다.",
-    cost: "-",
-    buf: true,
-    permanent: true,
-    unlockCondition: "파이어펀치 기술 보유 시 등장",
-    isEligible: (pokemon) => Boolean(pokemon.hasSkill?.("파이어펀치")),
-    // skillUse.js에 구현
-  },
-  {
-    id: "firePunchHeIsGod",
-    name: '"파이어 펀치 그는 신이야!"',
-    desc: "불꽃타입 펀치 기술의 우선도가 1 증가합니다.",
-    cost: "-",
-    buf: true,
-    permanent: true,
-    unlockCondition: "파이어펀치 기술 보유 시 등장",
-    isEligible: (pokemon) => Boolean(pokemon.hasSkill?.("파이어펀치")),
-    // speedCheck.js(priCalculate)에 구현
-  },
   // ============================================================================
 
   {

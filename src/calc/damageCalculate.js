@@ -860,18 +860,6 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
-  // "파이어 펀치가 되어줘": 불꽃 타입 기술 위력 1.5배, 펀치 기술 위력 1.5배
-  if (attackPokemon?.hasAugment?.("becomeFirePunch") && (skill.stype === "atk" || skill.stype === "catk")) {
-    if (skillTypeCalculate(battle, skill, attackPokemon) === "불꽃") {
-      damage *= 1.5;
-      attackPokemon.log.damage1 += ' * 1.5 ("파이어 펀치가 되어줘"-불꽃)';
-    }
-    if (skill.feature?.punch) {
-      damage *= 1.5;
-      attackPokemon.log.damage1 += ' * 1.5 ("파이어 펀치가 되어줘"-펀치)';
-    }
-  }
-
   // "내가 파이어펀치가 될게": 불꽃 타입 기술 위력 2배
   if (attackPokemon?.hasAugment?.("iWillBecomeFirePunch") && (skill.stype === "atk" || skill.stype === "catk") && skillTypeCalculate(battle, skill, attackPokemon) === "불꽃") {
     damage *= 2;

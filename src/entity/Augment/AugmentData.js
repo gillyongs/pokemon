@@ -7,6 +7,7 @@ import { ITEM_AUGMENTS, SHOP_AUGMENTS } from "./list/itemShopAugments";
 import { REPLACEMENT_AUGMENTS, createReplacementAugment, pickUniqueReplacementCandidate } from "./list/replacementAugments";
 import { BEAR_POKEMON_NAMES, BEAR_DEX_NOS, createThreeBearsAugments } from "./special/threeBears";
 import { SKILL_CHANGE_AUGMENTS } from "./list/skillChangeAugments";
+import { SKILL_ENHANCE_AUGMENTS } from "./list/skillEnhanceAugments";
 import { SMASH_DOWN_AUGMENTS, SMASH_DOWN_UPGRADE_CHAIN, getNextSmashDownUpgradeAugment } from "./special/smashDown";
 import { STAT_SWAP_AUGMENTS } from "./special/statSwap";
 import { ONCE_SPECIAL_ATTACK_AUGMENTS, ONCE_SPECIAL_ATTACK_SKILL_MAP, isOnceSpecialAttackAugment, getOnceSpecialAttackSkillName, getSingleOnceSpecialAttackSkills } from "./special/onceSpecialAttack";
@@ -17,6 +18,7 @@ import { SYNERGY_AUGMENTS, getRevolutionSuccessProbability, getRevolutionMultipl
 import { NORMAL_AUGMENTS } from "./list/normalAugments";
 import skillList from "../Skill/skillList";
 
+export { findAugmentById } from "./util/augmentRegistry";
 export { hasPokemonName } from "./util/augmentUtils";
 export { getRevolutionSuccessProbability, getRevolutionMultiplier, rollRevolutionResult };
 export { SMASH_DOWN_UPGRADE_CHAIN, getNextSmashDownUpgradeAugment };
@@ -60,13 +62,15 @@ const normalizeAugment = (aug) => {
   }
   const blockAssaultVest = isStatusSkillAugment(normalized);
   const blockGimmick = isGimmickAugment(normalized);
-  if (!blockAssaultVest && !blockGimmick) return normalized;
+  const requiredEnhanceSkill = normalized.enhanceSkillName;
+  if (!blockAssaultVest && !blockGimmick && !requiredEnhanceSkill) return normalized;
   const origIsEligible = normalized.isEligible;
   return {
     ...normalized,
     isEligible: (pokemon, battle, team, options) => {
       if (blockAssaultVest && pokemon?.item === "돌격조끼") return false;
       if (blockGimmick && isGimmickAugmentBlocked(pokemon, normalized.id, battle, team)) return false;
+      if (requiredEnhanceSkill && !pokemon?.hasSkill?.(requiredEnhanceSkill)) return false;
       return typeof origIsEligible !== "function" || origIsEligible(pokemon, battle, team, options);
     },
   };
@@ -90,7 +94,7 @@ const tagCategories = (list, categories) =>
   });
 
 // 모든 증강들을 모아 registry에 등록한다 (순환참조방지)
-export const AUGMENT_LIST = [...SYNERGY_AUGMENTS, ...NORMAL_AUGMENTS, ...STAT_SWAP_AUGMENTS, ...ARCANE_SWORD_AUGMENTS, ...ANVIL_STAT_AUGMENTS, ...tagCategories(SKILL_CHANGE_AUGMENTS, ["skill"]), ...tagCategories(ONCE_SPECIAL_ATTACK_AUGMENTS, ["skill"]), ...tagCategories(SMASH_DOWN_AUGMENTS, ["skill"]), ...tagCategories(POKEMON_SKILL_AUGMENTS, ["skill"]), ...POKEMON_ABIL_AUGMENTS, ...POKEMON_AUGMENTS, ...REPLACEMENT_AUGMENTS, ...THREE_BEARS_AUGMENTS, ...tagCategories(BATTLE_AUGMENTS, ["battle"]), ...tagCategories(BUFF_AUGMENTS, ["buff"]), ...tagCategories(PERMANENT_BUFF_AUGMENTS, ["buff"]), ...tagCategories([PERMANENT_CURSE_AUGMENT], ["buff"]), ...tagCategories(ITEM_AUGMENTS, ["item"]), ...tagCategories(SHOP_AUGMENTS, ["shop"])].map(normalizeAugment);
+export const AUGMENT_LIST = [...SYNERGY_AUGMENTS, ...NORMAL_AUGMENTS, ...STAT_SWAP_AUGMENTS, ...ARCANE_SWORD_AUGMENTS, ...ANVIL_STAT_AUGMENTS, ...tagCategories(SKILL_CHANGE_AUGMENTS, ["skill"]), ...tagCategories(SKILL_ENHANCE_AUGMENTS, ["skill"]), ...tagCategories(ONCE_SPECIAL_ATTACK_AUGMENTS, ["skill"]), ...tagCategories(SMASH_DOWN_AUGMENTS, ["skill"]), ...tagCategories(POKEMON_SKILL_AUGMENTS, ["skill"]), ...POKEMON_ABIL_AUGMENTS, ...POKEMON_AUGMENTS, ...REPLACEMENT_AUGMENTS, ...THREE_BEARS_AUGMENTS, ...tagCategories(BATTLE_AUGMENTS, ["battle"]), ...tagCategories(BUFF_AUGMENTS, ["buff"]), ...tagCategories(PERMANENT_BUFF_AUGMENTS, ["buff"]), ...tagCategories([PERMANENT_CURSE_AUGMENT], ["buff"]), ...tagCategories(ITEM_AUGMENTS, ["item"]), ...tagCategories(SHOP_AUGMENTS, ["shop"])].map(normalizeAugment);
 
 initAugmentRegistry(AUGMENT_LIST);
 

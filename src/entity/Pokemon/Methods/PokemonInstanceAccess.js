@@ -390,12 +390,12 @@ export const PokemonInstanceAccess = {
     this.agument.swiftStrikeTurns = v;
   },
 
-  get airmanRemainCount() {
-    return this.agument?.airmanRemainCount ?? 20;
+  get airmanEndureChance() {
+    return this.agument?.airmanEndureChance ?? 100;
   },
-  set airmanRemainCount(v) {
+  set airmanEndureChance(v) {
     if (!this.agument) this.agument = {};
-    this.agument.airmanRemainCount = v;
+    this.agument.airmanEndureChance = v;
   },
 
 

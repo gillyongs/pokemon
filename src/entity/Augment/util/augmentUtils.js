@@ -178,6 +178,22 @@ export const createSkillChangeAugment = ({ id, name, skillName, desc, cost = 0, 
 };
 
 // ===========================================================================================
+// 기술 강화 증강 공통 생성 함수
+export const createSkillEnhanceAugment = ({ id, name, enhanceSkillName, desc, cost = 3, weight = 100, isEligible = null, ...rest }) => ({
+  id,
+  name,
+  enhanceSkillName,
+  desc,
+  cost,
+  weight,
+  isEligible: (pokemon, battle, team, options) => {
+    if (!enhanceSkillName || !pokemon?.hasSkill?.(enhanceSkillName)) return false;
+    return typeof isEligible === "function" ? isEligible(pokemon, battle, team, options) : true;
+  },
+  ...rest,
+});
+
+// ===========================================================================================
 // 단일 고정 타입 테라스탈 증강 공통 생성기 (내가 하늘에 서겠다., 천마 강림 등)
 export const createFixedTerastalAugment = ({ id, name, teraType, cost = 1, desc = null, unlockCondition = "테라스탈이 가능한 포켓몬에게만 등장", isEligible: customIsEligible = null, ...rest }) => ({
   id,

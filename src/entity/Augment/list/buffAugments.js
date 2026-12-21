@@ -208,16 +208,12 @@ export const BUFF_AUGMENTS = [
       }
     },
   },
-];
-
-export const PERMANENT_BUFF_AUGMENTS = [
   {
     id: "montyHall",
     name: "몬티 홀 문제",
-    desc: "3개의 문 중 하나를 선택합니다. 선택 시 한 번 바꿀 기회를 얻습니다. 올바른 문을 고르면 모든 능력치가 1.5배 증가합니다.",
+    desc: "3개의 문 중 하나를 선택합니다. 선택 시 한 번 바꿀 기회를 얻습니다. 올바른 문을 고르면 이번 라운드 동안 모든 능력치가 2배 증가합니다.",
     cost: "-",
-    buf: true,
-    permanent: true,
+    noCarryover: true,
     isEligible: (pokemon) => {
       if (!pokemon) return false;
       return !pokemon.hasAugment?.("montyHallResult") && !pokemon.hasAugment?.("montyHallSuccess") && !pokemon.hasAugment?.("montyHallFail") && !pokemon.hasAugment?.("montyHall");
@@ -225,21 +221,89 @@ export const PERMANENT_BUFF_AUGMENTS = [
     screenText: function (target, prevPokeName, options) {
       const targetName = typeof target?.names === "function" ? target.names("는") : `${target?.name || "포켓몬"}은`;
       if (options?.isSuccess) {
-        return `[증강] ${targetName} 정답을 맞춰 모든 능력치가 1.5배 증가했다!`;
+        return `[증강] ${targetName} 정답을 맞춰 이번 라운드 동안 모든 능력치가 2배 증가했다!`;
       }
       return `[증강] ${targetName} 정답을 맞추는데 실패했다...`;
     },
     logModalText: function (target, prevPokeName, options) {
       if (options?.isSuccess) {
-        return "정답을 맞춰 모든 능력치가 1.5배 증가했습니다.";
+        return "정답을 맞춰 이번 라운드 동안 모든 능력치가 2배 증가했습니다.";
       }
       return "정답을 맞추지 못해 아무런 효과를 얻지 못했습니다.";
     },
     onApply: function (pokemon, battle, options) {
-      if (!pokemon) return;
-      pokemon.applyAugment({ id: "montyHallResult", montyHallCorrect: Boolean(options?.isSuccess) }, battle);
+      if (!pokemon || !options?.isSuccess) return;
+      pokemon.applyAugment({ id: "montyHallResult", montyHallCorrect: true }, battle);
     },
   },
+  {
+    id: "pokemonQuiz",
+    name: "포켓몬 퀴즈",
+    desc: "퀴즈를 맞추면 이번 라운드 동안 모든 능력치가 2배 증가합니다.",
+    cost: "-",
+    noCarryover: true,
+    isEligible: (pokemon) => {
+      if (!pokemon) return false;
+      const hasExpertOrQuiz =
+        typeof pokemon.hasAugment === "function"
+          ? pokemon.hasAugment("pokemonQuizExpert") || pokemon.hasAugment("pokemonQuiz")
+          : (pokemon.augments || []).some((augment) => {
+              const id = typeof augment === "string" ? augment : augment?.id;
+              return id === "pokemonQuizExpert" || id === "pokemonQuiz";
+            });
+      return !hasExpertOrQuiz;
+    },
+    screenText: function (target, prevPokeName, options) {
+      const targetName = typeof target?.names === "function" ? target.names("는") : `${target?.name || "포켓몬"}은`;
+      if (options?.isCorrect) {
+        return ["정답!", `[증강] ${targetName} 퀴즈를 맞춰 이번 라운드 동안 모든 능력치가 2배 증가하였다!`];
+      }
+      return ["오답!", `[증강] ${targetName}퀴즈를 틀려 아무런 효과도 얻지 못했다...`];
+    },
+    logModalText: function (target, prevPokeName, options) {
+      if (options?.isCorrect) {
+        return "퀴즈를 맞추고 이번 라운드 동안 모든 능력치가 2배 증가하는 버프를 획득했습니다.";
+      }
+      return "퀴즈를 맞추지 못해 효과를 얻지 못했습니다.";
+    },
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon || !options?.isCorrect) return;
+      pokemon.applyAugment({ id: "pokemonQuizExpert", pokemonQuizCorrect: true }, battle);
+    },
+  },
+  {
+    id: "pokemonQuizExpert",
+    name: "포켓몬 퀴즈",
+    desc: function () {
+      if (this.pokemonQuizCorrect === false) {
+        return "아무런 효과가 없습니다.";
+      } else {
+        return "이번 라운드 동안 모든 능력치가 2배 증가합니다.";
+      }
+    },
+    buf: true,
+    noCarryover: true,
+    isRandom: false,
+    weight: "-",
+  },
+  {
+    id: "montyHallResult",
+    name: "몬티 홀",
+    desc: function () {
+      if (this.montyHallCorrect === false) {
+        return "아무런 효과가 없습니다.";
+      } else {
+        return "이번 라운드 동안 모든 능력치가 2배 증가합니다.";
+      }
+    },
+    buf: true,
+    noCarryover: true,
+    isRandom: false,
+    weight: "-",
+  },
+];
+
+export const PERMANENT_BUFF_AUGMENTS = [
   {
     id: "highRiskHighReturn",
     name: "하이리스크 하이리턴",
@@ -300,42 +364,6 @@ export const PERMANENT_BUFF_AUGMENTS = [
     },
   },
   {
-    id: "pokemonQuiz",
-    name: "포켓몬 퀴즈",
-    desc: "퀴즈를 맞추면 모든 능력치가 1.3배 증가합니다.",
-    cost: "-",
-    buf: true,
-    permanent: true,
-    isEligible: (pokemon) => {
-      if (!pokemon) return false;
-      const hasExpertOrQuiz =
-        typeof pokemon.hasAugment === "function"
-          ? pokemon.hasAugment("pokemonQuizExpert") || pokemon.hasAugment("pokemonQuiz")
-          : (pokemon.augments || []).some((augment) => {
-              const id = typeof augment === "string" ? augment : augment?.id;
-              return id === "pokemonQuizExpert" || id === "pokemonQuiz";
-            });
-      return !hasExpertOrQuiz;
-    },
-    screenText: function (target, prevPokeName, options) {
-      const targetName = typeof target?.names === "function" ? target.names("는") : `${target?.name || "포켓몬"}은`;
-      if (options?.isCorrect) {
-        return ["정답!", `[증강] ${targetName} 퀴즈를 맞춰 모든 능력치가 1.3배 증가하였다!`];
-      }
-      return ["오답!", `[증강] ${targetName}퀴즈를 틀려 아무런 효과도 얻지 못했다...`];
-    },
-    logModalText: function (target, prevPokeName, options) {
-      if (options?.isCorrect) {
-        return "퀴즈를 맞추고 모든 능력치가 1.3배 증가하는 영구 버프를 획득했습니다.";
-      }
-      return "퀴즈를 맞추지 못해 효과를 얻지 못했습니다.";
-    },
-    onApply: function (pokemon, battle, options) {
-      if (!pokemon) return;
-      pokemon.applyAugment({ id: "pokemonQuizExpert", pokemonQuizCorrect: Boolean(options?.isCorrect) }, battle);
-    },
-  },
-  {
     id: "jinanSangae",
     name: "진안상애",
     desc: "모든 능력치가 1.3배 증가합니다.\n해당 포켓몬은 엔트리에서 교체할 수 없습니다.",
@@ -346,39 +374,9 @@ export const PERMANENT_BUFF_AUGMENTS = [
     isEligible: () => false,
   },
   {
-    id: "pokemonQuizExpert",
-    name: "포켓몬 퀴즈",
-    desc: function () {
-      if (this.pokemonQuizCorrect === false) {
-        return "아무런 효과가 없습니다.";
-      } else {
-        return "모든 능력치가 1.3배 증가합니다.";
-      }
-    },
-    buf: true,
-    permanent: true,
-    isRandom: false,
-    weight: "-",
-  },
-  {
     id: "highRiskBuff",
     name: "하이 리턴",
     desc: "모든 공격의 데미지가 3배가 됩니다.",
-    buf: true,
-    permanent: true,
-    isRandom: false,
-    weight: "-",
-  },
-  {
-    id: "montyHallResult",
-    name: "몬티 홀",
-    desc: function () {
-      if (this.montyHallCorrect === false) {
-        return "아무런 효과가 없습니다.";
-      } else {
-        return "모든 능력치가 1.5배 증가합니다.";
-      }
-    },
     buf: true,
     permanent: true,
     isRandom: false,

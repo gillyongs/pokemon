@@ -201,6 +201,18 @@ export const SHIELD_AUGMENT_IDS = ["soundBarrier", "graniteShield", "iAmYourShie
 // 제아봉침 관련 증강 (동시 추첨 및 중복 보유 불가)
 export const JEABONGCHIM_AUGMENT_IDS = ["jeabongchim", "jeabongchim250000"];
 
+// 기절/버티기 관련 상호 배타 증강 (동시 추첨 및 중복 보유 불가)
+export const FAINT_ENDURE_AUGMENT_IDS = [
+  "airmanGaTaosenai",
+  "mandoocornEndure",
+  "butItRefused",
+  "timeRewind",
+  "timeWizard",
+  "funJustice",
+  "obsessiveAlpha",
+  "furubeYurayura",
+];
+
 // 특정 포켓몬의 추첨 풀에서 제외할 차단 증강 ID 집합 계산 (기보유·기믹·팀 중복·시너지 독점)
 export const getBlockedAugmentIdsForPokemon = (pokemon, teamOrBattle = null) => {
   const blocked = new Set();
@@ -239,6 +251,7 @@ export const getBlockedAugmentIdsForPokemon = (pokemon, teamOrBattle = null) => 
     SHIELD_AUGMENT_IDS.some((id) => selfOwnedIds.has(id) || otherOwnedIds.has(id)) ||
     effectiveMembers.some((member) => Array.isArray(member?.shields) && member.shields.some((s) => SHIELD_AUGMENT_IDS.includes(s?.id)));
   const teamHasJeabongchim = JEABONGCHIM_AUGMENT_IDS.some((id) => selfOwnedIds.has(id) || otherOwnedIds.has(id));
+  const selfHasFaintEndure = FAINT_ENDURE_AUGMENT_IDS.some((id) => selfOwnedIds.has(id));
 
   getAugmentList().forEach((aug) => {
     const augId = aug?.id;
@@ -250,6 +263,11 @@ export const getBlockedAugmentIdsForPokemon = (pokemon, teamOrBattle = null) => 
     }
 
     if (teamHasJeabongchim && JEABONGCHIM_AUGMENT_IDS.includes(augId)) {
+      blocked.add(augId);
+      return;
+    }
+
+    if (selfHasFaintEndure && FAINT_ENDURE_AUGMENT_IDS.includes(augId)) {
       blocked.add(augId);
       return;
     }
@@ -288,7 +306,7 @@ export const getBlockedAugmentIdsForPokemon = (pokemon, teamOrBattle = null) => 
 
 // 1회 추첨에 동시 등장 불가한 상호 배타 증강 그룹을 O(1) 조회 맵으로 생성
 export const buildMutuallyExclusiveMap = (replacementIds, fixedTeraIds = []) => {
-  const groups = [[...replacementIds], [...STAT_SWAP_AUGMENT_IDS], [...SHIELD_AUGMENT_IDS], [...JEABONGCHIM_AUGMENT_IDS], ["forgetGettingHit", "spiritVisage"], ["ksante", "allOut"], ["terastal", "terastalOrb", ...fixedTeraIds, "dynamax", "dynamaxBand"], ["nanoEnhancer", "youArePoweredUp"], ["easyToDodge", "easyToBlock", "easyToSeeThrough", "justEasy"]];
+  const groups = [[...replacementIds], [...STAT_SWAP_AUGMENT_IDS], [...SHIELD_AUGMENT_IDS], [...JEABONGCHIM_AUGMENT_IDS], [...FAINT_ENDURE_AUGMENT_IDS], ["forgetGettingHit", "spiritVisage"], ["ksante", "allOut"], ["terastal", "terastalOrb", ...fixedTeraIds, "dynamax", "dynamaxBand"], ["nanoEnhancer", "youArePoweredUp"], ["easyToDodge", "easyToBlock", "easyToSeeThrough", "justEasy"]];
 
   return groups.reduce((acc, group) => {
     group.forEach((id) => {

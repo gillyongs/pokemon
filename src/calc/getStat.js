@@ -356,10 +356,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += " * 2 (구애의 춤)";
     }
 
-    // 병사 한 명을 조심하라고?: 이번 라운드 동안 모든 능력치 2배
+    // 병사 한 명을 조심하라고?: 이번 라운드 동안 모든 능력치 1.5배
     if (augId === "bewareOneSoldierBuff") {
-      val = Math.round(val * 2);
-      logText += " * 2 (병사 한 명을 조심하라고?)";
+      val = Math.round(val * 1.5);
+      logText += " * 1.5 (병사 한 명을 조심하라고?)";
     }
 
     // 제아봉침 이십 오만배: 이번 라운드 동안 모든 능력치 25만배
@@ -401,16 +401,16 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += " * 1.3 (진안상애)";
     }
 
-    // 포켓몬 퀴즈: 정답 시 모든 능력치 1.3배 (기존 저장 데이터는 정답으로 간주)
+    // 포켓몬 퀴즈: 정답 시 이번 라운드 모든 능력치 2배 (기존 저장 데이터는 정답으로 간주)
     if (augId === "pokemonQuizExpert" && aug.pokemonQuizCorrect !== false) {
-      val = Math.round(val * 1.3);
-      logText += " * 1.3 (포켓몬 퀴즈)";
+      val = Math.round(val * 2);
+      logText += " * 2 (포켓몬 퀴즈)";
     }
 
-    // 몬티 홀: 정답 시 모든 능력치 1.5배 (기존 성공 버프 저장 데이터도 지원)
+    // 몬티 홀: 정답 시 이번 라운드 모든 능력치 2배 (기존 성공 버프 저장 데이터도 지원)
     if ((augId === "montyHallResult" && aug.montyHallCorrect !== false) || augId === "montyHallSuccess") {
-      val = Math.round(val * 1.5);
-      logText += " * 1.5 (몬티 홀)";
+      val = Math.round(val * 2);
+      logText += " * 2 (몬티 홀)";
     }
 
     // 다 쳐내줄게 얼마든지: 기본 1.1배 + 생존한 상대 포켓몬 1마리당 +0.3배

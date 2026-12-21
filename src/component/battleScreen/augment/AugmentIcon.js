@@ -206,7 +206,7 @@ export const resolveSkillAugmentType = (augOrId, pokemon = null) => {
   }
 
   const def = findAugmentById(id);
-  const skillName = def?.replaceSkillName;
+  const skillName = def?.replaceSkillName || def?.enhanceSkillName || augObj?.enhanceSkillName;
   if (!skillName) return null;
   return skillList.search(skillName)?.type || null;
 };

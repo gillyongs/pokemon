@@ -127,7 +127,7 @@ export const catkSkills = [
 
   // [증강] ====================================================
   new Skill("생츄어리", "격투", "-", 100, 5, 0, "catk", "적의 체력을 1로 만들지만 다음 턴 움직일 수 없다.", [{ name: "반동휴식" }], { onlyAugment: true }),
-  new Skill("파이어펀치", "불꽃", 100, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, punch: true, adaptiveAtk: true, onlyAugment: true }),
+  new Skill("파이어펀치", "불꽃", 150, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, punch: true, adaptiveAtk: true, onlyAugment: true }),
   new Skill("내려찍기", "노말", 50, 100, 10, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, adaptiveAtk: true, onlyAugment: true }),
   new Skill("천마펀치", "악", 150, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, punch: true, adaptiveAtk: true, onlyAugment: true }),
   new Skill("벽력일섬", "전기", 100, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, adaptiveAtk: true, onlyAugment: true }),

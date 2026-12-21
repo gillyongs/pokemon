@@ -19,15 +19,18 @@ export function checkPassiveEndure(pokemon) {
     pokemon.agument.nothingHappenedUsed = true;
     endureText = `[증강 아무일도 없었다] ${pokemon.names("는")} 버텨냈다!`;
     endureKey = "poke_nothing_happened";
-  } else if (pokemon.hasAugment?.("airmanGaTaosenai") && Number(pokemon.airmanRemainCount ?? 20) > 0) {
-    const nextRemain = Math.max(0, Number(pokemon.airmanRemainCount ?? 20) - 1);
-    pokemon.airmanRemainCount = nextRemain;
-    const airmanAug = pokemon.augments?.find((a) => a.id === "airmanGaTaosenai");
-    if (airmanAug) {
-      airmanAug.airmanRemainCount = nextRemain;
+  } else if (pokemon.hasAugment?.("airmanGaTaosenai")) {
+    const chance = Number(pokemon.airmanEndureChance ?? 100);
+    if (chance > 0 && random(chance)) {
+      const nextChance = chance / 2;
+      pokemon.airmanEndureChance = nextChance;
+      const airmanAug = pokemon.augments?.find((a) => a.id === "airmanGaTaosenai");
+      if (airmanAug) {
+        airmanAug.airmanEndureChance = nextChance;
+      }
+      endureText = `[증강 에어맨이 쓰러지지 않아] ${pokemon.names("는")} 버텨냈다!`;
+      endureKey = "poke_airman";
     }
-    endureText = `[증강 에어맨이 쓰러지지 않아] ${pokemon.names("는")} 버텨냈다!`;
-    endureKey = "poke_airman";
   }
 
   if (endureText) {

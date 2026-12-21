@@ -350,14 +350,14 @@ export const BATTLE_AUGMENTS = [
   {
     id: "bewareOneSoldier",
     name: "병사 한 명을 조심하라고?",
-    desc: "아군 포켓몬 하나를 지정하여 이번 라운드 동안 모든 능력치를 2배로 만듭니다.",
+    desc: "아군 포켓몬 하나를 지정하여 이번 라운드 동안 모든 능력치를 1.5배로 만듭니다.",
     screenText: function (pokemon) {
       const targetName = `${pokemon?.name || "포켓몬"}의`;
-      return `[증강 병사 한 명을 조심하라고?] ${targetName} 모든 능력치가 2배가 되었다!`;
+      return `[증강 병사 한 명을 조심하라고?] ${targetName} 모든 능력치가 1.5배가 되었다!`;
     },
     logModalText: function (pokemon) {
       const targetName = `${pokemon?.name || "포켓몬"}의`;
-      return `${targetName} 모든 능력치가 2배가 되었다!`;
+      return `${targetName} 모든 능력치가 1.5배가 되었다!`;
     },
     cost: "-",
     noCarryover: true,
@@ -374,7 +374,7 @@ export const BATTLE_AUGMENTS = [
       const buffAug = {
         id: "bewareOneSoldierBuff",
         name: "병사 한 명을 조심하라고?",
-        desc: "이번 라운드 동안 모든 능력치가 2배가 됩니다.",
+        desc: "이번 라운드 동안 모든 능력치가 1.5배가 됩니다.",
         cost: "-",
         buf: true,
         noCarryover: true,

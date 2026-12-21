@@ -22,7 +22,7 @@ export const AUGMENT_LINKAGE_MAP = {
   },
   firePunchLinkage: {
     name: "파이어 펀치",
-    members: ["becomeFirePunch", "iWillBecomeFirePunch", "firePunchThreeTimes", "firePunchHeIsGod"],
+    members: ["becomeFirePunch", "iWillBecomeFirePunch", "firePunchHeIsGod"],
   },
   mandokLinkage: {
     name: "만독",
@@ -87,7 +87,6 @@ export const SYNERGY_STACK_FIELDS = [
   { synergyId: "mejaisSoulstealer", key: "mejaiStack", defaultValue: 0 },
   { synergyId: "practiceMakesCritical", key: "practiceCritStack", defaultValue: 0 },
   { synergyId: "giantAbsorption", key: "giantBonusHp", defaultValue: 0 },
-  { synergyId: "airmanGaTaosenai", key: "airmanRemainCount", defaultValue: 20, restoreMode: "assign" },
   { synergyId: "toothFairy", key: "toothFairyStack", defaultValue: 0 },
   { synergyId: "driveLens", key: "driveLensStack", defaultValue: 0 },
   { synergyId: "accelList", key: "accelListStack", defaultValue: 0 },

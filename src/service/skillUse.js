@@ -205,7 +205,7 @@ export const skillUse = (bt, enqueue) => {
       }
 
       //연속기
-      const isFirePunchDouble = Boolean(skill.feature?.punch && calculatedType === "불꽃" && !skill.feature?.serial && atk.hasAugment?.("firePunchThreeTimes"));
+      const isFirePunchDouble = Boolean(skill.name === "파이어펀치" && !skill.feature?.serial && atk.hasAugment?.("firePunchHeIsGod"));
       if (skill.feature?.serial || isFirePunchDouble) {
         let num = 9999999; // 연속기 공격 횟수
         const serialType = isFirePunchDouble ? "double" : skill.feature?.serial;

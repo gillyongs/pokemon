@@ -113,7 +113,7 @@ const AugmentMontyHallView = ({ montyHallAug, activePokemon, onSelect, onCancel 
       : stage === "switch"
         ? `${ORDINAL_LABELS[revealedDoor] || `${revealedDoor + 1}번째`} 문에는 고고트가 있었습니다!\n기존 선택을 유지하거나 다른 문으로 바꾸세요!`
         : isSuccess
-          ? "성공! 모든 능력치가 1.5배 증가합니다!"
+          ? "성공! 이번 라운드 동안 모든 능력치가 2배 증가합니다!"
           : "실패하였습니다...";
 
   return (
@@ -156,7 +156,7 @@ const AugmentMontyHallView = ({ montyHallAug, activePokemon, onSelect, onCancel 
                 {isOpened ? (
                   <OpenedContent $isPrize={isPrize}>
                     {isPrize ? <DoorEmoji>🏆</DoorEmoji> : <GogoatImg src="/pokemon/img/pokemon/0673.webp" alt="고고트" />}
-                    <ResultLabel $isPrize={isPrize}>{isPrize ? "능력치 1.5배" : "고고트"}</ResultLabel>
+                    <ResultLabel $isPrize={isPrize}>{isPrize ? "능력치 2배" : "고고트"}</ResultLabel>
                   </OpenedContent>
                 ) : (
                   <ClosedContent>

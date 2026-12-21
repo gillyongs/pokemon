@@ -249,7 +249,7 @@ class PokemonInstance {
       timeRewindHpHistory: [], // [시너지] 시간역행: 최근 3턴 체력 기록
       ampItUpTurns: null, // [증강] 볼륨을 높여라!: 남은 턴 수
       swiftStrikeTurns: null, // [증강] 질풍참: 남은 턴 수 ("ready" 또는 1~3)
-      airmanRemainCount: 20, // [시너지 버프] 에어맨이 쓰러지지 않아: 남은 버티기 횟수 (총 20회)
+      airmanEndureChance: 100, // [증강] 에어맨이 쓰러지지 않아: 현재 버티기 확률 (100% 시작, 발동 시 절반 감소)
       smashDownStage: 0, // [증강] 내려찍기 강화 단계
       sword: {
         level: 0, // 검 강화 레벨

@@ -929,6 +929,7 @@ export const NORMAL_AUGMENTS = [
     name: "집착광공",
     desc: "처음 마주친 포켓몬을 상대로 모든 능력치가 10배 상승합니다. 해당 포켓몬을 쓰러뜨리면 같이 기절합니다.",
     cost: 3,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("butItRefused"),
     onApply: function (pokemon, battle) {
       if (!pokemon || !battle || pokemon.obsessiveTarget) return;
       const opponent = battle.player === pokemon ? battle.npc : battle.npc === pokemon ? battle.player : null;
@@ -1156,24 +1157,23 @@ export const NORMAL_AUGMENTS = [
   {
     id: "airmanGaTaosenai",
     name: "에어맨이 쓰러지지 않아",
-    desc: "기절할 데미지를 받을 때 총 20번 HP 1로 버팁니다.",
+    desc: "기절할 데미지를 받을 때 100% 확률로 HP 1로 버팁니다.\n발동할 때마다 확률이 절반으로 감소합니다.",
     cost: 2,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("airmanGaTaosenai"),
     statusModalText: function (pokemon) {
-      const remain = Number(pokemon?.airmanRemainCount ?? this?.airmanRemainCount ?? 20);
-      return `${this.desc}\n(남은 횟수 ${remain}회)`;
+      const chance = Number(pokemon?.airmanEndureChance ?? this?.airmanEndureChance ?? 100);
+      return `${this.desc}\n(현재 버티기 확률: ${chance}%)`;
     },
     getDesc: (pokemon) => {
       const aug = pokemon?.augments?.find((a) => a.id === "airmanGaTaosenai");
-      const remain = Number(pokemon?.airmanRemainCount ?? aug?.airmanRemainCount ?? 20);
-      return `기절할 데미지를 받을 때 총 20번 HP 1로 버팁니다.\n(남은 횟수 ${remain}회)`;
+      const chance = Number(pokemon?.airmanEndureChance ?? aug?.airmanEndureChance ?? 100);
+      return `기절할 데미지를 받을 때 100% 확률로 HP 1로 버팁니다.\n발동할 때마다 확률이 절반으로 감소합니다.\n(현재 버티기 확률: ${chance}%)`;
     },
-    onApply: function (pokemon, battle, options) {
-      const remain = Number(options?.airmanRemainCount ?? pokemon?.airmanRemainCount ?? this.airmanRemainCount ?? 20);
+    onApply: function (pokemon) {
       if (pokemon) {
-        pokemon.airmanRemainCount = remain;
+        pokemon.airmanEndureChance = 100;
       }
-      this.airmanRemainCount = remain;
+      this.airmanEndureChance = 100;
     },
   },
   ...SWORD_ENHANCE_AUGMENTS,
