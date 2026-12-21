@@ -73,7 +73,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
       return "사용할 때마다 우선도가 0.1씩 증가할 기술 슬롯을 선택해주세요.";
     }
     if (skillSelectAug?.id === "terastal") {
-      return `${selectedType} 타입 테라버스트를 획득할 수 있습니다.`;
+      return `${selectedType}타입 테라버스트를 획득할 수 있습니다.`;
     }
     if (skillSelectAug?.id === "changeSkill" || skillSelectAug?.id === "oneHitWonder") {
       return selectedChangeSkillName ? `${selectedChangeSkillName}과(와) 교체할 기술을 선택하세요.` : "교체할 기술을 선택하세요.";

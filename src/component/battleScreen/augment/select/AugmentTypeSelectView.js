@@ -151,12 +151,12 @@ const AugmentTypeSelectView = ({
                 }}
                 title={
                   isTerastal || isTeraOrb
-                    ? `${tName} 타입 테라스탈 선택`
+                    ? `${tName}타입 테라스탈 선택`
                     : isHiddenPower
-                      ? `${tName} 타입 잠재파워 선택`
+                      ? `${tName}타입 잠재파워 선택`
                       : isDisabled
-                        ? `${tName} 타입은 이미 무효화되어 있습니다`
-                        : `${tName} 타입 무효화 선택`
+                        ? `${tName}타입은 이미 무효화되어 있습니다`
+                        : `${tName}타입 무효화 선택`
                 }
               >
                 <TypeIconImg

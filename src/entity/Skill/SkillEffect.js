@@ -941,7 +941,7 @@ function skillEffectSearch(name) {
       def.type1 = "물";
       def.type2 = null;
       if (def.tempStatus) def.tempStatus.soak = true;
-      enqueue(battle, def.names("는") + " 물 타입이 되었다!", "eff_soak");
+      enqueue(battle, def.names("는") + " 물타입이 되었다!", "eff_soak");
     },
 
     힘흡수: (battle, enqueue, skillEffect) => {

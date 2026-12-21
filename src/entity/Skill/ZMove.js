@@ -234,7 +234,7 @@ export const createZMoveAugments = () =>
 // 사용처: ZMove.js (createZMoveAugments)
 const buildZMoveAugmentDesc = (config) => {
   if (!config) return "";
-  return josa(`${config.type} 타입 공격기를 강력한 Z기술로 강화합니다. 방어 계열 기술을 관통하며 그 경우 위력이 ¼로 감소합니다.`);
+  return josa(`${config.type}타입 공격기를 강력한 Z기술로 강화합니다. 방어 계열 기술을 관통하며 그 경우 위력이 ¼로 감소합니다.`);
 };
 
 // 증강 ID 또는 객체가 Z기술 증강인지 판정

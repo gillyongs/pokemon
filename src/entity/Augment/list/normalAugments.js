@@ -421,16 +421,16 @@ export const NORMAL_AUGMENTS = [
     screenText: function (target, prevPokeName, options) {
       const nullType = options?.selectedType || this?.selectedType || target?._nullifyType || "";
       const names = target ? target.names("는") : "포켓몬은";
-      return `[증강] ${names} ${nullType} 타입 무효 효과를 얻었다!`;
+      return `[증강] ${names} ${nullType}타입 무효 효과를 얻었다!`;
     },
     logModalText: function (target, prevPokeName, options) {
       const nullType = options?.selectedType || this?.selectedType || target?._nullifyType || "";
       const names = target ? target.names("는") : "포켓몬은";
-      return `${names} ${nullType} 타입 무효 효과를 얻었다!`;
+      return `${names} ${nullType}타입 무효 효과를 얻었다!`;
     },
     statusModalText: function (pokemon) {
       const chosen = this?.selectedType || pokemon?._nullifyType || pokemon?.augments?.find((a) => a.id === "nullifyGetto")?.selectedType;
-      return `${chosen} 타입 무효 효과를 획득하였습니다.`;
+      return `${chosen}타입 무효 효과를 획득하였습니다.`;
     },
     cost: 1,
     noFirst: true,
@@ -598,7 +598,7 @@ export const NORMAL_AUGMENTS = [
       const augOnPoke = pokemon?.augments?.find((a) => a.id === "terastalOrb");
       const chosenType = options?.selectedType || this?.selectedType || augOnPoke?.selectedType || pokemon?.teraType;
       if (chosenType) {
-        return `지닌 물건을 테라스탈오브와 교체합니다. 배틀 중 1번 ${chosenType} 타입으로 테라스탈 할 수 있습니다.`;
+        return `지닌 물건을 테라스탈오브와 교체합니다. 배틀 중 1번 ${chosenType}타입으로 테라스탈 할 수 있습니다.`;
       }
       return this.desc;
     },
@@ -895,10 +895,10 @@ export const NORMAL_AUGMENTS = [
   {
     id: "zanhwataedo",
     name: "잔화태도",
-    desc: "해당 포켓몬이 필드에 있는 동안 모든 물타입 공격이 무효가 됩니다.\n불꽃 타입 기술의 위력이 15배 증가하지만 사용 시 최대 HP의 70% 데미지를 입고 모든 포켓몬이 화상 상태가 됩니다.",
+    desc: "해당 포켓몬이 필드에 있는 동안 모든 물타입 공격이 무효가 됩니다.\n불꽃타입 기술의 위력이 15배 증가하지만 사용 시 최대 HP의 70% 데미지를 입고 모든 포켓몬이 화상 상태가 됩니다.",
     cost: 3,
     weight: (pokemon) => 50 + (pokemon?.type1 === "불꽃" || pokemon?.type2 === "불꽃" ? 100 : 0),
-    unlockCondition: "불꽃 타입 공격기 보유 시 등장",
+    unlockCondition: "불꽃타입 공격기 보유 시 등장",
     isEligible: (pokemon) => Boolean(pokemon?.getAttackSkills?.().some((sk) => sk?.type === "불꽃")) && !pokemon?.hasAugment?.("zanhwataedo"),
     // skillFailCheck.js, typeEffectCalculate.js, damageCalculate.js, skillUse.js에 구현
   },

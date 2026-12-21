@@ -503,7 +503,7 @@ const UNIMPLEMENTED_SKILLS = [
     power: "-",
     accur: "-",
     pp: 10,
-    text: "고스트 타입은 체력을 깎아 저주를 걸고, 그 외의 타입은 스피드를 낮추고 공격과 방어를 올린다.",
+    text: "고스트타입은 체력을 깎아 저주를 걸고, 그 외의 타입은 스피드를 낮추고 공격과 방어를 올린다.",
     isImplemented: false,
   },
   {
@@ -564,7 +564,7 @@ const UNIMPLEMENTED_SKILLS = [
     power: 130,
     accur: 100,
     pp: 5,
-    text: "자신의 불꽃 타입을 모두 쏟아부어 공격한다. 사용 후 불꽃 타입이 사라진다.",
+    text: "자신의 불꽃타입을 모두 쏟아부어 공격한다. 사용 후 불꽃타입이 사라진다.",
     isImplemented: false,
   },
   {

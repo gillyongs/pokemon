@@ -417,7 +417,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "dragonSlayer",
     name: "드래곤 슬레이어",
-    desc: "드래곤 타입을 상대로 모든 능력치가 2배 증가합니다.\n드래곤 타입 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승합니다.",
+    desc: "드래곤타입을 상대로 모든 능력치가 2배 증가합니다.\n드래곤타입 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승합니다.",
     cost: 1,
     weight: (pokemon, battle) => {
       let w = 10;
@@ -435,7 +435,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "breakTheSky",
     name: "만일 날 방해한다면 하늘이라도 부수어버릴 것이다!",
-    desc: "전기, 바위, 얼음 타입 기술을 무효로 받습니다.",
+    desc: "전기, 바위, 얼음타입 기술을 무효로 받습니다.",
     cost: 2,
     weight: (pokemon) => {
       let w = 10;
@@ -454,7 +454,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "yeokcheonGaemyeong",
     name: "역천개명",
-    desc: "비행 타입을 상대로 모든 능력치가 2배 증가합니다.\n비행 타입 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승합니다.",
+    desc: "비행타입을 상대로 모든 능력치가 2배 증가합니다.\n비행타입 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승합니다.",
     cost: 1,
     weight: (pokemon, battle) => {
       let w = 10;
@@ -472,16 +472,16 @@ export const SYNERGY_AUGMENTS = [
     id: "standOnTheSky",
     name: "내가 하늘에 서겠다.",
     teraType: "비행",
-    desc: "비행 타입으로 테라스탈합니다.\n비행 타입 기술의 데미지가 2배 상승합니다.",
-    unlockCondition: "테라스탈 가능 및 비행 타입 공격기 보유 시 등장",
+    desc: "비행타입으로 테라스탈합니다.\n비행타입 기술의 데미지가 2배 상승합니다.",
+    unlockCondition: "테라스탈 가능 및 비행타입 공격기 보유 시 등장",
     isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "비행"),
   }),
   createFixedTerastalAugment({
     id: "mythicalBeastAmber",
     name: "볼륨을 높여라! 생전 장례식이다!",
     teraType: "전기",
-    desc: "전기 타입으로 테라스탈합니다.\n전기 타입 기술의 데미지가 2배 상승합니다.",
-    unlockCondition: "테라스탈 가능 및 전기 타입 공격기 보유 시 등장",
+    desc: "전기타입으로 테라스탈합니다.\n전기타입 기술의 데미지가 2배 상승합니다.",
+    unlockCondition: "테라스탈 가능 및 전기타입 공격기 보유 시 등장",
     isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "전기"),
   }),
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] heavenAndEarth (천상천하 유아독존)
@@ -489,9 +489,9 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "cheonmaGunrimbo",
     name: "천마 군림보",
-    desc: "악 타입 포켓몬의 스피드가 2배로 증가합니다.\n악 타입 기술의 우선도가 1 증가합니다.",
+    desc: "악타입 포켓몬의 스피드가 2배로 증가합니다.\n악타입 기술의 우선도가 1 증가합니다.",
     cost: 2,
-    unlockCondition: "악 타입 포켓몬이 악 타입 공격기 보유 시 등장",
+    unlockCondition: "악타입 포켓몬이 악타입 공격기 보유 시 등장",
     isEligible: (pokemon) => (pokemon?.type1 === "악" || pokemon?.type2 === "악") && Boolean(pokemon?.getAttackSkills?.().some((sk) => sk.type === "악")),
     // getStat.js, speedCheck.js(priCalculate)에 구현
   },
@@ -499,8 +499,8 @@ export const SYNERGY_AUGMENTS = [
     id: "heavenlyDemonDescent",
     name: "천마 강림",
     teraType: "악",
-    desc: "악 타입으로 테라스탈합니다.\n악 타입 기술의 데미지가 2배 상승합니다.",
-    unlockCondition: "테라스탈 가능 및 악 타입 공격기 보유 시 등장",
+    desc: "악타입으로 테라스탈합니다.\n악타입 기술의 데미지가 2배 상승합니다.",
+    unlockCondition: "테라스탈 가능 및 악타입 공격기 보유 시 등장",
     isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "악"),
   }),
   {
@@ -508,7 +508,7 @@ export const SYNERGY_AUGMENTS = [
     name: "천마 신공",
     desc: "해당 포켓몬이 악타입 포켓몬일 경우 모든 능력치가 2배 증가합니다.",
     cost: 3,
-    unlockCondition: "악 타입 포켓몬에게만 등장",
+    unlockCondition: "악타입 포켓몬에게만 등장",
     isEligible: (pokemon) => pokemon?.type1 === "악" || pokemon?.type2 === "악",
     // getStat.js에 구현
   },
@@ -663,7 +663,7 @@ export const SYNERGY_AUGMENTS = [
     name: "암석거인",
     desc: "모든 아군 바위, 땅타입 포켓몬의 방어와 특수방어가 200 증가합니다.",
     cost: 13,
-    unlockCondition: "바위 혹은 땅 타입 포켓몬에게만 등장",
+    unlockCondition: "바위 혹은 땅타입 포켓몬에게만 등장",
     isEligible: (pokemon) => ["바위", "땅"].includes(pokemon?.type1) || ["바위", "땅"].includes(pokemon?.type2),
     weight: (pokemon, battle) => getTypeDefenseAugmentWeight(pokemon, battle, ["바위", "땅"]),
     // getStat.js에 구현
@@ -673,7 +673,7 @@ export const SYNERGY_AUGMENTS = [
     name: "물의 조종자",
     desc: "모든 아군 물, 얼음타입 포켓몬의 방어와 특수방어가 200 증가합니다.",
     cost: 12,
-    unlockCondition: "물 혹은 얼음 타입 포켓몬에게만 등장",
+    unlockCondition: "물 혹은 얼음타입 포켓몬에게만 등장",
     isEligible: (pokemon) => ["물", "얼음"].includes(pokemon?.type1) || ["물", "얼음"].includes(pokemon?.type2),
     weight: (pokemon, battle) => getTypeDefenseAugmentWeight(pokemon, battle, ["물", "얼음"]),
     // getStat.js에 구현
@@ -835,12 +835,12 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "lostTechnologyPsychic",
     name: "에스퍼타입을 다시 위대하게",
-    desc: "고스트 타입 공격을 무효로 받습니다.\n추가로 강철, 악 타입과 모든 상성 계산이 1배로 적용됩니다.",
+    desc: "고스트타입 공격을 무효로 받습니다.\n추가로 강철, 악타입과 모든 상성 계산이 1배로 적용됩니다.",
     screenText: function (target) {
       return `[증강] 에스퍼타입이 과거의 위상을 되찾았다!`;
     },
     cost: 0,
-    unlockCondition: "에스퍼 타입 포켓몬에게만 등장",
+    unlockCondition: "에스퍼타입 포켓몬에게만 등장",
     isEligible: (pokemon) => pokemon?.type1 === "에스퍼" || pokemon?.type2 === "에스퍼",
   },
   {
@@ -928,7 +928,7 @@ export const SYNERGY_AUGMENTS = [
     name: "파워 본드",
     desc: "모든 아군 강철 포켓몬의 공격과 특공, 스피드가 3배, 방어와 특수방어가 절반이 됩니다.",
     cost: 5,
-    unlockCondition: "강철 타입 포켓몬에게만 등장",
+    unlockCondition: "강철타입 포켓몬에게만 등장",
     isEligible: (pokemon) => pokemon?.type1 === "강철" || pokemon?.type2 === "강철",
     // getStat.js에 구현
   },
@@ -1039,8 +1039,8 @@ export const SYNERGY_AUGMENTS = [
     id: "iWillBecomeFirePunch",
     name: '"내가 파이어펀치가 될게"',
     teraType: "불꽃",
-    desc: "불꽃 타입으로 테라스탈합니다.\n모든 불꽃 타입 기술의 위력이 2배가 됩니다.",
-    unlockCondition: "테라스탈 가능 및 불꽃 타입 공격기 보유 시 등장",
+    desc: "불꽃타입으로 테라스탈합니다.\n모든 불꽃타입 기술의 위력이 2배가 됩니다.",
+    unlockCondition: "테라스탈 가능 및 불꽃타입 공격기 보유 시 등장",
     isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "불꽃") || pokemon.hasSkill?.("파이어펀치"),
   }),
   {

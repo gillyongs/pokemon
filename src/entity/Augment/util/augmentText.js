@@ -1,13 +1,11 @@
 import { isOnceSpecialAttackAugment } from "../special/onceSpecialAttack";
 import { isSynergyComponentAugment, isLinkageAugment } from "./synergy";
-import { findAugmentById } from "./augmentRegistry";
 import {
   AUGMENT_TYPE,
   getAugmentId,
   getAugmentType,
   isPermanentAugment,
   isReplacementAugment,
-  isBattleAugment,
 } from "./augmentRules";
 
 // selectModal 설명문
@@ -143,12 +141,9 @@ export const isUltimateSkillAugment = (augment) => {
 // 증강 카드 우상단 표시 배지(라벨·색상) 결정
 export const getAugmentTopRightBadge = (augment, { includeSynergyComponent = true } = {}) => {
   if (!augment) return null;
-  const id = getAugmentId(augment);
   if (getAugmentType(augment) === AUGMENT_TYPE.SYNERGY) return { label: "시너지", variant: "yellow" };
   if (includeSynergyComponent && isSynergyComponentAugment(augment)) return { label: "시너지", variant: "blue" };
   if (includeSynergyComponent && isLinkageAugment(augment)) return { label: "연계", variant: "cyan" };
   if (isReplacementAugment(augment)) return { label: "교체", variant: "purple" };
-  if (augment?.hideBattleBadge || findAugmentById(id)?.hideBattleBadge) return null;
-  if (isBattleAugment(id)) return { label: "배틀", variant: "green" };
   return null;
 };

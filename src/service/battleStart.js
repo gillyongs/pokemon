@@ -83,7 +83,7 @@ export const battleStart = (battle, actNumber, npcActNumber, queueObject, option
     const chosenType = battle.player.teraType || battle.player.o?.teraType || battle.player.type1 || "노말";
     enqueue(cloneWithMethods(battle), josa(`${battle.player.names("는")} 테라스탈오브로 빛나기 시작했다!`), "tera_orb_react");
     applyTerastal(battle.player, chosenType, battle);
-    enqueue(cloneWithMethods(battle), josa(`${battle.player.names("는")} ${chosenType} 타입으로 테라스탈했다!`), "terastal_activate");
+    enqueue(cloneWithMethods(battle), josa(`${battle.player.names("는")} ${chosenType}타입으로 테라스탈했다!`), "terastal_activate");
   }
   if (battle.system?.teraTrigger) battle.system.teraTrigger.player = false;
 

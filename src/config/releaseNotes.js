@@ -1,5 +1,40 @@
 export const RELEASE_NOTES = [
   {
+    version: "2026-12-21",
+    changes: [
+      {
+        category: "시스템",
+        items: [
+          "기술 증강이 더 이상 일반 증강 슬롯을 차지하지 않으며, 슬롯이 가득 찬 상태에서도 등장하도록 변경되었습니다.",
+          "배틀 증강 명칭이 '필드'로 변경되었으며, 기술·필드 배지가 아이콘 하단으로 통합되었습니다.",
+          "기술 증강 카드에 기술 타입 컬러 테두리·배지·텍스트 악센트가 적용되었습니다.",
+          "돌격조끼 착용 시 변화기 기술 증강이 등장하지 않도록 개선되었으며, 신을 속박하는 하늘의 쇠사슬로 봉인된 슬롯은 기술 변경이 불가능하도록 수정되었습니다.",
+          "가방 아이템 '폭탄'이 추가되었습니다.",
+        ],
+      },
+      {
+        category: "추가된 증강",
+        items: [{ id: "exhaustion" }, { id: "battleFullRestore" }, { id: "barrier" }, { id: "fluidity" }, { id: "choiceDance" }, { id: "chainsOfHeaven" }, { id: "forgetGettingHit" }],
+      },
+      {
+        category: "삭제된 증강",
+        items: [{ id: "oneDollar", name: "Give me a One Dollar!", desc: "삭제되었습니다." }],
+      },
+      {
+        category: "수정된 증강",
+        items: [
+          { id: "rainbowAllOutAttack", desc: "모든 타입의 주얼 획득 개수가 1개에서 7개로 상향되었습니다." },
+          { id: "standOnTheSky", desc: "등장 가중치가 기본 10 (+해당 타입 기술 보유 시 30, 해당 타입 일치 시 60)으로 조정되었습니다." },
+          { id: "mythicalBeastAmber", desc: "등장 가중치가 기본 10 (+해당 타입 기술 보유 시 30, 해당 타입 일치 시 60)으로 조정되었습니다." },
+          { id: "heavenlyDemonDescent", desc: "등장 가중치가 기본 10 (+해당 타입 기술 보유 시 30, 해당 타입 일치 시 60)으로 조정되었습니다." },
+          { id: "iWillBecomeFirePunch", desc: "등장 가중치가 기본 10 (+해당 타입 기술 보유 시 30, 해당 타입 일치 시 60)으로 조정되었습니다." },
+          { id: "pokemonQuiz", desc: "퀴즈 내용 및 보상이 보완되었습니다." },
+          { id: "brutalStrikes", desc: "난폭한 일격의 발동 조건 및 수치가 조정되었습니다." },
+        ],
+      },
+    ],
+  },
+  {
     version: "2026-12-19",
     changes: [
       {

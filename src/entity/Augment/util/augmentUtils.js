@@ -184,7 +184,7 @@ export const createFixedTerastalAugment = ({ id, name, teraType, cost = 1, desc 
   name,
   fixedTeraType: teraType,
   color: TYPE_COLORS[teraType] || null,
-  desc: desc || `${teraType} 타입으로 테라스탈합니다.`,
+  desc: desc || `${teraType}타입으로 테라스탈합니다.`,
   weight: (pokemon) => {
     let w = 10;
     const skills = pokemon?.getSkills?.() || [];
@@ -198,11 +198,11 @@ export const createFixedTerastalAugment = ({ id, name, teraType, cost = 1, desc 
   },
   screenText: function (target) {
     const names = target?.names ? target.names("는") : "포켓몬은";
-    return `[증강] ${names} ${teraType} 타입으로 테라스탈했다!`;
+    return `[증강] ${names} ${teraType}타입으로 테라스탈했다!`;
   },
   logModalText: function (target) {
     const names = target?.names ? target.names("는") : "포켓몬은";
-    return `${names} ${teraType} 타입으로 테라스탈했다!`;
+    return `${names} ${teraType}타입으로 테라스탈했다!`;
   },
   cost,
   unlockCondition,

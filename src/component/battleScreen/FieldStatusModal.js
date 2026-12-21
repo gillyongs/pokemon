@@ -14,12 +14,12 @@ const STAT_LABEL_MAP = {
 
 const WEATHER_INFO = {
   쾌청: { bg: "rgba(234, 88, 12, 0.45)", border: "rgba(251, 146, 60, 0.72)", desc: "불꽃 위력 1.5배 · 물 위력 0.5배 · 얼음 상태이상 면역" },
-  큰가뭄: { bg: "rgba(220, 38, 38, 0.52)", border: "rgba(249, 115, 22, 0.78)", desc: "불꽃 위력 1.5배 · 물 타입 공격 무효 (끝의대지 유지)" },
+  큰가뭄: { bg: "rgba(220, 38, 38, 0.52)", border: "rgba(249, 115, 22, 0.78)", desc: "불꽃 위력 1.5배 · 물타입 공격 무효 (끝의대지 유지)" },
   비: { bg: "rgba(14, 165, 233, 0.45)", border: "rgba(56, 189, 248, 0.72)", desc: "물 위력 1.5배 · 불꽃 위력 0.5배 · 번개/폭풍 필중" },
-  폭우: { bg: "rgba(2, 132, 199, 0.52)", border: "rgba(14, 165, 233, 0.8)", desc: "물 위력 1.5배 · 불꽃 타입 공격 무효 (시작의바다 유지)" },
+  폭우: { bg: "rgba(2, 132, 199, 0.52)", border: "rgba(14, 165, 233, 0.8)", desc: "물 위력 1.5배 · 불꽃타입 공격 무효 (시작의바다 유지)" },
   모래바람: { bg: "rgba(180, 115, 25, 0.48)", border: "rgba(217, 119, 6, 0.75)", desc: "바위 특방 1.5배 · 매 턴 바위/땅/강철 외 1/16 피해" },
   설경: { bg: "rgba(56, 189, 248, 0.38)", border: "rgba(125, 211, 252, 0.72)", desc: "얼음 방어 1.5배 · 눈보라 필중 · 오로라베일 사용 가능" },
-  난기류: { bg: "rgba(16, 185, 129, 0.42)", border: "rgba(110, 231, 183, 0.72)", desc: "비행 타입의 약점이 되는 공격을 등배로 경감 (델타스트림 유지)" },
+  난기류: { bg: "rgba(16, 185, 129, 0.42)", border: "rgba(110, 231, 183, 0.72)", desc: "비행타입의 약점이 되는 공격을 등배로 경감 (델타스트림 유지)" },
 };
 
 const TERRAIN_INFO = {
@@ -114,7 +114,7 @@ export const extractSideFieldEntries = (sideField, teamMembers = []) => {
     hazards.push({
       name: "스텔스록",
       badge: null,
-      desc: "교체로 등장하는 포켓몬에게 바위 타입 상성에 비례한(1/32 ~ 1/2) 피해를 입힙니다.",
+      desc: "교체로 등장하는 포켓몬에게 바위타입 상성에 비례한(1/32 ~ 1/2) 피해를 입힙니다.",
       tone: "sRock",
     });
   }
@@ -133,7 +133,7 @@ export const extractSideFieldEntries = (sideField, teamMembers = []) => {
     hazards.push({
       name: isToxic ? "맹독압정" : "독압정",
       badge: null,
-      desc: `교체로 등장하는 지면 포켓몬을 ${pType} 상태로 만듭니다. 독 타입 지면 포켓몬이 등장하면 제거됩니다.`,
+      desc: `교체로 등장하는 지면 포켓몬을 ${pType} 상태로 만듭니다. 독타입 지면 포켓몬이 등장하면 제거됩니다.`,
       tone: isToxic ? "mpoison" : "poison",
     });
   }
@@ -304,7 +304,7 @@ export const extractPokemonStatuses = (pokemon, isNpc = false, opponent = null) 
     effects.push({
       name: "물붓기",
       badge: null,
-      desc: "물붓기 효과로 인해 단일 물 타입으로 변한 상태입니다.",
+      desc: "물붓기 효과로 인해 단일 물타입으로 변한 상태입니다.",
       tone: "water",
     });
   }
@@ -312,7 +312,7 @@ export const extractPokemonStatuses = (pokemon, isNpc = false, opponent = null) 
     effects.push({
       name: "풍선",
       badge: null,
-      desc: "공중에 떠 있어 땅 타입 기술과 지면 장판 효과를 받지 않습니다. 공격을 받으면 터집니다.",
+      desc: "공중에 떠 있어 땅타입 기술과 지면 장판 효과를 받지 않습니다. 공격을 받으면 터집니다.",
       tone: "positive",
     });
   }
@@ -338,7 +338,7 @@ export const extractPokemonStatuses = (pokemon, isNpc = false, opponent = null) 
     effects.push({
       name: "타오르는불꽃",
       badge: null,
-      desc: "불꽃 타입 기술을 받아 자신이 사용하는 불꽃 타입 기술의 위력이 1.5배로 증가했습니다.",
+      desc: "불꽃타입 기술을 받아 자신이 사용하는 불꽃타입 기술의 위력이 1.5배로 증가했습니다.",
       tone: "positive",
     });
   }
@@ -428,7 +428,7 @@ export const extractPokemonStatuses = (pokemon, isNpc = false, opponent = null) 
     effects.push({
       name: "날개쉬기",
       badge: null,
-      desc: "이번 턴 동안 비행 타입을 상실하여 지면 판정이 됩니다.",
+      desc: "이번 턴 동안 비행타입을 상실하여 지면 판정이 됩니다.",
       tone: "neutral",
     });
   }

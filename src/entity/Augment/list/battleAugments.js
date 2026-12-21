@@ -444,16 +444,16 @@ export const BATTLE_AUGMENTS = [
     screenText: function (target, prevPokeName, options) {
       const chosenType = options?.selectedType || this?.selectedType || target?.teraType || "노말";
       const names = target?.names ? target.names("는") : "포켓몬은";
-      return josa(`[증강] ${names} ${chosenType} 타입으로 테라스탈했다!`);
+      return josa(`[증강] ${names} ${chosenType}타입으로 테라스탈했다!`);
     },
     logModalText: function (target, prevPokeName, options) {
       const chosenType = options?.selectedType || this?.selectedType || target?.teraType || "노말";
       const prevSkillName = !options?.skipSkillReplace ? options?.replacedSkillName || this?.replacedSkillName : null;
       const names = target?.names ? target.names("는") : "포켓몬은";
       if (prevSkillName) {
-        return josa(`${chosenType} 타입으로 테라스탈 후 ${prevSkillName}#{을} 테라버스트와 교체했다!`);
+        return josa(`${chosenType}타입으로 테라스탈 후 ${prevSkillName}#{을} 테라버스트와 교체했다!`);
       }
-      return josa(`${chosenType} 타입으로 테라스탈했다!`);
+      return josa(`${chosenType}타입으로 테라스탈했다!`);
     },
     cost: "-",
     isEligible: (pokemon, battle) => isTeraAble(pokemon, battle),

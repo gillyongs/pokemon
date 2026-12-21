@@ -167,7 +167,13 @@ export const renderSkillTypeAccentedText = (text) => {
 export const hexToRgba = (hex, alpha = 1) => {
   if (!hex || typeof hex !== "string") return `rgba(148, 163, 184, ${alpha})`;
   const normalized = hex.replace("#", "").trim();
-  const full = normalized.length === 3 ? normalized.split("").map((c) => c + c).join("") : normalized;
+  const full =
+    normalized.length === 3
+      ? normalized
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : normalized;
   if (!/^[0-9a-fA-F]{6}$/.test(full)) return `rgba(148, 163, 184, ${alpha})`;
   const r = parseInt(full.slice(0, 2), 16);
   const g = parseInt(full.slice(2, 4), 16);
@@ -218,12 +224,7 @@ export const getAugmentCustomColor = (augOrId) => {
 };
 
 export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, pokemonId = null, shiftUp = false, offsetY = null, offsetX = null, scale = null, imageOptions = null, sign = null, noGlow = false }) => {
-  const size =
-    typeof rawSize === "number"
-      ? Math.round(rawSize * 1.1)
-      : typeof rawSize === "string" && /^[\d.]+(px|vh|vw|rem|em)$/.test(rawSize.trim())
-        ? `${(parseFloat(rawSize) * 1.1).toFixed(2)}${rawSize.trim().replace(/^[\d.]+/, "")}`
-        : rawSize;
+  const size = typeof rawSize === "number" ? Math.round(rawSize * 1.1) : typeof rawSize === "string" && /^[\d.]+(px|vh|vw|rem|em)$/.test(rawSize.trim()) ? `${(parseFloat(rawSize) * 1.1).toFixed(2)}${rawSize.trim().replace(/^[\d.]+/, "")}` : rawSize;
   const uid = useId();
   const lwClipId = `lwClip-${uid}`;
   const id = ICON_ALIAS_MAP[rawId] || rawId;
@@ -4726,10 +4727,7 @@ const DedicatedFrame = styled.div`
   box-sizing: border-box;
   background: radial-gradient(circle, #1e293b 0%, #0f172a 70%, #090d16 100%);
   border: 1.5px solid ${(props) => props.$border || "#38bdf8"};
-  box-shadow: ${(props) =>
-    props.$border
-      ? `0 0 8px ${props.$border}80, inset 0 0 6px ${props.$border}4D`
-      : "0 0 8px rgba(56, 189, 248, 0.5), inset 0 0 6px rgba(100, 255, 218, 0.3)"};
+  box-shadow: ${(props) => (props.$border ? `0 0 8px ${props.$border}80, inset 0 0 6px ${props.$border}4D` : "0 0 8px rgba(56, 189, 248, 0.5), inset 0 0 6px rgba(100, 255, 218, 0.3)")};
 `;
 
 const DedicatedBg = styled.div`
@@ -4770,7 +4768,7 @@ const renderHtmlImageIcon = ({ size, noGlow = false, src, bg = "#0f172a", border
 
   // PC 1x DPR에서 서브픽셀 테두리 비대칭/깨짐 방지를 위해 1px 정수 두께 기본 사용
   const defaultBorderWidth = 1;
-  const resolvedBorderWidth = borderWidth !== null ? Math.max(1, Math.round(borderWidth)) : defaultBorderWidth;
+  const resolvedBorderWidth = borderWidth !== null ? Math.max(1, Number(borderWidth)) : defaultBorderWidth;
   const resolvedCircleBorder = border || "#38bdf8";
 
   const isDefaultFullBleed = padPct === 0 && ((x === 1 && y === 1 && w === 62 && h === 62) || (x === 3 && y === 3 && w === 58 && h === 58));

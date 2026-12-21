@@ -35,7 +35,7 @@ const createGemBagItem = (type) => {
     name,
     gemType: type,
     price: 100,
-    desc: `해당 아이템을 사용한 턴 ${type} 타입 기술의 위력이 50% 증가한다.`,
+    desc: `해당 아이템을 사용한 턴 ${type}타입 기술의 위력이 50% 증가한다.`,
     image: getItemImageSrc(name),
     instant: true,
     needsTarget: false,

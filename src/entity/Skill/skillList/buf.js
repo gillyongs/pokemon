@@ -38,7 +38,7 @@ export const bufSkills = [
   new Skill("아침햇살", "노말", "-", "-", 5, 0, "buf", "사용자의 HP를 회복한다. 날씨에 따라 회복량이 변한다.", [{ name: "아침햇살" }], { heal: true }),
   new Skill("달빛", "페어리", "-", "-", 5, 0, "buf", "사용자의 HP를 회복한다. 날씨에 따라 회복량이 변한다.", [{ name: "아침햇살" }], { heal: true }),
   new Skill("광합성", "풀", "-", "-", 5, 0, "buf", "사용자의 HP를 회복한다. 날씨에 따라 회복량이 변한다.", [{ name: "아침햇살" }], { heal: true }),
-  new Skill("날개쉬기", "비행", "-", "-", 5, 0, "buf", "최대 HP의 절반만큼 회복한다. 사용한 턴에 비행 타입이 없어진다.", [{ name: "날개쉬기" }, { name: "회복" }], { heal: true }),
+  new Skill("날개쉬기", "비행", "-", "-", 5, 0, "buf", "최대 HP의 절반만큼 회복한다. 사용한 턴에 비행타입이 없어진다.", [{ name: "날개쉬기" }, { name: "회복" }], { heal: true }),
 
   // 유사 회복 =================================================
 
@@ -67,7 +67,7 @@ export const bufSkills = [
   new Skill("껍질깨기", "노말", "-", "-", 15, 0, "buf", "자신의 방어와 특수방어를 1랭크 떨어뜨리고 공격과 특수공격, 스피드를 2랭크 올린다.", [{ name: "랭크다수변화", probability: 100, target: "atk", stats: [{stat: "def", value: -1}, {stat: "cdef", value: -1}, {stat: "atk", value: 2}, {stat: "catk", value: 2}, {stat: "speed", value: 2}] }], {}),
   new Skill("지오컨트롤", "페어리", "-", "-", 10, 0, "buf", "1턴째에 에너지를 흡수하여 2턴째에 특수공격, 특수방어, 스피드를 2랭크 올린다.", [{ name: "랭크다수변화", probability: 100, target: "atk", stats: [{stat: "catk", value: 2}, {stat: "cdef", value: 2}, {stat: "speed", value: 2}] }], { charge: { text: " 파워를 모으고 있다!", head: "names" } }),
   new Skill("배북", "노말", "-", "-", 10, 0, "buf", "최대 HP의 절반을 깎아 공격을 최대치까지 올린다.", [{ name: "배북" }], {}),
-  new Skill("전자부유", "전기", "-", "-", 10, 0, "buf", "5턴 동안 땅 타입 기술에 맞지 않게 된다.", [{ name: "전자부유" }]),
+  new Skill("전자부유", "전기", "-", "-", 10, 0, "buf", "5턴 동안 땅타입 기술에 맞지 않게 된다.", [{ name: "전자부유" }]),
   new Skill("용의일격", "드래곤", "-", "-", 1, 0, "buf", "상대 필드에 용의 영혼을 소환하여 11턴 동안 66의 고정 데미지를 입힌다.", [{ name: "용의일격" }], { once: true }),
   new Skill("타임룰렛", "에스퍼", "-", "-", 5, 10, "buf", "필드의 두 포켓몬 중 하나를 기절시킨다. (우선도 +10)", [{ name: "타임룰렛" }], { onlyAugment: true }),
   new Skill("반전술식", "에스퍼", "-", "-", 5, 0, "buf", "체력을 반전시켜 최대 HP에서 현재 HP를 뺀 수치로 회복한다. 현재 HP가 절반 이상이면 실패한다.", [{ name: "반전술식" }], { heal: true, onlyAugment: true }),
