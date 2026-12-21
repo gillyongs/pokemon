@@ -373,7 +373,8 @@ const handleSkillFail = (bt, resetMetronome = true) => {
   atk.tempStatus.protectUse = null;
 
   // 메트로놈 초기화
-  if (resetMetronome && !atk.hasAugment("doubleMetronome")) {
+  const hasDoubleMetronome = Boolean(atk.hasAugment("doubleMetronome") || Number(atk?.metronomeTier || 1) >= 2);
+  if (resetMetronome && !hasDoubleMetronome) {
     atk.resetConsecutiveSkill();
   }
 

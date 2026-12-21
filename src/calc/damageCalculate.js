@@ -632,7 +632,8 @@ export const damageCalculate = (battle, num, ai) => {
   }
 
   // 메트로놈 =========================================================
-  const hasTripleMetronome = Boolean(attackPokemon?.hasAugment?.("tripleMetronome"));
+  const metronomeTier = Number(attackPokemon?.metronomeTier || 1);
+  const hasTripleMetronome = Boolean(attackPokemon?.hasAugment?.("tripleMetronome") || metronomeTier >= 3);
   const skillUseCount = Number(skill?.useCount ?? 0);
   const metronomeStack = hasTripleMetronome ? skillUseCount : attackPokemon.tempStatus.sameSkillCount;
 
@@ -649,8 +650,8 @@ export const damageCalculate = (battle, num, ai) => {
   // 증강: 메트로놈 (기본 50%, 더블 100%, 트리플 150%씩 최대 5회)
   if (attackPokemon?.hasAugment?.("metronome")) {
     if (metronomeStack > 0) {
-      const hasTriple = Boolean(attackPokemon?.hasAugment?.("tripleMetronome"));
-      const hasDouble = Boolean(attackPokemon?.hasAugment?.("doubleMetronome"));
+      const hasTriple = hasTripleMetronome;
+      const hasDouble = Boolean(attackPokemon?.hasAugment?.("doubleMetronome") || metronomeTier >= 2);
       const step = hasTriple ? 1.5 : hasDouble ? 1.0 : 0.5;
       const boost = Math.min(metronomeStack, 5) * step;
       const mult = 1 + boost;

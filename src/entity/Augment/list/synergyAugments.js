@@ -690,47 +690,65 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "metronome",
     name: "메트로놈",
-    desc: "똑같은 기술을 연속으로 사용하면 위력이 50%씩 최대 5번 증가합니다. 그만두면 위력이 되돌아갑니다.",
+    desc: "똑같은 기술을 연속으로 사용하면 위력이 100%씩 최대 5번 증가합니다. 기술이 실패하거나 다른 기술을 사용하면 초기화됩니다.",
     cost: 1,
     unlockCondition: "공격 기술 보유 시 등장",
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon) return;
+      pokemon.metronomeTier = Math.max(Number(pokemon.metronomeTier || 1), Number(options?.metronomeTier ?? this?.metronomeTier ?? 1));
+    },
     statusModalText: function (pokemon) {
+      const tier = Number(pokemon?.metronomeTier ?? this?.metronomeTier ?? 1);
+      if (tier >= 3) {
+        const baseDesc = "각 기술을 사용할 때마다 위력이 300%씩 최대 5번 증가합니다.";
+        const atkSkills = pokemon.getAttackSkills();
+        if (atkSkills.length > 0) {
+          const lines = atkSkills.map((sk) => `(${sk.name} ${Number(sk.useCount || 0)}회 사용)`);
+          return `${baseDesc}\n${lines.join("\n")}`;
+        }
+        return baseDesc;
+      }
+      const baseDesc =
+        tier === 2
+          ? "똑같은 기술을 연속으로 사용하면 위력이 200%씩 최대 5번 증가합니다. 다른 기술을 사용하면 초기화됩니다."
+          : this.desc;
       const count = Number(pokemon?.tempStatus?.sameSkillCount || 0);
       const skillName = pokemon?.tempStatus?.sameSkillName;
       if (skillName && count > 0) {
-        return `${this.desc}\n(${skillName} ${count}회 연속 사용중)`;
+        return `${baseDesc}\n(${skillName} ${count}회 연속 사용중)`;
       }
-      return this.desc;
+      return baseDesc;
     },
     // damageCalculate.js에 구현
   },
   {
     id: "doubleMetronome",
     name: "더블 메트로놈",
-    desc: "메트로놈 증강의 기술 위력 증가가 100%가 됩니다.\n추가로 기술이 막히거나 실패하여도 메트로놈 효과가 초기화되지 않습니다.",
+    desc: "메트로놈 증강의 기술 위력 증가가 200%가 됩니다. 추가로 기술이 막히거나 실패하여도 메트로놈 효과가 초기화되지 않습니다.",
     cost: "-",
-    buf: true,
-    permanent: true,
     unlockCondition: "메트로놈 증강 보유 시 등장",
-    isEligible: (pokemon) => pokemon?.hasAugment?.("metronome") && pokemon.hasAttackSkill(),
+    isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("metronome")) && Number(pokemon?.metronomeTier || 1) < 2 && pokemon.hasAttackSkill(),
+    onApply: function (pokemon) {
+      if (!pokemon) return;
+      pokemon.metronomeTier = Math.max(Number(pokemon.metronomeTier || 1), 2);
+      const metAug = pokemon.augments?.find((a) => a.id === "metronome");
+      if (metAug) metAug.metronomeTier = pokemon.metronomeTier;
+    },
     // damageCalculate.js, skillUse.js에 구현
   },
   {
     id: "tripleMetronome",
     name: "트리플 메트로놈",
-    desc: "메트로놈 증강의 기술 위력 증가가 150%가 됩니다.\n추가로 메트로놈의 스택이 초기화되지 않습니다.",
+    desc: "메트로놈 증강의 기술 위력 증가가 300%가 됩니다. 추가로 메트로놈의 스택이 초기화되지 않습니다.",
     cost: "-",
-    buf: true,
-    permanent: true,
-    unlockCondition: "더블 메트로놈 증강 보유 시 등장",
-    isEligible: (pokemon) => pokemon?.hasAugment?.("doubleMetronome") && pokemon.hasAttackSkill(),
-    statusModalText: function (pokemon) {
-      const atkSkills = pokemon.getAttackSkills();
-      if (atkSkills.length > 0) {
-        const lines = atkSkills.map((sk) => `(${sk.name} ${Number(sk.useCount || 0)}회 사용)`);
-        return `${this.desc}\n${lines.join("\n")}`;
-      }
-      return this.desc;
+    unlockCondition: "더블 메트로놈 획득 시 등장",
+    isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("metronome")) && Number(pokemon?.metronomeTier || 1) === 2 && pokemon.hasAttackSkill(),
+    onApply: function (pokemon) {
+      if (!pokemon) return;
+      pokemon.metronomeTier = Math.max(Number(pokemon.metronomeTier || 1), 3);
+      const metAug = pokemon.augments?.find((a) => a.id === "metronome");
+      if (metAug) metAug.metronomeTier = pokemon.metronomeTier;
     },
     // damageCalculate.js, PokemonInstanceAccess.js에 구현
   },

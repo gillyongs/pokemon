@@ -48,6 +48,7 @@ const TEST_FILTER_CYCLE = [
   { key: "skill", label: "필터: 기술", variant: "lightGray" },
   { key: "ultimate", label: "필터: 필살기", variant: "lightGray" },
   { key: "battle", label: "필터: 필드", variant: "green" },
+  { key: "instant", label: "필터: 즉발", variant: "green" },
   { key: "buff", label: "필터: 버프", variant: "blue" },
   { key: "replacement", label: "필터: 교체", variant: "purple" },
   { key: "item", label: "필터: 아이템", variant: "yellow" },
@@ -239,16 +240,18 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       }
       const isSynergyOnly = getAugmentType(aug) === AUGMENT_TYPE.SYNERGY;
       const isLinkage = isLinkageAugment(aug);
+      const isInstantOnly = isSynergyOnly === false && getAugmentType(aug) === AUGMENT_TYPE.NORMAL && aug?.cost === "-" && !isReplacementAugment(aug) && !isSkillAugment(aug) && !isBattleAugment(aug) && !isBuffAugment(aug) && !isItemAugment(aug) && !isShopAugment(aug);
       if (categoryFilter === "replacement" && !isReplacementAugment(aug)) return;
       if (categoryFilter === "synergy" && !isSynergyOnly) return;
       if (categoryFilter === "linkage" && !isLinkage) return;
       if (categoryFilter === "skill" && (!isSkillAugment(aug) || isUltimateSkillAugment(aug))) return;
       if (categoryFilter === "ultimate" && !isUltimateSkillAugment(aug)) return;
       if (categoryFilter === "battle" && !isBattleAugment(aug)) return;
+      if (categoryFilter === "instant" && !isInstantOnly) return;
       if (categoryFilter === "buff" && !isBuffAugment(aug)) return;
       if (categoryFilter === "item" && !isItemAugment(aug)) return;
       if (categoryFilter === "shop" && !isShopAugment(aug)) return;
-      if (categoryFilter === "etc" && (isReplacementAugment(aug) || isSynergyOnly || isLinkage || isSkillAugment(aug) || isUltimateSkillAugment(aug) || isBattleAugment(aug) || isBuffAugment(aug) || isItemAugment(aug) || isShopAugment(aug))) return;
+      if (categoryFilter === "etc" && (isReplacementAugment(aug) || isSynergyOnly || isLinkage || isSkillAugment(aug) || isUltimateSkillAugment(aug) || isBattleAugment(aug) || isInstantOnly || isBuffAugment(aug) || isItemAugment(aug) || isShopAugment(aug))) return;
 
       if (checkEligibility(aug, activePokemon)) {
         eligible.push(aug);
@@ -1159,6 +1162,8 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                                   <SkillBadge $typeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)}>
                                     기술
                                   </SkillBadge>
+                                ) : isInstant ? (
+                                  <InstantBadge>즉발</InstantBadge>
                                 ) : null}
                               </IconCol>
                               <CardContent>
@@ -1230,6 +1235,8 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                                       <SkillBadge $typeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)}>
                                         기술
                                       </SkillBadge>
+                                    ) : isInstant ? (
+                                      <InstantBadge>즉발</InstantBadge>
                                     ) : null}
                                   </IconCol>
                                   <CardContent>
@@ -1292,6 +1299,8 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                               <SkillBadge $typeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)}>
                                 기술
                               </SkillBadge>
+                            ) : isInstant ? (
+                              <InstantBadge>즉발</InstantBadge>
                             ) : null}
                           </IconCol>
                           <CardContent>
@@ -2067,6 +2076,20 @@ const FieldBadge = styled.span`
   color: #34d399;
   background: rgba(16, 185, 129, 0.2);
   border: 1px solid rgba(52, 211, 153, 0.55);
+  border-radius: 4px;
+  white-space: nowrap;
+`;
+
+const InstantBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.2);
+  border: 1px solid rgba(34, 197, 94, 0.55);
   border-radius: 4px;
   white-space: nowrap;
 `;
