@@ -240,6 +240,19 @@ export const applyAilment = (ailment, battle, get, enqueue, textOption, attacker
 
   // 출력 텍스트
   enqueue(battle, text, "ail_apply");
+
+  // [증강: 빙룡창 브류나크 / 시너지: 빙결용운 에크하자르] 상대를 얼어붙게 만들면 발동
+  const isFreezeApplied = ailment === "얼음" || ailment === "freeze" || ailment === "freezeBug";
+  if (isFreezeApplied && inflicter && inflicter !== pokemon && !inflicter.faint) {
+    if (inflicter.hasAugment?.("brionac")) {
+      inflicter.rankUp?.(battle, enqueue, "all", 1, "[증강 빙룡창 브류나크]");
+    }
+    if (inflicter.hasAugment?.("ekzahar") && battle?.field?.[get] && !battle.field[get].frostZone) {
+      battle.field[get].frostZone = true;
+      const teamText = battle?.common?.[get]?.teamKr || (get === "npc" ? "상대" : "아군");
+      enqueue?.(battle, `[시너지 빙결용운 에크하자르] ${teamText} 필드가 서리지대가 되었다!`, "synergy_ekzahar_frost_zone");
+    }
+  }
 };
 
 const getBurnStack = (pokemon) => {

@@ -161,6 +161,14 @@ export const extractSideFieldEntries = (sideField, teamMembers = []) => {
       tone: "mpoison",
     });
   }
+  if (sf.frostZone) {
+    hazards.push({
+      name: "서리지대",
+      badge: null,
+      desc: "얼음타입이 아닌 포켓몬의 스피드가 90% 감소하고, 얼어붙을 확률이 30% 증가합니다.",
+      tone: "frost",
+    });
+  }
   if (sf.dragonStrikeTurns > 0) {
     hazards.push({
       name: "용의일격",
@@ -411,7 +419,7 @@ export const extractPokemonStatuses = (pokemon, isNpc = false, opponent = null) 
     effects.push({
       name: "서리",
       badge: `${ts.trishulaFrost}/3`,
-      desc: `빙룡창 트리슈라 서리가 ${ts.trishulaFrost}중첩 쌓였습니다. 3중첩 시 빙결됩니다.`,
+      desc: `서리가 ${ts.trishulaFrost}중첩 쌓였습니다. 모든 능력치가 ${ts.trishulaFrost * 30}% 감소합니다.`,
       tone: "frost",
     });
   }

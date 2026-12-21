@@ -146,7 +146,6 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
         val += bonusAtk;
         logText += ` + ${bonusAtk} (검 강화하기)`;
       }
-
     } else if (augId === "avoidantPerson" && statKey === "speed") {
       val += 100;
       logText += " + 100 (회피형 인간)";
@@ -553,8 +552,7 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     else if (augId === "ironWallBuff" && (statKey === "def" || statKey === "cdef")) {
       val = Math.round(val * 2);
       logText += " * 2 (아이언 월)";
-    }
-    else if (augId === "rush" && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
+    } else if (augId === "rush" && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
       val = Math.round(val * 1.7);
       logText += " * 1.7 (돌진)";
     }
@@ -674,6 +672,25 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
   if ((pokemon?.ailment?.poison || pokemon?.ailment?.mpoison) && pokemon?.ailment?.muhyeongjidok) {
     val = Math.max(1, Math.round(val * 0.7));
     logText += " * 0.7 (무형지독)";
+  }
+
+  // 빙룡창 트리슈라 서리: 중첩당 모든 능력치 30% 감소
+  const trishulaFrost = Number(pokemon?.tempStatus?.trishulaFrost || 0);
+  if (trishulaFrost > 0) {
+    const frostMultiplier = Math.max(0, 1 - trishulaFrost * 0.3);
+    val = Math.max(1, Math.round(val * frostMultiplier));
+    logText += ` * ${frostMultiplier.toFixed(2)} (서리 ${trishulaFrost}중첩)`;
+  }
+
+  // 서리지대: 얼음타입이 아닌 포켓몬의 스피드 90% 감소 (* 0.1)
+  if (statKey === "speed" && battle) {
+    const isNpcSide = pokemon?.team === "npc" || [battle.npc, battle.npcBench1, battle.npcBench2].includes(pokemon);
+    const side = isNpcSide ? "npc" : "player";
+    const isIceType = pokemon?.type1 === "얼음" || pokemon?.type2 === "얼음";
+    if (battle?.field?.[side]?.frostZone && !isIceType) {
+      val = Math.max(1, Math.round(val * 0.1));
+      logText += " * 0.1 (서리지대 -90%)";
+    }
   }
 
   // 볼륨을 높여라!: 보유한 생존 아군이 교체 대기중일 경우 모든 아군 포켓몬의 스피드 30% 증가

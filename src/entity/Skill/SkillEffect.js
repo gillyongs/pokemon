@@ -81,6 +81,9 @@ function skillEffectSearch(name) {
         }
       }
 
+      const hasFrostZone = Boolean(battle?.field?.[battle?.turn?.def]?.frostZone);
+      const freezeZoneMult = hasFrostZone ? 1.3 : 1;
+
       // [증강: 아케인셰이드 투핸드소드] 큐브 잠재능력: 공격 시 맹독/빙결 부여
       const cubeStats = atkPokemon?.cubeStats;
       if (cubeStats && def && !def.faint && (def.hp === undefined || def.hp > 0)) {
@@ -88,7 +91,7 @@ function skillEffectSearch(name) {
           if (cubeStats.poisonRate > 0 && Math.random() * 100 < cubeStats.poisonRate) {
             applyAilment("맹독", battle, battle.turn.def, enqueue, `[잠재능력] ${def.names("는")} 맹독에 걸렸다!`);
           }
-          if (cubeStats.freezeRate > 0 && Math.random() * 100 < cubeStats.freezeRate) {
+          if (cubeStats.freezeRate > 0 && Math.random() * 100 < cubeStats.freezeRate * freezeZoneMult) {
             applyAilment("얼음", battle, battle.turn.def, enqueue, `[잠재능력] ${def.names("는")} 얼어붙었다!`);
           }
         }
@@ -102,11 +105,11 @@ function skillEffectSearch(name) {
         }
       }
 
-      // [증강: 빙룡창 브류나크] 공격 시 50% 확률로 적을 얼림
+      // [증강: 빙룡창 브류나크] 공격 시 50% 확률로 적을 얼림 (서리지대 시 65%)
       const hasBrionac = atkPokemon.hasAugment("brionac");
       if (hasBrionac && !def.faint) {
         if ((skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
-          if (Math.random() < 0.5) {
+          if (Math.random() < 0.5 * freezeZoneMult) {
             applyAilment("얼음", battle, battle.turn.def, enqueue, `[증강 빙룡창 브류나크] ${def.names("는")} 얼어붙었다!`);
           }
         }
@@ -122,9 +125,8 @@ function skillEffectSearch(name) {
         if (!isFireOrIceType && (!isFrozen || canStackFrostOnFrozen)) {
           if (isAilmentCheck(def)) {
             if (canStackFrostOnFrozen && frostStacks >= 2) {
-              def.ailment.freeze += 3;
               def.tempStatus.trishulaFrost = 0;
-              enqueue(battle, `[증강 빙룡창 트리슈라] ${def.names("는")} 한층 더 깊게 얼어붙었다!`, "augment_trishula_freeze");
+              applyAilment("얼음", battle, battle.turn.def, enqueue, `[증강 빙룡창 트리슈라] ${def.names("는")} 한층 더 깊게 얼어붙었다!`, null, { freezeDuration: 3 });
             } else if (frostStacks < 3) {
               def.tempStatus.trishulaFrost = frostStacks + 1;
               enqueue(battle, `[증강 빙룡창 트리슈라] ${def.names("는")} 서리가 쌓여 움직임이 둔해졌다!`, "augment_trishula_frost");
@@ -140,10 +142,10 @@ function skillEffectSearch(name) {
         }
       }
 
-      // [증강: 빙룡창 궁니르] 공격 시 30% 확률로 상대를 얼림
+      // [증강: 빙룡창 궁니르] 공격 시 30% 확률로 상대를 얼림 (서리지대 시 39%)
       const hasGungnir = atkPokemon.hasAugment("gungnir");
       if (hasGungnir && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
-        if (Math.random() < 0.3) {
+        if (Math.random() < 0.3 * freezeZoneMult) {
           applyAilment("얼음", battle, battle.turn.def, enqueue, `[증강 빙룡창 궁니르] ${def.names("는")} 얼어붙었다!`);
         }
       }
@@ -303,7 +305,9 @@ function skillEffectSearch(name) {
       applyAilment("마비", battle, battle.turn.def, enqueue);
     },
     얼음: (battle, enqueue, skillEffect) => {
-      if (isEffectMiss(skillEffect.probability, battle?.[battle?.turn?.atk])) {
+      const freezeMult = battle?.field?.[battle?.turn?.def]?.frostZone ? 1.3 : 1;
+      const prob = skillEffect.probability !== undefined && skillEffect.probability !== null ? Math.min(100, Number(skillEffect.probability) * freezeMult) : skillEffect.probability;
+      if (isEffectMiss(prob, battle?.[battle?.turn?.atk])) {
         return;
       }
       if (isTargetSubstituteBlocked(battle)) {
@@ -312,7 +316,9 @@ function skillEffectSearch(name) {
       applyAilment("얼음", battle, battle.turn.def, enqueue);
     },
     freezeBug: (battle, enqueue, skillEffect) => {
-      if (isEffectMiss(skillEffect.probability, battle?.[battle?.turn?.atk])) {
+      const freezeMult = battle?.field?.[battle?.turn?.def]?.frostZone ? 1.3 : 1;
+      const prob = skillEffect.probability !== undefined && skillEffect.probability !== null ? Math.min(100, Number(skillEffect.probability) * freezeMult) : skillEffect.probability;
+      if (isEffectMiss(prob, battle?.[battle?.turn?.atk])) {
         return;
       }
       if (isTargetSubstituteBlocked(battle)) {

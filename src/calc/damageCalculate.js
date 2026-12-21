@@ -1087,12 +1087,6 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage2 += " * 2 (타오르는 천 개의 태양)";
   }
 
-  // [증강] 빙룡창 브류나크: 얼어붙은 상대에게 입히는 데미지가 2배로 증가
-  if (attackPokemon.hasAugment("brionac") && Boolean(defensePokemon?.ailment?.freeze || defensePokemon?.ailment?.freezeBug)) {
-    damage *= 2;
-    attackPokemon.log.damage2 += " * 2 (빙룡창 브류나크)";
-  }
-
   // [증강] 태양불꽃방패: 화상 상태인 상대에게 받는 데미지 50% 감소
   if (defensePokemon?.hasAugment?.("sunfireAegis") && Boolean(attackPokemon?.ailment?.burn)) {
     damage *= 0.5;

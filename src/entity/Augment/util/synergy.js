@@ -10,6 +10,7 @@ export const AUGMENT_SYNERGY_MAP = {
   monolithFaith: ["graniteShield", "seismicShard", "brutalStrikes", "unstoppableForce"],
   berserk: ["ironWall", "dragonRoar", "beholder"],
   mandoksingun: ["mancheonhwau", "muhyeongjidok", "godok"],
+  ekzahar: ["brionac", "gungnir", "trishula"],
 };
 
 // 연계 그룹 ID -> 연계 이름 및 소속 증강 목록 (시너지 버프 없이 등장 확률 보정만 적용)
@@ -37,10 +38,6 @@ export const AUGMENT_LINKAGE_MAP = {
   holyElfLinkage: {
     name: "홀리엘프",
     members: ["holyElfBlessing", "waterOmotics", "giantSoldierOfStone"],
-  },
-  iceDragonLanceLinkage: {
-    name: "빙룡창",
-    members: ["brionac", "gungnir", "trishula"],
   },
   tigerBulletLinkage: {
     name: "맹호표탄",

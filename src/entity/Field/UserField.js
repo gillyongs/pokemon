@@ -2,6 +2,7 @@
 export const NO_CLEAN_FIELD_KEYS = new Set([
   "team",
   "toxicZone",
+  "frostZone",
   "healingWish",
   "lunarDance",
   "wish",
@@ -21,6 +22,7 @@ export class userField {
     this.poisonSpikes = null; // 독압정 (1 = 독, 2 = 맹독)
     this.stickyWeb = null; // 끈적끈적네트
     this.toxicZone = null; // 맹독지대 (null 또는 누적 단계 숫자)
+    this.frostZone = null; // 서리지대 (true / null)
     this.healingWish = null; // 치유소원 -> 필드에 적용 후 교체해 나올 때 = field.js에서 처리
     this.lunarDance = null; // 초승달춤
     this.wish = null; // 희망사항 -> 다음턴 종료시 필드에 있는 포켓몬 = turnEnd.js에서 처리

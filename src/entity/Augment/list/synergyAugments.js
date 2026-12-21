@@ -771,11 +771,20 @@ export const SYNERGY_AUGMENTS = [
   // ============================================================================================================================
 
   {
+    id: "ekzahar",
+    name: "빙결용운 에크하자르",
+    desc: "상대를 얼어붙게 만들면 상대 필드를 서리지대로 만듭니다.\n서리지대에선 얼음타입이 아닌 포켓몬의 스피드가 90% 감소하고 얼어붙을 확률이 30% 증가합니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // ailment.js, getStat.js, SkillEffect.js, UserField.js, FieldStatusModal.js에 구현
+  },
+  {
     id: "brionac",
     name: "빙룡창 브류나크",
-    desc: "공격 시 50% 확률로 상대를 얼립니다.\n얼어붙은 상대에게 입히는 데미지가 2배가 됩니다.",
+    desc: "공격 시 50% 확률로 상대를 얼립니다.\n상대를 얼어붙게 만들면 모든 능력이 1랭크 올라갑니다.",
     cost: 1,
-    // SkillEffect.js, damageCalculate.js에 구현
+    // SkillEffect.js, ailment.js에 구현
   },
   {
     id: "gungnir",
@@ -787,9 +796,9 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "trishula",
     name: "빙룡창 트리슈라",
-    desc: "공격한 턴 적에게 서리를 쌓아 스피드를 30% 감소시킵니다. 서리가 3번 쌓이면 스택이 초기화되고 상대가 3턴간 얼어붙습니다.",
+    desc: "적을 공격할 때마다 서리를 쌓아 모든 능력치를 30% 감소시킵니다. 서리가 3번 쌓이면 스택이 초기화되고 3턴간 얼어붙습니다.",
     cost: 1,
-    // PokemonInstance.js, speedCheck.js, SkillEffect.js에 구현
+    // PokemonInstance.js, getStat.js, SkillEffect.js에 구현
   },
   // =============================================================================================================================
   {

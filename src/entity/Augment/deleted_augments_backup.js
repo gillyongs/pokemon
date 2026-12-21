@@ -421,14 +421,6 @@ export const deleted_augment = [
     desc: "기술 중 하나를 반전술식과 교체합니다.\n체력을 반전시켜 최대 HP에서 현재 HP를 뺀 수치가 됩니다. 현재 체력이 절반 이상이면 실패합니다.",
     cost: 1,
   },
-  {
-    id: "ekzahar",
-    name: "빙결용윤 에크하자르",
-    desc: "상대를 중첩하여 얼릴 수 있습니다. 중첩 시 빙결 지속 턴이 누적하여 증가합니다.",
-    synergy: true,
-    isRandom: false,
-    weight: "-",
-  },
   ...["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3"].map((id, idx, arr) => ({
     id,
     name: "먼가 작고 귀여운 녀석",
