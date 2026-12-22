@@ -5,7 +5,6 @@ import { findAugmentById } from "./augmentRegistry";
 export const AUGMENT_SYNERGY_MAP = {
   echoOfHero: ["threeSnails", "nimbleMoves", "recovery", "soulDice"],
   wujuStyle: ["lastManStanding", "lastSamurai", "lastWarrior"],
-  lostTechnologyCritical: ["specialSwordAndShield", "lostTechnologyBlizzard", "lostTechnologyPsychic", "lostTechnologyHyperBeam"],
   noHopeLeft: ["chaosThunderSword", "manilaClam", "cocytusBreath", "dragonSnivel"],
   monolithFaith: ["graniteShield", "seismicShard", "brutalStrikes", "unstoppableForce"],
   berserk: ["ironWall", "dragonRoar", "beholder"],

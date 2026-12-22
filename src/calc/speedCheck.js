@@ -123,8 +123,8 @@ export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = 
     }
   }
   if (battle && pokemon?.hasAugment?.("palermoDuel") && battle.isOneOnOne?.()) {
-    speed *= 5;
-    pokemon.log.speedCalc += " * 5 (팔레르모)";
+    speed *= 3;
+    pokemon.log.speedCalc += " * 3 (팔레르모)";
   }
   if (battle && pokemon?.hasAugment?.("strongerAlone")) {
     const side = pokemon?.team === "npc" ? "npc" : "player";

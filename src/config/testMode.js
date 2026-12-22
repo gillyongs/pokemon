@@ -1,5 +1,5 @@
 // 전역 testmode 및 선택된 NPC 행동 관리
-export let testmode = true;
+export let testmode = false;
 export let selectedNpcAct = null;
 export const testValue = {
   searchAugmentWord: "몬티",

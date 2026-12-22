@@ -48,12 +48,12 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
   }
   const getAugmentSortCategory = (aug) => {
     const type = getAugmentType(aug);
-    if (type === AUGMENT_TYPE.SYNERGY) return 0.5;
-    if (type === AUGMENT_TYPE.BUFF) return isPermanentAugment(aug) ? 2 : 1;
-    if (type === AUGMENT_TYPE.CURSE) return 3;
-    if (isExclusiveAugment(aug)) return 5;
-    if (isSkillAugment(aug)) return 4;
-    return 0;
+    if (isExclusiveAugment(aug)) return 0;
+    if (type === AUGMENT_TYPE.SYNERGY) return 3;
+    if (type === AUGMENT_TYPE.BUFF) return isPermanentAugment(aug) ? 4.5 : 4;
+    if (type === AUGMENT_TYPE.CURSE) return 5;
+    if (isSkillAugment(aug)) return 2;
+    return 1;
   };
   const baseSortedAugments = [...currentAugments].sort((a, b) => {
     const catA = getAugmentSortCategory(a);

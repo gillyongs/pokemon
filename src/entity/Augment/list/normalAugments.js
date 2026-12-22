@@ -332,7 +332,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "palermoDuel",
     name: "일대일 결투에선, 팔레르모를 익힌 제가 유리합니다.",
-    desc: "아군과 상대 모두 포켓몬이 하나씩만 남은 경우, 해당 포켓몬의 모든 능력치가 5배 증가합니다.",
+    desc: "아군과 상대 모두 포켓몬이 하나씩만 남은 경우, 해당 포켓몬의 모든 능력치가 3배 증가합니다.",
     cost: 3,
     noFirst: true,
     // Battle.js, damageCalculate.js, speedCheck.js에 구현
@@ -482,29 +482,7 @@ export const NORMAL_AUGMENTS = [
     },
     // typeEffectCalculate.js에 구현
   },
-  {
-    id: "abilityInversion",
-    name: "특성의 역전",
-    desc: "기본 특성과 메가진화 특성을 교환합니다.",
-    screenText: function (target) {
-      return `[증강] ${target?.name}의 기본 특성과 메가진화 특성이 뒤바뀌었다!`;
-    },
-    cost: 0,
-    weight: 300,
-    // 선파워 리자몽Y와 예리함 엘레이드
-    isEligible: (pokemon) => {
-      const isCharizardY = (hasPokemonName(pokemon, "리자몽") || pokemon?.sampleName?.includes("리자몽")) && pokemon?.item === "리자몽나이트Y";
-      const isGallade = (hasPokemonName(pokemon, "엘레이드") || pokemon?.sampleName?.includes("엘레이드")) && pokemon?.item === "엘레이드나이트";
-      return isCharizardY || isGallade;
-    },
-    onApply: function (pokemon) {
-      if (!pokemon || !pokemon.megaData) return;
-      const baseAbilName = pokemon.abil.name;
-      const megaAbilName = pokemon.megaData.abil;
-      pokemon.changeAbil(megaAbilName);
-      pokemon.megaAbil = baseAbilName;
-    },
-  },
+  // [전용 증강 -> list/pokemonAugments.js] abilityInversion (특성의 역전)
   {
     id: "lifePartner",
     name: "인생의 동반자",
@@ -524,20 +502,7 @@ export const NORMAL_AUGMENTS = [
     weight: "-",
     isEligible: () => false,
   },
-  {
-    id: "eviolite",
-    isEligible: () => false,
-    name: "진화의 휘석",
-    desc: "지닌 물건을 진화의 휘석과 교체합니다.\n해당 포켓몬이 진화의 휘석 효과를 받습니다.",
-    cost: 0,
-    isRandom: false,
-    weight: "-",
-    onApply: function (pokemon) {
-      if (pokemon) {
-        pokemon.item = "진화의휘석";
-      }
-    },
-  },
+  // [전용 증강 -> list/pokemonAugments.js] eviolite (진화의 휘석)
   {
     id: "landClaim",
     isEligible: () => false,
@@ -865,7 +830,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "soConfused",
     name: "혼란하다 혼란해!",
-    desc: "해당 포켓몬이 혼란 상태가 되고 절대 풀리지 않습니다.\n모든 능력치가 5배 증가합니다.",
+    desc: "해당 포켓몬이 혼란 상태가 되고 절대 풀리지 않습니다.\n공격과 특공, 스피드가 5배 증가합니다.",
     screenText: function (target) {
       return `[증강 혼란하다 혼란해!] 혼란하다 혼란해!`;
     },
@@ -1043,10 +1008,10 @@ export const NORMAL_AUGMENTS = [
   {
     id: "aeosCookie",
     name: "에오스비스킷",
-    desc: "적을 쓰러뜨릴 때마다 최대 HP가 200 증가합니다. 최대 6번 증가합니다.",
+    desc: "적을 쓰러뜨릴 때마다 최대 HP가 100 증가합니다. 최대 6번 증가합니다.",
     statusModalText: function (pokemon) {
       const stack = Math.min(6, Number(pokemon?.aeosCookieStack ?? this?.aeosCookieStack ?? 0));
-      return `${this.desc}\n(현재 중첩: ${stack}/6, 최대 HP +${stack * 200})`;
+      return `${this.desc}\n(현재 중첩: ${stack}/6, 최대 HP +${stack * 100})`;
     },
     cost: 2,
     noFirst: true,
@@ -1113,7 +1078,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "healingCrown",
     name: "치유왕관",
-    desc: "HP + 200\n적에게 입힌 공격 데미지의 70%만큼 HP를 회복합니다.",
+    desc: "HP + 100\n적에게 입힌 공격 데미지의 70%만큼 HP를 회복합니다.",
     cost: 2,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("healingCrown"),
     onApply: function (pokemon, battle, options) {
@@ -1122,7 +1087,7 @@ export const NORMAL_AUGMENTS = [
         pokemon.hp = pokemon.maxHp;
       } else if (!pokemon._healingCrownHpApplied) {
         pokemon._healingCrownHpApplied = true;
-        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 200);
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 100);
       }
     },
   },

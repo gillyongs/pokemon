@@ -213,6 +213,118 @@ export const POKEMON_AUGMENTS = [
     },
   },
   {
+    id: "lostTechnologySpecial",
+    name: "과거의 영광 (특수)",
+    desc: "특수공격과 특수방어 중 더 높은 쪽의 능력치를 사용합니다.",
+    screenText: function () {
+      return `[증강] 특수공격과 특수방어가 과거의 위상을 되찾았다!`;
+    },
+    cost: 0,
+    isRandom: false,
+    unlockCondition: "켄타로스, 뮤츠 전용 증강",
+    isEligible: (pokemon) => hasPokemonName(pokemon, "켄타로스") || hasPokemonName(pokemon, "뮤츠"),
+    // damageCalculate.js에 구현
+  },
+  {
+    id: "lostTechnologyCritical",
+    name: "과거의 영광 (급소)",
+    desc: "과거의 급소 확률 공식을 사용합니다.\n급소 확률이 스피드 종족값에 비례합니다.",
+    screenText: function (target) {
+      const names = target ? target.names("는") : "포켓몬은";
+      return `[증강] ${names} 과거의 급소 확률 공식을 되찾았다!`;
+    },
+    cost: 0,
+    isRandom: false,
+    unlockCondition: "켄타로스, 뮤츠 전용 증강",
+    isEligible: (pokemon) => hasPokemonName(pokemon, "켄타로스") || hasPokemonName(pokemon, "뮤츠"),
+    // criticalCalculate.js에 구현
+  },
+  {
+    id: "lostTechnologyMewtwoPsychic",
+    name: "과거의 영광 (에스퍼)",
+    desc: "고스트타입 공격을 무효로 받습니다.\n추가로 강철, 악타입과 모든 상성 계산이 1배로 적용됩니다.",
+    screenText: function () {
+      return `[증강] 에스퍼타입이 과거의 위상을 되찾았다!`;
+    },
+    cost: 0,
+    isRandom: false,
+    unlockCondition: "뮤츠 전용 증강",
+    isEligible: (pokemon) => hasPokemonName(pokemon, "뮤츠"),
+    // typeEffectCalculate.js에 구현
+  },
+  {
+    id: "eviolite",
+    name: "진화의 휘석",
+    desc: "지닌 물건을 진화의 휘석과 교체합니다.\n해당 포켓몬이 진화의 휘석 효과를 받습니다.",
+    cost: 0,
+    isRandom: false,
+    weight: "-",
+    isEligible: () => false,
+    onApply: function (pokemon) {
+      if (pokemon) {
+        pokemon.item = "진화의휘석";
+      }
+    },
+  },
+  {
+    id: "strongestMagikarp",
+    name: "최강의 잉어킹",
+    desc: "체력을 제외한 모든 능력치가 999로 고정됩니다.",
+    cost: 0,
+    isRandom: false,
+    weight: "-",
+    isEligible: (pokemon) => hasPokemonName(pokemon, "잉어킹"),
+    // getStat.js, pokemonSample.js에 구현
+  },
+  {
+    id: "fastStarter",
+    name: "패스트스타트",
+    desc: "현재 포켓몬의 특성을 패스트스타트로 변경합니다.\n(전투에 나오고 5턴 뒤 공격과 스피드가 2배가 됩니다.)",
+    cost: 0,
+    isRandom: false,
+    weight: "-",
+    shiftUp: true,
+    imageOptions: { shiftUp: true, offsetY: -5, scale: 1.15 },
+    isEligible: (pokemon) => hasPokemonName(pokemon, "레지기가스") && (pokemon?.abil?.name || pokemon?.abil) === "슬로스타트",
+    onApply: (pokemon) => {
+      pokemon.changeAbil("패스트스타트");
+    },
+  },
+  {
+    id: "abilityInversion",
+    name: "특성의 역전",
+    desc: function (pokemon) {
+      const baseAbil = this?.baseAbilName || pokemon?.abil?.name || pokemon?.abil;
+      const megaAbil = this?.megaAbilName || pokemon?.megaData?.abil;
+      if (baseAbil && megaAbil) {
+        const gw = josa(`${baseAbil}#{과}`).slice(baseAbil.length);
+        const eul = josa(`${megaAbil}#{을}`).slice(megaAbil.length);
+        return `기본 특성(${baseAbil})${gw} 메가진화 특성(${megaAbil})${eul} 교환합니다.`;
+      }
+      return "기본 특성과 메가진화 특성을 교환합니다.";
+    },
+    screenText: function (target) {
+      return `[증강] ${target?.name}의 기본 특성과 메가진화 특성이 뒤바뀌었다!`;
+    },
+    cost: 0,
+    weight: 10000,
+    // 선파워 리자몽Y와 예리함 엘레이드
+    isEligible: (pokemon) => {
+      const isCharizardY = (hasPokemonName(pokemon, "리자몽") || pokemon?.sampleName?.includes("리자몽")) && pokemon?.item === "리자몽나이트Y";
+      const isGallade = (hasPokemonName(pokemon, "엘레이드") || pokemon?.sampleName?.includes("엘레이드")) && pokemon?.item === "엘레이드나이트";
+      return isCharizardY || isGallade;
+    },
+    onApply: function (pokemon) {
+      if (!pokemon || !pokemon.megaData) return;
+      const baseAbilName = pokemon.abil.name;
+      const megaAbilName = pokemon.megaData.abil;
+      this.baseAbilName = baseAbilName;
+      this.megaAbilName = megaAbilName;
+      pokemon.changeAbil(megaAbilName);
+      pokemon.megaAbil = baseAbilName;
+    },
+  },
+  {
     id: "eternamax",
     name: "무한 다이맥스",
     desc: "무한 다이맥스 상태가 됩니다.",

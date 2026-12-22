@@ -521,7 +521,6 @@ const SampleInfoModal = ({ pokemon, onClose, onAdd, isFull, submitText = "팀에
                   <AugmentCard key={aug.id || idx}>
                     <AugmentIconCol>
                       <AugmentIcon id={aug.id} size={36} noGlow />
-                      {aug.cost !== "-" && aug.cost !== undefined && <AugmentCostTag>{aug.cost} cost</AugmentCostTag>}
                     </AugmentIconCol>
                     <AugmentMeta>
                       <AugmentNameRow>
@@ -892,20 +891,6 @@ const AugmentIconCol = styled.div`
   width: 44px;
   min-width: 44px;
   flex-shrink: 0;
-`;
-
-const AugmentCostTag = styled.span`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: #2e7d32;
-  background: #e8f5e9;
-  border-radius: 4px;
-  padding: 1px 0;
-  white-space: nowrap;
 `;
 
 const AugmentMeta = styled.div`

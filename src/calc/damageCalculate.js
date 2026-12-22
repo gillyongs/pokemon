@@ -454,10 +454,10 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
-  // 일대일 결투에선, 팔레르모를 익힌 제가 유리합니다.: 양측 모두 생존 포켓몬이 1마리뿐일 때 공격/특수공격 5배 증가
+  // 일대일 결투에선, 팔레르모를 익힌 제가 유리합니다.: 양측 모두 생존 포켓몬이 1마리뿐일 때 공격/특수공격 3배 증가
   if (attackPokemon.hasAugment("palermoDuel") && battle?.isOneOnOne?.()) {
-    atkStat *= 5;
-    atkStr += " * 5 (팔레르모)";
+    atkStat *= 3;
+    atkStr += " * 3 (팔레르모)";
   }
 
   // 참고로, 난 혼자인 편이 더 강하다고?: 마지막에 홀로 남았을 경우 2배, 그 외에는 0.9배
@@ -486,10 +486,10 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
-  // 일대일 결투에선, 팔레르모를 익힌 제가 유리합니다.: 양측 모두 생존 포켓몬이 1마리뿐일 때 방어/특수방어 5배 증가
+  // 일대일 결투에선, 팔레르모를 익힌 제가 유리합니다.: 양측 모두 생존 포켓몬이 1마리뿐일 때 방어/특수방어 3배 증가
   if (defensePokemon.hasAugment("palermoDuel") && battle?.isOneOnOne?.()) {
-    defStat *= 5;
-    defStr += " * 5 (팔레르모)";
+    defStat *= 3;
+    defStr += " * 3 (팔레르모)";
   }
 
   // 참고로, 난 혼자인 편이 더 강하다고?: 마지막에 홀로 남았을 경우 2배, 그 외에는 0.9배
@@ -836,11 +836,12 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 999 (진심펀치)";
   }
 
-  // 고정 타입 테라스탈 증강 (내가 하늘에 서겠다., 천마 강림, 환수호박): 해당 타입 기술 데미지 2배
+  // 고정 타입 테라스탈 증강 (내가 하늘에 서겠다., 천마 강림, 환수호박, 실장권법): 해당 타입 기술 데미지 2배
   const fixedTeraDamageAugments = [
     { id: "standOnTheSky", name: "내가 하늘에 서겠다.", type: "비행" },
     { id: "heavenlyDemonDescent", name: "천마 강림", type: "악" },
     { id: "mythicalBeastAmber", name: "볼륨을 높여라! 생전 장례식이다!", type: "전기" },
+    { id: "siljangGwonbeop", name: "실장권법", type: "격투" },
   ];
   if (skill.stype === "atk" || skill.stype === "catk") {
     const usedSkillType = skillTypeCalculate(battle, skill, attackPokemon);
@@ -1484,6 +1485,11 @@ const powerCalculate = (battle, skill, num, ai) => {
 // ==============================================================================
 
 function applyStatSwapAugments(stats, pokemon) {
+  if (pokemon?.hasAugment?.("lostTechnologySpecial")) {
+    const maxSpecial = Math.max(stats.catk, stats.cdef);
+    stats.catk = maxSpecial;
+    stats.cdef = maxSpecial;
+  }
   if (pokemon?.hasAugment?.("hhgghgg")) {
     const maxVal = Math.max(stats.atk, stats.def, stats.catk, stats.cdef);
     stats.atk = maxVal;

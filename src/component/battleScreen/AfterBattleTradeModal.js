@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import { isLegendary } from "../../calc/randomTeam";
 import TradeInfoModal from "./TradeInfoModal";
-import { AUGMENT_TYPE, getAugmentType } from "../../entity/Augment/AugmentData";
+import { AUGMENT_TYPE, findAugmentById, getAugmentDesc, getAugmentType } from "../../entity/Augment/AugmentData";
 import { AugmentIcon } from "./augment/AugmentIcon";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../util/useKeyboardLayer";
 
@@ -12,18 +12,22 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
   const [tradeNpcIdx, setTradeNpcIdx] = useState(null);
   const [tradeInfoData, setTradeInfoData] = useState(null);
   const [tradeAlertMessage, setTradeAlertMessage] = useState(null);
+  const [selectedAugmentInfo, setSelectedAugmentInfo] = useState(null);
   const [focusState, setFocusState] = useState({ zone: "player", idx: 0 }); // zone: "player" | "playerInfo" | "npc" | "npcInfo" | "skip" | "confirm"
 
-  const playerTeamFixed = battle
-    ? [battle.player, battle.playerBench1, battle.playerBench2]
-        .filter(Boolean)
-        .sort((a, b) => (a.originalIndex ?? 0) - (b.originalIndex ?? 0))
-    : [];
-  const npcTeamFixed = battle
-    ? [battle.npc, battle.npcBench1, battle.npcBench2]
-        .filter(Boolean)
-        .sort((a, b) => (a.originalIndex ?? 0) - (b.originalIndex ?? 0))
-    : [];
+  useEffect(() => {
+    if (isOpen) {
+      setTradePlayerIdx(null);
+      setTradeNpcIdx(null);
+      setTradeInfoData(null);
+      setTradeAlertMessage(null);
+      setSelectedAugmentInfo(null);
+      setFocusState({ zone: "player", idx: 0 });
+    }
+  }, [isOpen, battle?.round]);
+
+  const playerTeamFixed = battle ? [battle.player, battle.playerBench1, battle.playerBench2].filter(Boolean).sort((a, b) => (a.originalIndex ?? 0) - (b.originalIndex ?? 0)) : [];
+  const npcTeamFixed = battle ? [battle.npc, battle.npcBench1, battle.npcBench2].filter(Boolean).sort((a, b) => (a.originalIndex ?? 0) - (b.originalIndex ?? 0)) : [];
 
   const checkIsLegendary = (p) => isLegendary(p);
   const checkIsPureLoveLocked = (p) => Boolean(p?.hasAugment?.("jinanSangae"));
@@ -31,9 +35,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
   const canTrade = (playerPoke, npcPoke) => {
     if (!playerPoke || !npcPoke) return false;
     if (checkIsPureLoveLocked(playerPoke)) return false;
-    const remainingLegendaryCount = playerTeamFixed.filter(
-      (p) => p !== playerPoke && checkIsLegendary(p)
-    ).length;
+    const remainingLegendaryCount = playerTeamFixed.filter((p) => p !== playerPoke && checkIsLegendary(p)).length;
     const incomingLegendaryCount = checkIsLegendary(npcPoke) ? 1 : 0;
     return remainingLegendaryCount + incomingLegendaryCount <= 1;
   };
@@ -45,6 +47,13 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
         if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           setTradeAlertMessage(null);
+        }
+        return;
+      }
+      if (selectedAugmentInfo) {
+        if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setSelectedAugmentInfo(null);
         }
         return;
       }
@@ -131,7 +140,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
         }
       }
     },
-    Boolean(isOpen && battle && !tradeInfoData),
+    Boolean(isOpen && battle && !tradeInfoData)
   );
 
   if (!isOpen || !battle) return null;
@@ -141,10 +150,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
 
   // 팀 내 초전설 포켓몬은 최대 1마리까지만 보유 가능
   // (내 초전설을 보내고 일반을 받거나, 일반을 보내고 일반을 받거나, 내 초전설을 보내고 상대 초전설을 받는 것은 모두 가능)
-  const isTradeValid =
-    tradePlayerIdx !== null &&
-    tradeNpcIdx !== null &&
-    canTrade(playerTeamFixed[tradePlayerIdx], npcTeamFixed[tradeNpcIdx]);
+  const isTradeValid = tradePlayerIdx !== null && tradeNpcIdx !== null && canTrade(playerTeamFixed[tradePlayerIdx], npcTeamFixed[tradeNpcIdx]);
 
   const handlePlayerCardClick = (idx, p) => {
     if (checkIsPureLoveLocked(p)) {
@@ -198,9 +204,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
           <ModalTitle $isWin={true} style={{ fontSize: "2.4rem", margin: "10px 0 5px", wordBreak: "keep-all" }}>
             포켓몬 트레이드
           </ModalTitle>
-          <div style={{ textAlign: "center", color: "#aaa", fontSize: "0.85rem" }}>
-            * 팀 내 초전설 포켓몬은 최대 1마리까지 보유할 수 있습니다.
-          </div>
+          <div style={{ textAlign: "center", color: "#aaa", fontSize: "0.85rem" }}>* 초전설 포켓몬은 1마리만 보유할 수 있습니다.</div>
         </div>
         <TradeContainer>
           <TradeColumn>
@@ -210,15 +214,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
               const isDisabled = isPureLoveLocked || (selectedNpcPoke ? !canTrade(p, selectedNpcPoke) : false);
               const pokeAugments = (p?.augments || []).filter((a) => getAugmentType(a) === AUGMENT_TYPE.NORMAL);
               return (
-                <TradeCard
-                  key={idx}
-                  $selected={tradePlayerIdx === idx}
-                  $isFocused={showFocus && focusState.zone === "player" && focusState.idx === idx}
-                  $disabled={isDisabled}
-                  $pureLoveLocked={isPureLoveLocked}
-                  onClick={() => handlePlayerCardClick(idx, p)}
-                  title={isPureLoveLocked ? "진안상애 증강 효과로 트레이드할 수 없습니다." : undefined}
-                >
+                <TradeCard key={idx} $selected={tradePlayerIdx === idx} $isFocused={showFocus && focusState.zone === "player" && focusState.idx === idx} $disabled={isDisabled} $pureLoveLocked={isPureLoveLocked} onClick={() => handlePlayerCardClick(idx, p)} title={isPureLoveLocked ? "진안상애 증강 효과로 트레이드할 수 없습니다." : undefined}>
                   <div
                     style={{
                       display: "flex",
@@ -237,10 +233,32 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
                       <TradeCardAugmentColumn>
                         {pokeAugments.map((aug, aIdx) => {
                           const augId = typeof aug === "string" ? aug : aug?.id;
-                          const augName = typeof aug === "object" ? (aug.shortName || aug.name) : augId;
+                          const augDef = typeof aug === "object" ? aug : findAugmentById(augId);
+                          const augName = augDef?.shortName || augDef?.name || augId;
+                          const augKey = `player-${idx}-${augId || aIdx}`;
+                          const isAugSelected = selectedAugmentInfo?.key === augKey;
                           return (
-                            <TradeCardAugmentItem key={augId || aIdx} title={augName}>
-                              <AugmentIcon id={augId} size="2.1vh" pokemon={p} shiftUp={aug?.shiftUp} imageOptions={aug?.imageOptions} />
+                            <TradeCardAugmentItem
+                              key={augId || aIdx}
+                              title={augName}
+                              $selected={isAugSelected}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                setSelectedAugmentInfo((prev) =>
+                                  prev?.key === augKey
+                                    ? null
+                                    : {
+                                        key: augKey,
+                                        aug: augDef || { id: augId, name: augName },
+                                        pokemon: p,
+                                        x: rect.left + rect.width / 2,
+                                        y: rect.top,
+                                      }
+                                );
+                              }}
+                            >
+                              <AugmentIcon id={augId} size="1.9vh" pokemon={p} shiftUp={augDef?.shiftUp} imageOptions={augDef?.imageOptions} />
                             </TradeCardAugmentItem>
                           );
                         })}
@@ -253,7 +271,9 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
                         setTradeInfoData({ pokemon: p, list: playerTeamFixed });
                       }}
                     >
-                      상세정보
+                      상세
+                      <br />
+                      정보
                     </TradeInfoButton>
                   </TradeCardRight>
                 </TradeCard>
@@ -266,13 +286,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
               const isDisabled = selectedPlayerPoke ? !canTrade(selectedPlayerPoke, p) : false;
               const pokeAugments = (p?.augments || []).filter((a) => getAugmentType(a) === AUGMENT_TYPE.NORMAL);
               return (
-                <TradeCard
-                  key={idx}
-                  $selected={tradeNpcIdx === idx}
-                  $isFocused={showFocus && focusState.zone === "npc" && focusState.idx === idx}
-                  $disabled={isDisabled}
-                  onClick={() => handleNpcCardClick(idx, p)}
-                >
+                <TradeCard key={idx} $selected={tradeNpcIdx === idx} $isFocused={showFocus && focusState.zone === "npc" && focusState.idx === idx} $disabled={isDisabled} onClick={() => handleNpcCardClick(idx, p)}>
                   <div
                     style={{
                       display: "flex",
@@ -291,10 +305,32 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
                       <TradeCardAugmentColumn>
                         {pokeAugments.map((aug, aIdx) => {
                           const augId = typeof aug === "string" ? aug : aug?.id;
-                          const augName = typeof aug === "object" ? (aug.shortName || aug.name) : augId;
+                          const augDef = typeof aug === "object" ? aug : findAugmentById(augId);
+                          const augName = augDef?.shortName || augDef?.name || augId;
+                          const augKey = `npc-${idx}-${augId || aIdx}`;
+                          const isAugSelected = selectedAugmentInfo?.key === augKey;
                           return (
-                            <TradeCardAugmentItem key={augId || aIdx} title={augName}>
-                              <AugmentIcon id={augId} size="2.1vh" pokemon={p} shiftUp={aug?.shiftUp} imageOptions={aug?.imageOptions} />
+                            <TradeCardAugmentItem
+                              key={augId || aIdx}
+                              title={augName}
+                              $selected={isAugSelected}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                setSelectedAugmentInfo((prev) =>
+                                  prev?.key === augKey
+                                    ? null
+                                    : {
+                                        key: augKey,
+                                        aug: augDef || { id: augId, name: augName },
+                                        pokemon: p,
+                                        x: rect.left + rect.width / 2,
+                                        y: rect.top,
+                                      }
+                                );
+                              }}
+                            >
+                              <AugmentIcon id={augId} size="1.9vh" pokemon={p} shiftUp={augDef?.shiftUp} imageOptions={augDef?.imageOptions} />
                             </TradeCardAugmentItem>
                           );
                         })}
@@ -307,7 +343,9 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
                         setTradeInfoData({ pokemon: p, list: npcTeamFixed });
                       }}
                     >
-                      상세정보
+                      상세
+                      <br />
+                      정보
                     </TradeInfoButton>
                   </TradeCardRight>
                 </TradeCard>
@@ -316,7 +354,9 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
           </TradeColumn>
         </TradeContainer>
         <ModalButtonContainer>
-          <ModalButton $isFocused={showFocus && focusState.zone === "skip"} onClick={onSkipTrade}>건너뛰기</ModalButton>
+          <ModalButton $isFocused={showFocus && focusState.zone === "skip"} onClick={onSkipTrade}>
+            건너뛰기
+          </ModalButton>
           <ModalButton
             $primary
             $isWin={true}
@@ -333,14 +373,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
           </ModalButton>
         </ModalButtonContainer>
       </ModalBox>
-      {tradeInfoData && (
-        <TradeInfoModal
-          pokemon={tradeInfoData.pokemon}
-          pokemonList={tradeInfoData.list}
-          battle={battle}
-          onClose={() => setTradeInfoData(null)}
-        />
-      )}
+      {tradeInfoData && <TradeInfoModal pokemon={tradeInfoData.pokemon} pokemonList={tradeInfoData.list} battle={battle} onClose={() => setTradeInfoData(null)} />}
       {tradeAlertMessage && (
         <ModalOverlay
           onClick={(e) => {
@@ -364,9 +397,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
             <ModalTitle $isWin={false} style={{ fontSize: "1.8rem", margin: "0", wordBreak: "keep-all" }}>
               교환 불가
             </ModalTitle>
-            <div style={{ color: "#e0e0e0", fontSize: "1rem", lineHeight: "1.6", wordBreak: "keep-all" }}>
-              {tradeAlertMessage}
-            </div>
+            <div style={{ color: "#e0e0e0", fontSize: "1rem", lineHeight: "1.6", wordBreak: "keep-all" }}>{tradeAlertMessage}</div>
             <ModalButtonContainer>
               <ModalButton
                 $primary
@@ -381,7 +412,51 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
               </ModalButton>
             </ModalButtonContainer>
           </ModalBox>
+          {selectedAugmentInfo && (
+            <AugmentTooltipBackdrop
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedAugmentInfo(null);
+              }}
+            >
+              <AugmentTooltipCard
+                style={{
+                  left: `${Math.min(Math.max(150, selectedAugmentInfo.x), window.innerWidth - 150)}px`,
+                  top: `${Math.max(16, selectedAugmentInfo.y - 8)}px`,
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedAugmentInfo(null);
+                }}
+              >
+                <AugmentTooltipTitle>{selectedAugmentInfo.aug?.name || selectedAugmentInfo.aug?.id}</AugmentTooltipTitle>
+                <AugmentTooltipDesc>{getAugmentDesc(selectedAugmentInfo.aug, selectedAugmentInfo.pokemon, battle) || "설명 정보가 없습니다."}</AugmentTooltipDesc>
+              </AugmentTooltipCard>
+            </AugmentTooltipBackdrop>
+          )}
         </ModalOverlay>
+      )}
+      {selectedAugmentInfo && (
+        <AugmentTooltipBackdrop
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedAugmentInfo(null);
+          }}
+        >
+          <AugmentTooltipCard
+            style={{
+              left: `${Math.min(Math.max(150, selectedAugmentInfo.x), window.innerWidth - 150)}px`,
+              top: `${Math.max(16, selectedAugmentInfo.y - 8)}px`,
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedAugmentInfo(null);
+            }}
+          >
+            <AugmentTooltipTitle>{selectedAugmentInfo.aug?.name || selectedAugmentInfo.aug?.id}</AugmentTooltipTitle>
+            <AugmentTooltipDesc>{getAugmentDesc(selectedAugmentInfo.aug, selectedAugmentInfo.pokemon, battle) || "설명 정보가 없습니다."}</AugmentTooltipDesc>
+          </AugmentTooltipCard>
+        </AugmentTooltipBackdrop>
       )}
     </ModalOverlay>
   );
@@ -493,22 +568,12 @@ const TradeCard = styled.div`
   width: 100%;
   height: 9vh;
   border-radius: 5px;
-  background-color: ${(props) =>
-    props.$pureLoveLocked
-      ? "rgba(255, 68, 102, 0.22)"
-      : props.$selected
-      ? "rgba(100, 255, 218, 0.15)"
-      : "rgba(0, 0, 0, 0.7)"};
+  background-color: ${(props) => (props.$pureLoveLocked ? "rgba(255, 68, 102, 0.22)" : props.$selected ? "rgba(100, 255, 218, 0.15)" : "rgba(0, 0, 0, 0.7)")};
   overflow: hidden;
   cursor: ${(props) => (props.$disabled ? "not-allowed" : "pointer")};
   opacity: ${(props) => (props.$pureLoveLocked ? 0.7 : props.$disabled ? 0.35 : 1)};
   filter: ${(props) => (props.$pureLoveLocked ? "none" : props.$disabled ? "grayscale(0.7)" : "none")};
-  border: ${(props) =>
-    props.$pureLoveLocked
-      ? "1px solid rgba(255, 82, 82, 0.45)"
-      : props.$selected
-      ? "2px solid #64ffda"
-      : "2px solid transparent"};
+  border: ${(props) => (props.$pureLoveLocked ? "1px solid rgba(255, 82, 82, 0.45)" : props.$selected ? "2px solid #64ffda" : "2px solid transparent")};
   transition: all 0.2s ease;
   display: flex;
   align-items: center;
@@ -547,40 +612,82 @@ const TradeCardRight = styled.div`
 `;
 
 const TradeCardAugmentColumn = styled.div`
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
   align-items: center;
   justify-content: center;
-  gap: 0.25vh;
+  gap: 0.1vh;
 `;
 
 const TradeCardAugmentItem = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid ${({ $selected }) => ($selected ? "#64ffda" : "transparent")};
   cursor: pointer;
-  transition: transform 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease;
 
   &:hover {
-    transform: scale(1.15);
+    transform: scale(1.12);
+    border-color: #64ffda;
   }
+`;
+
+const AugmentTooltipBackdrop = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+`;
+
+const AugmentTooltipCard = styled.div`
+  position: fixed;
+  transform: translate(-50%, -100%);
+  min-width: 190px;
+  max-width: 280px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(10, 15, 25, 0.94);
+  border: 1px solid rgba(100, 255, 218, 0.55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+`;
+
+const AugmentTooltipTitle = styled.div`
+  font-size: 0.78rem;
+  font-weight: bold;
+  color: #64ffda;
+  margin-bottom: 3px;
+`;
+
+const AugmentTooltipDesc = styled.div`
+  font-size: 0.72rem;
+  color: #e2e8f0;
+  line-height: 1.38;
+  white-space: pre-line;
+  word-break: keep-all;
 `;
 
 const TradeInfoButton = styled.div`
   flex-shrink: 0;
-  height: 6vh;
-  padding: 0 0.9vh;
+  width: 5.8vh;
+  height: 5.8vh;
+  padding: 0;
   background-color: rgba(0, 0, 0, 0.7);
   border-radius: 6px;
   display: flex;
   justify-content: center;
   align-items: center;
+  text-align: center;
+  line-height: 1.1;
   color: white;
   font-weight: bold;
-  font-size: 1.62vh;
+  font-size: 1.78vh;
   z-index: 5;
   border: 1px solid rgba(255, 255, 255, 0.2);
-  white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
   outline: ${(props) => (props.$isFocused ? "2px solid #fde047" : "none")};

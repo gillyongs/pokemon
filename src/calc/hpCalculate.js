@@ -12,10 +12,10 @@ export const hpCalculate = (pokemon) => {
   let logText = `${hp}(hp)`;
 
   // 합적용 증강 =============================================================
-  // 거인의 흡수: 기본 체력 +300 및 누적 흡수량만큼 추가 HP 증가
+  // 거인의 흡수: 기본 체력 +100 및 누적 흡수량만큼 추가 HP 증가
   if (hasAugmentId(pokemon, "giantAbsorption")) {
-    hp += 300;
-    logText += " + 300 (거인의 흡수)";
+    hp += 100;
+    logText += " + 100 (거인의 흡수)";
     const aug = pokemon.augments?.find((a) => (typeof a === "string" ? a === "giantAbsorption" : a?.id === "giantAbsorption"));
     const bonusHp = Number(pokemon.giantBonusHp ?? aug?.giantBonusHp ?? 0);
     if (bonusHp > 0) {
@@ -24,51 +24,51 @@ export const hpCalculate = (pokemon) => {
     }
   }
 
-  // 에오스비스킷: 적을 쓰러뜨릴 때마다 최대 HP +200 (최대 6회)
+  // 에오스비스킷: 적을 쓰러뜨릴 때마다 최대 HP +100 (최대 6회)
   if (hasAugmentId(pokemon, "aeosCookie")) {
     const aug = pokemon.augments?.find((a) => (typeof a === "string" ? a === "aeosCookie" : a?.id === "aeosCookie"));
     const stack = Math.min(6, Number(pokemon.aeosCookieStack ?? aug?.aeosCookieStack ?? 0));
     if (stack > 0) {
-      const bonusHp = stack * 200;
+      const bonusHp = stack * 100;
       hp += bonusHp;
       logText += ` + ${bonusHp} (에오스비스킷[${stack}])`;
     }
   }
 
-  // 도란의 검: 최대 HP 150 증가
+  // 도란의 검: 최대 HP 100 증가
   if (hasAugmentId(pokemon, "doransBlade")) {
-    hp += 150;
-    logText += " + 150 (도란의 검)";
+    hp += 100;
+    logText += " + 100 (도란의 검)";
   }
 
-  // 도란의 반지: 최대 HP 150 증가
+  // 도란의 반지: 최대 HP 100 증가
   if (hasAugmentId(pokemon, "doransRing")) {
-    hp += 150;
-    logText += " + 150 (도란의 반지)";
+    hp += 100;
+    logText += " + 100 (도란의 반지)";
   }
 
-  // 치유왕관: 최대 HP 200 증가
+  // 치유왕관: 최대 HP 100 증가
   if (hasAugmentId(pokemon, "healingCrown")) {
-    hp += 200;
-    logText += " + 200 (치유왕관)";
+    hp += 100;
+    logText += " + 100 (치유왕관)";
   }
 
-  // 도란의 방패: 최대 HP 150 증가
+  // 도란의 방패: 최대 HP 100 증가
   if (hasAugmentId(pokemon, "doransShield")) {
-    hp += 150;
-    logText += " + 150 (도란의 방패)";
+    hp += 100;
+    logText += " + 100 (도란의 방패)";
   }
 
-  // 가시갑옷: 최대 HP 150 증가
+  // 가시갑옷: 최대 HP 100 증가
   if (hasAugmentId(pokemon, "thornmail")) {
-    hp += 150;
-    logText += " + 150 (가시갑옷)";
+    hp += 100;
+    logText += " + 100 (가시갑옷)";
   }
 
-  // 워모그의 갑옷: 최대 HP 300 증가
+  // 워모그의 갑옷: 최대 HP 150 증가
   if (hasAugmentId(pokemon, "warmogsArmor")) {
-    hp += 300;
-    logText += " + 300 (워모그의 갑옷)";
+    hp += 150;
+    logText += " + 150 (워모그의 갑옷)";
   }
 
   // 정령의 형상: 최대 HP 150 증가

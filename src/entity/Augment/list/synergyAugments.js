@@ -35,7 +35,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "giantAbsorption",
     name: "거인의 흡수",
-    desc: "HP + 300\n상대를 공격 시 내 최대 HP의 5%만큼 추가 피해를 입히고 그 데미지의 절반만큼 내 최대 HP가 증가합니다.\n한 포켓몬당 한 번만 적용됩니다.",
+    desc: "HP + 100\n상대를 공격 시 내 최대 HP의 5%만큼 추가 피해를 입히고 그 데미지의 절반만큼 내 최대 HP가 증가합니다.\n한 포켓몬당 한 번만 적용됩니다.",
     statusModalText: function (pokemon) {
       const bonusHp = Number(pokemon?.giantBonusHp ?? this?.giantBonusHp ?? 0);
       return `${this.desc}\n(현재 누적 추가 HP: +${bonusHp})`;
@@ -43,7 +43,7 @@ export const SYNERGY_AUGMENTS = [
     getDesc: (pokemon) => {
       const aug = pokemon?.augments?.find((a) => a.id === "giantAbsorption");
       const bonusHp = Number(pokemon?.giantBonusHp ?? aug?.giantBonusHp ?? 0);
-      return `HP + 300\n상대를 공격 시 내 최대 HP의 5%만큼 추가 피해를 입히고 그 데미지의 절반만큼 내 최대 HP가 증가합니다.\n한 포켓몬당 한 번만 적용됩니다.\n(현재 누적 추가 HP: +${bonusHp})`;
+      return `HP + 100\n상대를 공격 시 내 최대 HP의 5%만큼 추가 피해를 입히고 그 데미지의 절반만큼 내 최대 HP가 증가합니다.\n한 포켓몬당 한 번만 적용됩니다.\n(현재 누적 추가 HP: +${bonusHp})`;
     },
     cost: 2,
     weight: getHalfStatWeight("hp"),
@@ -62,7 +62,7 @@ export const SYNERGY_AUGMENTS = [
           pokemon.hp = newMaxHp;
         } else if (!pokemon._giantAbsorptionHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
           pokemon._giantAbsorptionHpApplied = true;
-          pokemon.hp = Math.min(newMaxHp, pokemon.hp + 300);
+          pokemon.hp = Math.min(newMaxHp, pokemon.hp + 100);
         }
         pokemon._appliedGiantBonusHp = bonusHp;
       } else {
@@ -75,17 +75,17 @@ export const SYNERGY_AUGMENTS = [
     id: "thornmail",
     name: "가시갑옷",
     desc: function (pokemon, battle) {
-      if (!pokemon) return "HP + 150, 방어 + 75\n공격에 맞으면 적에게 자신의 방어 수치의 절반만큼 피해를 입힙니다.";
+      if (!pokemon) return "HP + 100, 방어 + 75\n공격에 맞으면 적에게 자신의 방어 수치의 절반만큼 피해를 입힙니다.";
       const defense = Math.floor(getAugmentedStat(pokemon, "def", battle) * getMultiplier(pokemon?.tempStatus?.rank?.def ?? 0));
       const damage = Math.max(1, Math.floor(defense * 0.5));
-      return `HP + 150, 방어 + 75\n공격에 맞으면 적에게 자신의 방어 수치의 절반(${damage})만큼 피해를 입힙니다.`;
+      return `HP + 100, 방어 + 75\n공격에 맞으면 적에게 자신의 방어 수치의 절반(${damage})만큼 피해를 입힙니다.`;
     },
     cost: 2,
     weight: getHalfStatWeight("def"),
     onApply: function (pokemon) {
       if (pokemon && !pokemon._thornmailHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
         pokemon._thornmailHpApplied = true;
-        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 150);
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 100);
       }
     },
     // hpCalculate.js, getStat.js, onHit.js에 구현
@@ -93,13 +93,13 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "warmogsArmor",
     name: "워모그의 갑옷",
-    desc: "HP + 300\n매 턴 최대 HP의 5%를 회복합니다.\n데미지를 입지 않은 턴엔 15% 회복합니다.",
+    desc: "HP + 150\n매 턴 최대 HP의 5%를 회복합니다.\n데미지를 입지 않은 턴엔 15% 회복합니다.",
     cost: 2,
     weight: (pokemon) => (isTankPokemon(pokemon) ? 200 : 30),
     onApply: function (pokemon) {
       if (pokemon && !pokemon._warmogsArmorHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
         pokemon._warmogsArmorHpApplied = true;
-        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 300);
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 150);
       }
     },
     // hpCalculate.js, turnEnd.js에 구현
@@ -506,10 +506,18 @@ export const SYNERGY_AUGMENTS = [
     unlockCondition: "테라스탈 가능 및 전기타입 공격기 보유 시 등장",
     isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "전기"),
   }),
+  createFixedTerastalAugment({
+    id: "siljangGwonbeop",
+    name: "실장권법",
+    teraType: "격투",
+    desc: "격투타입으로 테라스탈합니다.\n모든 격투타입 기술의 데미지가 2배 상승합니다.",
+    unlockCondition: "테라스탈 가능 및 격투타입 공격기 보유 시 등장",
+    isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "격투"),
+  }),
   {
     id: "heavenAndEarth",
     name: "천상천하 유아독존",
-    desc: "해당 포켓몬의 모든 능력치가 3배 증가합니다. 그 외 아군 포켓몬의 모든 능력치가 절반으로 감소합니다.",
+    desc: "해당 포켓몬의 모든 능력치가 5배 증가합니다. 그 외 아군 포켓몬의 모든 능력치가 0.1배로 감소합니다.",
     cost: 3,
     // getStat.js에 구현
   },
@@ -871,19 +879,7 @@ export const SYNERGY_AUGMENTS = [
   // [기술교체 증강 -> skillChangeAugments.js] timeWizard (시간의 마술사)
   // ===============================================================================================================================
 
-  {
-    id: "lostTechnologyCritical",
-    name: "과거의 영광 (급소)",
-    desc: "과거의 급소 확률 공식을 사용합니다.\n급소 확률이 스피드 종족값에 비례합니다.",
-    screenText: function (target) {
-      const names = target ? target.names("는") : "포켓몬은";
-      return `[증강] ${names} 과거의 급소 확률 공식을 되찾았다!`;
-    },
-    synergy: true,
-    isRandom: false,
-    weight: "-",
-  },
-  // [스탯 단일화 증강 -> special/statSwap.js] specialSwordAndShield (과거의 영광 (특수))
+  // [전용 증강 -> list/pokemonAugments.js] lostTechnologyCritical (과거의 영광 (급소)), lostTechnologySpecial (과거의 영광 (특수))
   {
     id: "lostTechnologyPsychic",
     name: "에스퍼타입을 다시 위대하게",
@@ -904,6 +900,7 @@ export const SYNERGY_AUGMENTS = [
       return `[증강] 눈보라가 과거의 위상을 되찾았다!`;
     },
     cost: 1,
+    isRandom: false,
     unlockCondition: "켄타로스 또는 뮤츠가 눈보라 기술 보유 시 등장",
     isEligible: (pokemon) => (hasPokemonName(pokemon, "켄타로스") || hasPokemonName(pokemon, "뮤츠")) && pokemon.hasSkill("눈보라"),
     onApply: function (pokemon, battle, options) {
@@ -931,13 +928,14 @@ export const SYNERGY_AUGMENTS = [
   },
   {
     id: "lostTechnologyHyperBeam",
-    name: "과거의 영광",
+    name: "과거의 영광 (파괴광선)",
     isSkill: true,
     desc: "파괴광선의 위력이 2배, 우선도가 1 증가하고 공격과 특수공격 중 더 높은 쪽을 사용합니다.\n파괴광선으로 적을 쓰러뜨리면 반동을 받지 않습니다.",
     screenText: function (target) {
       return `[증강] 파괴광선이 과거의 위상을 되찾았다!`;
     },
     cost: 0,
+    isRandom: false,
     unlockCondition: "파괴광선 보유 시 등장",
     isEligible: (pokemon) => Boolean(pokemon?.hasSkill?.("파괴광선")),
     onApply: function (pokemon, battle, options) {
@@ -1273,14 +1271,14 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "doransBlade",
     name: "도란의 검",
-    desc: "공격 + 150, HP + 150",
+    desc: "공격 + 100, HP + 100",
     cost: 2,
     unlockCondition: "물리형 포켓몬에게만 등장",
     isEligible: (pokemon) => isPhysicalPokemon(pokemon),
     onApply: function (pokemon) {
       if (pokemon && !pokemon._doransBladeHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
         pokemon._doransBladeHpApplied = true;
-        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 150);
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 100);
       }
     },
     // hpCalculate.js, getStat.js에 구현
@@ -1288,14 +1286,14 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "doransRing",
     name: "도란의 반지",
-    desc: "특공 + 150, HP + 150",
+    desc: "특공 + 100, HP + 100",
     cost: 2,
     unlockCondition: "특수형 포켓몬에게만 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon),
     onApply: function (pokemon) {
       if (pokemon && !pokemon._doransRingHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
         pokemon._doransRingHpApplied = true;
-        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 150);
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 100);
       }
     },
     // hpCalculate.js, getStat.js에 구현
@@ -1303,12 +1301,12 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "doransShield",
     name: "도란의 방패",
-    desc: "HP + 150, 방어 + 150, 특방 + 150",
+    desc: "HP + 100, 방어 + 100, 특방 + 100",
     cost: 2,
     onApply: function (pokemon) {
       if (pokemon && !pokemon._doransShieldHpApplied && typeof pokemon.hp === "number" && pokemon.hp > 0) {
         pokemon._doransShieldHpApplied = true;
-        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 150);
+        pokemon.hp = Math.min(pokemon.maxHp, pokemon.hp + 100);
       }
     },
     // hpCalculate.js, getStat.js에 구현

@@ -14,8 +14,8 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
   if (typeof val !== "number") return 0;
   let logText = `${val}(${statKey})`;
 
-  // 최강의잉어킹 특성: 체력을 제외한 모든 능력치(공격, 방어, 특공, 특방, 스피드) 999 고정
-  const hasStrongestMagikarp = (pokemon?.abil?.name || pokemon?.abil) === "최강의잉어킹";
+  // 최강의 잉어킹 증강: 체력을 제외한 모든 능력치(공격, 방어, 특공, 특방, 스피드) 999 고정
+  const hasStrongestMagikarp = Boolean(pokemon?.hasAugment?.("strongestMagikarp")) || (pokemon?.abil?.name || pokemon?.abil) === "최강의잉어킹";
   if (hasStrongestMagikarp && STAT_KEYS.includes(statKey)) {
     val = 999;
     logText = `999(${statKey}: 최강의잉어킹)`;
@@ -209,14 +209,14 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
         logText += ` + ${bonus} (맹호표탄 ${bulletCount}개)`;
       }
     } else if (augId === "doransBlade" && statKey === "atk") {
-      val += 150;
-      logText += " + 150 (도란의 검)";
+      val += 100;
+      logText += " + 100 (도란의 검)";
     } else if (augId === "doransRing" && statKey === "catk") {
-      val += 150;
-      logText += " + 150 (도란의 반지)";
+      val += 100;
+      logText += " + 100 (도란의 반지)";
     } else if (augId === "doransShield" && (statKey === "def" || statKey === "cdef")) {
-      val += 150;
-      logText += " + 150 (도란의 방패)";
+      val += 100;
+      logText += " + 100 (도란의 방패)";
     } else if (augId === "ludensEcho" && statKey === "catk") {
       val += 100;
       logText += " + 100 (루덴의 메아리)";
@@ -338,10 +338,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += " * 2 (엎드려 살지 마라, 일어나 죽는 거다.)";
     }
 
-    // 천상천하 유아독존: 해당 포켓몬의 모든 능력치가 3배 증가
+    // 천상천하 유아독존: 해당 포켓몬의 모든 능력치가 5배 증가
     if (augId === "heavenAndEarth") {
-      val = Math.round(val * 3);
-      logText += " * 3 (천상천하 유아독존)";
+      val = Math.round(val * 5);
+      logText += " * 5 (천상천하 유아독존)";
     }
 
     // 구애의 춤: 모든 능력치 2배
@@ -600,8 +600,8 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     }
   }
 
-  // 혼란하다 혼란해!: 모든 능력치 5배
-  if (pokemon?.hasAugment?.("soConfused")) {
+  // 혼란하다 혼란해!: 공격, 특공, 스피드 5배
+  if (pokemon?.hasAugment?.("soConfused") && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
     val = Math.round(val * 5);
     logText += " * 5 (혼란하다 혼란해!)";
   }
@@ -634,10 +634,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     }
   }
 
-  // 천상천하 유아독존 (타 아군): 보유 포켓몬 외 아군 포켓몬의 모든 능력치 절반 감소
+  // 천상천하 유아독존 (타 아군): 보유 포켓몬 외 아군 포켓몬의 모든 능력치 0.1배 감소
   if (!pokemon?.hasAugment?.("heavenAndEarth") && hasTeamAug("heavenAndEarth")) {
-    val = Math.max(1, Math.floor(val / 2));
-    logText += " / 2 (천상천하 유아독존)";
+    val = Math.max(1, Math.round(val * 0.1));
+    logText += " * 0.1 (천상천하 유아독존)";
   }
 
   // 방어구 부수기: 피격 포켓몬의 방어와 특수방어 스택당 30% 감소 (최대 3스택 = 90%)

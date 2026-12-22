@@ -69,6 +69,7 @@ export const REPLACEMENT_AUGMENTS = [
     imageOptions: { shiftUp: true, offsetY: -4.5, scale: 1.35 },
     isEligible: (pokemon, battle, team) => !hasPokemonOnTeam(team, "0129"),
     pickTarget: "잉어킹",
+    grantAugmentId: "strongestMagikarp",
   }),
   createReplacementAugment({
     id: "blackNight",

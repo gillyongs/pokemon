@@ -425,8 +425,8 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 72,
     h: 72,
   },
-  rocketPunch: {
-    src: "/pokemon/img/augment/rocketPunch.jpg?v=2",
+  muscleBuster: {
+    src: "/pokemon/img/augment/muscleBuster.jpg?v=3",
     bg: "#090f1e",
     border: "#38bdf8",
     x: -4,
@@ -1848,15 +1848,6 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 66,
   },
   kamehameha: {
-    src: "/pokemon/img/augment/kamehameha.jpg",
-    bg: "#091224",
-    border: "#38bdf8",
-    x: -4,
-    y: -4,
-    w: 72,
-    h: 72,
-  },
-  lostTechnologyHyperBeam: {
     src: "/pokemon/img/augment/kamehameha.jpg",
     bg: "#091224",
     border: "#38bdf8",

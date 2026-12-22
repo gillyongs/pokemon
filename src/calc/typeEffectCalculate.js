@@ -22,15 +22,15 @@ const getSingleTypeMultiplier = (skillType, defType, { atk, def, skillName, isDe
   // 공격자 특성: 심안/배짱은 고스트 면역(0배)을 1배로 관통
   if (defType === "고스트" && isMindEye(atk, skillType)) return 1;
 
-  // [증강: 과거의 영광 (에스퍼)] - 피격 시: 에스퍼 타입에 한해 고스트 무효(0배), 악/강철 1배
+  // [증강: 과거의 영광 (에스퍼) / 에스퍼타입을 다시 위대하게] - 피격 시: 에스퍼 타입에 한해 고스트 무효(0배), 악/강철 1배
   // (메가뮤츠X 등 복합 타입은 나머지 타입의 상성과 그대로 곱해짐)
-  if (defType === "에스퍼" && def?.hasAugment?.("lostTechnologyPsychic")) {
+  if (defType === "에스퍼" && (def?.hasAugment?.("lostTechnologyPsychic") || def?.hasAugment?.("lostTechnologyMewtwoPsychic"))) {
     if (skillType === "고스트") return 0;
     if (skillType === "악" || skillType === "강철") return 1;
   }
 
-  // [증강: 과거의 영광 (에스퍼)] - 공격 시: 에스퍼 기술로 악/강철 공격 시 1배
-  if (skillType === "에스퍼" && atk?.hasAugment?.("lostTechnologyPsychic")) {
+  // [증강: 과거의 영광 (에스퍼) / 에스퍼타입을 다시 위대하게] - 공격 시: 에스퍼 기술로 악/강철 공격 시 1배
+  if (skillType === "에스퍼" && (atk?.hasAugment?.("lostTechnologyPsychic") || atk?.hasAugment?.("lostTechnologyMewtwoPsychic"))) {
     if (defType === "악" || defType === "강철") return 1;
   }
 

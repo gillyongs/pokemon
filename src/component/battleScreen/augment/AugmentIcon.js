@@ -25,6 +25,7 @@ const DEDICATED_AUGMENT_POKEMON = {
   harmfulBird: "0663",
   klinklangGear: "0601",
   magikarpJump: "0129-g",
+  strongestMagikarp: "0129-g",
   mewtwoStrikesBack: "0150-a",
   veteranPrivilege: "0128-a",
   devilOfGen7: "0778",
@@ -85,6 +86,7 @@ const DEDICATED_AUGMENT_IMAGE_OPTIONS = {
   klinklangGear: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
   "0601": { shiftUp: true, offsetY: -3.5, scale: 1.15 },
   magikarpJump: { shiftUp: true, offsetY: -4.5, scale: 1.35 },
+  strongestMagikarp: { shiftUp: true, offsetY: -4.5, scale: 1.35 },
   "0129-g": { shiftUp: true, offsetY: -4.5, scale: 1.35 },
   mewtwoStrikesBack: { shiftUp: true, offsetY: -3.5, scale: 1.15 },
   "0150-a": { shiftUp: true, offsetY: -3.5, scale: 1.15 },
@@ -2039,7 +2041,7 @@ export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, pok
         )}
 
         {/* 6. 과거의 영광 (특수) (수제 벡터 클래식 게임보이 DMG-01) */}
-        {(id === "specialSwordAndShield" || id === "lostTechnologyBlizzard" || id === "lostTechnologyHyperBeam" || id === "lostTechnologyCritical") && (
+        {(id === "specialSwordAndShield" || id === "lostTechnologySpecial" || id === "lostTechnologyBlizzard" || id === "lostTechnologyHyperBeam" || id === "lostTechnologyCritical" || id === "lostTechnologyMewtwoPsychic") && (
           <g>
             {/* 1. 후면 레트로 사이버 그린 오라 & 픽셀 비트 빛무리 */}
             <g filter="url(#glow)">

@@ -110,16 +110,13 @@ const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
 
   const replacementAugmentInfo = useMemo(() => {
     if (isMewtwoPokemon) {
-      const augs = [AUGMENT_LIST.find((a) => a.id === "specialSwordAndShield"), AUGMENT_LIST.find((a) => a.id === "lostTechnologyBlizzard"), AUGMENT_LIST.find((a) => a.id === "lostTechnologyPsychic")].filter(Boolean);
-      const synAug = AUGMENT_LIST.find((a) => a.id === "lostTechnologyCritical");
+      const augs = [AUGMENT_LIST.find((a) => a.id === "lostTechnologySpecial"), AUGMENT_LIST.find((a) => a.id === "lostTechnologyBlizzard"), AUGMENT_LIST.find((a) => a.id === "lostTechnologyMewtwoPsychic"), AUGMENT_LIST.find((a) => a.id === "lostTechnologyCritical")].filter(Boolean);
       return {
         type: "mewtwo",
-        btnLabel: "증강 확인 (3종)",
-        modalTitle: "뮤츠 전용 증강 & 시너지",
-        headerNotice: "교체 시 아래 전용 증강 3개를 모두 획득하며, 시너지가 즉시 활성화됩니다.",
+        btnLabel: "증강 확인 (4종)",
+        modalTitle: "뮤츠 전용 증강",
+        headerNotice: "교체 시 아래 전용 증강 4개를 모두 획득합니다.",
         augs,
-        connectorText: "✨ 3종 공명 달성 시 활성화 ✨",
-        synAug,
       };
     }
 
@@ -135,16 +132,13 @@ const AugmentPokemonPreviewModal = ({ augmentId = null, pokemon, onClose }) => {
     }
 
     if (isTaurosPokemon) {
-      const augs = [AUGMENT_LIST.find((a) => a.id === "specialSwordAndShield"), AUGMENT_LIST.find((a) => a.id === "lostTechnologyBlizzard"), AUGMENT_LIST.find((a) => a.id === "lostTechnologyHyperBeam")].filter(Boolean);
-      const synAug = AUGMENT_LIST.find((a) => a.id === "lostTechnologyCritical");
+      const augs = [AUGMENT_LIST.find((a) => a.id === "lostTechnologySpecial"), AUGMENT_LIST.find((a) => a.id === "lostTechnologyBlizzard"), AUGMENT_LIST.find((a) => a.id === "lostTechnologyHyperBeam"), AUGMENT_LIST.find((a) => a.id === "lostTechnologyCritical")].filter(Boolean);
       return {
         type: "tauros",
-        btnLabel: "증강 확인 (3종)",
-        modalTitle: "켄타로스 전용 증강 & 시너지",
-        headerNotice: "교체 시 아래 전용 증강 3개를 모두 획득하며, 시너지가 즉시 활성화됩니다.",
+        btnLabel: "증강 확인 (4종)",
+        modalTitle: "켄타로스 전용 증강",
+        headerNotice: "교체 시 아래 전용 증강 4개를 모두 획득합니다.",
         augs,
-        connectorText: "✨ 3종 공명 달성 시 활성화 ✨",
-        synAug,
       };
     }
 

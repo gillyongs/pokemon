@@ -28,22 +28,6 @@ export const deleted_augment = [
     },
   },
   {
-    id: "fastStarter",
-    name: "패스트스타트",
-    desc: "현재 포켓몬의 특성을 패스트스타트로 변경합니다.\n(전투에 나오고 5턴 뒤 공격과 스피드가 2배가 됩니다.)",
-    cost: "-",
-    buf: true,
-    permanent: true,
-    isRandom: false,
-    weight: "-",
-    shiftUp: true,
-    imageOptions: { shiftUp: true, offsetY: -5, scale: 1.15 },
-    isEligible: (pokemon) => hasPokemonName(pokemon, "레지기가스") && (pokemon?.abil?.name || pokemon?.abil) === "슬로스타트",
-    onApply: (pokemon) => {
-      pokemon.changeAbil("패스트스타트");
-    },
-  },
-  {
     id: "soaring",
     name: '"메가" 플라이곤',
     desc: "현재 포켓몬을 메가진화가 가능한 플라이곤과 교체합니다.",

@@ -29,7 +29,7 @@ class samplePokemon {
     this.stat = calcBattleStats(pokemon, this.evs, up, down);
 
     // 최강의잉어킹 증강: 체력을 제외한 모든 능력치가 999로 고정
-    if (this.abil?.name === "최강의잉어킹") {
+    if ((Array.isArray(presetAugments) && presetAugments.includes("strongestMagikarp")) || this.abil?.name === "최강의잉어킹") {
       this.stat = {
         atk: 999,
         def: 999,

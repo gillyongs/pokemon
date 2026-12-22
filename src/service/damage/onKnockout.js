@@ -111,7 +111,7 @@ export function handleOnKnockout({ battle, enqueue, atkPokemon, defPokemon, useS
     atkPokemon.rankUp(battle, enqueue, "all", 2, "[증강 폭주하는 힘]");
   }
 
-  // 에오스비스킷 증강: 적을 쓰러뜨릴 때마다 최대 HP 200 증가 (최대 6번)
+  // 에오스비스킷 증강: 적을 쓰러뜨릴 때마다 최대 HP 100 증가 (최대 6번)
   if (atkPokemon.hasAugment?.("aeosCookie") && !atkPokemon.faint) {
     const cookieAug = atkPokemon.augments?.find((a) => a && a.id === "aeosCookie");
     const curStack = Number(atkPokemon.aeosCookieStack ?? cookieAug?.aeosCookieStack ?? 0);
@@ -119,7 +119,7 @@ export function handleOnKnockout({ battle, enqueue, atkPokemon, defPokemon, useS
       const nextStack = curStack + 1;
       atkPokemon.aeosCookieStack = nextStack;
       if (cookieAug) cookieAug.aeosCookieStack = nextStack;
-      atkPokemon.hp = Math.min(atkPokemon.maxHp, atkPokemon.hp + 200);
+      atkPokemon.hp = Math.min(atkPokemon.maxHp, atkPokemon.hp + 100);
       enqueue(battle, `[증강 에오스비스킷] ${atkPokemon.name}의 최대 HP가 증가했다!`, "ko_aeos_cookie", { triggerPokemon: atkPokemon });
     }
   }
