@@ -270,7 +270,7 @@ const Battle = () => {
         textSkip();
       }
     },
-    Boolean(bottom !== "skill" && !hasHigherBattleModalOpen)
+    Boolean(bottom !== "skill" && !hasHigherBattleModalOpen),
   );
 
   const handleSaveBattle = () => {
@@ -456,7 +456,11 @@ const Battle = () => {
         {augmentModalOpen && <AugmentSelectModal team={isTitanSelection && augmentTargetPoke ? [augmentTargetPoke] : [battleLive?.player, battleLive?.playerBench1, battleLive?.playerBench2].filter(Boolean)} initialTarget={augmentTargetPoke || battleLive?.player} initialChoicesMap={augmentChoicesMap} targetPokemon={augmentTargetPoke || battleLive?.player} battle={activeBattle} onSelect={handleSelectAugment} onClose={handleCloseAugment} isTestMode={testmode} isTitanSelection={isTitanSelection} isBattleStartAugment={isBattleStartAugment} />}
         {isAugmentStatusOpen && <AugmentStatusModal battle={battle} initialPokemon={augmentStatusInitialPoke} onClose={closeAugmentStatus} />}
         {isAugmentCarryModalOpen && <AugmentCarryoverModal battle={battle} round={location.state?.round || defaultOption.round} onConfirm={handleCarryoverConfirm} />}
-        <TimeRouletteModal isOpen={Boolean(timeRouletteModalData)} rouletteData={timeRouletteModalData} onComplete={() => useBattleStore.getState().closeTimeRouletteModal(queueObject)} />
+        <TimeRouletteModal
+          isOpen={Boolean(timeRouletteModalData)}
+          rouletteData={timeRouletteModalData}
+          onComplete={() => useBattleStore.getState().closeTimeRouletteModal(queueObject)}
+        />
         <TestingTools
           visible={(testmode || isTestMode) && !gameResult}
           isDebugOpen={isDebugModalOpen}

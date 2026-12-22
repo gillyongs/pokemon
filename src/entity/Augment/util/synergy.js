@@ -31,6 +31,18 @@ export const AUGMENT_LINKAGE_MAP = {
     name: "메트로놈",
     members: ["metronome", "doubleMetronome", "tripleMetronome"],
   },
+  veryStrongLinkage: {
+    name: "엄청 강하다",
+    members: ["veryStrong", "reallyStrong"],
+  },
+  veryToughLinkage: {
+    name: "맷집이 좋다",
+    members: ["veryTough", "ultraTough"],
+  },
+  superDamageLinkage: {
+    name: "초 데미지",
+    members: ["superDamage", "extremeDamage"],
+  },
   holyElfLinkage: {
     name: "홀리엘프",
     members: ["holyElfBlessing", "waterOmotics", "giantSoldierOfStone"],

@@ -916,29 +916,54 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 10 (집착광공)";
   }
 
-  // 랜덤 7타입 상성 증강 (엄청 강하다, 맷집이 좋다, 초 데미지)
-  const hasAugmentTargetType = (ownerPokemon, augId, targetPokemon) => {
-    if (!ownerPokemon?.hasAugment?.(augId) || !targetPokemon) return false;
+  // 랜덤 7/14타입 상성 증강 (엄청 강하다/정말 강하다, 맷집이 좋다/초 맷집이 좋다, 초 데미지/극 데미지)
+  const getMatchedTypeAffinityAug = (ownerPokemon, augId, targetPokemon) => {
+    if (!ownerPokemon?.hasAugment?.(augId) || !targetPokemon) return null;
     const aug = ownerPokemon.augments?.find((a) => a && a.id === augId);
     const types = Array.isArray(aug?.selectedTypes) ? aug.selectedTypes : [];
-    if (types.length === 0) return false;
-    return types.includes(targetPokemon.type1) || (targetPokemon.type2 && types.includes(targetPokemon.type2));
+    if (types.length === 0) return null;
+    const matched = types.includes(targetPokemon.type1) || (targetPokemon.type2 && types.includes(targetPokemon.type2));
+    return matched ? aug : null;
   };
-  if (hasAugmentTargetType(attackPokemon, "veryStrong", defensePokemon)) {
-    damage *= 2;
-    attackPokemon.log.damage1 += " * 2 (엄청 강하다)";
+  const atkVeryStrong = getMatchedTypeAffinityAug(attackPokemon, "veryStrong", defensePokemon);
+  if (atkVeryStrong) {
+    if (atkVeryStrong.upgraded) {
+      damage *= 3;
+      attackPokemon.log.damage1 += " * 3 (정말 강하다)";
+    } else {
+      damage *= 2;
+      attackPokemon.log.damage1 += " * 2 (엄청 강하다)";
+    }
   }
-  if (hasAugmentTargetType(defensePokemon, "veryStrong", attackPokemon)) {
-    damage *= 0.5;
-    attackPokemon.log.damage1 += " * 0.5 (엄청 강하다)";
+  const defVeryStrong = getMatchedTypeAffinityAug(defensePokemon, "veryStrong", attackPokemon);
+  if (defVeryStrong) {
+    if (defVeryStrong.upgraded) {
+      damage *= 1 / 3;
+      attackPokemon.log.damage1 += " * 1/3 (정말 강하다)";
+    } else {
+      damage *= 0.5;
+      attackPokemon.log.damage1 += " * 0.5 (엄청 강하다)";
+    }
   }
-  if (hasAugmentTargetType(defensePokemon, "veryTough", attackPokemon)) {
-    damage *= 0.25;
-    attackPokemon.log.damage1 += " * 0.25 (맷집이 좋다)";
+  const defVeryTough = getMatchedTypeAffinityAug(defensePokemon, "veryTough", attackPokemon);
+  if (defVeryTough) {
+    if (defVeryTough.upgraded) {
+      damage *= 1 / 6;
+      attackPokemon.log.damage1 += " * 1/6 (초 맷집이 좋다)";
+    } else {
+      damage *= 0.25;
+      attackPokemon.log.damage1 += " * 0.25 (맷집이 좋다)";
+    }
   }
-  if (hasAugmentTargetType(attackPokemon, "superDamage", defensePokemon)) {
-    damage *= 4;
-    attackPokemon.log.damage1 += " * 4 (초 데미지)";
+  const atkSuperDamage = getMatchedTypeAffinityAug(attackPokemon, "superDamage", defensePokemon);
+  if (atkSuperDamage) {
+    if (atkSuperDamage.upgraded) {
+      damage *= 6;
+      attackPokemon.log.damage1 += " * 6 (극 데미지)";
+    } else {
+      damage *= 4;
+      attackPokemon.log.damage1 += " * 4 (초 데미지)";
+    }
   }
 
   // 불굴의방패: 상대 필드에 불굴의방패가 활성화된 경우 공격 기술 데미지 50% 감소

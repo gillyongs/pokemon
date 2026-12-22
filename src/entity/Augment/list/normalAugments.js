@@ -18,8 +18,9 @@ import { TYPE_CHART, ALL_POKEMON_TYPES } from "../../TypeData";
 import { typeCheck } from "../../../calc/typeEffectCalculate";
 import { SWORD_ENHANCE_AUGMENTS } from "../special/swordEnhance";
 
-const pickRandomPokemonTypes = (count = 7) => {
-  const pool = [...ALL_POKEMON_TYPES];
+const pickRandomPokemonTypes = (count = 7, excludeTypes = []) => {
+  const excluded = new Set(Array.isArray(excludeTypes) ? excludeTypes : []);
+  const pool = ALL_POKEMON_TYPES.filter((t) => !excluded.has(t));
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -27,7 +28,7 @@ const pickRandomPokemonTypes = (count = 7) => {
   return pool.slice(0, count);
 };
 
-const createRandomTypeAffinityAugment = ({ id, name, desc, statusPrefix, cost = 2 }) => ({
+const createRandomTypeAffinityAugment = ({ id, name, desc, statusPrefix, upgradedStatusPrefix, cost = 2 }) => ({
   id,
   name,
   desc,
@@ -36,8 +37,10 @@ const createRandomTypeAffinityAugment = ({ id, name, desc, statusPrefix, cost = 
   statusModalText: function (pokemon, battle, options) {
     const augOnPoke = pokemon?.augments?.find((a) => a && a.id === id);
     const types = options?.selectedTypes || this?.selectedTypes || augOnPoke?.selectedTypes;
+    const isUpgraded = Boolean(options?.upgraded ?? this?.upgraded ?? augOnPoke?.upgraded);
+    const prefix = isUpgraded && upgradedStatusPrefix ? upgradedStatusPrefix : statusPrefix;
     if (Array.isArray(types) && types.length > 0) {
-      return `${statusPrefix}\n(${types.join(", ")})`;
+      return `${prefix}\n(${types.join(", ")})`;
     }
     return this.desc;
   },
@@ -54,6 +57,41 @@ const createRandomTypeAffinityAugment = ({ id, name, desc, statusPrefix, cost = 
     }
   },
   // damageCalculate.js에 구현
+});
+
+const createUpgradedRandomTypeAffinityAugment = ({ id, baseId, name, desc, screenPrefix }) => ({
+  id,
+  name,
+  desc,
+  cost: "-",
+  isEligible: (pokemon) => {
+    const baseAug = pokemon?.augments?.find((a) => a && a.id === baseId);
+    return Boolean(baseAug && !baseAug.upgraded);
+  },
+  screenText: function (target, prevPokeName, options) {
+    const names = target?.names ? target.names("는") : "포켓몬은";
+    const added = Array.isArray(options?.addedTypes) ? options.addedTypes : [];
+    const typeText = added.length > 0 ? ` (${added.join(", ")})` : "";
+    return `[증강] ${names} ${screenPrefix}${typeText}`;
+  },
+  logModalText: function (target, prevPokeName, options) {
+    const added = Array.isArray(options?.addedTypes) ? options.addedTypes : [];
+    const typeText = added.length > 0 ? ` (${added.join(", ")})` : "";
+    return `${screenPrefix}${typeText}`;
+  },
+  onApply: function (pokemon, battle, options) {
+    const baseAug = pokemon?.augments?.find((a) => a && a.id === baseId);
+    if (!baseAug) return;
+    const existing = Array.isArray(baseAug.selectedTypes) ? baseAug.selectedTypes : [];
+    const added = pickRandomPokemonTypes(7, existing);
+    const merged = [...existing, ...added];
+    baseAug.selectedTypes = merged;
+    baseAug.upgraded = true;
+    if (options && typeof options === "object") {
+      options.addedTypes = added;
+      options.selectedTypes = merged;
+    }
+  },
 });
 
 export const JEABONGCHIM_LEVELS = [
@@ -1194,6 +1232,7 @@ export const NORMAL_AUGMENTS = [
     name: "엄청 강하다",
     desc: "랜덤한 7개의 타입에 엄청 강해집니다.\n해당 타입 포켓몬에게 입는 데미지가 절반으로 감소하고 입히는 데미지가 2배가 됩니다.",
     statusPrefix: "다음 타입 포켓몬에게 입는 데미지가 절반으로 감소하고 입히는 데미지가 2배가 됩니다.",
+    upgradedStatusPrefix: "다음 타입 포켓몬에게 입는 데미지가 1/3로 감소하고 입히는 데미지가 3배가 됩니다.",
     cost: 2,
   }),
   createRandomTypeAffinityAugment({
@@ -1201,6 +1240,7 @@ export const NORMAL_AUGMENTS = [
     name: "맷집이 좋다",
     desc: "랜덤한 7개의 타입에 맷집이 좋아집니다.\n해당 타입 포켓몬에게 받는 데미지가 1/4로 감소합니다.",
     statusPrefix: "다음 타입 포켓몬에게 받는 데미지가 1/4로 감소합니다.",
+    upgradedStatusPrefix: "다음 타입 포켓몬에게 받는 데미지가 1/6로 감소합니다.",
     cost: 2,
   }),
   createRandomTypeAffinityAugment({
@@ -1208,7 +1248,29 @@ export const NORMAL_AUGMENTS = [
     name: "초 데미지",
     desc: "랜덤한 7개의 타입에 초 데미지를 입힙니다.\n해당 타입 포켓몬에게 입히는 데미지가 4배가 됩니다.",
     statusPrefix: "다음 타입 포켓몬에게 입히는 데미지가 4배가 됩니다.",
+    upgradedStatusPrefix: "다음 타입 포켓몬에게 입히는 데미지가 6배가 됩니다.",
     cost: 2,
+  }),
+  createUpgradedRandomTypeAffinityAugment({
+    id: "reallyStrong",
+    baseId: "veryStrong",
+    name: "정말 강하다",
+    desc: "추가로 7개의 타입에 정말 강해집니다.\n해당 타입 포켓몬에게 입는 데미지가 1/3으로 감소하고 입히는 데미지가 3배가 됩니다.",
+    screenPrefix: "정말 강해졌다!",
+  }),
+  createUpgradedRandomTypeAffinityAugment({
+    id: "ultraTough",
+    baseId: "veryTough",
+    name: "초 맷집이 좋다",
+    desc: "추가로 7개의 타입에 초 맷집이 좋아집니다.\n해당 타입 포켓몬에게 받는 데미지가 1/6으로 감소합니다.",
+    screenPrefix: "초 맷집이 좋아졌다!",
+  }),
+  createUpgradedRandomTypeAffinityAugment({
+    id: "extremeDamage",
+    baseId: "superDamage",
+    name: "극 데미지",
+    desc: "추가로 7개의 타입에 극 데미지를 입힙니다.\n해당 타입 포켓몬에게 입히는 데미지가 6배가 됩니다.",
+    screenPrefix: "극 데미지를 입히게 되었다!",
   }),
   ...SWORD_ENHANCE_AUGMENTS,
 ];
