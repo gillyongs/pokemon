@@ -10,7 +10,6 @@ import { isBattlePlayerActive } from "../../../entity/Augment/util/augmentUtils"
 import { testmode, testValue, subscribeTestMode } from "../../../config/testMode";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
 import TradeInfoModal from "../TradeInfoModal";
-import VirtualKeyboardModal from "../common/VirtualKeyboardModal";
 import ShopModal from "../ShopModal";
 import AugmentStatusModal from "./AugmentStatusModal";
 import AugmentPokemonPreviewModal from "./AugmentPokemonPreviewModal";
@@ -129,7 +128,6 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
   const [typeSelectAug, setTypeSelectAug] = useState(null);
   const [selectedType, setSelectedType] = useState(null);
   const [allSkillSelectAug, setAllSkillSelectAug] = useState(null);
-  const [isSearchKeyboardOpen, setIsSearchKeyboardOpen] = useState(false);
   const [selectedChangeSkillName, setSelectedChangeSkillName] = useState(null);
   const resolvedTeam = team && team.length > 0 ? team : [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
   const showFocus = useKeyboardFocus();
@@ -602,7 +600,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     return Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
   };
 
-  const hasActiveSubOverlay = Boolean(isSearchKeyboardOpen || isStatusOpen || shopAug || detailPokemon || previewInfo || synergyPreviewInfo || grantPreviewInfo || noUnfairMissPreviewOpen || allSkillSelectAug || scoutAug || quizAug || montyHallAug || revolutionAug || jeabongchimAug || rouletteAug || allySelectAug || switchSelectAug || soulDiceAug || swordEnhanceAug || cubeAug || cleanSlateAug || starforceAug || arcaneShadeSwordAug || powerOfKingAug || ninjaAppearedAug || threeThousandYearsAug || typeSelectAug || skillSelectAug);
+  const hasActiveSubOverlay = Boolean(isStatusOpen || shopAug || detailPokemon || previewInfo || synergyPreviewInfo || grantPreviewInfo || noUnfairMissPreviewOpen || allSkillSelectAug || scoutAug || quizAug || montyHallAug || revolutionAug || jeabongchimAug || rouletteAug || allySelectAug || switchSelectAug || soulDiceAug || swordEnhanceAug || cubeAug || cleanSlateAug || starforceAug || arcaneShadeSwordAug || powerOfKingAug || ninjaAppearedAug || threeThousandYearsAug || typeSelectAug || skillSelectAug);
 
   useKeyboardLayer(
     KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL,
@@ -1224,14 +1222,15 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                         <SearchInput
                           ref={searchInputRef}
                           type="text"
-                          readOnly
-                          inputMode="none"
                           placeholder="증강 이름으로 검색..."
                           value={searchTerm}
-                          style={{ outline: showFocus && keyboardFocusZone === "searchInput" ? "2px solid #fde047" : "none", outlineOffset: "2px", cursor: "pointer" }}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsSearchKeyboardOpen(true);
+                          style={{ outline: showFocus && keyboardFocusZone === "searchInput" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
+                          onChange={(e) => setSearchTerm(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              e.target.blur();
+                            }
                           }}
                         />
                         {searchTerm && (
@@ -1853,13 +1852,6 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
           }}
         />
       )}
-      <VirtualKeyboardModal
-        isOpen={isSearchKeyboardOpen}
-        value={searchTerm}
-        placeholder="증강 이름으로 검색..."
-        onChange={setSearchTerm}
-        onClose={() => setIsSearchKeyboardOpen(false)}
-      />
     </>
   );
 };

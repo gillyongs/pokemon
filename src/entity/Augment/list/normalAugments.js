@@ -1272,6 +1272,21 @@ export const NORMAL_AUGMENTS = [
     desc: "추가로 7개의 타입에 극 데미지를 입힙니다.\n해당 타입 포켓몬에게 입히는 데미지가 6배가 됩니다.",
     screenPrefix: "극 데미지를 입히게 되었다!",
   }),
+  createRandomTypeAffinityAugment({
+    id: "attackDown",
+    name: "공격력 다운",
+    desc: "랜덤한 7개의 타입을 지정합니다.\n해당 타입 포켓몬을 공격 시 공격과 특수공격을 70% 낮춥니다.",
+    statusPrefix: "다음 타입 포켓몬을 공격 시 공격과 특수공격을 70% 낮춥니다.",
+    upgradedStatusPrefix: "다음 타입 포켓몬을 공격 시 공격과 특수공격을 90% 낮춥니다.",
+    cost: 2,
+  }),
+  createUpgradedRandomTypeAffinityAugment({
+    id: "superAttackDown",
+    baseId: "attackDown",
+    name: "초 공격력 다운",
+    desc: "추가로 7개의 타입을 지정합니다.\n해당 타입 포켓몬을 공격 시 공격과 특수공격을 90% 낮춥니다.",
+    screenPrefix: "공격력 다운이 강화되었다!",
+  }),
   ...SWORD_ENHANCE_AUGMENTS,
 ];
 

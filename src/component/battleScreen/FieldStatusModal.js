@@ -415,6 +415,15 @@ export const extractPokemonStatuses = (pokemon, isNpc = false, opponent = null) 
       tone: "negative",
     });
   }
+  if (ts.attackDownRate > 0) {
+    const pct = Math.round(ts.attackDownRate * 100);
+    effects.push({
+      name: ts.attackDownRate >= 0.9 ? "초 공격력 다운" : "공격력 다운",
+      badge: `-${pct}%`,
+      desc: `공격과 특수공격이 ${pct}% 감소했습니다.`,
+      tone: "negative",
+    });
+  }
   if (ts.trishulaFrost > 0) {
     effects.push({
       name: "서리",

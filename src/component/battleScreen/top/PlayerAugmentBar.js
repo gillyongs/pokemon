@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { AUGMENT_LIST, getAugmentDesc, getAugmentDisplayName, getAugmentStatusName, getAugmentStatusModalText } from "../../../entity/Augment/AugmentData";
 import { AugmentIcon, renderTypeListAccentedText } from "../augment/AugmentIcon";
 
-const RANDOM_TYPE_AFFINITY_IDS = new Set(["veryStrong", "veryTough", "superDamage"]);
+const RANDOM_TYPE_AFFINITY_IDS = new Set(["veryStrong", "veryTough", "superDamage", "attackDown"]);
 
 const HIDDEN_SOURCE_BUFF_AUGMENTS = new Set(["hyperBody", "sharpEyes", "haste", "mapleWarrior", "ironWall"]);
 
@@ -65,7 +65,8 @@ function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
     }
     case "veryStrong":
     case "veryTough":
-    case "superDamage": {
+    case "superDamage":
+    case "attackDown": {
       if (!opponent) return false;
       const types = Array.isArray(augObj?.selectedTypes) ? augObj.selectedTypes : [];
       return types.includes(opponent.type1) || Boolean(opponent.type2 && types.includes(opponent.type2));

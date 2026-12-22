@@ -115,6 +115,21 @@ function skillEffectSearch(name) {
         }
       }
 
+      // [증강: 공격력 다운 / 초 공격력 다운] 지정 타입 포켓몬 공격 시 공격과 특수공격 70% / 90% 감소
+      const attackDownAug = atkPokemon.augments?.find((a) => a && a.id === "attackDown");
+      if (attackDownAug && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
+        const targetTypes = Array.isArray(attackDownAug.selectedTypes) ? attackDownAug.selectedTypes : [];
+        const isMatchedType = targetTypes.includes(def.type1) || Boolean(def.type2 && targetTypes.includes(def.type2));
+        if (isMatchedType) {
+          const downRate = attackDownAug.upgraded ? 0.9 : 0.7;
+          if (Number(def.tempStatus.attackDownRate || 0) < downRate) {
+            def.tempStatus.attackDownRate = downRate;
+            const augTitle = attackDownAug.upgraded ? "초 공격력 다운" : "공격력 다운";
+            enqueue(battle, `[증강 ${augTitle}] ${def.name}의 공격과 특수공격이 감소했다!`, "augment_attack_down");
+          }
+        }
+      }
+
       // [증강: 빙룡창 트리슈라] 서리 3중첩은 다른 상태이상이 없을 때 3턴 빙결
       const hasTrishula = atkPokemon.hasAugment("trishula");
       if (hasTrishula && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {

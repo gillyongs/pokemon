@@ -660,6 +660,16 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     logText += " * 0.7 (무형지독)";
   }
 
+  // 공격력 다운 / 초 공격력 다운: 공격·특수공격 70% / 90% 감소
+  if (statKey === "atk" || statKey === "catk") {
+    const attackDownRate = Number(pokemon?.tempStatus?.attackDownRate || 0);
+    if (attackDownRate > 0) {
+      const mult = Math.max(0, 1 - attackDownRate);
+      val = Math.max(1, Math.round(val * mult));
+      logText += ` * ${mult.toFixed(1)} (${attackDownRate >= 0.9 ? "초 공격력 다운" : "공격력 다운"})`;
+    }
+  }
+
   // 빙룡창 트리슈라 서리: 중첩당 모든 능력치 30% 감소
   const trishulaFrost = Number(pokemon?.tempStatus?.trishulaFrost || 0);
   if (trishulaFrost > 0) {
