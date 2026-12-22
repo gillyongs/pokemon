@@ -131,32 +131,62 @@ const Battle = () => {
     const html = document.documentElement;
     const body = document.body;
     const prev = {
-      htmlOverflow: html.style.overflow,
       htmlOverscroll: html.style.overscrollBehavior,
-      bodyOverflow: body.style.overflow,
       bodyOverscroll: body.style.overscrollBehavior,
-      bodyPosition: body.style.position,
-      bodyInset: body.style.inset,
-      bodyWidth: body.style.width,
-      bodyHeight: body.style.height,
+      bodyMinHeight: body.style.minHeight,
     };
-    html.style.overflow = "hidden";
     html.style.overscrollBehavior = "none";
-    body.style.overflow = "hidden";
     body.style.overscrollBehavior = "none";
-    body.style.position = "fixed";
-    body.style.inset = "0";
-    body.style.width = "100%";
-    body.style.height = "100dvh";
+    body.style.minHeight = "calc(100lvh + 1px)";
+
+    let startX = 0;
+    let startY = 0;
+
+    const findScrollableParent = (el) => {
+      let cur = el;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        const style = window.getComputedStyle(cur);
+        const overflowY = style.overflowY;
+        if ((overflowY === "auto" || overflowY === "scroll") && cur.scrollHeight > cur.clientHeight + 1) {
+          return cur;
+        }
+        cur = cur.parentElement;
+      }
+      return null;
+    };
+
+    const handleTouchStart = (e) => {
+      const t = e.touches?.[0];
+      if (!t) return;
+      startX = t.clientX;
+      startY = t.clientY;
+    };
+
+    const handleTouchMove = (e) => {
+      const t = e.touches?.[0];
+      if (!t) return;
+      const dx = t.clientX - startX;
+      const dy = t.clientY - startY;
+      if (Math.abs(dx) > Math.abs(dy)) return;
+
+      // dy > 0: 손가락을 아래로 내림(위로 스크롤 / 브라우저 바 노출 방향) -> 내부 스크롤 상단이면 차단
+      if (dy > 0) {
+        const scrollable = findScrollableParent(e.target);
+        if (!scrollable || scrollable.scrollTop <= 0) {
+          if (e.cancelable) e.preventDefault();
+        }
+      }
+    };
+
+    document.addEventListener("touchstart", handleTouchStart, { passive: true });
+    document.addEventListener("touchmove", handleTouchMove, { passive: false });
+
     return () => {
-      html.style.overflow = prev.htmlOverflow;
+      document.removeEventListener("touchstart", handleTouchStart);
+      document.removeEventListener("touchmove", handleTouchMove);
       html.style.overscrollBehavior = prev.htmlOverscroll;
-      body.style.overflow = prev.bodyOverflow;
       body.style.overscrollBehavior = prev.bodyOverscroll;
-      body.style.position = prev.bodyPosition;
-      body.style.inset = prev.bodyInset;
-      body.style.width = prev.bodyWidth;
-      body.style.height = prev.bodyHeight;
+      body.style.minHeight = prev.bodyMinHeight;
     };
   }, []);
 
@@ -240,7 +270,7 @@ const Battle = () => {
         textSkip();
       }
     },
-    Boolean(bottom !== "skill" && !hasHigherBattleModalOpen),
+    Boolean(bottom !== "skill" && !hasHigherBattleModalOpen)
   );
 
   const handleSaveBattle = () => {
@@ -426,11 +456,7 @@ const Battle = () => {
         {augmentModalOpen && <AugmentSelectModal team={isTitanSelection && augmentTargetPoke ? [augmentTargetPoke] : [battleLive?.player, battleLive?.playerBench1, battleLive?.playerBench2].filter(Boolean)} initialTarget={augmentTargetPoke || battleLive?.player} initialChoicesMap={augmentChoicesMap} targetPokemon={augmentTargetPoke || battleLive?.player} battle={activeBattle} onSelect={handleSelectAugment} onClose={handleCloseAugment} isTestMode={testmode} isTitanSelection={isTitanSelection} isBattleStartAugment={isBattleStartAugment} />}
         {isAugmentStatusOpen && <AugmentStatusModal battle={battle} initialPokemon={augmentStatusInitialPoke} onClose={closeAugmentStatus} />}
         {isAugmentCarryModalOpen && <AugmentCarryoverModal battle={battle} round={location.state?.round || defaultOption.round} onConfirm={handleCarryoverConfirm} />}
-        <TimeRouletteModal
-          isOpen={Boolean(timeRouletteModalData)}
-          rouletteData={timeRouletteModalData}
-          onComplete={() => useBattleStore.getState().closeTimeRouletteModal(queueObject)}
-        />
+        <TimeRouletteModal isOpen={Boolean(timeRouletteModalData)} rouletteData={timeRouletteModalData} onComplete={() => useBattleStore.getState().closeTimeRouletteModal(queueObject)} />
         <TestingTools
           visible={(testmode || isTestMode) && !gameResult}
           isDebugOpen={isDebugModalOpen}

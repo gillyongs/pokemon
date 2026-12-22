@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { startTransition, useEffect, useRef, useState } from "react";
 import styled, { keyframes } from "styled-components";
 
 const CHOSEONG = [
@@ -301,7 +301,51 @@ const VirtualKeyboardModal = ({
       return "qwerty";
     }
   });
-  const cheonjiinCycleRef = React.useRef({ groupKey: null, step: 0, time: 0 });
+  const cheonjiinCycleRef = useRef({ groupKey: null, step: 0, time: 0 });
+  const [draftValue, setDraftValue] = useState(value);
+  const draftRef = useRef(value);
+  const syncTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      draftRef.current = value;
+      setDraftValue(value);
+    }
+    return () => {
+      if (syncTimerRef.current) {
+        clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
+    };
+  }, [isOpen, value]);
+
+  const commitValue = (nextText, immediate = false) => {
+    draftRef.current = nextText;
+    setDraftValue(nextText);
+    if (syncTimerRef.current) {
+      clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = null;
+    }
+    if (immediate) {
+      onChange?.(nextText);
+      return;
+    }
+    syncTimerRef.current = setTimeout(() => {
+      syncTimerRef.current = null;
+      startTransition(() => {
+        onChange?.(draftRef.current);
+      });
+    }, 55);
+  };
+
+  const handleClose = () => {
+    if (syncTimerRef.current) {
+      clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = null;
+      onChange?.(draftRef.current);
+    }
+    onClose?.();
+  };
 
   const toggleKoLayout = () => {
     setKoLayout((prev) => {
@@ -321,35 +365,37 @@ const VirtualKeyboardModal = ({
       if (e.key === "Escape" || e.key === "Enter") {
         e.preventDefault();
         e.stopPropagation();
-        onClose?.();
+        handleClose();
         return;
       }
       if (e.key === "Backspace") {
         e.preventDefault();
         e.stopPropagation();
-        onChange?.(backspaceHangul(value));
+        commitValue(backspaceHangul(draftRef.current));
         return;
       }
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         e.stopPropagation();
-        onChange?.(appendHangulJamo(value, e.key));
+        commitValue(appendHangulJamo(draftRef.current, e.key));
       }
     };
     window.addEventListener("keydown", handleKeyDown, true);
     return () => window.removeEventListener("keydown", handleKeyDown, true);
-  }, [isOpen, value, onChange, onClose]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   const handleKeyPress = (char) => {
     cheonjiinCycleRef.current = { groupKey: null, step: 0, time: 0 };
+    const cur = draftRef.current;
     if (lang === "ko") {
       const nextChar = isShift && KO_SHIFT_MAP[char] ? KO_SHIFT_MAP[char] : char;
-      onChange?.(appendHangulJamo(value, nextChar));
+      commitValue(appendHangulJamo(cur, nextChar));
     } else {
       const nextChar = isShift ? char.toUpperCase() : char;
-      onChange?.(value + nextChar);
+      commitValue(cur + nextChar);
     }
     if (isShift) setIsShift(false);
   };
@@ -357,20 +403,21 @@ const VirtualKeyboardModal = ({
   const handleCheonjiinConsonant = (groupKey) => {
     const group = CHEONJIIN_CONSONANT_GROUPS[groupKey];
     if (!group) return;
+    const cur = draftRef.current;
     const now = Date.now();
     const prev = cheonjiinCycleRef.current;
     const isSameGroup = prev.groupKey === groupKey && now - prev.time < 900;
 
-    if (isSameGroup && value.length > 0) {
+    if (isSameGroup && cur.length > 0) {
       const nextStep = (prev.step + 1) % group.length;
       const nextChar = group[nextStep];
-      const last = value.slice(-1);
-      const rest = value.slice(0, -1);
+      const last = cur.slice(-1);
+      const rest = cur.slice(0, -1);
 
       // 단독 초성 순환
       if (last === group[prev.step]) {
         cheonjiinCycleRef.current = { groupKey, step: nextStep, time: now };
-        onChange?.(rest + nextChar);
+        commitValue(rest + nextChar);
         return;
       }
 
@@ -380,7 +427,7 @@ const VirtualKeyboardModal = ({
         const nextJongIdx = JONGSEONG.indexOf(nextChar);
         if (nextJongIdx > 0) {
           cheonjiinCycleRef.current = { groupKey, step: nextStep, time: now };
-          onChange?.(rest + composeSyllable(syl.choIdx, syl.jungIdx, nextJongIdx));
+          commitValue(rest + composeSyllable(syl.choIdx, syl.jungIdx, nextJongIdx));
           return;
         }
         // ㄸ/ㅃ/ㅉ 등 종성 불가 자음은 한 칸 더 넘김
@@ -388,19 +435,19 @@ const VirtualKeyboardModal = ({
         const skipJongIdx = JONGSEONG.indexOf(group[skipStep]);
         if (skipJongIdx > 0) {
           cheonjiinCycleRef.current = { groupKey, step: skipStep, time: now };
-          onChange?.(rest + composeSyllable(syl.choIdx, syl.jungIdx, skipJongIdx));
+          commitValue(rest + composeSyllable(syl.choIdx, syl.jungIdx, skipJongIdx));
           return;
         }
       }
     }
 
     cheonjiinCycleRef.current = { groupKey, step: 0, time: now };
-    onChange?.(appendHangulJamo(value, group[0]));
+    commitValue(appendHangulJamo(cur, group[0]));
   };
 
   const handleCheonjiinVowel = (vowelKey) => {
     cheonjiinCycleRef.current = { groupKey: null, step: 0, time: 0 };
-    onChange?.(appendCheonjiinVowel(value, vowelKey));
+    commitValue(appendCheonjiinVowel(draftRef.current, vowelKey));
   };
 
   const rows = lang === "ko" ? KO_ROWS : EN_ROWS;
@@ -410,30 +457,44 @@ const VirtualKeyboardModal = ({
     <Overlay
       onClick={(e) => {
         e.stopPropagation();
-        onClose?.();
+        handleClose();
       }}
     >
       <Sheet onClick={(e) => e.stopPropagation()}>
         <PreviewBar>
-          <PreviewText $empty={!value}>{value || placeholder}</PreviewText>
+          <PreviewText $empty={!draftValue}>{draftValue || placeholder}</PreviewText>
           {lang === "ko" && (
-            <LayoutToggleBtn type="button" onClick={toggleKoLayout} title="한글 키보드 배열 전환">
+            <LayoutToggleBtn
+              type="button"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                toggleKoLayout();
+              }}
+              title="한글 키보드 배열 전환"
+            >
               {koLayout === "cheonjiin" ? "천지인" : "두벌식"}
             </LayoutToggleBtn>
           )}
-          {value && (
+          {draftValue && (
             <ClearBtn
               type="button"
-              onClick={() => {
+              onPointerDown={(e) => {
+                e.preventDefault();
                 cheonjiinCycleRef.current = { groupKey: null, step: 0, time: 0 };
-                onChange?.("");
+                commitValue("", true);
               }}
               title="전체 지우기"
             >
               전체삭제
             </ClearBtn>
           )}
-          <DoneBtn type="button" onClick={() => onClose?.()}>
+          <DoneBtn
+            type="button"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              handleClose();
+            }}
+          >
             완료
           </DoneBtn>
         </PreviewBar>
@@ -443,9 +504,10 @@ const VirtualKeyboardModal = ({
             <NumKey
               key={num}
               type="button"
-              onClick={() => {
+              onPointerDown={(e) => {
+                e.preventDefault();
                 cheonjiinCycleRef.current = { groupKey: null, step: 0, time: 0 };
-                onChange?.(value + num);
+                commitValue(draftRef.current + num);
               }}
             >
               {num}
@@ -456,20 +518,39 @@ const VirtualKeyboardModal = ({
         {isCheonjiin ? (
           <>
             <KeyRow>
-              <CheonjiinKey type="button" onClick={() => handleCheonjiinVowel("ㅣ")}>
+              <CheonjiinKey
+                type="button"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  handleCheonjiinVowel("ㅣ");
+                }}
+              >
                 ㅣ
               </CheonjiinKey>
-              <CheonjiinKey type="button" onClick={() => handleCheonjiinVowel("ㆍ")}>
+              <CheonjiinKey
+                type="button"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  handleCheonjiinVowel("ㆍ");
+                }}
+              >
                 ㆍ
               </CheonjiinKey>
-              <CheonjiinKey type="button" onClick={() => handleCheonjiinVowel("ㅡ")}>
+              <CheonjiinKey
+                type="button"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  handleCheonjiinVowel("ㅡ");
+                }}
+              >
                 ㅡ
               </CheonjiinKey>
               <CheonjiinSideKey
                 type="button"
-                onClick={() => {
+                onPointerDown={(e) => {
+                  e.preventDefault();
                   cheonjiinCycleRef.current = { groupKey: null, step: 0, time: 0 };
-                  onChange?.(backspaceHangul(value));
+                  commitValue(backspaceHangul(draftRef.current));
                 }}
                 title="지우기"
               >
@@ -478,20 +559,39 @@ const VirtualKeyboardModal = ({
             </KeyRow>
 
             <KeyRow>
-              <CheonjiinKey type="button" onClick={() => handleCheonjiinConsonant("ㄱㅋ")}>
+              <CheonjiinKey
+                type="button"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  handleCheonjiinConsonant("ㄱㅋ");
+                }}
+              >
                 ㄱㅋ
               </CheonjiinKey>
-              <CheonjiinKey type="button" onClick={() => handleCheonjiinConsonant("ㄴㄹ")}>
+              <CheonjiinKey
+                type="button"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  handleCheonjiinConsonant("ㄴㄹ");
+                }}
+              >
                 ㄴㄹ
               </CheonjiinKey>
-              <CheonjiinKey type="button" onClick={() => handleCheonjiinConsonant("ㄷㅌ")}>
+              <CheonjiinKey
+                type="button"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  handleCheonjiinConsonant("ㄷㅌ");
+                }}
+              >
                 ㄷㅌ
               </CheonjiinKey>
               <CheonjiinSideKey
                 type="button"
-                onClick={() => {
+                onPointerDown={(e) => {
+                  e.preventDefault();
                   cheonjiinCycleRef.current = { groupKey: null, step: 0, time: 0 };
-                  onChange?.(value + " ");
+                  commitValue(draftRef.current + " ");
                 }}
               >
                 띄어
@@ -499,18 +599,37 @@ const VirtualKeyboardModal = ({
             </KeyRow>
 
             <KeyRow>
-              <CheonjiinKey type="button" onClick={() => handleCheonjiinConsonant("ㅂㅍ")}>
+              <CheonjiinKey
+                type="button"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  handleCheonjiinConsonant("ㅂㅍ");
+                }}
+              >
                 ㅂㅍ
               </CheonjiinKey>
-              <CheonjiinKey type="button" onClick={() => handleCheonjiinConsonant("ㅅㅎ")}>
+              <CheonjiinKey
+                type="button"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  handleCheonjiinConsonant("ㅅㅎ");
+                }}
+              >
                 ㅅㅎ
               </CheonjiinKey>
-              <CheonjiinKey type="button" onClick={() => handleCheonjiinConsonant("ㅈㅊ")}>
+              <CheonjiinKey
+                type="button"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  handleCheonjiinConsonant("ㅈㅊ");
+                }}
+              >
                 ㅈㅊ
               </CheonjiinKey>
               <CheonjiinSideKey
                 type="button"
-                onClick={() => {
+                onPointerDown={(e) => {
+                  e.preventDefault();
                   cheonjiinCycleRef.current = { groupKey: null, step: 0, time: 0 };
                   setLang("en");
                   setIsShift(false);
@@ -521,22 +640,41 @@ const VirtualKeyboardModal = ({
             </KeyRow>
 
             <KeyRow>
-              <CheonjiinSideKey type="button" onClick={toggleKoLayout}>
+              <CheonjiinSideKey
+                type="button"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  toggleKoLayout();
+                }}
+              >
                 두벌식
               </CheonjiinSideKey>
-              <CheonjiinKey type="button" onClick={() => handleCheonjiinConsonant("ㅇㅁ")}>
+              <CheonjiinKey
+                type="button"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  handleCheonjiinConsonant("ㅇㅁ");
+                }}
+              >
                 ㅇㅁ
               </CheonjiinKey>
               <CheonjiinSideKey
                 type="button"
-                onClick={() => {
+                onPointerDown={(e) => {
+                  e.preventDefault();
                   cheonjiinCycleRef.current = { groupKey: null, step: 0, time: 0 };
-                  onChange?.("");
+                  commitValue("", true);
                 }}
               >
                 초기화
               </CheonjiinSideKey>
-              <CheonjiinConfirmKey type="button" onClick={() => onClose?.()}>
+              <CheonjiinConfirmKey
+                type="button"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  handleClose();
+                }}
+              >
                 검색
               </CheonjiinConfirmKey>
             </KeyRow>
@@ -547,7 +685,14 @@ const VirtualKeyboardModal = ({
               {rows[0].map((ch) => {
                 const display = lang === "ko" ? (isShift && KO_SHIFT_MAP[ch] ? KO_SHIFT_MAP[ch] : ch) : isShift ? ch.toUpperCase() : ch;
                 return (
-                  <KeyBtn key={ch} type="button" onClick={() => handleKeyPress(ch)}>
+                  <KeyBtn
+                    key={ch}
+                    type="button"
+                    onPointerDown={(e) => {
+                      e.preventDefault();
+                      handleKeyPress(ch);
+                    }}
+                  >
                     {display}
                   </KeyBtn>
                 );
@@ -558,7 +703,14 @@ const VirtualKeyboardModal = ({
               {rows[1].map((ch) => {
                 const display = lang === "ko" ? ch : isShift ? ch.toUpperCase() : ch;
                 return (
-                  <KeyBtn key={ch} type="button" onClick={() => handleKeyPress(ch)}>
+                  <KeyBtn
+                    key={ch}
+                    type="button"
+                    onPointerDown={(e) => {
+                      e.preventDefault();
+                      handleKeyPress(ch);
+                    }}
+                  >
                     {display}
                   </KeyBtn>
                 );
@@ -569,7 +721,10 @@ const VirtualKeyboardModal = ({
               <ActionKey
                 type="button"
                 $active={isShift}
-                onClick={() => setIsShift((prev) => !prev)}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  setIsShift((prev) => !prev);
+                }}
                 title="쌍자음 / 대문자"
               >
                 ⇧
@@ -577,14 +732,24 @@ const VirtualKeyboardModal = ({
               {rows[2].map((ch) => {
                 const display = lang === "ko" ? ch : isShift ? ch.toUpperCase() : ch;
                 return (
-                  <KeyBtn key={ch} type="button" onClick={() => handleKeyPress(ch)}>
+                  <KeyBtn
+                    key={ch}
+                    type="button"
+                    onPointerDown={(e) => {
+                      e.preventDefault();
+                      handleKeyPress(ch);
+                    }}
+                  >
                     {display}
                   </KeyBtn>
                 );
               })}
               <ActionKey
                 type="button"
-                onClick={() => onChange?.(backspaceHangul(value))}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  commitValue(backspaceHangul(draftRef.current));
+                }}
                 title="지우기"
               >
                 ⌫
@@ -594,17 +759,30 @@ const VirtualKeyboardModal = ({
             <KeyRow>
               <ModeKey
                 type="button"
-                onClick={() => {
+                onPointerDown={(e) => {
+                  e.preventDefault();
                   setLang((prev) => (prev === "ko" ? "en" : "ko"));
                   setIsShift(false);
                 }}
               >
                 {lang === "ko" ? "한/영" : "영/한"}
               </ModeKey>
-              <SpaceKey type="button" onClick={() => onChange?.(value + " ")}>
+              <SpaceKey
+                type="button"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  commitValue(draftRef.current + " ");
+                }}
+              >
                 띄어쓰기
               </SpaceKey>
-              <ConfirmKey type="button" onClick={() => onClose?.()}>
+              <ConfirmKey
+                type="button"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  handleClose();
+                }}
+              >
                 검색
               </ConfirmKey>
             </KeyRow>
@@ -654,6 +832,7 @@ const Sheet = styled.div`
   animation: ${slideUp} 0.16s ease-out;
   box-sizing: border-box;
   user-select: none;
+  touch-action: manipulation;
 `;
 
 const PreviewBar = styled.div`
@@ -740,6 +919,7 @@ const KeyBtn = styled.button`
   align-items: center;
   justify-content: center;
   padding: 0;
+  touch-action: manipulation;
   transition: transform 0.06s ease, background 0.1s ease;
 
   &:active {

@@ -675,7 +675,7 @@ export const useBattleStore = createStore((set, get) => ({
     const collectEnqueue = (battle, text, id, option = {}) => {
       followUpItems.push(cloneWithMethods({ battle, text, id, ...option }));
     };
-    const shouldDeferFaint = selectedAugment?.id === "russianRoulette" || selectedAugment?.id === "furubeYurayura";
+    const shouldDeferFaint = selectedAugment?.id === "russianRoulette" || selectedAugment?.id === "furubeYurayura" || selectedAugment?.id === "fingerSnap";
     const augOptions = {
       ...(options || {}),
       enqueue: collectEnqueue,
@@ -818,6 +818,53 @@ export const useBattleStore = createStore((set, get) => ({
         });
       } else if (hasNpcBench) {
         switchNpcAuto(curBattle, collectEnqueue);
+      }
+    } else if (selectedAugment.id === "fingerSnap" && augOptions.resolvedFingerSnapFaints) {
+      const { players: faintedPlayers = [], npcs: faintedNpcs = [] } = augOptions.resolvedFingerSnapFaints;
+      const activePlayerFainted = faintedPlayers.includes(curBattle.player);
+      const activeNpcFainted = faintedNpcs.includes(curBattle.npc);
+
+      if (activePlayerFainted && curBattle.turn) {
+        curBattle.turn.turnEnd = null;
+      }
+
+      [...faintedPlayers, ...faintedNpcs].forEach((t) => {
+        t?.handleFaint?.(curBattle, collectEnqueue);
+      });
+
+      const shouldTriggerStart = isStartAugment || (isTitanSecond && isTitanPendingStart);
+      if (activeNpcFainted) {
+        const hasNpcBench = [curBattle.npcBench1, curBattle.npcBench2].some((p) => p && !p.faint);
+        if (hasNpcBench) {
+          switchNpcAuto(curBattle, collectEnqueue);
+        }
+      }
+
+      if (activePlayerFainted) {
+        dropRemaining = true;
+        const hasPlayerBench = [curBattle.playerBench1, curBattle.playerBench2].some((p) => p && !p.faint);
+        if (hasPlayerBench) {
+          if (shouldTriggerStart) {
+            if (curBattle.npc && !curBattle.npc.faint) {
+              applyAbilityEffects(curBattle, "npc", collectEnqueue);
+            }
+            handledStartAbilities = true;
+            set({ isTitanPendingStart: false });
+          }
+          curBattle.turn.turnEnd = true;
+          curBattle.turn.textFreeze = true;
+          collectEnqueue(curBattle, "누구로 교체할까?", "bs_fingersnap_switch", {
+            bottomMode: "mustSwitch",
+            waitInput: true,
+          });
+        } else if (shouldTriggerStart) {
+          handledStartAbilities = true;
+          set({ isTitanPendingStart: false });
+        }
+      } else if (activeNpcFainted && shouldTriggerStart) {
+        applyAbilityEffects(curBattle, "player", collectEnqueue);
+        handledStartAbilities = true;
+        set({ isTitanPendingStart: false });
       }
     }
 

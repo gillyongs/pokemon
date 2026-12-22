@@ -413,6 +413,75 @@ export const BATTLE_AUGMENTS = [
     },
   },
   {
+    id: "fingerSnap",
+    name: "핑거스냅",
+    desc: "모든 적과 아군 포켓몬 중 절반이 기절합니다.",
+    logModalText: function () {
+      return "핑거스냅으로 모든 적과 아군 포켓몬 중 절반이 기절했다!";
+    },
+    cost: "-",
+    weight: 30,
+    isEligible: (pokemon, battle, team, options) => {
+      if (!options?.isBattleStartAugment) return false;
+      if (!battle) return false;
+      const alivePlayers = [battle.player, battle.playerBench1, battle.playerBench2].filter((p) => p && !p.faint && p.hp > 0);
+      const aliveNpcs = [battle.npc, battle.npcBench1, battle.npcBench2].filter((p) => p && !p.faint && p.hp > 0);
+      if (alivePlayers.length < 1 || aliveNpcs.length < 1) return false;
+      return alivePlayers.length + aliveNpcs.length >= 2;
+    },
+    onApply: function (pokemon, battle, options) {
+      if (!battle) return;
+      const alivePlayers = [battle.player, battle.playerBench1, battle.playerBench2].filter((p) => p && !p.faint && p.hp > 0);
+      const aliveNpcs = [battle.npc, battle.npcBench1, battle.npcBench2].filter((p) => p && !p.faint && p.hp > 0);
+      const totalAlive = alivePlayers.length + aliveNpcs.length;
+      if (totalAlive < 2) return;
+
+      const targetTotal = Math.floor(totalAlive / 2);
+      const maxPlayerFaint = Math.max(0, alivePlayers.length - 1);
+      const maxNpcFaint = Math.max(0, aliveNpcs.length - 1);
+
+      const validPairs = [];
+      for (let p = 0; p <= maxPlayerFaint; p += 1) {
+        const n = targetTotal - p;
+        if (n >= 0 && n <= maxNpcFaint) {
+          validPairs.push([p, n]);
+        }
+      }
+
+      let pCount = 0;
+      let nCount = 0;
+      if (validPairs.length > 0) {
+        [pCount, nCount] = validPairs[Math.floor(Math.random() * validPairs.length)];
+      } else {
+        pCount = Math.min(alivePlayers.length, Math.floor(targetTotal / 2));
+        nCount = Math.min(aliveNpcs.length, targetTotal - pCount);
+      }
+
+      const shuffle = (arr) => {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const faintedPlayers = shuffle(alivePlayers).slice(0, pCount);
+      const faintedNpcs = shuffle(aliveNpcs).slice(0, nCount);
+
+      if (options && typeof options === "object") {
+        options.resolvedFingerSnapFaints = { players: faintedPlayers, npcs: faintedNpcs };
+      }
+
+      [...faintedPlayers, ...faintedNpcs].forEach((t) => {
+        t.hp = 0;
+        if (!options?.deferFaint) {
+          t.handleFaint?.(battle, options?.enqueue || (() => {}));
+        }
+      });
+    },
+  },
+  {
     id: "dynamax",
     name: "다이맥스",
     desc: "3턴동안 다이맥스하여 HP가 2배가 되고 모든 기술이 강화됩니다.",

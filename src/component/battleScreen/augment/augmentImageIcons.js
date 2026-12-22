@@ -654,6 +654,15 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 68,
     h: 68,
   },
+  fingerSnap: {
+    src: "/pokemon/img/augment/fingerSnap.png",
+    bg: "#0b1220",
+    border: "#facc15",
+    x: -2,
+    y: -2,
+    w: 68,
+    h: 68,
+  },
   allInDefense: {
     src: "/pokemon/img/augment/allInDefense.png",
     bg: "#0f172a",
