@@ -243,32 +243,32 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
       },
       skill3: {
         ArrowUp: "skill1",
-        ArrowDown: "augment",
+        ArrowDown: "bag",
         ArrowRight: "skill4",
       },
       skill4: {
         ArrowUp: "skill2",
-        ArrowDown: "bag",
+        ArrowDown: "augment",
         ArrowLeft: "skill3",
       },
       struggle: {
         ArrowUp: "field",
-        ArrowDown: hasGimmick ? "gimmick" : "augment",
-        ArrowLeft: "augment",
-        ArrowRight: "bag",
+        ArrowDown: hasGimmick ? "gimmick" : "bag",
+        ArrowLeft: "bag",
+        ArrowRight: "augment",
       },
-      augment: {
+      bag: {
         ArrowUp: isAllSkillsDisabled ? "struggle" : "skill3",
-        ArrowRight: hasGimmick ? "gimmick" : "bag",
+        ArrowRight: hasGimmick ? "gimmick" : "augment",
       },
       gimmick: {
         ArrowUp: isAllSkillsDisabled ? "struggle" : "skill3",
-        ArrowLeft: "augment",
-        ArrowRight: "bag",
+        ArrowLeft: "bag",
+        ArrowRight: "augment",
       },
-      bag: {
+      augment: {
         ArrowUp: isAllSkillsDisabled ? "struggle" : "skill4",
-        ArrowLeft: hasGimmick ? "gimmick" : "augment",
+        ArrowLeft: hasGimmick ? "gimmick" : "bag",
       },
     };
     const next = transitions[activeFocus]?.[direction];

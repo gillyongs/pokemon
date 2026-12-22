@@ -127,6 +127,39 @@ const Battle = () => {
     useBattleStore.getState().syncFromQueueHead(queueObject);
   }, [queueObject.queue]);
 
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const prev = {
+      htmlOverflow: html.style.overflow,
+      htmlOverscroll: html.style.overscrollBehavior,
+      bodyOverflow: body.style.overflow,
+      bodyOverscroll: body.style.overscrollBehavior,
+      bodyPosition: body.style.position,
+      bodyInset: body.style.inset,
+      bodyWidth: body.style.width,
+      bodyHeight: body.style.height,
+    };
+    html.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    body.style.overflow = "hidden";
+    body.style.overscrollBehavior = "none";
+    body.style.position = "fixed";
+    body.style.inset = "0";
+    body.style.width = "100%";
+    body.style.height = "100dvh";
+    return () => {
+      html.style.overflow = prev.htmlOverflow;
+      html.style.overscrollBehavior = prev.htmlOverscroll;
+      body.style.overflow = prev.bodyOverflow;
+      body.style.overscrollBehavior = prev.bodyOverscroll;
+      body.style.position = prev.bodyPosition;
+      body.style.inset = prev.bodyInset;
+      body.style.width = prev.bodyWidth;
+      body.style.height = prev.bodyHeight;
+    };
+  }, []);
+
   const handleNextRound = () => {
     const { teamOption = gameOption.teamOption } = location.state || {};
     if (teamOption === "트레이드") {
@@ -339,8 +372,21 @@ const Battle = () => {
           {bottom === "info" && <BottomSectionInfo battle={battle} text={text} setText={setText} setBottom={setBottom} bench={bench} setBench={setBench} onOpenAugmentStatus={(poke) => openAugmentStatus(poke || null)} />}
           {bottom === "skill" && (
             <>
+              <BagButton
+                $isFocused={showFocus && skillFocus === "bag"}
+                $disabled={!queueObject.queueCheck() && !augmentModalOpen}
+                $elevated={Boolean(augmentModalOpen)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (!queueObject.queueCheck() && !augmentModalOpen) return;
+                  setIsBagOpen(true);
+                }}
+              >
+                가방
+              </BagButton>
               <AugmentStatusButton
                 $isFocused={showFocus && skillFocus === "augment"}
+                $elevated={Boolean(augmentModalOpen)}
                 onClick={(e) => {
                   e.stopPropagation();
                   openAugmentStatus(null);
@@ -348,17 +394,6 @@ const Battle = () => {
               >
                 증강
               </AugmentStatusButton>
-              <BagButton
-                $isFocused={showFocus && skillFocus === "bag"}
-                $disabled={!queueObject.queueCheck()}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (!queueObject.queueCheck()) return;
-                  setIsBagOpen(true);
-                }}
-              >
-                가방
-              </BagButton>
             </>
           )}
         </BOTTOM>
@@ -429,9 +464,13 @@ const GlobalStyle = createGlobalStyle`
 `;
 
 const BATTLE = styled.div`
+  position: sticky;
+  top: 0;
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 `;
 
 const TOP = styled.div`
@@ -457,6 +496,7 @@ const IMAGE = styled.div`
 const BOTTOM = styled.div`
   width: 100vw;
   height: 57vh;
+  height: 57dvh;
   background-color: #6e7e7c;
   display: flex;
   justify-content: center;
@@ -525,9 +565,11 @@ const NpcActionItem = styled.div`
 const AugmentStatusButton = styled.div`
   position: absolute;
   top: 49.5vh;
-  left: 1vw;
+  top: 49.5dvh;
+  right: 1vw;
   width: 14vw;
   height: 6vh;
+  height: 6dvh;
   border-radius: 5px;
   background: linear-gradient(135deg, rgba(20, 30, 40, 0.85), rgba(0, 0, 0, 0.7));
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -541,7 +583,7 @@ const AugmentStatusButton = styled.div`
   outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
   outline-offset: 2px;
   cursor: pointer;
-  z-index: 10;
+  z-index: ${({ $elevated }) => ($elevated ? 10005 : 10)};
   user-select: none;
   box-sizing: border-box;
   transition: all 0.2s ease;
@@ -554,8 +596,8 @@ const AugmentStatusButton = styled.div`
 `;
 
 const BagButton = styled(AugmentStatusButton)`
-  left: auto;
-  right: 1vw;
+  left: 1vw;
+  right: auto;
   opacity: ${({ $disabled }) => ($disabled ? 0.45 : 1)};
   cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
 `;

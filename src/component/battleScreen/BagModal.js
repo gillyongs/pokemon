@@ -285,7 +285,9 @@ const ModalBackground = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1200;
+  z-index: 10010;
+  touch-action: none;
+  overscroll-behavior: none;
 `;
 
 const ModalContainer = styled.div`

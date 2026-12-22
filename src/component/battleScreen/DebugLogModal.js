@@ -216,6 +216,8 @@ const ModalBackground = styled.div`
   justify-content: center;
   align-items: center;
   z-index: 1000;
+  touch-action: none;
+  overscroll-behavior: none;
   animation: ${fadeIn} 0.2s ease-out;
 `;
 

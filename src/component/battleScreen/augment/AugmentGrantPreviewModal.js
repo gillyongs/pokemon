@@ -193,6 +193,8 @@ const ModalOverlay = styled.div`
   align-items: center;
   justify-content: center;
   z-index: 10000;
+  touch-action: none;
+  overscroll-behavior: none;
   padding: 16px;
   animation: fadeInOverlay 0.2s ease-out;
 

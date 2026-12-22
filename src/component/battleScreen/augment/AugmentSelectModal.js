@@ -10,6 +10,7 @@ import { isBattlePlayerActive } from "../../../entity/Augment/util/augmentUtils"
 import { testmode, testValue, subscribeTestMode } from "../../../config/testMode";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
 import TradeInfoModal from "../TradeInfoModal";
+import VirtualKeyboardModal from "../common/VirtualKeyboardModal";
 import ShopModal from "../ShopModal";
 import AugmentStatusModal from "./AugmentStatusModal";
 import AugmentPokemonPreviewModal from "./AugmentPokemonPreviewModal";
@@ -128,10 +129,20 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
   const [typeSelectAug, setTypeSelectAug] = useState(null);
   const [selectedType, setSelectedType] = useState(null);
   const [allSkillSelectAug, setAllSkillSelectAug] = useState(null);
+  const [isSearchKeyboardOpen, setIsSearchKeyboardOpen] = useState(false);
   const [selectedChangeSkillName, setSelectedChangeSkillName] = useState(null);
   const resolvedTeam = team && team.length > 0 ? team : [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
   const showFocus = useKeyboardFocus();
   const [selectedAugment, setSelectedAugment] = useState(null);
+  const [isCarouselMode, setIsCarouselMode] = useState(() => {
+    try {
+      return localStorage.getItem("augment_select_view_mode") !== "list";
+    } catch {
+      return true;
+    }
+  });
+  const [carouselIdx, setCarouselIdx] = useState(0);
+  const touchStartPosRef = useRef(null);
   const [augmentActionFocus, setAugmentActionFocus] = useState("confirm"); // "confirm" | "info"
   const [keyboardFocusZone, setKeyboardFocusZone] = useState(() => (!isTitanSelection && resolvedTeam.length > 0 ? "pokemon" : null));
   const searchInputRef = useRef(null);
@@ -292,44 +303,81 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     setGrantPreviewInfo(null);
   };
 
-  const activeKey = getPokeKey(activePokemon, 0);
-
-  const currentChoices = useMemo(() => {
-    const rawChoices = isTitanSelection ? titanFixedChoices : choicesMap?.[activeKey] || [];
-    let list = rawChoices;
-    if (isAugmentSlotsFull(activePokemon, battle) && list.length > 0) {
-      const isActivePoke = isBattlePlayerActive(activePokemon, battle);
+  const getChoicesForPokemon = useCallback(
+    (poke, pokeIdx = 0) => {
+      const key = getPokeKey(poke, pokeIdx);
+      const rawChoices = isTitanSelection ? titanFixedChoices : choicesMap?.[key] || [];
+      if (!poke || !isAugmentSlotsFull(poke, battle) || rawChoices.length === 0) {
+        return rawChoices;
+      }
+      const isActivePoke = isBattlePlayerActive(poke, battle);
       const maxLen = isActivePoke ? 4 : 3;
       let insertIdx = 0;
       if (isActivePoke) {
-        while (insertIdx < Math.min(1, list.length) && isActiveOnlyCategoryAugment(list[insertIdx])) {
+        while (insertIdx < Math.min(1, rawChoices.length) && isActiveOnlyCategoryAugment(rawChoices[insertIdx])) {
           insertIdx += 1;
         }
       }
-      const anvilIdx = list.findIndex((a) => a.id === "anvilStat");
+      const anvilIdx = rawChoices.findIndex((a) => a.id === "anvilStat");
       if (anvilIdx !== -1 && anvilIdx !== insertIdx) {
-        const copy = [...list];
+        const copy = [...rawChoices];
         const [anvil] = copy.splice(anvilIdx, 1);
         const adjustedIdx = anvilIdx < insertIdx ? Math.max(0, insertIdx - 1) : insertIdx;
         copy.splice(adjustedIdx, 0, anvil);
         return copy;
-      } else if (anvilIdx === -1) {
+      }
+      if (anvilIdx === -1) {
         const anvilAug = AUGMENT_LIST.find((a) => a.id === "anvilStat");
         if (anvilAug) {
-          const copy = [...list];
+          const copy = [...rawChoices];
           if (copy.length >= maxLen) copy.pop();
           copy.splice(Math.min(insertIdx, copy.length), 0, anvilAug);
           return copy;
         }
       }
-    }
-    return list;
-  }, [isTitanSelection, titanFixedChoices, choicesMap, activeKey, activePokemon, battle]);
+      return rawChoices;
+    },
+    [isTitanSelection, titanFixedChoices, choicesMap, battle]
+  );
 
-  const handleTogglePeek = (e) => {
-    e.stopPropagation();
-    setIsPeekMode((prev) => !prev);
-  };
+  const currentChoices = useMemo(() => {
+    const pokeIdx = resolvedTeam.findIndex((p) => p === activePokemon || p?.id === activePokemon?.id);
+    return getChoicesForPokemon(activePokemon, pokeIdx >= 0 ? pokeIdx : 0);
+  }, [getChoicesForPokemon, activePokemon, resolvedTeam]);
+
+  const carouselItems = useMemo(() => {
+    if (isTitanSelection) {
+      return currentChoices.map((aug) => ({ pokemon: activePokemon, aug }));
+    }
+    return resolvedTeam.flatMap((poke, idx) => getChoicesForPokemon(poke, idx).map((aug) => ({ pokemon: poke, aug })));
+  }, [isTitanSelection, currentChoices, activePokemon, resolvedTeam, getChoicesForPokemon]);
+
+  const safeCarouselIdx = carouselItems.length > 0 ? Math.min(carouselIdx, carouselItems.length - 1) : 0;
+
+  useEffect(() => {
+    if (!isCarouselMode || showAllList) return;
+    const item = carouselItems[safeCarouselIdx];
+    if (item?.pokemon && item.pokemon !== activePokemon && item.pokemon?.id !== activePokemon?.id) {
+      setActivePokemon(item.pokemon);
+    }
+  }, [isCarouselMode, showAllList, carouselItems, safeCarouselIdx, activePokemon]);
+
+  const handleToggleViewMode = useCallback(() => {
+    setIsCarouselMode((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("augment_select_view_mode", next ? "carousel" : "list");
+      } catch {
+        // ignore storage errors
+      }
+      if (next) {
+        const firstIdx = carouselItems.findIndex((it) => it.pokemon === activePokemon || it.pokemon?.id === activePokemon?.id);
+        setCarouselIdx(firstIdx >= 0 ? firstIdx : 0);
+        setSelectedAugment(null);
+      }
+      return next;
+    });
+  }, [carouselItems, activePokemon]);
 
   const handleContainerClick = (e) => {
     e.stopPropagation();
@@ -341,6 +389,12 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
   const handleSelectPokemon = (poke, nextZone = null) => {
     if (isPeekMode) setIsPeekMode(false);
     setKeyboardFocusZone(nextZone);
+    if (isCarouselMode && !showAllList) {
+      const targetIdx = carouselItems.findIndex((it) => it.pokemon === poke || it.pokemon?.id === poke?.id);
+      if (targetIdx >= 0) {
+        setCarouselIdx(targetIdx);
+      }
+    }
     if (poke === activePokemon || poke?.id === activePokemon?.id) return;
     setActivePokemon(poke);
     setPreviewInfo(null);
@@ -548,7 +602,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     return Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
   };
 
-  const hasActiveSubOverlay = Boolean(isStatusOpen || shopAug || detailPokemon || previewInfo || synergyPreviewInfo || grantPreviewInfo || noUnfairMissPreviewOpen || allSkillSelectAug || scoutAug || quizAug || montyHallAug || revolutionAug || jeabongchimAug || rouletteAug || allySelectAug || switchSelectAug || soulDiceAug || swordEnhanceAug || cubeAug || cleanSlateAug || starforceAug || arcaneShadeSwordAug || powerOfKingAug || ninjaAppearedAug || threeThousandYearsAug || typeSelectAug || skillSelectAug);
+  const hasActiveSubOverlay = Boolean(isSearchKeyboardOpen || isStatusOpen || shopAug || detailPokemon || previewInfo || synergyPreviewInfo || grantPreviewInfo || noUnfairMissPreviewOpen || allSkillSelectAug || scoutAug || quizAug || montyHallAug || revolutionAug || jeabongchimAug || rouletteAug || allySelectAug || switchSelectAug || soulDiceAug || swordEnhanceAug || cubeAug || cleanSlateAug || starforceAug || arcaneShadeSwordAug || powerOfKingAug || ninjaAppearedAug || threeThousandYearsAug || typeSelectAug || skillSelectAug);
 
   useKeyboardLayer(
     KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL,
@@ -666,6 +720,33 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
         return;
       }
 
+      if (isCarouselMode && !showAllList && carouselItems.length > 0 && keyboardFocusZone !== "status") {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          const delta = e.key === "ArrowLeft" ? -1 : 1;
+          setSelectedAugment(null);
+          setCarouselIdx((prev) => (prev + delta + carouselItems.length) % carouselItems.length);
+          return;
+        }
+        if (e.key === "Enter" || e.key === " ") {
+          const curItem = carouselItems[safeCarouselIdx];
+          if (curItem?.aug) {
+            e.preventDefault();
+            if (selectedAugment?.id === curItem.aug.id) {
+              if (augmentActionFocus === "info" && hasAugmentPreview(curItem.aug)) {
+                handleOpenPreview(null, curItem.aug.id);
+              } else {
+                handleConfirm(null, curItem.aug);
+              }
+            } else {
+              setAugmentActionFocus("confirm");
+              setSelectedAugment(curItem.aug);
+            }
+            return;
+          }
+        }
+      }
+
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         if (keyboardFocusZone === "status" && isTestMode && !isTitanSelection && e.key === "ArrowLeft") {
           e.preventDefault();
@@ -774,11 +855,75 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     !hasActiveSubOverlay
   );
 
+  const isSubViewOpen = Boolean(scoutAug || quizAug || montyHallAug || revolutionAug || jeabongchimAug || rouletteAug || powerOfKingAug || threeThousandYearsAug || ninjaAppearedAug || arcaneShadeSwordAug || starforceAug || cleanSlateAug || cubeAug || swordEnhanceAug || soulDiceAug || switchSelectAug || allySelectAug || skillSelectAug || typeSelectAug);
+
   return (
     <>
-      <ModalOverlay $isPeek={isPeekMode} onClick={() => setIsPeekMode((prev) => !prev)}>
-        <ModalWrapper $isScout={Boolean(scoutAug)} onClick={(e) => e.stopPropagation()}>
-          <ModalContainer $isPeek={isPeekMode} $isScout={Boolean(scoutAug)} onClick={handleContainerClick}>
+      <ModalOverlay
+        $isPeek={isPeekMode}
+        $isBottomDocked={!isSubViewOpen}
+        onClick={() => {
+          if (isSubViewOpen) setIsPeekMode((prev) => !prev);
+        }}
+      >
+        <ModalWrapper $isScout={Boolean(scoutAug)} $isBottomDocked={!isSubViewOpen} onClick={(e) => e.stopPropagation()}>
+          {!isSubViewOpen && !scoutAug && (isPeekMode || (isTestMode && !isTitanSelection)) && (
+            <TopFloatingBar>
+              <TopFloatingLeftGroup>
+                {isPeekMode && (
+                  <PeekRestoreButton
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsPeekMode(false);
+                    }}
+                    title="증강 선택창 선명하게"
+                  >
+                    선명하게 보기
+                  </PeekRestoreButton>
+                )}
+              </TopFloatingLeftGroup>
+              {isTestMode && !isTitanSelection && (
+                <TopFloatingRightGroup>
+                  {!showAllList && (
+                    <HeaderIconButton type="button" onClick={handleRerollChoices} title="테스트 모드: 팀 증강 추첨 다시 돌리기" aria-label="리롤">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                        <polyline points="21 3 21 9 15 9" />
+                      </svg>
+                    </HeaderIconButton>
+                  )}
+                  <HeaderTestPillButton
+                    type="button"
+                    $active={showAllList}
+                    style={{ outline: showFocus && keyboardFocusZone === "allList" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowAllList((prev) => !prev);
+                      setSelectedAugment(null);
+                    }}
+                    title={showAllList ? "3개 추첨 모드로 전환" : "모든 증강 목록 보기 (글자순)"}
+                    aria-label={showAllList ? "추첨 목록으로 이동" : "증강 목록으로 이동"}
+                  >
+                    test
+                  </HeaderTestPillButton>
+                </TopFloatingRightGroup>
+              )}
+            </TopFloatingBar>
+          )}
+          <ModalContainer
+            $isPeek={isPeekMode}
+            $isScout={Boolean(scoutAug)}
+            $isBottomDocked={!isSubViewOpen}
+            $isCarousel={isCarouselMode && !showAllList && !isSubViewOpen && !shopAug && !allSkillSelectAug}
+            onClickCapture={(e) => {
+              if (isPeekMode) {
+                e.stopPropagation();
+                setIsPeekMode(false);
+              }
+            }}
+            onClick={handleContainerClick}
+          >
             {scoutAug ? (
               <AugmentScoutView
                 scoutAug={scoutAug}
@@ -1038,20 +1183,29 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                   <HeaderTopRow>
                     <TitleGroup>
                       <Title>{isTitanSelection ? "전설의 거인: 특성 증강 선택" : "증강 선택"}</Title>
+                      {activePokemon && !isTitanSelection && (
+                        <HeaderSelectedPokemonImg
+                          src={`/pokemon/img/pokemon/${activePokemon.uniqueKey}.webp`}
+                          alt={activePokemon.name}
+                          title={activePokemon.name}
+                          onError={(e) => {
+                            e.currentTarget.src = "/pokemon/img/pokemon/0000.webp";
+                          }}
+                        />
+                      )}
                     </TitleGroup>
                     <HeaderRightGroup>
-                      {!isTitanSelection && (
-                        <StatusButton
+                      {!isPeekMode && (
+                        <HeaderPeekButton
                           type="button"
-                          $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "status")}
                           onClick={(e) => {
                             e.stopPropagation();
-                            setIsStatusOpen(true);
+                            setIsPeekMode(true);
                           }}
-                          title="현재 팀 증강 현황 보기"
+                          title="모달 흐리게 (필드 확인)"
                         >
-                          증강 현황
-                        </StatusButton>
+                          흐리게
+                        </HeaderPeekButton>
                       )}
                       <CloseButton
                         onClick={(e) => {
@@ -1064,402 +1218,604 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                       </CloseButton>
                     </HeaderRightGroup>
                   </HeaderTopRow>
-                </HeaderArea>
-
-                {resolvedTeam.length > 0 && !isTitanSelection && (
-                  <EntryContainer>
-                    {resolvedTeam.map((poke, idx) => {
-                      const isSelected = activePokemon === poke || activePokemon?.id === poke.id;
-                      const count = getNormalAugmentCount(poke);
-                      const maxSlots = getMaxAugmentSlots(poke, battle);
-                      const pokeId = poke.uniqueKey;
-                      return (
-                        <EntryCard
-                          key={getPokeKey(poke, idx)}
-                          $isSelected={isSelected}
-                          $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "pokemon" && isSelected)}
-                          $disabled={false}
+                  {showAllList && (
+                    <SearchContainer onClick={(e) => e.stopPropagation()}>
+                      <SearchInputWrap>
+                        <SearchInput
+                          ref={searchInputRef}
+                          type="text"
+                          readOnly
+                          inputMode="none"
+                          placeholder="증강 이름으로 검색..."
+                          value={searchTerm}
+                          style={{ outline: showFocus && keyboardFocusZone === "searchInput" ? "2px solid #fde047" : "none", outlineOffset: "2px", cursor: "pointer" }}
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleSelectPokemon(poke);
+                            setIsSearchKeyboardOpen(true);
                           }}
-                          title={`${poke.name} (보유 증강 ${count}/${maxSlots})`}
-                        >
-                          <EntryPokemonImg
-                            src={`/pokemon/img/pokemon/${pokeId}.webp`}
-                            alt={poke.name}
-                            onError={(e) => {
-                              e.currentTarget.src = "/pokemon/img/pokemon/0000.webp";
-                            }}
-                          />
-                          <EntryPokemonName>{poke.name}</EntryPokemonName>
-                          <EntryCountBadge $hasAugment={count > 0}>
-                            {count}/{maxSlots}
-                          </EntryCountBadge>
-                          {isSelected && (
-                            <EntryDetailOverlay>
-                              <EntryDetailButton
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  if (isPeekMode) setIsPeekMode(false);
-                                  setDetailPokemon(poke);
-                                }}
-                                title={`${poke.name} 상세정보 보기`}
-                              >
-                                상세정보
-                              </EntryDetailButton>
-                            </EntryDetailOverlay>
-                          )}
-                        </EntryCard>
-                      );
-                    })}
-                  </EntryContainer>
-                )}
-
-                <CardContainer $isAll={showAllList} onClick={() => setSelectedAugment(null)}>
-                  {showAllList ? (
-                    allEligible.length === 0 && allIneligible.length === 0 ? (
-                      <EmptyChoiceText>등록된 증강이 없습니다.</EmptyChoiceText>
-                    ) : (
-                      <>
-                        {allEligible.map((aug, index) => {
-                          const isCardSelected = selectedAugment?.id === aug.id;
-                          const augType = getAugmentType(aug);
-                          const isCurse = augType === AUGMENT_TYPE.CURSE;
-                          const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
-                          const isBuff = augType === AUGMENT_TYPE.BUFF;
-                          const isInstant = augType === AUGMENT_TYPE.NORMAL && aug?.cost === "-";
-                          const topRightBadge = getAugmentTopRightBadge(aug);
-                          const previewSample = getPreviewSample(aug.id);
-                          const synergyData = getAugmentSynergyInfo(aug.id);
-                          const grantData = getAugmentGrantInfo(aug.id);
-                          const isNoUnfairMiss = aug.id === "noUnfairMiss";
-                          const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
-                          return (
-                            <AugmentCard key={aug.id || index} ref={isCardSelected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isBattle={isBattleAugment(aug)} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} onClick={(e) => handleCardClick(e, aug)}>
-                              {topRightBadge && (
-                                <TopRightSynergyBadge $variant={topRightBadge.variant} $typeColor={getAugmentCustomColor(aug) || (isSkillAugment(aug) ? getSkillAugmentTypeColor(aug, activePokemon) : null)} $isUltimate={isUltimateSkillAugment(aug)}>
-                                  {topRightBadge.label}
-                                </TopRightSynergyBadge>
-                              )}
-                              <BottomRightWeightBadge $penaltyLevel={getRejectedPenaltyLevel(aug)}>{formatAugmentWeight(aug)}</BottomRightWeightBadge>
-                              <IconCol>
-                                <IconWrapper>
-                                  <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
-                                </IconWrapper>
-                                {isCurse ? (
-                                  <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge>
-                                ) : isBattleAugment(aug) ? (
-                                  <FieldBadge>필드</FieldBadge>
-                                ) : isBuff ? (
-                                  <BuffBadge>{isPermanentAugment(aug) ? "영구버프" : "버프"}</BuffBadge>
-                                ) : PERM_BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
-                                  <BuffBadge>영구버프</BuffBadge>
-                                ) : BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
-                                  <BuffBadge>버프</BuffBadge>
-                                ) : isItemAugment(aug) ? (
-                                  <ItemBadge>아이템</ItemBadge>
-                                ) : isShopAugment(aug) ? (
-                                  <ShopBadge>상점</ShopBadge>
-                                ) : isExclusiveAugment(aug) ? (
-                                  <ExclusiveBadge>전용</ExclusiveBadge>
-                                ) : isSkillAugment(aug) ? (
-                                  <SkillBadge $typeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)}>
-                                    기술
-                                  </SkillBadge>
-                                ) : isInstant ? (
-                                  <InstantBadge>즉발</InstantBadge>
-                                ) : null}
-                              </IconCol>
-                              <CardContent>
-                                <CardTitleRow>
-                                  <CardTitle $nameLength={aug.name?.length || 0}>{aug.name}</CardTitle>
-                                </CardTitleRow>
-                                <CardDescription>{isSkillAugment(aug) ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, activePokemon, battle)) : aug?.fixedTeraType ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, activePokemon, battle), { firstOnly: true }) : getAugmentSelDesc(aug, activePokemon, battle)}</CardDescription>
-                              </CardContent>
-                              {isCardSelected && (
-                                <CardActionOverlay
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setSelectedAugment(null);
-                                  }}
-                                >
-                                  <CardActionButton type="button" $variant="confirm" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "confirm")} onClick={(e) => handleConfirm(e, aug)}>
-                                    선택
-                                  </CardActionButton>
-                                  {hasPreview && (
-                                    <CardActionButton type="button" $variant="info" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "info")} onClick={(e) => handleOpenPreview(e, aug.id)} title={isNoUnfairMiss ? "억까 방지 대상 기술 목록 보기" : previewSample ? (aug.id === "eternamax" || aug.id === "blackNight" ? "무한다이맥스 / 무한다이노 상세정보 보기" : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`) : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"}>
-                                      상세정보
-                                    </CardActionButton>
-                                  )}
-                                </CardActionOverlay>
-                              )}
-                            </AugmentCard>
-                          );
-                        })}
-
-                        {allIneligible.length > 0 && (
-                          <>
-                            <IneligibleDivider>
-                              <span>선택 불가 증강 ({allIneligible.length})</span>
-                            </IneligibleDivider>
-                            {allIneligible.map((aug, index) => {
-                              const augType = getAugmentType(aug);
-                              const isCurse = augType === AUGMENT_TYPE.CURSE;
-                              const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
-                              const isBuff = augType === AUGMENT_TYPE.BUFF;
-                              const isInstant = augType === AUGMENT_TYPE.NORMAL && aug?.cost === "-";
-                              const topRightBadge = getAugmentTopRightBadge(aug);
-                              return (
-                                <AugmentCard key={`ineligible-${aug.id || index}`} $isPeek={isPeekMode} $disabled={true} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isBattle={isBattleAugment(aug)} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} onClick={(e) => e.stopPropagation()} title="이 포켓몬은 해당 증강의 선택 조건을 만족하지 않거나 이미 보유 중입니다.">
-                                  {topRightBadge && (
-                                    <TopRightSynergyBadge $variant={topRightBadge.variant} $typeColor={getAugmentCustomColor(aug) || (isSkillAugment(aug) ? getSkillAugmentTypeColor(aug, activePokemon) : null)} $isUltimate={isUltimateSkillAugment(aug)}>
-                                      {topRightBadge.label}
-                                    </TopRightSynergyBadge>
-                                  )}
-                                  <BottomRightWeightBadge $penaltyLevel={getRejectedPenaltyLevel(aug)}>{formatAugmentWeight(aug)}</BottomRightWeightBadge>
-                                  <IconCol>
-                                    <IconWrapper>
-                                      <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
-                                    </IconWrapper>
-                                    {isCurse ? (
-                                      <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge>
-                                    ) : isBattleAugment(aug) ? (
-                                      <FieldBadge>필드</FieldBadge>
-                                    ) : isBuff ? (
-                                      <BuffBadge>{isPermanentAugment(aug) ? "영구버프" : "버프"}</BuffBadge>
-                                    ) : PERM_BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
-                                      <BuffBadge>영구버프</BuffBadge>
-                                    ) : BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
-                                      <BuffBadge>버프</BuffBadge>
-                                    ) : isItemAugment(aug) ? (
-                                      <ItemBadge>아이템</ItemBadge>
-                                    ) : isShopAugment(aug) ? (
-                                      <ShopBadge>상점</ShopBadge>
-                                    ) : isExclusiveAugment(aug) ? (
-                                      <ExclusiveBadge>전용</ExclusiveBadge>
-                                    ) : isSkillAugment(aug) ? (
-                                      <SkillBadge $typeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)}>
-                                        기술
-                                      </SkillBadge>
-                                    ) : isInstant ? (
-                                      <InstantBadge>즉발</InstantBadge>
-                                    ) : null}
-                                  </IconCol>
-                                  <CardContent>
-                                    <CardTitleRow>
-                                      <CardTitle $nameLength={aug.name?.length || 0}>{aug.name}</CardTitle>
-                                      <IneligibleBadge>선택 불가</IneligibleBadge>
-                                    </CardTitleRow>
-                                    <CardDescription>{isSkillAugment(aug) ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, activePokemon, battle)) : aug?.fixedTeraType ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, activePokemon, battle), { firstOnly: true }) : getAugmentSelDesc(aug, activePokemon, battle)}</CardDescription>
-                                  </CardContent>
-                                </AugmentCard>
-                              );
-                            })}
-                          </>
-                        )}
-                      </>
-                    )
-                  ) : currentChoices.length === 0 ? (
-                    <EmptyChoiceText>선택 가능한 증강이 없습니다.</EmptyChoiceText>
-                  ) : (
-                    currentChoices.map((aug, index) => {
-                      const isCardSelected = selectedAugment?.id === aug.id;
-                      const augType = getAugmentType(aug);
-                      const isCurse = augType === AUGMENT_TYPE.CURSE;
-                      const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
-                      const isBuff = augType === AUGMENT_TYPE.BUFF;
-                      const isInstant = augType === AUGMENT_TYPE.NORMAL && aug?.cost === "-";
-                      const topRightBadge = getAugmentTopRightBadge(aug);
-                      const previewSample = getPreviewSample(aug.id);
-                      const synergyData = getAugmentSynergyInfo(aug.id);
-                      const grantData = getAugmentGrantInfo(aug.id);
-                      const isNoUnfairMiss = aug.id === "noUnfairMiss";
-                      const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
-                      return (
-                        <AugmentCard key={aug.id || index} ref={isCardSelected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isBattle={isBattleAugment(aug)} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} onClick={(e) => handleCardClick(e, aug)}>
-                          {topRightBadge && (
-                            <TopRightSynergyBadge $variant={topRightBadge.variant} $typeColor={getAugmentCustomColor(aug) || (isSkillAugment(aug) ? getSkillAugmentTypeColor(aug, activePokemon) : null)} $isUltimate={isUltimateSkillAugment(aug)}>
-                              {topRightBadge.label}
-                            </TopRightSynergyBadge>
-                          )}
-                          {isTestMode && <BottomRightWeightBadge $penaltyLevel={getRejectedPenaltyLevel(aug)}>{formatAugmentWeight(aug)}</BottomRightWeightBadge>}
-                          <IconCol>
-                            <IconWrapper>
-                              <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
-                            </IconWrapper>
-                            {isCurse ? (
-                              <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge>
-                            ) : isBattleAugment(aug) ? (
-                              <FieldBadge>필드</FieldBadge>
-                            ) : isBuff ? (
-                              <BuffBadge>{isPermanentAugment(aug) ? "영구버프" : "버프"}</BuffBadge>
-                            ) : PERM_BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
-                              <BuffBadge>영구버프</BuffBadge>
-                            ) : BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
-                              <BuffBadge>버프</BuffBadge>
-                            ) : isItemAugment(aug) ? (
-                              <ItemBadge>아이템</ItemBadge>
-                            ) : isShopAugment(aug) ? (
-                              <ShopBadge>상점</ShopBadge>
-                            ) : isExclusiveAugment(aug) ? (
-                              <ExclusiveBadge>전용</ExclusiveBadge>
-                            ) : isSkillAugment(aug) ? (
-                              <SkillBadge $typeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)}>
-                                기술
-                              </SkillBadge>
-                            ) : isInstant ? (
-                              <InstantBadge>즉발</InstantBadge>
-                            ) : null}
-                          </IconCol>
-                          <CardContent>
-                            <CardTitleRow>
-                              <CardTitle $nameLength={aug.name?.length || 0}>{aug.name}</CardTitle>
-                            </CardTitleRow>
-                            <CardDescription>{isSkillAugment(aug) ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, activePokemon, battle)) : aug?.fixedTeraType ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, activePokemon, battle), { firstOnly: true }) : getAugmentSelDesc(aug, activePokemon, battle)}</CardDescription>
-                          </CardContent>
-                          {isCardSelected && (
-                            <CardActionOverlay
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedAugment(null);
-                              }}
-                            >
-                              <CardActionButton type="button" $variant="confirm" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "confirm")} onClick={(e) => handleConfirm(e, aug)}>
-                                선택
-                              </CardActionButton>
-                              {hasPreview && (
-                                <CardActionButton type="button" $variant="info" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "info")} onClick={(e) => handleOpenPreview(e, aug.id)} title={isNoUnfairMiss ? "억까 방지 대상 기술 목록 보기" : previewSample ? (aug.id === "eternamax" || aug.id === "blackNight" ? "무한다이맥스 / 무한다이노 상세정보 보기" : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`) : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"}>
-                                  상세정보
-                                </CardActionButton>
-                              )}
-                            </CardActionOverlay>
-                          )}
-                        </AugmentCard>
-                      );
-                    })
-                  )}
-                </CardContainer>
-
-                {showAllList && (
-                  <SearchContainer onClick={(e) => e.stopPropagation()}>
-                    <SearchInputWrap>
-                      <SearchInput
-                        ref={searchInputRef}
-                        type="text"
-                        placeholder="증강 이름으로 검색..."
-                        value={searchTerm}
-                        style={{ outline: showFocus && keyboardFocusZone === "searchInput" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.preventDefault();
-                            e.target.blur();
-                          }
-                        }}
-                      />
-                      {searchTerm && (
-                        <SearchClearButton
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSearchTerm("");
-                          }}
-                          title="검색어 지우기"
-                        >
-                          ✕
-                        </SearchClearButton>
-                      )}
-                    </SearchInputWrap>
-                    {(() => {
-                      const currentIdx = TEST_FILTER_CYCLE.findIndex((item) => item.key === categoryFilter);
-                      const activeItem = TEST_FILTER_CYCLE[currentIdx === -1 ? 0 : currentIdx];
-                      return (
-                        <FilterDropdownWrap ref={filterDropdownRef}>
-                          <FilterCycleButton
+                        />
+                        {searchTerm && (
+                          <SearchClearButton
                             type="button"
-                            $active={Boolean(activeItem.key)}
-                            $variant={activeItem.variant}
-                            style={{ outline: showFocus && keyboardFocusZone === "filterCycle" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
                             onClick={(e) => {
                               e.stopPropagation();
-                              setIsFilterMenuOpen((prev) => !prev);
+                              setSearchTerm("");
                             }}
-                            title="클릭하여 필터 목록 열기"
+                            title="검색어 지우기"
                           >
-                            <span>{activeItem.label}</span>
-                            <span style={{ fontSize: "0.7rem", opacity: 0.85 }}>{isFilterMenuOpen ? "▲" : "▼"}</span>
-                          </FilterCycleButton>
-                          {isFilterMenuOpen && (
-                            <FilterMenu onClick={(e) => e.stopPropagation()}>
-                              {TEST_FILTER_CYCLE.map((item) => {
-                                const isActive = item.key === categoryFilter;
-                                return (
-                                  <FilterMenuItem
-                                    key={item.key || "all"}
-                                    type="button"
-                                    $selected={isActive}
-                                    $active={Boolean(item.key)}
-                                    $variant={item.variant}
+                            ✕
+                          </SearchClearButton>
+                        )}
+                      </SearchInputWrap>
+                      {(() => {
+                        const currentIdx = TEST_FILTER_CYCLE.findIndex((item) => item.key === categoryFilter);
+                        const activeItem = TEST_FILTER_CYCLE[currentIdx === -1 ? 0 : currentIdx];
+                        return (
+                          <FilterDropdownWrap ref={filterDropdownRef}>
+                            <FilterCycleButton
+                              type="button"
+                              $active={Boolean(activeItem.key)}
+                              $variant={activeItem.variant}
+                              style={{ outline: showFocus && keyboardFocusZone === "filterCycle" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setIsFilterMenuOpen((prev) => !prev);
+                              }}
+                              title="클릭하여 필터 목록 열기"
+                            >
+                              <span>{activeItem.label}</span>
+                              <span style={{ fontSize: "0.7rem", opacity: 0.85 }}>{isFilterMenuOpen ? "▲" : "▼"}</span>
+                            </FilterCycleButton>
+                            {isFilterMenuOpen && (
+                              <FilterMenu onClick={(e) => e.stopPropagation()}>
+                                {TEST_FILTER_CYCLE.map((item) => {
+                                  const isActive = item.key === categoryFilter;
+                                  return (
+                                    <FilterMenuItem
+                                      key={item.key || "all"}
+                                      type="button"
+                                      $selected={isActive}
+                                      $active={Boolean(item.key)}
+                                      $variant={item.variant}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setCategoryFilter(item.key);
+                                        setSearchTerm("");
+                                        setIsFilterMenuOpen(false);
+                                      }}
+                                    >
+                                      <span>{item.label.replace(/^필터:\s*/, "")}</span>
+                                      {isActive && <span>✓</span>}
+                                    </FilterMenuItem>
+                                  );
+                                })}
+                              </FilterMenu>
+                            )}
+                          </FilterDropdownWrap>
+                        );
+                      })()}
+                    </SearchContainer>
+                  )}
+                </HeaderArea>
+
+                <ListStageOuter
+                  onTouchStart={(e) => {
+                    if ((!showAllList && isCarouselMode) || isTitanSelection || resolvedTeam.length <= 1) return;
+                    const t = e.touches?.[0];
+                    touchStartPosRef.current = t ? { x: t.clientX, y: t.clientY } : null;
+                  }}
+                  onTouchCancel={() => {
+                    touchStartPosRef.current = null;
+                  }}
+                  onTouchEnd={(e) => {
+                    if ((!showAllList && isCarouselMode) || isTitanSelection || resolvedTeam.length <= 1 || !touchStartPosRef.current) return;
+                    const t = e.changedTouches?.[0];
+                    const start = touchStartPosRef.current;
+                    touchStartPosRef.current = null;
+                    if (!t) return;
+                    const diffX = t.clientX - start.x;
+                    const diffY = t.clientY - start.y;
+                    if (Math.abs(diffX) >= 56 && Math.abs(diffX) > Math.abs(diffY) * 1.6) {
+                      const curIdx = resolvedTeam.findIndex((p) => p === activePokemon || p?.id === activePokemon?.id);
+                      const baseIdx = curIdx >= 0 ? curIdx : 0;
+                      const nextPokeIdx = diffX > 0 ? (baseIdx - 1 + resolvedTeam.length) % resolvedTeam.length : (baseIdx + 1) % resolvedTeam.length;
+                      handleSelectPokemon(resolvedTeam[nextPokeIdx]);
+                    }
+                  }}
+                >
+                  <CardContainer $isAll={showAllList} $isCarousel={isCarouselMode && !showAllList} onClick={() => setSelectedAugment(null)}>
+                    {showAllList ? (
+                      allEligible.length === 0 && allIneligible.length === 0 ? (
+                        <EmptyChoiceText>등록된 증강이 없습니다.</EmptyChoiceText>
+                      ) : (
+                        <>
+                          {allEligible.map((aug, index) => {
+                            const isCardSelected = selectedAugment?.id === aug.id;
+                            const augType = getAugmentType(aug);
+                            const isCurse = augType === AUGMENT_TYPE.CURSE;
+                            const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
+                            const isBuff = augType === AUGMENT_TYPE.BUFF;
+                            const isInstant = augType === AUGMENT_TYPE.NORMAL && aug?.cost === "-";
+                            const topRightBadge = getAugmentTopRightBadge(aug);
+                            const previewSample = getPreviewSample(aug.id);
+                            const synergyData = getAugmentSynergyInfo(aug.id);
+                            const grantData = getAugmentGrantInfo(aug.id);
+                            const isNoUnfairMiss = aug.id === "noUnfairMiss";
+                            const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
+                            return (
+                              <AugmentCard key={aug.id || index} ref={isCardSelected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isBattle={isBattleAugment(aug)} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} onClick={(e) => handleCardClick(e, aug)}>
+                                {topRightBadge && (
+                                  <TopRightSynergyBadge $variant={topRightBadge.variant} $typeColor={getAugmentCustomColor(aug) || (isSkillAugment(aug) ? getSkillAugmentTypeColor(aug, activePokemon) : null)} $isUltimate={isUltimateSkillAugment(aug)}>
+                                    {topRightBadge.label}
+                                  </TopRightSynergyBadge>
+                                )}
+                                <BottomRightWeightBadge $penaltyLevel={getRejectedPenaltyLevel(aug)}>{formatAugmentWeight(aug)}</BottomRightWeightBadge>
+                                <IconCol>
+                                  <IconWrapper>
+                                    <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
+                                  </IconWrapper>
+                                  {isCurse ? (
+                                    <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge>
+                                  ) : isBattleAugment(aug) ? (
+                                    <FieldBadge>필드</FieldBadge>
+                                  ) : isBuff ? (
+                                    <BuffBadge>{isPermanentAugment(aug) ? "영구버프" : "버프"}</BuffBadge>
+                                  ) : PERM_BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
+                                    <BuffBadge>영구버프</BuffBadge>
+                                  ) : BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
+                                    <BuffBadge>버프</BuffBadge>
+                                  ) : isItemAugment(aug) ? (
+                                    <ItemBadge>아이템</ItemBadge>
+                                  ) : isShopAugment(aug) ? (
+                                    <ShopBadge>상점</ShopBadge>
+                                  ) : isExclusiveAugment(aug) ? (
+                                    <ExclusiveBadge>전용</ExclusiveBadge>
+                                  ) : isSkillAugment(aug) ? (
+                                    <SkillBadge $typeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)}>
+                                      기술
+                                    </SkillBadge>
+                                  ) : isInstant ? (
+                                    <InstantBadge>즉발</InstantBadge>
+                                  ) : null}
+                                </IconCol>
+                                <CardContent>
+                                  <CardTitleRow>
+                                    <CardTitle $nameLength={aug.name?.length || 0}>{aug.name}</CardTitle>
+                                  </CardTitleRow>
+                                  <CardDescription>{isSkillAugment(aug) ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, activePokemon, battle)) : aug?.fixedTeraType ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, activePokemon, battle), { firstOnly: true }) : getAugmentSelDesc(aug, activePokemon, battle)}</CardDescription>
+                                </CardContent>
+                                {isCardSelected && (
+                                  <CardActionOverlay
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      setCategoryFilter(item.key);
-                                      setSearchTerm("");
-                                      setIsFilterMenuOpen(false);
+                                      setSelectedAugment(null);
                                     }}
                                   >
-                                    <span>{item.label.replace(/^필터:\s*/, "")}</span>
-                                    {isActive && <span>✓</span>}
-                                  </FilterMenuItem>
+                                    <CardActionButton type="button" $variant="confirm" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "confirm")} onClick={(e) => handleConfirm(e, aug)}>
+                                      선택
+                                    </CardActionButton>
+                                    {hasPreview && (
+                                      <CardActionButton type="button" $variant="info" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "info")} onClick={(e) => handleOpenPreview(e, aug.id)} title={isNoUnfairMiss ? "억까 방지 대상 기술 목록 보기" : previewSample ? (aug.id === "eternamax" || aug.id === "blackNight" ? "무한다이맥스 / 무한다이노 상세정보 보기" : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`) : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"}>
+                                        {isLinkageAugment(aug) ? "연계정보" : isSynergy ? "시너지정보" : "상세정보"}
+                                      </CardActionButton>
+                                    )}
+                                  </CardActionOverlay>
+                                )}
+                              </AugmentCard>
+                            );
+                          })}
+
+                          {allIneligible.length > 0 && (
+                            <>
+                              <IneligibleDivider>
+                                <span>선택 불가 증강 ({allIneligible.length})</span>
+                              </IneligibleDivider>
+                              {allIneligible.map((aug, index) => {
+                                const augType = getAugmentType(aug);
+                                const isCurse = augType === AUGMENT_TYPE.CURSE;
+                                const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
+                                const isBuff = augType === AUGMENT_TYPE.BUFF;
+                                const isInstant = augType === AUGMENT_TYPE.NORMAL && aug?.cost === "-";
+                                const topRightBadge = getAugmentTopRightBadge(aug);
+                                return (
+                                  <AugmentCard key={`ineligible-${aug.id || index}`} $isPeek={isPeekMode} $disabled={true} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isBattle={isBattleAugment(aug)} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} onClick={(e) => e.stopPropagation()} title="이 포켓몬은 해당 증강의 선택 조건을 만족하지 않거나 이미 보유 중입니다.">
+                                    {topRightBadge && (
+                                      <TopRightSynergyBadge $variant={topRightBadge.variant} $typeColor={getAugmentCustomColor(aug) || (isSkillAugment(aug) ? getSkillAugmentTypeColor(aug, activePokemon) : null)} $isUltimate={isUltimateSkillAugment(aug)}>
+                                        {topRightBadge.label}
+                                      </TopRightSynergyBadge>
+                                    )}
+                                    <BottomRightWeightBadge $penaltyLevel={getRejectedPenaltyLevel(aug)}>{formatAugmentWeight(aug)}</BottomRightWeightBadge>
+                                    <IconCol>
+                                      <IconWrapper>
+                                        <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
+                                      </IconWrapper>
+                                      {isCurse ? (
+                                        <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge>
+                                      ) : isBattleAugment(aug) ? (
+                                        <FieldBadge>필드</FieldBadge>
+                                      ) : isBuff ? (
+                                        <BuffBadge>{isPermanentAugment(aug) ? "영구버프" : "버프"}</BuffBadge>
+                                      ) : PERM_BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
+                                        <BuffBadge>영구버프</BuffBadge>
+                                      ) : BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
+                                        <BuffBadge>버프</BuffBadge>
+                                      ) : isItemAugment(aug) ? (
+                                        <ItemBadge>아이템</ItemBadge>
+                                      ) : isShopAugment(aug) ? (
+                                        <ShopBadge>상점</ShopBadge>
+                                      ) : isExclusiveAugment(aug) ? (
+                                        <ExclusiveBadge>전용</ExclusiveBadge>
+                                      ) : isSkillAugment(aug) ? (
+                                        <SkillBadge $typeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)}>
+                                          기술
+                                        </SkillBadge>
+                                      ) : isInstant ? (
+                                        <InstantBadge>즉발</InstantBadge>
+                                      ) : null}
+                                    </IconCol>
+                                    <CardContent>
+                                      <CardTitleRow>
+                                        <CardTitle $nameLength={aug.name?.length || 0}>{aug.name}</CardTitle>
+                                        <IneligibleBadge>선택 불가</IneligibleBadge>
+                                      </CardTitleRow>
+                                      <CardDescription>{isSkillAugment(aug) ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, activePokemon, battle)) : aug?.fixedTeraType ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, activePokemon, battle), { firstOnly: true }) : getAugmentSelDesc(aug, activePokemon, battle)}</CardDescription>
+                                    </CardContent>
+                                  </AugmentCard>
                                 );
                               })}
-                            </FilterMenu>
+                            </>
                           )}
-                        </FilterDropdownWrap>
-                      );
-                    })()}
-                  </SearchContainer>
-                )}
-
-                {isTestMode && !isTitanSelection && (
-                  <FloatingActionGroup>
-                    {!showAllList && (
-                      <FloatingCircleButton type="button" onClick={handleRerollChoices} title="테스트 모드: 팀 증강 추첨 다시 돌리기" aria-label="리롤">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-                          <polyline points="21 3 21 9 15 9" />
-                        </svg>
-                      </FloatingCircleButton>
+                        </>
+                      )
+                    ) : isCarouselMode ? (
+                      carouselItems.length === 0 ? (
+                        <EmptyChoiceText>선택 가능한 증강이 없습니다.</EmptyChoiceText>
+                      ) : (
+                        (() => {
+                          const len = carouselItems.length;
+                          const prevIdx = (safeCarouselIdx - 1 + len) % len;
+                          const nextIdx = (safeCarouselIdx + 1) % len;
+                          const renderBadge = (aug, targetPoke) => {
+                            const augType = getAugmentType(aug);
+                            const isCurse = augType === AUGMENT_TYPE.CURSE;
+                            const isBuff = augType === AUGMENT_TYPE.BUFF;
+                            const isInstant = augType === AUGMENT_TYPE.NORMAL && aug?.cost === "-";
+                            if (isCurse) return <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge>;
+                            if (isBattleAugment(aug)) return <FieldBadge>필드</FieldBadge>;
+                            if (isBuff) return <BuffBadge>{isPermanentAugment(aug) ? "영구버프" : "버프"}</BuffBadge>;
+                            if (PERM_BUFF_GRANTING_AUGMENTS.has(aug.id)) return <BuffBadge>영구버프</BuffBadge>;
+                            if (BUFF_GRANTING_AUGMENTS.has(aug.id)) return <BuffBadge>버프</BuffBadge>;
+                            if (isItemAugment(aug)) return <ItemBadge>아이템</ItemBadge>;
+                            if (isShopAugment(aug)) return <ShopBadge>상점</ShopBadge>;
+                            if (isExclusiveAugment(aug)) return <ExclusiveBadge>전용</ExclusiveBadge>;
+                            if (isSkillAugment(aug)) {
+                              return (
+                                <SkillBadge $typeColor={getSkillAugmentTypeColor(aug, targetPoke)} $isUltimate={isUltimateSkillAugment(aug)}>
+                                  기술
+                                </SkillBadge>
+                              );
+                            }
+                            if (isInstant) return <InstantBadge>즉발</InstantBadge>;
+                            return null;
+                          };
+                          const renderBigCard = (item, role) => {
+                            const { aug, pokemon: cardPoke } = item;
+                            const augType = getAugmentType(aug);
+                            const isCurse = augType === AUGMENT_TYPE.CURSE;
+                            const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
+                            const isBuff = augType === AUGMENT_TYPE.BUFF;
+                            const topRightBadge = getAugmentTopRightBadge(aug);
+                            const previewSample = getPreviewSample(aug.id);
+                            const synergyData = getAugmentSynergyInfo(aug.id);
+                            const grantData = getAugmentGrantInfo(aug.id);
+                            const isNoUnfairMiss = aug.id === "noUnfairMiss";
+                            const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
+                            const isSide = role !== "center";
+                            const isCardSelected = !isSide && selectedAugment?.id === aug.id;
+                            return (
+                              <CarouselBigCard
+                                key={`${role}-${getPokeKey(cardPoke, 0)}-${aug.id}`}
+                                $role={role}
+                                $isPeek={isPeekMode}
+                                $isSelected={isCardSelected}
+                                $isBuff={isBuff}
+                                $isBuffGrant={isBuffAugment(aug) && !isBuff}
+                                $isReplacement={isReplacementAugment(aug)}
+                                $isCurse={isCurse}
+                                $isSynergy={isSynergy}
+                                $isBattle={isBattleAugment(aug)}
+                                $isItem={isItemAugment(aug)}
+                                $isShop={isShopAugment(aug)}
+                                $customColor={getAugmentCustomColor(aug)}
+                                $isUltimate={isUltimateSkillAugment(aug)}
+                                $isSkill={isSkillAugment(aug)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (role === "prev") {
+                                    setSelectedAugment(null);
+                                    setCarouselIdx(prevIdx);
+                                  } else if (role === "next") {
+                                    setSelectedAugment(null);
+                                    setCarouselIdx(nextIdx);
+                                  } else {
+                                    handleCardClick(e, aug);
+                                  }
+                                }}
+                              >
+                                {!isSide && topRightBadge && (
+                                  <TopRightSynergyBadge $variant={topRightBadge.variant} $typeColor={getAugmentCustomColor(aug) || (isSkillAugment(aug) ? getSkillAugmentTypeColor(aug, cardPoke) : null)} $isUltimate={isUltimateSkillAugment(aug)}>
+                                    {topRightBadge.label}
+                                  </TopRightSynergyBadge>
+                                )}
+                                {!isSide && isTestMode && (
+                                  <BottomRightWeightBadge $isCarousel $penaltyLevel={getRejectedPenaltyLevel(aug)}>
+                                    {formatAugmentWeight(aug)}
+                                  </BottomRightWeightBadge>
+                                )}
+                                <CarouselCardBody onClick={(e) => e.stopPropagation()}>
+                                  <CarouselIconBox>
+                                    <AugmentIcon id={aug.id} size={70} pokemon={cardPoke} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
+                                  </CarouselIconBox>
+                                  {renderBadge(aug, cardPoke)}
+                                  <CarouselCardTitle>{aug.name}</CarouselCardTitle>
+                                  <CarouselCardDesc>{isSkillAugment(aug) ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, cardPoke, battle)) : aug?.fixedTeraType ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, cardPoke, battle), { firstOnly: true }) : getAugmentSelDesc(aug, cardPoke, battle)}</CarouselCardDesc>
+                                </CarouselCardBody>
+                                {!isSide && (
+                                  <CarouselCardFooter onClick={(e) => e.stopPropagation()}>
+                                    <CarouselFooterButton type="button" $variant="confirm" $isKeyboardFocused={Boolean(isCardSelected && showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "confirm")} onClick={(e) => handleConfirm(e, aug)}>
+                                      선택
+                                    </CarouselFooterButton>
+                                    {hasPreview && (
+                                      <CarouselFooterButton type="button" $variant="info" $isKeyboardFocused={Boolean(isCardSelected && showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "info")} onClick={(e) => handleOpenPreview(e, aug.id)}>
+                                        {isLinkageAugment(aug) ? "연계정보" : isSynergy ? "시너지정보" : "상세정보"}
+                                      </CarouselFooterButton>
+                                    )}
+                                  </CarouselCardFooter>
+                                )}
+                              </CarouselBigCard>
+                            );
+                          };
+                          return (
+                            <CarouselWrapper
+                              onTouchStart={(e) => {
+                                const t = e.touches?.[0];
+                                touchStartPosRef.current = t ? { x: t.clientX, y: t.clientY } : null;
+                              }}
+                              onTouchCancel={() => {
+                                touchStartPosRef.current = null;
+                              }}
+                              onTouchEnd={(e) => {
+                                if (len <= 1 || !touchStartPosRef.current) return;
+                                const t = e.changedTouches?.[0];
+                                const start = touchStartPosRef.current;
+                                touchStartPosRef.current = null;
+                                if (!t) return;
+                                const diffX = t.clientX - start.x;
+                                const diffY = t.clientY - start.y;
+                                if (Math.abs(diffX) >= 56 && Math.abs(diffX) > Math.abs(diffY) * 1.6) {
+                                  setSelectedAugment(null);
+                                  setCarouselIdx((prev) => (diffX > 0 ? (prev - 1 + len) % len : (prev + 1) % len));
+                                }
+                              }}
+                            >
+                              <CarouselPagination>
+                                {carouselItems.map((it, i) => (
+                                  <CarouselDot
+                                    key={`dot-${i}`}
+                                    type="button"
+                                    $active={i === safeCarouselIdx}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedAugment(null);
+                                      setCarouselIdx(i);
+                                    }}
+                                    title={`${it.pokemon?.name || ""} - ${it.aug?.name || ""}`}
+                                  />
+                                ))}
+                                <CarouselCounter>
+                                  {safeCarouselIdx + 1} / {len}
+                                </CarouselCounter>
+                              </CarouselPagination>
+                              <CarouselStage>
+                                {len > 1 && (
+                                  <CarouselNavButton
+                                    type="button"
+                                    $side="left"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedAugment(null);
+                                      setCarouselIdx(prevIdx);
+                                    }}
+                                    title="이전 증강"
+                                  >
+                                    ‹
+                                  </CarouselNavButton>
+                                )}
+                                {len > 1 && renderBigCard(carouselItems[prevIdx], "prev")}
+                                {renderBigCard(carouselItems[safeCarouselIdx], "center")}
+                                {len > 1 && renderBigCard(carouselItems[nextIdx], "next")}
+                                {len > 1 && (
+                                  <CarouselNavButton
+                                    type="button"
+                                    $side="right"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedAugment(null);
+                                      setCarouselIdx(nextIdx);
+                                    }}
+                                    title="다음 증강"
+                                  >
+                                    ›
+                                  </CarouselNavButton>
+                                )}
+                              </CarouselStage>
+                            </CarouselWrapper>
+                          );
+                        })()
+                      )
+                    ) : currentChoices.length === 0 ? (
+                      <EmptyChoiceText>선택 가능한 증강이 없습니다.</EmptyChoiceText>
+                    ) : (
+                      currentChoices.map((aug, index) => {
+                        const isCardSelected = selectedAugment?.id === aug.id;
+                        const augType = getAugmentType(aug);
+                        const isCurse = augType === AUGMENT_TYPE.CURSE;
+                        const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
+                        const isBuff = augType === AUGMENT_TYPE.BUFF;
+                        const isInstant = augType === AUGMENT_TYPE.NORMAL && aug?.cost === "-";
+                        const topRightBadge = getAugmentTopRightBadge(aug);
+                        const previewSample = getPreviewSample(aug.id);
+                        const synergyData = getAugmentSynergyInfo(aug.id);
+                        const grantData = getAugmentGrantInfo(aug.id);
+                        const isNoUnfairMiss = aug.id === "noUnfairMiss";
+                        const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
+                        return (
+                          <AugmentCard key={aug.id || index} ref={isCardSelected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isBattle={isBattleAugment(aug)} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} onClick={(e) => handleCardClick(e, aug)}>
+                            {topRightBadge && (
+                              <TopRightSynergyBadge $variant={topRightBadge.variant} $typeColor={getAugmentCustomColor(aug) || (isSkillAugment(aug) ? getSkillAugmentTypeColor(aug, activePokemon) : null)} $isUltimate={isUltimateSkillAugment(aug)}>
+                                {topRightBadge.label}
+                              </TopRightSynergyBadge>
+                            )}
+                            {isTestMode && <BottomRightWeightBadge $penaltyLevel={getRejectedPenaltyLevel(aug)}>{formatAugmentWeight(aug)}</BottomRightWeightBadge>}
+                            <IconCol>
+                              <IconWrapper>
+                                <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
+                              </IconWrapper>
+                              {isCurse ? (
+                                <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge>
+                              ) : isBattleAugment(aug) ? (
+                                <FieldBadge>필드</FieldBadge>
+                              ) : isBuff ? (
+                                <BuffBadge>{isPermanentAugment(aug) ? "영구버프" : "버프"}</BuffBadge>
+                              ) : PERM_BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
+                                <BuffBadge>영구버프</BuffBadge>
+                              ) : BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
+                                <BuffBadge>버프</BuffBadge>
+                              ) : isItemAugment(aug) ? (
+                                <ItemBadge>아이템</ItemBadge>
+                              ) : isShopAugment(aug) ? (
+                                <ShopBadge>상점</ShopBadge>
+                              ) : isExclusiveAugment(aug) ? (
+                                <ExclusiveBadge>전용</ExclusiveBadge>
+                              ) : isSkillAugment(aug) ? (
+                                <SkillBadge $typeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)}>
+                                  기술
+                                </SkillBadge>
+                              ) : isInstant ? (
+                                <InstantBadge>즉발</InstantBadge>
+                              ) : null}
+                            </IconCol>
+                            <CardContent>
+                              <CardTitleRow>
+                                <CardTitle $nameLength={aug.name?.length || 0}>{aug.name}</CardTitle>
+                              </CardTitleRow>
+                              <CardDescription>{isSkillAugment(aug) ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, activePokemon, battle)) : aug?.fixedTeraType ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, activePokemon, battle), { firstOnly: true }) : getAugmentSelDesc(aug, activePokemon, battle)}</CardDescription>
+                            </CardContent>
+                            {isCardSelected && (
+                              <CardActionOverlay
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedAugment(null);
+                                }}
+                              >
+                                <CardActionButton type="button" $variant="confirm" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "confirm")} onClick={(e) => handleConfirm(e, aug)}>
+                                  선택
+                                </CardActionButton>
+                                {hasPreview && (
+                                  <CardActionButton type="button" $variant="info" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "info")} onClick={(e) => handleOpenPreview(e, aug.id)} title={isNoUnfairMiss ? "억까 방지 대상 기술 목록 보기" : previewSample ? (aug.id === "eternamax" || aug.id === "blackNight" ? "무한다이맥스 / 무한다이노 상세정보 보기" : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`) : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"}>
+                                    {isLinkageAugment(aug) ? "연계정보" : isSynergy ? "시너지정보" : "상세정보"}
+                                  </CardActionButton>
+                                )}
+                              </CardActionOverlay>
+                            )}
+                          </AugmentCard>
+                        );
+                      })
                     )}
-                    <FloatingCircleButton
-                      type="button"
-                      $active={showAllList}
-                      style={{ outline: showFocus && keyboardFocusZone === "allList" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setShowAllList((prev) => !prev);
-                        setSelectedAugment(null);
-                      }}
-                      title={showAllList ? "3개 추첨 모드로 전환" : "모든 증강 목록 보기 (글자순)"}
-                      aria-label={showAllList ? "추첨 목록으로 이동" : "증강 목록으로 이동"}
-                    >
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-                        <line x1="4" y1="7" x2="20" y2="7" />
-                        <line x1="4" y1="12" x2="20" y2="12" />
-                        <line x1="4" y1="17" x2="20" y2="17" />
-                      </svg>
-                    </FloatingCircleButton>
-                  </FloatingActionGroup>
+                  </CardContainer>
+              </ListStageOuter>
+
+                {((resolvedTeam.length > 0 && !isTitanSelection) || !showAllList) && (
+                  <BottomDockRow>
+                    {!showAllList && (
+                      <BottomViewToggleButton
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleViewMode();
+                        }}
+                        title={isCarouselMode ? "포켓몬별 목록 보기로 전환" : "카드 크게 보기로 전환"}
+                        aria-label={isCarouselMode ? "목록 보기로 전환" : "카드 보기로 전환"}
+                      >
+                        {isCarouselMode ? (
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round">
+                            <line x1="4" y1="7" x2="20" y2="7" />
+                            <line x1="4" y1="12" x2="20" y2="12" />
+                            <line x1="4" y1="17" x2="20" y2="17" />
+                          </svg>
+                        ) : (
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="6" y="4" width="12" height="16" rx="2" />
+                            <line x1="3" y1="7" x2="3" y2="17" />
+                            <line x1="21" y1="7" x2="21" y2="17" />
+                          </svg>
+                        )}
+                      </BottomViewToggleButton>
+                    )}
+                    {resolvedTeam.length > 0 && !isTitanSelection && (
+                      <EntryContainer>
+                        {resolvedTeam.map((poke, idx) => {
+                          const isSelected = activePokemon === poke || activePokemon?.id === poke.id;
+                          const count = getNormalAugmentCount(poke);
+                          const maxSlots = getMaxAugmentSlots(poke, battle);
+                          const pokeId = poke.uniqueKey;
+                          return (
+                            <EntryCard
+                              key={getPokeKey(poke, idx)}
+                              $isSelected={isSelected}
+                              $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "pokemon" && isSelected)}
+                              $disabled={false}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleSelectPokemon(poke);
+                              }}
+                              title={`${poke.name} (보유 증강 ${count}/${maxSlots})`}
+                            >
+                              <EntryPokemonImg
+                                src={`/pokemon/img/pokemon/${pokeId}.webp`}
+                                alt={poke.name}
+                                onError={(e) => {
+                                  e.currentTarget.src = "/pokemon/img/pokemon/0000.webp";
+                                }}
+                              />
+                              <EntryCountBadge $hasAugment={count > 0}>
+                                {count}/{maxSlots}
+                              </EntryCountBadge>
+                              {isSelected && (
+                                <EntryDetailOverlay>
+                                  <EntryDetailButton
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      if (isPeekMode) setIsPeekMode(false);
+                                      setDetailPokemon(poke);
+                                    }}
+                                    title={`${poke.name} 상세정보 보기`}
+                                  >
+                                    상세정보
+                                  </EntryDetailButton>
+                                </EntryDetailOverlay>
+                              )}
+                            </EntryCard>
+                          );
+                        })}
+                      </EntryContainer>
+                    )}
+                  </BottomDockRow>
                 )}
               </>
             )}
           </ModalContainer>
-          {!scoutAug && (
-            <PeekToggleButton $isPeek={isPeekMode} onClick={handleTogglePeek} title={isPeekMode ? "증강 선택창 선명하게" : "모달 흐리게 (필드 확인)"}>
-              {isPeekMode ? "선명하게 보기" : "필드 보기 (흐리게)"}
-            </PeekToggleButton>
-          )}
         </ModalWrapper>
       </ModalOverlay>
 
@@ -1497,6 +1853,13 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
           }}
         />
       )}
+      <VirtualKeyboardModal
+        isOpen={isSearchKeyboardOpen}
+        value={searchTerm}
+        placeholder="증강 이름으로 검색..."
+        onChange={setSearchTerm}
+        onClose={() => setIsSearchKeyboardOpen(false)}
+      />
     </>
   );
 };
@@ -1532,21 +1895,23 @@ const ModalOverlay = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: ${(props) => (props.$isPeek ? "rgba(0, 0, 0, 0.05)" : "rgba(0, 0, 0, 0.6)")};
+  background-color: ${(props) => (props.$isBottomDocked ? "transparent" : props.$isPeek ? "rgba(0, 0, 0, 0.05)" : "rgba(0, 0, 0, 0.6)")};
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: ${(props) => (props.$isBottomDocked ? "flex-end" : "center")};
   z-index: 10000;
   animation: ${fadeIn} 0.2s ease-out;
-  padding: 16px;
+  padding: ${(props) => (props.$isBottomDocked ? "0" : "16px")};
   box-sizing: border-box;
   transition: background-color 0.2s ease;
-  cursor: ${(props) => (props.$isPeek ? "default" : "pointer")};
+  touch-action: pan-y;
+  overscroll-behavior: none;
+  cursor: ${(props) => (props.$isBottomDocked || props.$isPeek ? "default" : "pointer")};
 
   @media (max-width: 480px) {
-    padding: 8px;
+    padding: ${(props) => (props.$isBottomDocked ? "0" : "8px")};
   }
 `;
 
@@ -1555,14 +1920,14 @@ const ModalWrapper = styled.div`
   flex-direction: column;
   align-items: center;
   width: 100%;
-  max-width: 430px;
-  gap: 12px;
+  max-width: ${(props) => (props.$isBottomDocked ? "100%" : "430px")};
+  gap: ${(props) => (props.$isBottomDocked ? "0" : "12px")};
   position: relative;
   z-index: 10001;
 
   @media (max-width: 480px) {
-    width: 96%;
-    gap: 8px;
+    width: ${(props) => (props.$isBottomDocked ? "100%" : "96%")};
+    gap: ${(props) => (props.$isBottomDocked ? "0" : "8px")};
   }
 
   ${(props) =>
@@ -1575,51 +1940,23 @@ const ModalWrapper = styled.div`
     `}
 `;
 
-const PeekToggleButton = styled.button`
-  background: ${(props) => (props.$isPeek ? "rgba(15, 20, 28, 0.95)" : "rgba(15, 20, 28, 0.9)")};
-  border: 1px solid ${(props) => (props.$isPeek ? "#64ffda" : "rgba(255, 255, 255, 0.25)")};
-  border-radius: 20px;
-  color: ${(props) => (props.$isPeek ? "#64ffda" : "#cbd5e1")};
-  font-size: 0.85rem;
-  font-weight: 600;
-  padding: 8px 20px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7);
-  transition: all 0.2s ease;
-  user-select: none;
-
-  &:hover {
-    background: rgba(25, 35, 50, 0.98);
-    border-color: #64ffda;
-    color: #64ffda;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(100, 255, 218, 0.25);
-  }
-
-  &:active {
-    transform: translateY(1px);
-  }
-`;
-
 const ModalContainer = styled.div`
-  height: 65vh;
-  max-height: 65vh;
   background: rgba(15, 20, 28, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
-  padding: 18px 16px;
+  border: ${(props) => (props.$isBottomDocked ? "none" : "1px solid rgba(255, 255, 255, 0.12)")};
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: ${(props) => (props.$isBottomDocked ? "12px 12px 0 0" : "12px")};
+  padding: ${(props) => (props.$isBottomDocked ? "6px 10px 1.2dvh" : "18px 16px")};
   width: 100%;
-  max-width: 430px;
+  max-width: ${(props) => (props.$isBottomDocked ? "100%" : "430px")};
+  height: ${(props) => (props.$isBottomDocked ? "57dvh" : "580px")};
+  max-height: ${(props) => (props.$isBottomDocked ? "57dvh" : "88dvh")};
   display: flex;
   flex-direction: column;
   align-items: center;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  box-shadow: ${(props) => (props.$isBottomDocked ? "0 -8px 28px rgba(0, 0, 0, 0.8)" : "0 10px 30px rgba(0, 0, 0, 0.8)")};
   position: relative;
   overflow: hidden;
+  touch-action: pan-y;
   box-sizing: border-box;
   opacity: ${(props) => (props.$isPeek ? 0.15 : 1)};
   transition:
@@ -1628,17 +1965,9 @@ const ModalContainer = styled.div`
   cursor: ${(props) => (props.$isPeek ? "pointer" : "default")};
 
   @media (max-width: 480px) {
-    padding: 14px 10px;
-  }
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, #64ffda, #38bdf8, #64ffda);
+    padding: ${(props) => (props.$isBottomDocked ? "6px 8px 1dvh" : "14px 10px")};
+    height: ${(props) => (props.$isBottomDocked ? "57dvh" : "530px")};
+    max-height: ${(props) => (props.$isBottomDocked ? "57dvh" : "90dvh")};
   }
 
   ${(props) =>
@@ -1666,7 +1995,9 @@ const ModalContainer = styled.div`
 
 const HeaderArea = styled.div`
   width: 100%;
-  margin-bottom: 12px;
+  max-width: 460px;
+  margin-bottom: 2px;
+  flex-shrink: 0;
 `;
 
 const HeaderTopRow = styled.div`
@@ -1678,43 +2009,134 @@ const HeaderTopRow = styled.div`
 
 const Title = styled.h2`
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.09rem;
   font-weight: 700;
   color: #ffffff;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
 `;
 
-const FloatingActionGroup = styled.div`
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 25;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-`;
-
-const FloatingCircleButton = styled.button`
-  width: 38px;
-  height: 38px;
+const HeaderIconButton = styled.button`
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: ${(props) => (props.$active ? "rgba(20, 184, 166, 0.92)" : "rgba(30, 41, 59, 0.92)")};
-  border: 1.5px solid ${(props) => (props.$active ? "#64ffda" : "rgba(148, 163, 184, 0.45)")};
-  color: ${(props) => (props.$active ? "#0f172a" : "#e2e8f0")};
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  background: rgba(30, 41, 59, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  color: #e2e8f0;
   cursor: pointer;
-  transition:
-    transform 0.15s ease,
-    background 0.15s ease,
-    border-color 0.15s ease;
   padding: 0;
+  transition: all 0.15s ease;
 
   &:hover {
-    transform: translateY(-1px) scale(1.04);
     border-color: #64ffda;
+    color: #64ffda;
+    transform: scale(1.05);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+`;
+
+const HeaderTestPillButton = styled.button`
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-family: inherit;
+  letter-spacing: 0.3px;
+  background: ${(props) => (props.$active ? "rgba(20, 184, 166, 0.92)" : "rgba(30, 41, 59, 0.92)")};
+  border: 1px solid ${(props) => (props.$active ? "#64ffda" : "rgba(148, 163, 184, 0.4)")};
+  color: ${(props) => (props.$active ? "#0f172a" : "#e2e8f0")};
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: #64ffda;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+`;
+
+const TopFloatingBar = styled.div`
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 10002;
+`;
+
+const TopFloatingLeftGroup = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+`;
+
+const TopFloatingRightGroup = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+`;
+
+const PeekRestoreButton = styled.button`
+  background: rgba(15, 20, 28, 0.95);
+  border: 1px solid #64ffda;
+  border-radius: 16px;
+  color: #64ffda;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: inherit;
+  padding: 5px 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  transition: all 0.15s ease;
+  user-select: none;
+
+  &:hover {
+    background: #64ffda;
+    color: #0f172a;
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+`;
+
+const HeaderPeekButton = styled.button`
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  color: #cbd5e1;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+  user-select: none;
+
+  &:hover {
+    border-color: #64ffda;
+    color: #64ffda;
   }
 
   &:active {
@@ -1725,36 +2147,7 @@ const FloatingCircleButton = styled.button`
 const HeaderRightGroup = styled.div`
   display: flex;
   align-items: center;
-  gap: 8px;
-`;
-
-const StatusButton = styled.button`
-  background: rgba(100, 255, 218, 0.1);
-  border: 1px solid rgba(100, 255, 218, 0.35);
-  border-radius: 6px;
-  color: #64ffda;
-  font-size: 0.78rem;
-  font-weight: 700;
-  font-family: inherit;
-  padding: 4px 10px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  user-select: none;
-  white-space: nowrap;
-  outline: ${(props) => (props.$isKeyboardFocused ? "2px solid #fde047" : "none")};
-  outline-offset: 2px;
-  box-shadow: ${(props) => (props.$isKeyboardFocused ? "0 0 12px rgba(253, 224, 71, 0.55)" : "none")};
-
-  &:hover {
-    background: rgba(100, 255, 218, 0.2);
-    border-color: #64ffda;
-    color: #ffffff;
-    box-shadow: 0 0 10px rgba(100, 255, 218, 0.3);
-  }
-
-  &:active {
-    transform: translateY(1px);
-  }
+  gap: 6px;
 `;
 
 const CloseButton = styled.div`
@@ -1779,31 +2172,86 @@ const CloseButton = styled.div`
   }
 `;
 
-const EntryContainer = styled.div`
+const HeaderSelectedPokemonImg = styled.img`
+  width: 40px;
+  height: 40px;
+  margin: -10px 0 -4px -4px;
+  transform: translateY(-2px);
+  object-fit: contain;
+  flex-shrink: 0;
+`;
+
+const BottomDockRow = styled.div`
   display: flex;
-  gap: 8px;
-  width: 100%;
-  margin-bottom: 12px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  max-width: calc(100% - 31vw);
+  height: 6vh;
+  height: 6dvh;
+  min-height: 36px;
+  margin-top: 2px;
+  margin-bottom: 0;
+  flex-shrink: 0;
   box-sizing: border-box;
 
   @media (max-width: 480px) {
-    gap: 6px;
-    margin-bottom: 10px;
+    gap: 5px;
+    margin-top: 2px;
+    margin-bottom: 0;
   }
+`;
+
+const BottomViewToggleButton = styled.button`
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(30, 41, 59, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  color: #e2e8f0;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: #64ffda;
+    color: #64ffda;
+    transform: scale(1.05);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+`;
+
+const EntryContainer = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 100%;
+  box-sizing: border-box;
 `;
 
 const EntryCard = styled.div`
   position: relative;
-  flex: 1;
+  flex: 0 0 auto;
+  width: clamp(46px, 14vw, 68px);
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 8px 4px;
+  gap: 1px;
+  padding: 2px 4px;
   background: ${(props) => (props.$isSelected ? "rgba(20, 48, 64, 0.95)" : "rgba(255, 255, 255, 0.05)")};
   border: ${(props) => (props.$isSelected ? "2px solid #64ffda" : "1px solid rgba(255, 255, 255, 0.12)")};
-  border-radius: 8px;
+  border-radius: 7px;
   cursor: ${(props) => (props.$disabled ? "not-allowed" : "pointer")};
   opacity: ${(props) => (props.$disabled ? 0.45 : 1)};
   transition: all 0.2s ease;
@@ -1811,10 +2259,10 @@ const EntryCard = styled.div`
   outline: ${(props) => (props.$isKeyboardFocused ? "2px solid #fde047" : "none")};
   outline-offset: 2px;
   user-select: none;
-  min-width: 0;
+  box-sizing: border-box;
 
   @media (max-width: 480px) {
-    padding: 6px 2px;
+    padding: 2px;
   }
 
   &:hover {
@@ -1830,11 +2278,12 @@ const EntryCard = styled.div`
 
 const EntryDetailOverlay = styled.div`
   position: absolute;
-  inset: 0;
+  inset: 2px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: 5px;
+  overflow: hidden;
   z-index: 4;
   pointer-events: none;
 `;
@@ -1843,32 +2292,30 @@ const EntryDetailButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 12px;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1.5px solid rgba(100, 255, 218, 0.85);
-  border-radius: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 0 2px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(100, 255, 218, 0.65);
+  border-radius: 5px;
   color: #64ffda;
-  font-size: 0.78rem;
+  font-size: 0.64rem;
   font-weight: 700;
   font-family: inherit;
+  letter-spacing: -0.4px;
   cursor: pointer;
   pointer-events: auto;
   user-select: none;
   white-space: nowrap;
+  box-sizing: border-box;
   outline: ${(props) => (props.$isKeyboardFocused ? "2px solid #fde047" : "none")};
-  outline-offset: 2px;
-  box-shadow: ${(props) => (props.$isKeyboardFocused ? "0 0 12px rgba(253, 224, 71, 0.55)" : "none")};
-  box-shadow:
-    0 2px 10px rgba(0, 0, 0, 0.6),
-    0 0 8px rgba(100, 255, 218, 0.25);
+  outline-offset: 1px;
   transition: all 0.15s ease;
   animation: ${fadeIn} 0.15s ease-out;
 
   &:hover {
     background: rgba(100, 255, 218, 0.85);
     color: #0f172a;
-    box-shadow: 0 2px 14px rgba(100, 255, 218, 0.55);
-    transform: scale(1.04);
   }
 
   &:active {
@@ -1876,31 +2323,16 @@ const EntryDetailButton = styled.button`
   }
 
   @media (max-width: 480px) {
-    padding: 5px 9px;
-    font-size: 0.72rem;
+    padding: 0 1px;
+    font-size: 0.6rem;
   }
 `;
 
 const EntryPokemonImg = styled.img`
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
   flex-shrink: 0;
-`;
-
-const EntryPokemonName = styled.span`
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #ffffff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-  text-align: center;
-
-  @media (max-width: 480px) {
-    font-size: 0.74rem;
-  }
 `;
 
 const EntryCountBadge = styled.span`
@@ -1913,18 +2345,29 @@ const EntryCountBadge = styled.span`
   line-height: 1.2;
 `;
 
+const ListStageOuter = styled.div`
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+`;
+
 const CardContainer = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   width: 100%;
+  max-width: 460px;
   box-sizing: border-box;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 6px 4px 6px 2px;
-  margin-bottom: 4px;
+  padding: 0 2px;
+  margin-bottom: 0;
 
   &::-webkit-scrollbar {
     width: 6px;
@@ -2223,9 +2666,9 @@ const CardActionButton = styled.button`
 const SearchContainer = styled.div`
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
-  margin-top: 8px;
+  margin-top: 4px;
   box-sizing: border-box;
 `;
 
@@ -2278,11 +2721,11 @@ const FilterCycleButton = styled.button`
 
 const FilterMenu = styled.div`
   position: absolute;
-  bottom: calc(100% + 6px);
+  top: calc(100% + 6px);
   right: 0;
   min-width: 100%;
   width: max-content;
-  max-height: 290px;
+  max-height: 36dvh;
   overflow-y: auto;
   z-index: 60;
   background: rgba(15, 23, 42, 0.97);
@@ -2516,8 +2959,7 @@ const CostBadge = styled.span`
 
 const BottomRightWeightBadge = styled.span`
   position: absolute;
-  bottom: 5px;
-  right: 5px;
+  ${(props) => (props.$isCarousel ? "top: 8px; left: 8px;" : "bottom: 5px; right: 5px;")}
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2545,4 +2987,239 @@ const CardDescription = styled.p`
     font-size: 0.72rem;
     line-height: 1.33;
   }
+`;
+
+const CarouselWrapper = styled.div`
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 0;
+  user-select: none;
+`;
+
+const CarouselStage = styled.div`
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  overflow: hidden;
+  padding: 0 4px;
+  box-sizing: border-box;
+`;
+
+const CarouselNavButton = styled.button`
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  ${(props) => (props.$side === "left" ? "left: 4px;" : "right: 4px;")}
+  width: 31px;
+  height: 52px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(100, 255, 218, 0.4);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  border-radius: 6px;
+  color: #64ffda;
+  font-size: 24px;
+  line-height: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  z-index: 15;
+  user-select: none;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(30, 41, 59, 0.95);
+    border-color: #64ffda;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(100, 255, 218, 0.5);
+    transform: translateY(-50%) scale(1.05);
+  }
+
+  &:active {
+    transform: translateY(-50%) scale(0.95);
+  }
+
+  @media (max-width: 480px) {
+    width: 26px;
+    height: 46px;
+    font-size: 20px;
+    ${(props) => (props.$side === "left" ? "left: 2px;" : "right: 2px;")}
+  }
+`;
+
+const CarouselBigCard = styled.div`
+  position: relative;
+  flex: 0 0 ${(props) => (props.$role === "center" ? "min(290px, 72vw)" : "min(190px, 44vw)")};
+  height: ${(props) => (props.$role === "center" ? "100%" : "86%")};
+  max-height: ${(props) => (props.$role === "center" ? "330px" : "280px")};
+  margin-left: ${(props) => (props.$role === "prev" ? "-125px" : "0")};
+  margin-right: ${(props) => (props.$role === "next" ? "-125px" : "0")};
+  transform: ${(props) => (props.$role === "center" ? "scale(1)" : "scale(0.88)")};
+  opacity: ${(props) => (props.$role === "center" ? 1 : 0.45)};
+  z-index: ${(props) => (props.$role === "center" ? 5 : 1)};
+  border-radius: 14px;
+  padding: 12px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease,
+    box-shadow 0.2s ease;
+  background: ${(props) => (props.$customColor ? `linear-gradient(${hexToRgba(props.$customColor, 0.44)}, ${hexToRgba(props.$customColor, 0.24)}), rgba(10, 15, 25, 0.96)` : props.$isCurse ? "rgba(68, 22, 26, 0.94)" : props.$isSynergy ? "rgba(50, 42, 16, 0.94)" : props.$isBuff || props.$isBuffGrant ? "rgba(14, 45, 68, 0.94)" : props.$isReplacement ? "rgba(48, 22, 74, 0.94)" : props.$isItem ? "rgba(62, 50, 14, 0.94)" : props.$isShop ? "rgba(23, 32, 84, 0.94)" : props.$isBattle ? "rgba(16, 56, 32, 0.94)" : "rgba(15, 23, 42, 0.94)")};
+  border: ${(props) => (props.$customColor ? `2px solid ${props.$customColor}` : props.$isCurse ? "2px solid #ef4444" : props.$isSynergy ? "2px solid #ffd700" : props.$isBuff || props.$isBuffGrant ? "2px solid #38bdf8" : props.$isReplacement ? "2px solid #c084fc" : props.$isItem ? "2px solid #facc15" : props.$isShop ? "2px solid #818cf8" : props.$isBattle ? "2px solid #22c55e" : "2px solid rgba(100, 255, 218, 0.7)")};
+  box-shadow: ${(props) => (props.$role === "center" ? "0 12px 28px rgba(0, 0, 0, 0.55)" : "none")};
+
+  @media (max-width: 480px) {
+    flex: 0 0 ${(props) => (props.$role === "center" ? "min(256px, 74vw)" : "min(165px, 42vw)")};
+    height: ${(props) => (props.$role === "center" ? "100%" : "86%")};
+    max-height: ${(props) => (props.$role === "center" ? "310px" : "265px")};
+    margin-left: ${(props) => (props.$role === "prev" ? "-115px" : "0")};
+    margin-right: ${(props) => (props.$role === "next" ? "-115px" : "0")};
+    padding: 10px 12px 8px;
+  }
+`;
+
+const CarouselCardBody = styled.div`
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  gap: 8px;
+  padding: 6px 4px 8px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.38);
+    border-radius: 999px;
+  }
+`;
+
+const CarouselIconBox = styled.div`
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+`;
+
+const CarouselCardTitle = styled.div`
+  flex-shrink: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+  word-break: keep-all;
+`;
+
+const CarouselCardDesc = styled.p`
+  margin: 0;
+  width: 100%;
+  font-size: 0.82rem;
+  color: #e2e8f0;
+  line-height: 1.48;
+  word-break: keep-all;
+  white-space: pre-wrap;
+`;
+
+const CarouselCardFooter = styled.div`
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 10px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+`;
+
+const CarouselFooterButton = styled.button`
+  flex: 1;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+  outline: ${(props) => (props.$isKeyboardFocused ? "2px solid #fde047" : "none")};
+  outline-offset: 2px;
+  box-shadow: ${(props) => (props.$isKeyboardFocused ? "0 0 12px rgba(253, 224, 71, 0.55)" : "none")};
+  background: ${(props) => (props.$variant === "confirm" ? "rgba(20, 184, 166, 0.22)" : "rgba(56, 189, 248, 0.16)")};
+  color: ${(props) => (props.$variant === "confirm" ? "#64ffda" : "#7dd3fc")};
+  border: 1.5px solid ${(props) => (props.$variant === "confirm" ? "#64ffda" : "rgba(125, 211, 252, 0.7)")};
+
+  &:hover {
+    background: ${(props) => (props.$variant === "confirm" ? "#64ffda" : "#38bdf8")};
+    color: #0f172a;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+`;
+
+const CarouselPagination = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 6px 0 2px;
+  flex-shrink: 0;
+`;
+
+const CarouselDot = styled.button`
+  width: ${(props) => (props.$active ? "18px" : "7px")};
+  height: 7px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: ${(props) => (props.$active ? "#64ffda" : "rgba(148, 163, 184, 0.4)")};
+  cursor: pointer;
+  transition: all 0.18s ease;
+`;
+
+const CarouselCounter = styled.span`
+  margin-left: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #94a3b8;
 `;

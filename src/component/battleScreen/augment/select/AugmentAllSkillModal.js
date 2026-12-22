@@ -4,6 +4,7 @@ import { getAllSkillSearch } from "../../../../entity/Skill/skillList";
 import { ALL_POKEMON_TYPES as ALL_TYPES, TYPE_COLORS } from "../../../../entity/TypeData";
 import { ButtonGroup as FooterButtonGroup, ActionButton } from "./selectStyles";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../../util/useKeyboardLayer";
+import VirtualKeyboardModal from "../../common/VirtualKeyboardModal";
 
 const CATEGORIES = ["전체", "물리", "특수", "변화"];
 const STYPE_LABEL = { atk: "물리", catk: "특수", natk: "변화", buf: "변화" };
@@ -12,6 +13,7 @@ const getNumericPower = (power) => (typeof power === "number" && Number.isFinite
 const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, candidates: customCandidates = null, title = "기술 선택", onConfirm, onClose }) => {
   const showFocus = useKeyboardFocus();
   const [searchTerm, setSearchTerm] = useState("");
+  const [isSearchKeyboardOpen, setIsSearchKeyboardOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("전체");
   const [selectedType, setSelectedType] = useState("전체");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -131,7 +133,18 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
 
           <SearchFilterRow>
             <SearchInputWrapper>
-              <SearchInput type="text" placeholder="기술 검색" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+              <SearchInput
+                type="text"
+                readOnly
+                inputMode="none"
+                placeholder="기술 검색"
+                value={searchTerm}
+                style={{ cursor: "pointer" }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsSearchKeyboardOpen(true);
+                }}
+              />
               {searchTerm && (
                 <ClearSearchBtn type="button" onClick={() => setSearchTerm("")} aria-label="검색어 지우기">
                   ✕
@@ -233,6 +246,13 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
           </FooterButtonGroup>
         </FooterBar>
       </ModalBox>
+      <VirtualKeyboardModal
+        isOpen={isSearchKeyboardOpen}
+        value={searchTerm}
+        placeholder="기술 검색"
+        onChange={setSearchTerm}
+        onClose={() => setIsSearchKeyboardOpen(false)}
+      />
     </ModalOverlay>
   );
 };
@@ -247,6 +267,8 @@ const ModalOverlay = styled.div`
   align-items: center;
   justify-content: center;
   z-index: 10020;
+  touch-action: none;
+  overscroll-behavior: none;
   padding: 16px;
 `;
 

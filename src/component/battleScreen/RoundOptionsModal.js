@@ -68,11 +68,14 @@ const ModalOverlay = styled.div`
   left: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   background: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 1100;
+  touch-action: none;
+  overscroll-behavior: none;
   backdrop-filter: blur(4px);
 `;
 
