@@ -141,6 +141,7 @@ export const catkSkills = [
   new Skill("무량공처", "에스퍼", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
   // new Skill("초절맹호살격난참", "격투", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, once: true, adaptiveAtk: true }),
   new Skill("근육파괴술", "격투", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
+  new Skill("공포의쓴맛", "격투", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
   new Skill("화뢰신", "전기", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, once: true, adaptiveAtk: true }),
   new Skill("천마데스빔", "악", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
   new Skill("무위전변", "고스트", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),

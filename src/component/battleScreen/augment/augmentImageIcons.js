@@ -443,6 +443,15 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 72,
     h: 72,
   },
+  bitterTasteOfFear: {
+    src: "/pokemon/img/augment/bitterTasteOfFear.jpg",
+    bg: "#090f1e",
+    border: "#f97316",
+    x: -4,
+    y: -4,
+    w: 72,
+    h: 72,
+  },
   skyscraper: {
     src: "/pokemon/img/augment/skyscraper.jpg?v=2",
     bg: "#090f1e",
