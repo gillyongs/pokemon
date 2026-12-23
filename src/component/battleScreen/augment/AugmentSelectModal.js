@@ -3,6 +3,7 @@ import styled, { keyframes } from "styled-components";
 import { AugmentIcon, getAugmentCustomColor, getSkillAugmentTypeColor, hexToRgba, renderSkillTypeAccentedText } from "./AugmentIcon";
 import { PERM_BUFF_GRANTING_AUGMENTS, BUFF_GRANTING_AUGMENTS } from "./augmentPreviewConstants";
 import { AUGMENT_LIST, getAugmentSelDesc, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isLinkageAugment, isReplacementAugment, isSkillAugment, isUltimateSkillAugment, isBattleAugment, isBuffAugment, isItemAugment, isShopAugment, isExclusiveAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, getMaxAugmentSlots, getNormalAugmentCount, isAugmentSlotsFull, getBlockedAugmentIdsForPokemon, getSingleOnceSpecialAttackSkills } from "../../../entity/Augment/AugmentData";
+import { deleted_augment } from "../../../entity/Augment/deleted_augments_backup";
 import { isMaxMoveAugment } from "../../../entity/Skill/DymaxMove";
 import { isZMoveAugment } from "../../../entity/Skill/ZMove";
 import { rollTeamAugments, getAugmentWeight, isActiveOnlyCategoryAugment } from "../../../entity/Augment/util/augmentRoll";
@@ -55,6 +56,7 @@ const TEST_FILTER_CYCLE = [
   { key: "shop", label: "필터: 상점", variant: "blue" },
   { key: "exclusive", label: "필터: 전용", variant: "purple" },
   { key: "etc", label: "필터: etc", variant: "yellow" },
+  { key: "deleted", label: "필터: DELETED", variant: "red" },
 ];
 
 const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon = null, initialTarget = null, battle = null, onSelect, onClose, isTestMode: propTestMode = null, isTitanSelection = false, isBattleStartAugment = false, isKnockoutAugment = false, hasExternalOverlay = false }) => {
@@ -241,6 +243,20 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       return { allEligible: eligible, allIneligible: ineligible };
     }
     const showAll = !cleanSearch || cleanSearch === "a";
+    if (categoryFilter === "deleted") {
+      deleted_augment.forEach((aug) => {
+        if (!aug) return;
+        if (!showAll) {
+          const cleanName = (aug.name || "").replace(/\s+/g, "").toLowerCase();
+          if (!cleanName.includes(cleanSearch)) {
+            return;
+          }
+        }
+        eligible.push(aug);
+      });
+      eligible.sort(compareAugmentNames);
+      return { allEligible: eligible, allIneligible: ineligible };
+    }
     AUGMENT_LIST.forEach((aug) => {
       if (!showAll) {
         const cleanName = (aug.name || "").replace(/\s+/g, "").toLowerCase();
@@ -1529,7 +1545,26 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                         <EmptyChoiceText>등록된 증강이 없습니다.</EmptyChoiceText>
                       ) : (
                         <>
-                          {allEligible.map((aug, index) => renderAugmentListCard(aug, index, activePokemon, { forceShowWeight: true }))}
+                          {categoryFilter === "deleted"
+                            ? allEligible.map((aug, index) => {
+                                const descText = typeof aug.desc === "function" ? aug.desc(activePokemon) : aug.desc || "";
+                                return (
+                                  <AugmentCard key={`deleted-${aug.id || index}`} onClick={(e) => e.stopPropagation()} style={{ cursor: "default" }}>
+                                    <IconCol>
+                                      <IconWrapper>
+                                        <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
+                                      </IconWrapper>
+                                    </IconCol>
+                                    <CardContent>
+                                      <CardTitleRow>
+                                        <CardTitle $nameLength={aug.name?.length || 0}>{aug.name}</CardTitle>
+                                      </CardTitleRow>
+                                      <CardDescription>{descText}</CardDescription>
+                                    </CardContent>
+                                  </AugmentCard>
+                                );
+                              })
+                            : allEligible.map((aug, index) => renderAugmentListCard(aug, index, activePokemon, { forceShowWeight: true }))}
 
                           {allIneligible.length > 0 && (
                             <>

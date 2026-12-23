@@ -407,8 +407,16 @@ export const NORMAL_AUGMENTS = [
   },
   {
     id: "tempIconPreview",
-    name: "임시 증강",
-    desc: "아이콘 확인용 임시 증강입니다.",
+    name: "임시 증강 1",
+    desc: "아이콘 확인용 임시 증강 1입니다.",
+    cost: 1,
+    isRandom: false,
+    weight: "-",
+  },
+  {
+    id: "tempIconPreview2",
+    name: "임시 증강 2",
+    desc: "아이콘 확인용 임시 증강 2입니다.",
     cost: 1,
     isRandom: false,
     weight: "-",

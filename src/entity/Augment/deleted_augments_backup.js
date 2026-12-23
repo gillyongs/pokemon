@@ -1,11 +1,20 @@
-// 삭제된 증강 아카이브 (운영 번들에서 제외됨)
+// 삭제된 증강 아카이브
 import { josa } from "josa";
-import { getReplacementAugmentWeight, hasPokemonName, isHpAtLeast, hasPokemonOnTeam } from "./augmentHelpers";
-import { replacePokemon } from "./teamBuffSync";
+import { hasPokemonName, hasPokemonOnTeam } from "./util/augmentUtils";
 import { findAugmentById } from "./util/augmentRegistry";
+
+const getReplacementAugmentWeight = () => 0;
+const isHpAtLeast = () => true;
+const replacePokemon = () => {};
 
 // 삭제된 증강 목록
 export const deleted_augment = [
+  {
+    id: "tempIconRef1",
+    name: "참고용 증강 (1번 이미지)",
+    desc: "1번 이미지를 활용한 참고용 증강입니다.",
+    cost: "-",
+  },
   {
     id: "legendaryTitan",
     name: "전설의 거인",
@@ -257,14 +266,6 @@ export const deleted_augment = [
     cost: 1,
     weight: 10,
     // speedCheck.js(speedCalculate), damageCalculate.js에 구현
-  },
-  {
-    id: "berserk",
-    name: "버서크",
-    desc: "HP가 절반 이하일때 적에게 입히는 데미지가 2배로 증가합니다.",
-    synergy: true,
-    isRandom: false,
-    weight: "-",
   },
   {
     id: "powerStrike",
@@ -521,34 +522,6 @@ export const deleted_augment = [
       pokemon.hp = pokemon.maxHp;
       pokemon.resetAilment();
       pokemon.tempStatus.confuse = null;
-    },
-  },
-  {
-    id: "oneDollar",
-    name: "Give me a One Dollar!",
-    desc: "1달러를 획득합니다.",
-    selDesc: function () {
-      const amount = getUsdKrwRate();
-      return `소지금을 ${amount}원 획득합니다.`;
-    },
-    screenText: function (target, prevPokeName, options) {
-      const amount = options && options.gainedMoney !== undefined ? options.gainedMoney : this.gainedMoney !== undefined ? this.gainedMoney : getUsdKrwRate();
-      return `[증강 Give me a One Dollar!] 소지금을 ${amount}원 획득했다!`;
-    },
-    logModalText: function (target, prevPokeName, options) {
-      const amount = options && options.gainedMoney !== undefined ? options.gainedMoney : this.gainedMoney !== undefined ? this.gainedMoney : getUsdKrwRate();
-      return `소지금을 ${amount}원 획득했다!`;
-    },
-    cost: "-",
-    noCarryover: true,
-    noFirst: true,
-    onApply: function (pokemon, battle, options) {
-      const amount = getUsdKrwRate();
-      this.gainedMoney = amount;
-      if (options && typeof options === "object") {
-        options.gainedMoney = amount;
-      }
-      battle.addMoney(amount);
     },
   },
   // 단발 고위력기 자유 선택 증강
