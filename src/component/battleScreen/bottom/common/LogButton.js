@@ -15,10 +15,16 @@ const LogButtonContainer = styled.div`
   box-sizing: border-box;
   outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
   outline-offset: 2px;
-  cursor: pointer;
+  opacity: ${({ $disabled }) => ($disabled ? 0.45 : 1)};
+  cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
+  transition: all 0.2s ease;
 
-  ${({ $isLog }) => !$isLog && `
+  ${({ $isLog, $disabled }) =>
+    !$isLog &&
+    !$disabled &&
+    `
     &:hover {
       border-color: rgba(100, 255, 218, 0.6);
     }
@@ -32,8 +38,20 @@ const LogButtonContainer = styled.div`
   align-items: center;
 `;
 
-const LogButton = ({ onClick, innerText, isLog, isFocused = false }) => {
-  return <LogButtonContainer $isLog={isLog} $isFocused={isFocused} onClick={onClick}>{innerText}</LogButtonContainer>;
+const LogButton = ({ onClick, innerText, isLog, isFocused = false, disabled = false }) => {
+  return (
+    <LogButtonContainer
+      $isLog={isLog}
+      $isFocused={isFocused}
+      $disabled={disabled}
+      onClick={(e) => {
+        if (disabled) return;
+        onClick?.(e);
+      }}
+    >
+      {innerText}
+    </LogButtonContainer>
+  );
 };
 
 export default LogButton;

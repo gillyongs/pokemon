@@ -4,10 +4,7 @@ import React, { useState, useEffect } from "react";
 import SkillButton from "./SkillButton"; // 경로에 맞게 수정
 import TextBox from "../common/TextBox";
 import SwitchButton from "../common/SwitchButton";
-import FieldButton from "../common/FieldButton";
 import LogButton from "../common/LogButton";
-import LogModal from "../../LogModal";
-import FieldStatusModal, { hasAnyFieldOrStatusActive } from "../../FieldStatusModal";
 
 import styled from "styled-components";
 import { isSkillUsable, getSkillUnusableReason } from "../../../../service/skillCheck/skillDisableCheck";
@@ -19,10 +16,8 @@ import { getItemImageSrc, isTeraOrbItem, isDynamaxBandItem } from "../../../../e
 import { abilObject } from "../../../../entity/Ability";
 import { TYPE_COLORS } from "../../../../entity/TypeData";
 
-const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, battleStartBySkillButton, textSkip, btObj, onOpenBag, onOpenAugmentStatus, skillFocus = "textbox", setSkillFocus, onDequeueText, isOverlayModalOpen = false }) => {
+const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, battleStartBySkillButton, textSkip, btObj, isMayhemActive = false, onOpenBag, onOpenInfo, onOpenField, onOpenLog, onOpenAugmentStatus, skillFocus = "textbox", setSkillFocus, onDequeueText, isOverlayModalOpen = false }) => {
   const showFocus = useKeyboardFocus();
-  const [logOpen, setLogOpen] = useState(false);
-  const [fieldOpen, setFieldOpen] = useState(false);
   const [useMega, setUseMega] = useState(false);
   const [useZMove, setUseZMove] = useState(false);
   const [useTera, setUseTera] = useState(false);
@@ -117,7 +112,7 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
 
   useEffect(() => {
     if (activeFocus === "gimmick" && !hasGimmick) {
-      setSkillFocus?.("augment");
+      setSkillFocus?.("switch");
     } else if (activeFocus === "struggle" && !isAllSkillsDisabled) {
       setSkillFocus?.("skill1");
     }
@@ -211,28 +206,29 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
   };
 
   const moveSkillFocus = (direction) => {
+    const canSkip = !queueObject.queueCheck();
     const transitions = {
       textbox: {
-        ArrowDown: "log",
+        ArrowDown: hasGimmick ? "gimmick" : canSkip ? "skip" : "switch",
       },
-      log: {
+      skip: {
         ArrowUp: "textbox",
         ArrowDown: isAllSkillsDisabled ? "struggle" : "skill1",
-        ArrowRight: "field",
+        ArrowRight: hasGimmick ? "gimmick" : "switch",
       },
-      field: {
+      gimmick: {
         ArrowUp: "textbox",
         ArrowDown: isAllSkillsDisabled ? "struggle" : "skill1",
-        ArrowLeft: "log",
+        ArrowLeft: canSkip ? "skip" : undefined,
         ArrowRight: "switch",
       },
       switch: {
         ArrowUp: "textbox",
         ArrowDown: isAllSkillsDisabled ? "struggle" : "skill2",
-        ArrowLeft: "field",
+        ArrowLeft: hasGimmick ? "gimmick" : canSkip ? "skip" : undefined,
       },
       skill1: {
-        ArrowUp: "log",
+        ArrowUp: hasGimmick ? "gimmick" : canSkip ? "skip" : "textbox",
         ArrowDown: "skill3",
         ArrowRight: "skill2",
       },
@@ -243,32 +239,42 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
       },
       skill3: {
         ArrowUp: "skill1",
-        ArrowDown: "bag",
+        ArrowDown: "info",
         ArrowRight: "skill4",
       },
       skill4: {
         ArrowUp: "skill2",
-        ArrowDown: "augment",
+        ArrowDown: isMayhemActive ? "augment" : "log",
         ArrowLeft: "skill3",
       },
       struggle: {
-        ArrowUp: "field",
-        ArrowDown: hasGimmick ? "gimmick" : "bag",
-        ArrowLeft: "bag",
-        ArrowRight: "augment",
+        ArrowUp: hasGimmick ? "gimmick" : "switch",
+        ArrowDown: "field",
+        ArrowLeft: "info",
+        ArrowRight: isMayhemActive ? "augment" : "log",
+      },
+      info: {
+        ArrowUp: isAllSkillsDisabled ? "struggle" : "skill3",
+        ArrowRight: "field",
+      },
+      field: {
+        ArrowUp: isAllSkillsDisabled ? "struggle" : "skill3",
+        ArrowLeft: "info",
+        ArrowRight: "log",
+      },
+      log: {
+        ArrowUp: isAllSkillsDisabled ? "struggle" : "skill4",
+        ArrowLeft: "field",
+        ArrowRight: isMayhemActive ? "bag" : undefined,
       },
       bag: {
-        ArrowUp: isAllSkillsDisabled ? "struggle" : "skill3",
-        ArrowRight: hasGimmick ? "gimmick" : "augment",
-      },
-      gimmick: {
-        ArrowUp: isAllSkillsDisabled ? "struggle" : "skill3",
-        ArrowLeft: "bag",
+        ArrowUp: isAllSkillsDisabled ? "struggle" : "skill4",
+        ArrowLeft: "log",
         ArrowRight: "augment",
       },
       augment: {
         ArrowUp: isAllSkillsDisabled ? "struggle" : "skill4",
-        ArrowLeft: hasGimmick ? "gimmick" : "bag",
+        ArrowLeft: "bag",
       },
     };
     const next = transitions[activeFocus]?.[direction];
@@ -307,14 +313,14 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
         e.preventDefault();
         if (activeFocus === "textbox") {
           handleTextBoxAction();
+        } else if (activeFocus === "skip") {
+          textSkip?.();
+        } else if (activeFocus === "info") {
+          onOpenInfo?.();
         } else if (activeFocus === "log") {
-          if (queueObject.queueCheck()) {
-            setLogOpen(true);
-          } else {
-            textSkip?.();
-          }
+          onOpenLog?.();
         } else if (activeFocus === "field") {
-          setFieldOpen(true);
+          onOpenField?.();
         } else if (activeFocus === "switch") {
           handleSwitchAction();
         } else if (activeFocus === "struggle") {
@@ -339,6 +345,18 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
       if ((e.key === "s" || e.key === "S") && !queueObject.queueCheck()) {
         e.preventDefault();
         textSkip?.();
+        return;
+      }
+
+      const lowerShortcut = e.key.toLowerCase();
+      if (lowerShortcut === "f") {
+        e.preventDefault();
+        onOpenField?.();
+        return;
+      }
+      if (lowerShortcut === "l") {
+        e.preventDefault();
+        onOpenLog?.();
         return;
       }
 
@@ -386,30 +404,19 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
         return;
       }
 
-      if (key === "b" && onOpenBag) {
+      if (key === "b" && isMayhemActive && onOpenBag) {
         e.preventDefault();
         onOpenBag();
         return;
       }
 
-      if (key === "a" && onOpenAugmentStatus) {
+      if (key === "a" && isMayhemActive && onOpenAugmentStatus) {
         e.preventDefault();
         onOpenAugmentStatus();
         return;
       }
-
-      if (key === "f") {
-        e.preventDefault();
-        setFieldOpen(true);
-        return;
-      }
-
-      if (key === "l") {
-        e.preventDefault();
-        setLogOpen(true);
-      }
     },
-    Boolean(!logOpen && !fieldOpen && !isOverlayModalOpen),
+    Boolean(!isOverlayModalOpen),
   );
 
   return (
@@ -528,43 +535,17 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
         innerText={"교체"}
       />
 
-      <FieldButton
-        innerText={"필드"}
-        hasActive={hasAnyFieldOrStatusActive(battle)}
-        isFocused={showFocus && activeFocus === "field"}
-        onClick={(e) => {
-          e.stopPropagation();
-          setFieldOpen(true);
-        }}
-      />
-
       <LogButton
-        isLog={queueObject.queueCheck()}
-        isFocused={showFocus && activeFocus === "log"}
+        isLog={false}
+        disabled={queueObject.queueCheck()}
+        isFocused={showFocus && activeFocus === "skip"}
         onClick={(e) => {
-          if (queueObject.queueCheck()) {
-            setLogOpen(true);
-          }else{
-            e.stopPropagation();
-            textSkip();
-          }
+          if (queueObject.queueCheck()) return;
+          e.stopPropagation();
+          textSkip();
         }}
-        innerText={queueObject.queueCheck() ? "로그" : "스킵"}
+        innerText="스킵"
       />
-
-      {logOpen && (
-        <LogModal
-          log={queueObject.log}
-          onClose={() => setLogOpen(false)}
-        />
-      )}
-
-      {fieldOpen && (
-        <FieldStatusModal
-          battle={battle}
-          onClose={() => setFieldOpen(false)}
-        />
-      )}
     </div>
   );
 };
@@ -614,7 +595,7 @@ const StruggleButton = styled.div`
 
 const MegaButton = styled.div`
   position: absolute;
-  top: 49.5vh;
+  top: 12vh;
   left: 50%;
   transform: translateX(-50%);
   width: 30vw;

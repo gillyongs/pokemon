@@ -61,6 +61,7 @@ const getInitialDataState = () => ({
   isShopModalOpen: false,
   augmentModalOpen: false,
   isBattleStartAugment: false,
+  isKnockoutAugment: false,
   isTitanSelection: false,
   isTitanPendingStart: false,
   augmentChoicesMap: null,
@@ -98,6 +99,7 @@ export const useBattleStore = createStore((set, get) => ({
       augmentChoicesMap: null,
       augmentModalOpen: true,
       isBattleStartAugment: (curBattle.currentTurnCount ?? curBattle.turnCount ?? 1) === 1,
+      isKnockoutAugment: false,
       isTitanSelection: false,
       augmentTargetPoke: curBattle.player || null,
     });
@@ -455,8 +457,9 @@ export const useBattleStore = createStore((set, get) => ({
         const curB = get().battleLive;
         const team = curB.getTeam("player");
         const target = curB.player || team.find((p) => !p.faint) || curB.player;
+        const isStart = Boolean(queue[0]?.isBattleStartAugment);
+        const isKnockout = Boolean(queue[0]?.isKnockoutAugment);
         if (target) {
-          const isStart = Boolean(queue[0]?.isBattleStartAugment);
           const choicesMap = rollTeamAugments(team, curB, { isBattleStartAugment: isStart });
           const hasChoices = Object.values(choicesMap).some((list) => Array.isArray(list) && list.length > 0);
           if (hasChoices) {
@@ -465,9 +468,9 @@ export const useBattleStore = createStore((set, get) => ({
               augmentTargetPoke: target,
               augmentModalOpen: true,
               isBattleStartAugment: isStart,
+              isKnockoutAugment: isKnockout,
             });
           } else {
-            const isStart = Boolean(queue[0]?.isBattleStartAugment);
             queueObject.dequeue();
             if (isStart) {
               const fastUser = speedCheck(curB);
@@ -477,7 +480,6 @@ export const useBattleStore = createStore((set, get) => ({
             }
           }
         } else {
-          const isStart = Boolean(queue[0]?.isBattleStartAugment);
           queueObject.dequeue();
           if (isStart) {
             const fastUser = speedCheck(curB);
@@ -648,7 +650,7 @@ export const useBattleStore = createStore((set, get) => ({
   },
 
   handleSelectAugment: (selectedAugment, options = null, queueObject) => {
-    set({ augmentModalOpen: false, augmentChoicesMap: null, isBattleStartAugment: false });
+    set({ augmentModalOpen: false, augmentChoicesMap: null, isBattleStartAugment: false, isKnockoutAugment: false });
     const { battleLive: curBattle, augmentTargetPoke, isTitanSelection, isTitanPendingStart } = get();
     if (!curBattle) return;
 
@@ -1006,7 +1008,7 @@ export const useBattleStore = createStore((set, get) => ({
 
   handleCloseAugment: (queueObject, screenText) => {
     const { isTitanSelection, isTitanPendingStart, battleLive: curBattle } = get();
-    set({ augmentModalOpen: false, augmentChoicesMap: null, isBattleStartAugment: false, isTitanSelection: false });
+    set({ augmentModalOpen: false, augmentChoicesMap: null, isBattleStartAugment: false, isKnockoutAugment: false, isTitanSelection: false });
     if (!curBattle) return;
 
     const head = queueObject.queue[0];

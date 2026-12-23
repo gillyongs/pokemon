@@ -57,7 +57,7 @@ const TEST_FILTER_CYCLE = [
   { key: "etc", label: "필터: etc", variant: "yellow" },
 ];
 
-const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon = null, initialTarget = null, battle = null, onSelect, onClose, isTestMode: propTestMode = null, isTitanSelection = false, isBattleStartAugment = false }) => {
+const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon = null, initialTarget = null, battle = null, onSelect, onClose, isTestMode: propTestMode = null, isTitanSelection = false, isBattleStartAugment = false, isKnockoutAugment = false, hasExternalOverlay = false }) => {
   const [isTestMode, setIsTestMode] = useState(() => {
     if (typeof propTestMode === "boolean") return propTestMode;
     if (typeof window !== "undefined" && typeof window.testmode === "boolean") return window.testmode;
@@ -198,13 +198,10 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
   };
 
   const [activePokemon, setActivePokemon] = useState(() => {
-    if (isTitanSelection) {
-      if (initialTarget && resolvedTeam.some((p) => p === initialTarget || p.id === initialTarget.id)) {
-        return initialTarget;
-      }
-      if (targetPokemon && resolvedTeam.some((p) => p === targetPokemon || p.id === targetPokemon.id)) {
-        return targetPokemon;
-      }
+    const preferred = initialTarget || targetPokemon;
+    if (preferred) {
+      const matched = resolvedTeam.find((p) => p === preferred || (preferred.originalIndex !== undefined && p.originalIndex === preferred.originalIndex) || (preferred.id !== undefined && p.id === preferred.id));
+      if (matched) return matched;
     }
     return resolvedTeam[0] || null;
   });
@@ -354,12 +351,29 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     return getChoicesForPokemon(activePokemon, pokeIdx >= 0 ? pokeIdx : 0);
   }, [getChoicesForPokemon, activePokemon, resolvedTeam]);
 
+  const teamWithChoices = useMemo(() => {
+    if (isTitanSelection) {
+      return activePokemon ? [activePokemon] : [];
+    }
+    const matched = resolvedTeam.filter((poke, idx) => {
+      const key = getPokeKey(poke, idx);
+      return Array.isArray(choicesMap?.[key]) && choicesMap[key].length > 0;
+    });
+    if (matched.length > 0) return matched;
+    return activePokemon ? [activePokemon] : resolvedTeam;
+  }, [isTitanSelection, resolvedTeam, choicesMap, activePokemon]);
+
+  const dockTeam = showAllList ? resolvedTeam : teamWithChoices;
+
   const carouselItems = useMemo(() => {
     if (isTitanSelection) {
       return currentChoices.map((aug) => ({ pokemon: activePokemon, aug }));
     }
-    return resolvedTeam.flatMap((poke, idx) => getChoicesForPokemon(poke, idx).map((aug) => ({ pokemon: poke, aug })));
-  }, [isTitanSelection, currentChoices, activePokemon, resolvedTeam, getChoicesForPokemon]);
+    return teamWithChoices.flatMap((poke) => {
+      const teamIdx = resolvedTeam.findIndex((p) => p === poke || p?.id === poke?.id);
+      return getChoicesForPokemon(poke, teamIdx >= 0 ? teamIdx : 0).map((aug) => ({ pokemon: poke, aug }));
+    });
+  }, [isTitanSelection, currentChoices, activePokemon, teamWithChoices, resolvedTeam, getChoicesForPokemon]);
 
   const isSamePoke = (a, b) => Boolean(a && b && (a === b || (a.id !== undefined && a.id === b.id)));
 
@@ -369,7 +383,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       const firstIdx = items.findIndex((it) => isSamePoke(it.pokemon, poke));
       if (firstIdx < 0) return 0;
       const isDesktopView = typeof window !== "undefined" ? window.innerWidth >= 769 : false;
-      if (!isDesktopView) return firstIdx;
+      if (!isDesktopView || items.length <= 4) return firstIdx;
 
       let pokeChoiceCount = 0;
       for (let i = firstIdx; i < items.length; i += 1) {
@@ -657,7 +671,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     return Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
   };
 
-  const hasActiveSubOverlay = Boolean(isStatusOpen || shopAug || detailPokemon || previewInfo || synergyPreviewInfo || grantPreviewInfo || noUnfairMissPreviewOpen || allSkillSelectAug || scoutAug || quizAug || montyHallAug || revolutionAug || jeabongchimAug || rouletteAug || allySelectAug || switchSelectAug || soulDiceAug || swordEnhanceAug || cubeAug || cleanSlateAug || starforceAug || arcaneShadeSwordAug || powerOfKingAug || ninjaAppearedAug || threeThousandYearsAug || typeSelectAug || skillSelectAug);
+  const hasActiveSubOverlay = Boolean(hasExternalOverlay || isStatusOpen || shopAug || detailPokemon || previewInfo || synergyPreviewInfo || grantPreviewInfo || noUnfairMissPreviewOpen || allSkillSelectAug || scoutAug || quizAug || montyHallAug || revolutionAug || jeabongchimAug || rouletteAug || allySelectAug || switchSelectAug || soulDiceAug || swordEnhanceAug || cubeAug || cleanSlateAug || starforceAug || arcaneShadeSwordAug || powerOfKingAug || ninjaAppearedAug || threeThousandYearsAug || typeSelectAug || skillSelectAug);
 
   useKeyboardLayer(
     KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL,
@@ -686,12 +700,12 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
         setIsStatusOpen(true);
         return;
       }
-      if ((key === "q" || key === "e") && resolvedTeam.length > 1 && !isTitanSelection) {
+      if ((key === "q" || key === "e") && dockTeam.length > 1 && !isTitanSelection) {
         e.preventDefault();
-        const curIdx = resolvedTeam.findIndex((p) => p === activePokemon || p?.id === activePokemon?.id);
+        const curIdx = dockTeam.findIndex((p) => p === activePokemon || p?.id === activePokemon?.id);
         const delta = key === "q" ? -1 : 1;
-        const nextIdx = (Math.max(0, curIdx) + delta + resolvedTeam.length) % resolvedTeam.length;
-        handleSelectPokemon(resolvedTeam[nextIdx], "pokemon");
+        const nextIdx = (Math.max(0, curIdx) + delta + dockTeam.length) % dockTeam.length;
+        handleSelectPokemon(dockTeam[nextIdx], "pokemon");
         return;
       }
 
@@ -815,12 +829,12 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
         } else if (keyboardFocusZone === "filterCycle" && showAllList && e.key === "ArrowLeft") {
           e.preventDefault();
           setKeyboardFocusZone("searchInput");
-        } else if (keyboardFocusZone === "pokemon" && resolvedTeam.length > 1 && !isTitanSelection) {
+        } else if (keyboardFocusZone === "pokemon" && dockTeam.length > 1 && !isTitanSelection) {
           e.preventDefault();
-          const curIdx = resolvedTeam.findIndex((p) => p === activePokemon || p?.id === activePokemon?.id);
+          const curIdx = dockTeam.findIndex((p) => p === activePokemon || p?.id === activePokemon?.id);
           const delta = e.key === "ArrowLeft" ? -1 : 1;
-          const nextIdx = (Math.max(0, curIdx) + delta + resolvedTeam.length) % resolvedTeam.length;
-          handleSelectPokemon(resolvedTeam[nextIdx], "pokemon");
+          const nextIdx = (Math.max(0, curIdx) + delta + dockTeam.length) % dockTeam.length;
+          handleSelectPokemon(dockTeam[nextIdx], "pokemon");
         } else if (keyboardFocusZone === "augment" && selectedAugment) {
           e.preventDefault();
           if (e.key === "ArrowLeft") {
@@ -911,8 +925,8 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
   );
 
   const isSubViewOpen = Boolean(scoutAug || quizAug || montyHallAug || revolutionAug || jeabongchimAug || rouletteAug || powerOfKingAug || threeThousandYearsAug || ninjaAppearedAug || arcaneShadeSwordAug || starforceAug || cleanSlateAug || cubeAug || swordEnhanceAug || soulDiceAug || switchSelectAug || allySelectAug || skillSelectAug || typeSelectAug);
-  const isDesktopListAll = isDesktop && !isCarouselMode && !showAllList && !isTitanSelection && resolvedTeam.length > 0;
-  const isDesktopWideList = isDesktop && !isCarouselMode;
+  const isDesktopListAll = isDesktop && !isCarouselMode && !showAllList && !isTitanSelection && teamWithChoices.length > 1;
+  const isDesktopWideList = isDesktop && !isCarouselMode && (isDesktopListAll || showAllList);
 
   const renderAugmentListCard = (aug, index, cardPoke, { isCompact = false, forceShowWeight = false } = {}) => {
     const resolvedCardPoke = cardPoke || activePokemon;
@@ -1003,48 +1017,20 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
         }}
       >
         <ModalWrapper $isScout={Boolean(scoutAug)} $isBottomDocked={!isSubViewOpen} onClick={(e) => e.stopPropagation()}>
-          {!isSubViewOpen && !scoutAug && (isPeekMode || (isTestMode && !isTitanSelection)) && (
+          {!isSubViewOpen && !scoutAug && isPeekMode && (
             <TopFloatingBar $isWideList={isDesktopWideList}>
               <TopFloatingLeftGroup>
-                {isPeekMode && (
-                  <PeekRestoreButton
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setIsPeekMode(false);
-                    }}
-                    title="증강 선택창 선명하게"
-                  >
-                    선명하게 보기
-                  </PeekRestoreButton>
-                )}
+                <PeekRestoreButton
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsPeekMode(false);
+                  }}
+                  title="증강 선택창 선명하게"
+                >
+                  선명하게 보기
+                </PeekRestoreButton>
               </TopFloatingLeftGroup>
-              {isTestMode && !isTitanSelection && (
-                <TopFloatingRightGroup>
-                  {!showAllList && (
-                    <HeaderIconButton type="button" onClick={handleRerollChoices} title="테스트 모드: 팀 증강 추첨 다시 돌리기" aria-label="리롤">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-                        <polyline points="21 3 21 9 15 9" />
-                      </svg>
-                    </HeaderIconButton>
-                  )}
-                  <HeaderTestPillButton
-                    type="button"
-                    $active={showAllList}
-                    style={{ outline: showFocus && keyboardFocusZone === "allList" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setShowAllList((prev) => !prev);
-                      setSelectedAugment(null);
-                    }}
-                    title={showAllList ? "3개 추첨 모드로 전환" : "모든 증강 목록 보기 (글자순)"}
-                    aria-label={showAllList ? "추첨 목록으로 이동" : "증강 목록으로 이동"}
-                  >
-                    test
-                  </HeaderTestPillButton>
-                </TopFloatingRightGroup>
-              )}
             </TopFloatingBar>
           )}
           <ModalContainer
@@ -1319,18 +1305,94 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                   <HeaderTopRow>
                     <TitleGroup>
                       <Title>{isTitanSelection ? "전설의 거인: 특성 증강 선택" : "증강 선택"}</Title>
-                      {activePokemon && !isTitanSelection && (
-                        <HeaderSelectedPokemonImg
-                          src={`/pokemon/img/pokemon/${activePokemon.uniqueKey}.webp`}
-                          alt={activePokemon.name}
-                          title={activePokemon.name}
-                          onError={(e) => {
-                            e.currentTarget.src = "/pokemon/img/pokemon/0000.webp";
-                          }}
-                        />
-                      )}
+                      {activePokemon &&
+                        !isTitanSelection &&
+                        (dockTeam.length > 1 ? (
+                          <HeaderTeamPills>
+                            {dockTeam.map((poke, idx) => {
+                              const isSelected = isSamePoke(activePokemon, poke);
+                              const count = getNormalAugmentCount(poke);
+                              const maxSlots = getMaxAugmentSlots(poke, battle);
+                              return (
+                                <HeaderPokemonPill
+                                  key={getPokeKey(poke, idx)}
+                                  type="button"
+                                  $isSelected={isSelected}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (isSelected) {
+                                      if (isPeekMode) setIsPeekMode(false);
+                                      setDetailPokemon(poke);
+                                    } else {
+                                      handleSelectPokemon(poke);
+                                    }
+                                  }}
+                                  title={`${poke.name} (보유 증강 ${count}/${maxSlots})`}
+                                >
+                                  <HeaderPillImg
+                                    src={`/pokemon/img/pokemon/${poke.uniqueKey}.webp`}
+                                    alt={poke.name}
+                                    onError={(e) => {
+                                      e.currentTarget.src = "/pokemon/img/pokemon/0000.webp";
+                                    }}
+                                  />
+                                  <HeaderPillCountBadge $hasAugment={count > 0}>
+                                    {count}/{maxSlots}
+                                  </HeaderPillCountBadge>
+                                </HeaderPokemonPill>
+                              );
+                            })}
+                          </HeaderTeamPills>
+                        ) : (
+                          <HeaderPokemonPill
+                            type="button"
+                            $isSelected={false}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (isPeekMode) setIsPeekMode(false);
+                              setDetailPokemon(activePokemon);
+                            }}
+                            title={`${activePokemon.name} (보유 증강 ${getNormalAugmentCount(activePokemon)}/${getMaxAugmentSlots(activePokemon, battle)}) - 클릭하여 상세정보`}
+                          >
+                            <HeaderPillImg
+                              src={`/pokemon/img/pokemon/${activePokemon.uniqueKey}.webp`}
+                              alt={activePokemon.name}
+                              onError={(e) => {
+                                e.currentTarget.src = "/pokemon/img/pokemon/0000.webp";
+                              }}
+                            />
+                            <HeaderPillCountBadge $hasAugment={getNormalAugmentCount(activePokemon) > 0}>
+                              {getNormalAugmentCount(activePokemon)}/{getMaxAugmentSlots(activePokemon, battle)}
+                            </HeaderPillCountBadge>
+                          </HeaderPokemonPill>
+                        ))}
                     </TitleGroup>
                     <HeaderRightGroup>
+                      {!showAllList && (
+                        <HeaderViewToggleButton
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleToggleViewMode();
+                          }}
+                          title={isCarouselMode ? "목록 보기로 전환" : "카드 크게 보기로 전환"}
+                          aria-label={isCarouselMode ? "목록 보기로 전환" : "카드 보기로 전환"}
+                        >
+                          {isCarouselMode ? (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round">
+                              <line x1="4" y1="7" x2="20" y2="7" />
+                              <line x1="4" y1="12" x2="20" y2="12" />
+                              <line x1="4" y1="17" x2="20" y2="17" />
+                            </svg>
+                          ) : (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                              <rect x="6" y="4" width="12" height="16" rx="2" />
+                              <line x1="3" y1="7" x2="3" y2="17" />
+                              <line x1="21" y1="7" x2="21" y2="17" />
+                            </svg>
+                          )}
+                        </HeaderViewToggleButton>
+                      )}
                       {!isPeekMode && (
                         <HeaderPeekButton
                           type="button"
@@ -1438,7 +1500,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                 <ListStageOuter
                   $isWideList={isDesktopWideList}
                   onTouchStart={(e) => {
-                    if ((!showAllList && isCarouselMode) || isTitanSelection || resolvedTeam.length <= 1) return;
+                    if ((!showAllList && isCarouselMode) || isTitanSelection || dockTeam.length <= 1) return;
                     const t = e.touches?.[0];
                     touchStartPosRef.current = t ? { x: t.clientX, y: t.clientY } : null;
                   }}
@@ -1446,7 +1508,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                     touchStartPosRef.current = null;
                   }}
                   onTouchEnd={(e) => {
-                    if ((!showAllList && isCarouselMode) || isTitanSelection || resolvedTeam.length <= 1 || !touchStartPosRef.current) return;
+                    if ((!showAllList && isCarouselMode) || isTitanSelection || dockTeam.length <= 1 || !touchStartPosRef.current) return;
                     const t = e.changedTouches?.[0];
                     const start = touchStartPosRef.current;
                     touchStartPosRef.current = null;
@@ -1454,14 +1516,14 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                     const diffX = t.clientX - start.x;
                     const diffY = t.clientY - start.y;
                     if (Math.abs(diffX) >= 56 && Math.abs(diffX) > Math.abs(diffY) * 1.6) {
-                      const curIdx = resolvedTeam.findIndex((p) => p === activePokemon || p?.id === activePokemon?.id);
+                      const curIdx = dockTeam.findIndex((p) => p === activePokemon || p?.id === activePokemon?.id);
                       const baseIdx = curIdx >= 0 ? curIdx : 0;
-                      const nextPokeIdx = diffX > 0 ? (baseIdx - 1 + resolvedTeam.length) % resolvedTeam.length : (baseIdx + 1) % resolvedTeam.length;
-                      handleSelectPokemon(resolvedTeam[nextPokeIdx]);
+                      const nextPokeIdx = diffX > 0 ? (baseIdx - 1 + dockTeam.length) % dockTeam.length : (baseIdx + 1) % dockTeam.length;
+                      handleSelectPokemon(dockTeam[nextPokeIdx]);
                     }
                   }}
                 >
-                  <CardContainer $isAll={showAllList} $isTeamBoard={isDesktopListAll} $teamCount={resolvedTeam.length} $isWideList={isDesktopWideList} $isCarousel={isCarouselMode && !showAllList} onClick={() => setSelectedAugment(null)}>
+                  <CardContainer $isAll={showAllList} $isTeamBoard={isDesktopListAll} $teamCount={teamWithChoices.length} $isWideList={isDesktopWideList} $isCarousel={isCarouselMode && !showAllList} $hasBottomRightOverlay={isTestMode && !isTitanSelection && (!isCarouselMode || showAllList)} onClick={() => setSelectedAugment(null)}>
                     {showAllList ? (
                       allEligible.length === 0 && allIneligible.length === 0 ? (
                         <EmptyChoiceText>등록된 증강이 없습니다.</EmptyChoiceText>
@@ -1722,14 +1784,15 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                         })()
                       )
                     ) : isDesktopListAll ? (
-                      resolvedTeam.map((poke, pokeIdx) => {
-                        const pokeChoices = getChoicesForPokemon(poke, pokeIdx);
+                      teamWithChoices.map((poke) => {
+                        const pokeIdx = resolvedTeam.findIndex((p) => isSamePoke(p, poke));
+                        const pokeChoices = getChoicesForPokemon(poke, pokeIdx >= 0 ? pokeIdx : 0);
                         const isColActive = isSamePoke(activePokemon, poke);
                         const isFieldPoke = isBattlePlayerActive(poke, battle);
                         const count = getNormalAugmentCount(poke);
                         const maxSlots = getMaxAugmentSlots(poke, battle);
                         return (
-                          <TeamColumn key={getPokeKey(poke, pokeIdx)} $isActive={isColActive} onClick={(e) => e.stopPropagation()}>
+                          <TeamColumn key={getPokeKey(poke, pokeIdx >= 0 ? pokeIdx : 0)} $isActive={isColActive} onClick={(e) => e.stopPropagation()}>
                             <TeamColumnHeader
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -1747,9 +1810,9 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                                 />
                                 <TeamColumnPokeName>{poke.name}</TeamColumnPokeName>
                                 {isFieldPoke && <TeamColumnFieldTag>필드</TeamColumnFieldTag>}
-                                <EntryCountBadge $hasAugment={count > 0}>
+                                <HeaderPillCountBadge $hasAugment={count > 0}>
                                   {count}/{maxSlots}
-                                </EntryCountBadge>
+                                </HeaderPillCountBadge>
                               </TeamColumnPokeInfo>
                               <TeamColumnDetailButton
                                 type="button"
@@ -1763,13 +1826,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                                 상세정보
                               </TeamColumnDetailButton>
                             </TeamColumnHeader>
-                            <TeamColumnCards>
-                              {pokeChoices.length === 0 ? (
-                                <EmptyChoiceText>선택 가능한 증강이 없습니다.</EmptyChoiceText>
-                              ) : (
-                                pokeChoices.map((aug, index) => renderAugmentListCard(aug, index, poke, { isCompact: true }))
-                              )}
-                            </TeamColumnCards>
+                            <TeamColumnCards>{pokeChoices.length === 0 ? <EmptyChoiceText>선택 가능한 증강이 없습니다.</EmptyChoiceText> : pokeChoices.map((aug, index) => renderAugmentListCard(aug, index, poke, { isCompact: true }))}</TeamColumnCards>
                           </TeamColumn>
                         );
                       })
@@ -1779,86 +1836,33 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                       currentChoices.map((aug, index) => renderAugmentListCard(aug, index, activePokemon))
                     )}
                   </CardContainer>
-              </ListStageOuter>
-
-                {((resolvedTeam.length > 0 && !isTitanSelection) || !showAllList) && (
-                  <BottomDockRow>
-                    {!showAllList && (
-                      <BottomViewToggleButton
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleToggleViewMode();
-                        }}
-                        title={isCarouselMode ? "포켓몬별 목록 보기로 전환" : "카드 크게 보기로 전환"}
-                        aria-label={isCarouselMode ? "목록 보기로 전환" : "카드 보기로 전환"}
-                      >
-                        {isCarouselMode ? (
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round">
-                            <line x1="4" y1="7" x2="20" y2="7" />
-                            <line x1="4" y1="12" x2="20" y2="12" />
-                            <line x1="4" y1="17" x2="20" y2="17" />
-                          </svg>
-                        ) : (
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="6" y="4" width="12" height="16" rx="2" />
-                            <line x1="3" y1="7" x2="3" y2="17" />
-                            <line x1="21" y1="7" x2="21" y2="17" />
-                          </svg>
-                        )}
-                      </BottomViewToggleButton>
-                    )}
-                    {resolvedTeam.length > 0 && !isTitanSelection && (
-                      <EntryContainer>
-                        {resolvedTeam.map((poke, idx) => {
-                          const isSelected = activePokemon === poke || activePokemon?.id === poke.id;
-                          const count = getNormalAugmentCount(poke);
-                          const maxSlots = getMaxAugmentSlots(poke, battle);
-                          const pokeId = poke.uniqueKey;
-                          return (
-                            <EntryCard
-                              key={getPokeKey(poke, idx)}
-                              $isSelected={isSelected}
-                              $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "pokemon" && isSelected)}
-                              $disabled={false}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleSelectPokemon(poke);
-                              }}
-                              title={`${poke.name} (보유 증강 ${count}/${maxSlots})`}
-                            >
-                              <EntryPokemonImg
-                                src={`/pokemon/img/pokemon/${pokeId}.webp`}
-                                alt={poke.name}
-                                onError={(e) => {
-                                  e.currentTarget.src = "/pokemon/img/pokemon/0000.webp";
-                                }}
-                              />
-                              <EntryCountBadge $hasAugment={count > 0}>
-                                {count}/{maxSlots}
-                              </EntryCountBadge>
-                              {isSelected && (
-                                <EntryDetailOverlay>
-                                  <EntryDetailButton
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      if (isPeekMode) setIsPeekMode(false);
-                                      setDetailPokemon(poke);
-                                    }}
-                                    title={`${poke.name} 상세정보 보기`}
-                                  >
-                                    상세정보
-                                  </EntryDetailButton>
-                                </EntryDetailOverlay>
-                              )}
-                            </EntryCard>
-                          );
-                        })}
-                      </EntryContainer>
-                    )}
-                  </BottomDockRow>
-                )}
+                </ListStageOuter>
+              {isTestMode && !isTitanSelection && !isPeekMode && (
+                <BottomRightFloatingOverlay $isWideList={isDesktopWideList} $isBottomDocked={!isSubViewOpen}>
+                  {!showAllList && (
+                    <HeaderIconButton type="button" onClick={handleRerollChoices} title="테스트 모드: 팀 증강 추첨 다시 돌리기" aria-label="리롤">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                        <polyline points="21 3 21 9 15 9" />
+                      </svg>
+                    </HeaderIconButton>
+                  )}
+                  <HeaderTestPillButton
+                    type="button"
+                    $active={showAllList}
+                    style={{ outline: showFocus && keyboardFocusZone === "allList" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowAllList((prev) => !prev);
+                      setSelectedAugment(null);
+                    }}
+                    title={showAllList ? "3개 추첨 모드로 전환" : "모든 증강 목록 보기 (글자순)"}
+                    aria-label={showAllList ? "추첨 목록으로 이동" : "증강 목록으로 이동"}
+                  >
+                    test
+                  </HeaderTestPillButton>
+                </BottomRightFloatingOverlay>
+              )}
               </>
             )}
           </ModalContainer>
@@ -1984,7 +1988,7 @@ const ModalContainer = styled.div`
   border: ${(props) => (props.$isBottomDocked ? "none" : "1px solid rgba(255, 255, 255, 0.12)")};
   border-top: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: ${(props) => (props.$isBottomDocked ? "12px 12px 0 0" : "12px")};
-  padding: ${(props) => (props.$isBottomDocked ? "6px 10px 1.2vh" : "18px 16px")};
+  padding: ${(props) => (props.$isBottomDocked ? "6px 10px calc(7.5vh + 6px)" : "18px 16px")};
   width: 100%;
   max-width: ${(props) => (props.$isBottomDocked ? "100%" : "430px")};
   height: ${(props) => (props.$isBottomDocked ? "57vh" : "500px")};
@@ -2004,7 +2008,7 @@ const ModalContainer = styled.div`
   cursor: ${(props) => (props.$isPeek ? "pointer" : "default")};
 
   @media (max-width: 480px) {
-    padding: ${(props) => (props.$isBottomDocked ? "6px 8px 1vh" : "14px 10px")};
+    padding: ${(props) => (props.$isBottomDocked ? "6px 8px calc(7.5vh + 4px)" : "14px 10px")};
     height: ${(props) => (props.$isBottomDocked ? "57vh" : "460px")};
     max-height: ${(props) => (props.$isBottomDocked ? "57vh" : "76vh")};
   }
@@ -2059,17 +2063,18 @@ const Title = styled.h2`
 `;
 
 const HeaderIconButton = styled.button`
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(30, 41, 59, 0.92);
-  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.45);
   color: #e2e8f0;
   cursor: pointer;
   padding: 0;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
   transition: all 0.15s ease;
 
   &:hover {
@@ -2084,20 +2089,21 @@ const HeaderIconButton = styled.button`
 `;
 
 const HeaderTestPillButton = styled.button`
-  height: 26px;
-  padding: 0 9px;
-  border-radius: 13px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 17px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 800;
   font-family: inherit;
   letter-spacing: 0.3px;
-  background: ${(props) => (props.$active ? "rgba(20, 184, 166, 0.92)" : "rgba(30, 41, 59, 0.92)")};
-  border: 1px solid ${(props) => (props.$active ? "#64ffda" : "rgba(148, 163, 184, 0.4)")};
+  background: ${(props) => (props.$active ? "rgba(20, 184, 166, 0.94)" : "rgba(15, 23, 42, 0.94)")};
+  border: 1px solid ${(props) => (props.$active ? "#64ffda" : "rgba(148, 163, 184, 0.45)")};
   color: ${(props) => (props.$active ? "#0f172a" : "#e2e8f0")};
   cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
   transition: all 0.15s ease;
 
   &:hover {
@@ -2106,6 +2112,29 @@ const HeaderTestPillButton = styled.button`
 
   &:active {
     transform: scale(0.95);
+  }
+`;
+
+const BottomRightFloatingOverlay = styled.div`
+  position: absolute;
+  bottom: ${(props) => (props.$isBottomDocked ? "calc(7.5vh + 10px)" : "12px")};
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 25;
+  pointer-events: auto;
+
+  @media (max-width: 480px) {
+    bottom: ${(props) => (props.$isBottomDocked ? "calc(7.5vh + 8px)" : "10px")};
+    right: 10px;
+  }
+
+  @media (min-width: 769px) {
+    right: ${(props) =>
+      props.$isBottomDocked
+        ? `max(16px, calc((100% - ${props.$isWideList ? "1360px" : "920px"}) / 2 + 8px))`
+        : "14px"};
   }
 `;
 
@@ -2130,13 +2159,6 @@ const TopFloatingBar = styled.div`
 `;
 
 const TopFloatingLeftGroup = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  pointer-events: auto;
-`;
-
-const TopFloatingRightGroup = styled.div`
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2223,60 +2245,20 @@ const CloseButton = styled.div`
   }
 `;
 
-const HeaderSelectedPokemonImg = styled.img`
-  width: 40px;
-  height: 40px;
-  margin: -10px 0 -4px -4px;
-  transform: translateY(-2px);
-  object-fit: contain;
-  flex-shrink: 0;
-`;
-
-const BottomDockRow = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: auto;
-  max-width: calc(100% - 31vw);
-  height: 6vh;
-  min-height: 36px;
-  margin-top: 2px;
-  margin-bottom: 0;
-  flex-shrink: 0;
-  box-sizing: border-box;
-
-  @media (min-width: 769px) {
-    gap: 10px;
-    margin-top: 6px;
-  }
-
-  @media (max-width: 480px) {
-    gap: 5px;
-    margin-top: 2px;
-    margin-bottom: 0;
-  }
-`;
-
-const BottomViewToggleButton = styled.button`
-  width: 34px;
-  height: 34px;
+const HeaderViewToggleButton = styled.button`
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(30, 41, 59, 0.92);
-  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.4);
   color: #e2e8f0;
   cursor: pointer;
   padding: 0;
   transition: all 0.15s ease;
-
-  @media (min-width: 769px) {
-    width: 38px;
-    height: 38px;
-  }
 
   &:hover {
     border-color: #64ffda;
@@ -2289,146 +2271,70 @@ const BottomViewToggleButton = styled.button`
   }
 `;
 
-const EntryContainer = styled.div`
+const HeaderTeamPills = styled.div`
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 5px;
-  height: 100%;
-  box-sizing: border-box;
-
-  @media (min-width: 769px) {
-    gap: 8px;
-  }
 `;
 
-const EntryCard = styled.div`
-  position: relative;
-  flex: 0 0 auto;
-  width: clamp(46px, 14vw, 68px);
-  height: 100%;
-  display: flex;
+const HeaderPokemonPill = styled.button`
+  display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1px;
-  padding: 2px 4px;
-  background: ${(props) => (props.$isSelected ? "rgba(20, 48, 64, 0.95)" : "rgba(255, 255, 255, 0.05)")};
-  border: ${(props) => (props.$isSelected ? "2px solid #64ffda" : "1px solid rgba(255, 255, 255, 0.12)")};
-  border-radius: 7px;
-  cursor: ${(props) => (props.$disabled ? "not-allowed" : "pointer")};
-  opacity: ${(props) => (props.$disabled ? 0.45 : 1)};
-  transition: all 0.2s ease;
-  box-shadow: ${(props) => (props.$isKeyboardFocused ? "0 0 14px rgba(253, 224, 71, 0.55)" : props.$isSelected ? "0 0 10px rgba(100, 255, 218, 0.35)" : "none")};
-  outline: ${(props) => (props.$isKeyboardFocused ? "2px solid #fde047" : "none")};
-  outline-offset: 2px;
-  user-select: none;
-  box-sizing: border-box;
-
-  @media (min-width: 769px) {
-    width: 96px;
-    flex-direction: row;
-    gap: 6px;
-    padding: 3px 8px;
-  }
-
-  @media (max-width: 480px) {
-    padding: 2px;
-  }
-
-  &:hover {
-    ${(props) =>
-      !props.$disabled &&
-      !props.$isSelected &&
-      `
-      background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(100, 255, 218, 0.4);
-    `}
-  }
-`;
-
-const EntryDetailOverlay = styled.div`
-  position: absolute;
-  inset: 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 5px;
-  overflow: hidden;
-  z-index: 4;
-  pointer-events: none;
-`;
-
-const EntryDetailButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  padding: 0 2px;
-  background: rgba(15, 23, 42, 0.78);
-  border: 1px solid rgba(100, 255, 218, 0.65);
-  border-radius: 5px;
-  color: #64ffda;
-  font-size: 0.64rem;
-  font-weight: 700;
-  font-family: inherit;
-  letter-spacing: -0.4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 3px 6px;
+  border-radius: 8px;
+  background: ${(props) => (props.$isSelected ? "rgba(20, 48, 64, 0.95)" : "rgba(15, 23, 42, 0.72)")};
+  border: ${(props) => (props.$isSelected ? "1.5px solid #64ffda" : "1px solid rgba(148, 163, 184, 0.28)")};
   cursor: pointer;
-  pointer-events: auto;
   user-select: none;
-  white-space: nowrap;
   box-sizing: border-box;
-  outline: ${(props) => (props.$isKeyboardFocused ? "2px solid #fde047" : "none")};
-  outline-offset: 1px;
   transition: all 0.15s ease;
-  animation: ${fadeIn} 0.15s ease-out;
 
   &:hover {
-    background: rgba(100, 255, 218, 0.85);
-    color: #0f172a;
+    border-color: rgba(100, 255, 218, 0.65);
+    background: rgba(20, 48, 64, 0.85);
   }
 
   &:active {
-    transform: scale(0.96);
-  }
-
-  @media (min-width: 769px) {
-    padding: 0 6px;
-    font-size: 0.76rem;
-    letter-spacing: 0;
+    transform: scale(0.97);
   }
 
   @media (max-width: 480px) {
-    padding: 0 1px;
-    font-size: 0.6rem;
+    min-width: 40px;
+    min-height: 40px;
+    gap: 1px;
+    padding: 2px 5px;
   }
 `;
 
-const EntryPokemonImg = styled.img`
-  width: 22px;
-  height: 22px;
+const HeaderPillImg = styled.img`
+  width: 24px;
+  height: 24px;
   object-fit: contain;
   flex-shrink: 0;
 
-  @media (min-width: 769px) {
-    width: 28px;
-    height: 28px;
+  @media (max-width: 480px) {
+    width: 22px;
+    height: 22px;
   }
 `;
 
-const EntryCountBadge = styled.span`
+const HeaderPillCountBadge = styled.span`
   font-size: 0.65rem;
   font-weight: 700;
-  color: ${(props) => (props.$hasAugment ? "#64ffda" : "#94a3b8")};
-  background: ${(props) => (props.$hasAugment ? "rgba(100, 255, 218, 0.12)" : "rgba(255, 255, 255, 0.06)")};
+  color: ${(props) => (props.$hasAugment ? "#64ffda" : "#cbd5e1")};
+  background: ${(props) => (props.$hasAugment ? "rgba(100, 255, 218, 0.14)" : "rgba(255, 255, 255, 0.08)")};
   padding: 1px 5px;
   border-radius: 4px;
-  line-height: 1.2;
+  line-height: 1.05;
 
-  @media (min-width: 769px) {
-    font-size: 0.72rem;
-    padding: 2px 6px;
+  @media (max-width: 480px) {
+    font-size: 0.6rem;
+    padding: 1px 4px;
   }
 `;
 
@@ -2457,7 +2363,7 @@ const CardContainer = styled.div`
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 0 2px;
+  padding: ${(props) => (props.$hasBottomRightOverlay ? "0 2px 42px" : "0 2px")};
   margin-bottom: 0;
 
   @media (min-width: 769px) {
@@ -2507,7 +2413,9 @@ const TeamColumn = styled.div`
   padding: 5px 7px;
   box-sizing: border-box;
   overflow: hidden;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
 `;
 
 const TeamColumnHeader = styled.div`

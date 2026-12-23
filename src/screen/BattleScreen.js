@@ -21,6 +21,9 @@ import TriggerBanner from "../component/battleScreen/top/TriggerBanner";
 import PlayerAugmentBar from "../component/battleScreen/top/PlayerAugmentBar";
 import BagModal from "../component/battleScreen/BagModal";
 import ShopModal from "../component/battleScreen/ShopModal";
+import FieldStatusModal from "../component/battleScreen/FieldStatusModal";
+import LogModal from "../component/battleScreen/LogModal";
+import TradeInfoModal from "../component/battleScreen/TradeInfoModal";
 import AnnoyingDogWalker from "../component/battleScreen/top/AnnoyingDogWalker";
 import SmallCuteWalker from "../component/battleScreen/bottom/SmallCuteWalker";
 import BottomSectionSkill from "../component/battleScreen/bottom/skill/Bottom-Skill";
@@ -55,9 +58,13 @@ const Battle = () => {
   const isShopModalOpen = useBattleStore((s) => s.isShopModalOpen);
   const [isBagOpen, setIsBagOpen] = useState(false);
   const [isTestShopOpen, setIsTestShopOpen] = useState(false);
+  const [isFieldOpen, setIsFieldOpen] = useState(false);
+  const [isLogOpen, setIsLogOpen] = useState(false);
+  const [detailInfoTarget, setDetailInfoTarget] = useState(null);
   const [skillFocus, setSkillFocus] = useState("textbox");
   const augmentModalOpen = useBattleStore((s) => s.augmentModalOpen);
   const isBattleStartAugment = useBattleStore((s) => s.isBattleStartAugment);
+  const isKnockoutAugment = useBattleStore((s) => s.isKnockoutAugment);
   const isTitanSelection = useBattleStore((s) => s.isTitanSelection);
   const augmentChoicesMap = useBattleStore((s) => s.augmentChoicesMap);
   const augmentTargetPoke = useBattleStore((s) => s.augmentTargetPoke);
@@ -191,7 +198,7 @@ const Battle = () => {
     useBattleStore.getState().textSkip(queueObject);
   };
 
-  const hasHigherBattleModalOpen = Boolean(isBagOpen || isShopModalOpen || isTestShopOpen || augmentModalOpen || isAugmentStatusOpen || isAugmentCarryModalOpen || isTradeModalOpen || isRoundOptionsOpen || isDebugModalOpen || gameResult || timeRouletteModalData);
+  const hasHigherBattleModalOpen = Boolean(isBagOpen || isFieldOpen || isLogOpen || detailInfoTarget || isShopModalOpen || isTestShopOpen || augmentModalOpen || isAugmentStatusOpen || isAugmentCarryModalOpen || isTradeModalOpen || isRoundOptionsOpen || isDebugModalOpen || gameResult || timeRouletteModalData);
 
   useKeyboardLayer(
     KEYBOARD_PRIORITY.BATTLE_BASE,
@@ -246,6 +253,7 @@ const Battle = () => {
   };
 
   const activeBattle = battleLive || battle;
+  const isMayhemActive = Boolean(activeBattle?.isMayhem ?? location.state?.mayhemMode ?? gameOption.mayhemMode);
   const activeTriggerBanner = queueObject.queue?.[0]?.text === text ? queueObject.queue?.[0]?.triggerBanner || null : null;
   const hasAnnoyingDog = [activeBattle?.player, activeBattle?.playerBench1, activeBattle?.playerBench2].some((p) => p?.hasAugment?.("annoyingDog"));
   const hasSomehowWorkOut = [activeBattle?.player, activeBattle?.playerBench1, activeBattle?.playerBench2].some((p) => p?.hasAugment?.("somehowWorkOut"));
@@ -324,9 +332,19 @@ const Battle = () => {
               battleStartBySkillButton={battleStartBySkillButton}
               textSkip={textSkip}
               btObj={battleLive}
+              isMayhemActive={isMayhemActive}
               onOpenBag={() => {
                 if (!queueObject.queueCheck()) return;
                 setIsBagOpen(true);
+              }}
+              onOpenInfo={() => {
+                setDetailInfoTarget(activeBattle?.player || null);
+              }}
+              onOpenField={() => {
+                setIsFieldOpen(true);
+              }}
+              onOpenLog={() => {
+                setIsLogOpen(true);
               }}
               onOpenAugmentStatus={() => openAugmentStatus(null)}
               skillFocus={skillFocus}
@@ -337,31 +355,65 @@ const Battle = () => {
           )}
           {(bottom === "switch" || bottom === "mustSwitch" || bottom === "switchBySkill") && <BottomSectionSwitch battle={battle} text={text} bottom={bottom} setBottom={setBottom} setBench={setBench} queueObject={queueObject} setText={setText} btObj={battleLive} isOverlayModalOpen={hasHigherBattleModalOpen} />}
           {bottom === "info" && <BottomSectionInfo battle={battle} text={text} setText={setText} setBottom={setBottom} bench={bench} setBench={setBench} onOpenAugmentStatus={(poke) => openAugmentStatus(poke || null)} />}
-          {bottom === "skill" && (
-            <>
-              <BagButton
-                $isFocused={showFocus && skillFocus === "bag"}
-                $disabled={!queueObject.queueCheck() && !augmentModalOpen}
-                $elevated={Boolean(augmentModalOpen)}
+          {(bottom === "skill" || augmentModalOpen) && (
+            <BottomActionBar $cols={isMayhemActive ? 5 : 3} $elevated={Boolean(augmentModalOpen)}>
+              <BottomActionButton
+                type="button"
+                $isFocused={showFocus && bottom === "skill" && skillFocus === "info"}
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (!queueObject.queueCheck() && !augmentModalOpen) return;
-                  setIsBagOpen(true);
+                  setDetailInfoTarget(augmentModalOpen ? augmentTargetPoke || activeBattle?.player || null : activeBattle?.player || null);
                 }}
               >
-                가방
-              </BagButton>
-              <AugmentStatusButton
-                $isFocused={showFocus && skillFocus === "augment"}
-                $elevated={Boolean(augmentModalOpen)}
+                정보
+              </BottomActionButton>
+              <BottomActionButton
+                type="button"
+                $isFocused={showFocus && bottom === "skill" && skillFocus === "field"}
                 onClick={(e) => {
                   e.stopPropagation();
-                  openAugmentStatus(null);
+                  setIsFieldOpen(true);
                 }}
               >
-                증강
-              </AugmentStatusButton>
-            </>
+                필드
+              </BottomActionButton>
+              <BottomActionButton
+                type="button"
+                $isFocused={showFocus && bottom === "skill" && skillFocus === "log"}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsLogOpen(true);
+                }}
+              >
+                로그
+              </BottomActionButton>
+              {isMayhemActive && (
+                <>
+                  <BottomActionButton
+                    type="button"
+                    $isFocused={showFocus && bottom === "skill" && skillFocus === "bag"}
+                    $disabled={!queueObject.queueCheck() && !augmentModalOpen}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!queueObject.queueCheck() && !augmentModalOpen) return;
+                      setIsBagOpen(true);
+                    }}
+                  >
+                    가방
+                  </BottomActionButton>
+                  <BottomActionButton
+                    type="button"
+                    $isFocused={showFocus && bottom === "skill" && skillFocus === "augment"}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openAugmentStatus(augmentModalOpen ? augmentTargetPoke || null : null);
+                    }}
+                  >
+                    증강
+                  </BottomActionButton>
+                </>
+              )}
+            </BottomActionBar>
           )}
         </BOTTOM>
         <BagModal
@@ -390,7 +442,10 @@ const Battle = () => {
         )}
         <GameResultModal gameResult={!isTradeModalOpen ? gameResult : null} onMainMenu={() => navigate("/")} onNextRound={handleNextRound} onSave={handleSaveBattle} />
         <AfterBattleTradeModal isOpen={isTradeModalOpen} battle={activeBattle} onConfirmTrade={submitTrade} onSkipTrade={handleSkipTrade} />
-        {augmentModalOpen && <AugmentSelectModal team={isTitanSelection && augmentTargetPoke ? [augmentTargetPoke] : [battleLive?.player, battleLive?.playerBench1, battleLive?.playerBench2].filter(Boolean)} initialTarget={augmentTargetPoke || battleLive?.player} initialChoicesMap={augmentChoicesMap} targetPokemon={augmentTargetPoke || battleLive?.player} battle={activeBattle} onSelect={handleSelectAugment} onClose={handleCloseAugment} isTestMode={testmode} isTitanSelection={isTitanSelection} isBattleStartAugment={isBattleStartAugment} />}
+        {isFieldOpen && <FieldStatusModal battle={activeBattle} onClose={() => setIsFieldOpen(false)} />}
+        {isLogOpen && <LogModal log={queueObject.log} onClose={() => setIsLogOpen(false)} />}
+        {detailInfoTarget && <TradeInfoModal pokemon={detailInfoTarget} pokemonList={[activeBattle?.player, activeBattle?.playerBench1, activeBattle?.playerBench2].filter(Boolean)} battle={activeBattle} onClose={() => setDetailInfoTarget(null)} />}
+        {augmentModalOpen && <AugmentSelectModal team={isTitanSelection && augmentTargetPoke ? [augmentTargetPoke] : [battleLive?.player, battleLive?.playerBench1, battleLive?.playerBench2].filter(Boolean)} initialTarget={augmentTargetPoke || battleLive?.player} initialChoicesMap={augmentChoicesMap} targetPokemon={augmentTargetPoke || battleLive?.player} battle={activeBattle} onSelect={handleSelectAugment} onClose={handleCloseAugment} isTestMode={testmode} isTitanSelection={isTitanSelection} isBattleStartAugment={isBattleStartAugment} isKnockoutAugment={isKnockoutAugment} hasExternalOverlay={Boolean(isBagOpen || isFieldOpen || isLogOpen || detailInfoTarget || isAugmentStatusOpen || isShopModalOpen || isTestShopOpen)} />}
         {isAugmentStatusOpen && <AugmentStatusModal battle={battle} initialPokemon={augmentStatusInitialPoke} onClose={closeAugmentStatus} />}
         {isAugmentCarryModalOpen && <AugmentCarryoverModal battle={battle} round={location.state?.round || defaultOption.round} onConfirm={handleCarryoverConfirm} />}
         <TimeRouletteModal
@@ -524,12 +579,22 @@ const NpcActionItem = styled.div`
   }
 `;
 
-const AugmentStatusButton = styled.div`
+const BottomActionBar = styled.div`
   position: absolute;
   top: 49.5vh;
+  left: 1vw;
   right: 1vw;
-  width: 14vw;
   height: 6vh;
+  display: grid;
+  grid-template-columns: repeat(${({ $cols }) => $cols || 5}, minmax(0, 1fr));
+  gap: 1vw;
+  z-index: ${({ $elevated }) => ($elevated ? 10005 : 10)};
+  pointer-events: auto;
+`;
+
+const BottomActionButton = styled.button`
+  width: 100%;
+  height: 100%;
   border-radius: 5px;
   background: linear-gradient(135deg, rgba(20, 30, 40, 0.85), rgba(0, 0, 0, 0.7));
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -537,29 +602,37 @@ const AugmentStatusButton = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
+  font-family: inherit;
   font-size: 13px;
   font-weight: bold;
   color: #cbd5e1;
   outline: ${({ $isFocused }) => ($isFocused ? "2px solid #fde047" : "none")};
   outline-offset: 2px;
-  cursor: pointer;
-  z-index: ${({ $elevated }) => ($elevated ? 10005 : 10)};
-  user-select: none;
-  box-sizing: border-box;
-  transition: all 0.2s ease;
-
-  &:hover {
-    background: linear-gradient(135deg, rgba(30, 45, 60, 0.95), rgba(10, 15, 20, 0.9));
-    border-color: rgba(100, 255, 218, 0.5);
-    color: #64ffda;
-  }
-`;
-
-const BagButton = styled(AugmentStatusButton)`
-  left: 1vw;
-  right: auto;
   opacity: ${({ $disabled }) => ($disabled ? 0.45 : 1)};
   cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
+  user-select: none;
+  box-sizing: border-box;
+  padding: 0 4px;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+
+  ${({ $disabled }) =>
+    !$disabled &&
+    `
+    &:hover {
+      background: linear-gradient(135deg, rgba(30, 45, 60, 0.95), rgba(10, 15, 20, 0.9));
+      border-color: rgba(100, 255, 218, 0.5);
+      color: #64ffda;
+    }
+    &:active {
+      transform: scale(0.97);
+    }
+  `}
+
+  @media (max-width: 480px) {
+    font-size: 11px;
+    padding: 0 2px;
+  }
 `;
 
 export default Battle;
