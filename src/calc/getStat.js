@@ -1,6 +1,7 @@
 import { getMultiplier } from "./rankStat";
 import { getBearMultiplier } from "../entity/Augment/special/threeBears";
 import { getBagItemCount } from "../entity/BagItem";
+import { getTypeSlayerSpec, getTypeSlayerStack, getTypeSlayerStackMultiplier } from "../entity/Augment/special/typeSlayer";
 
 const STAT_SUM_AUGMENTS = [
   { id: "swordAndShield", name: "오른손엔 방패 왼손엔 검", keys: ["atk", "def"] },
@@ -491,17 +492,19 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     // 아픈 건 싫으니까 방어력에 올인하려고 합니다.
     else if (augId === "allInDefense") {
       if (statKey === "def" || statKey === "cdef") {
-        val = Math.round(val * 2.5);
-        logText += " * 2.5 (방어력 올인)";
+        val = Math.round(val * 5);
+        logText += " * 5 (방어력 올인)";
       } else if (statKey === "atk" || statKey === "catk" || statKey === "speed") {
-        val = Math.max(1, Math.floor(val / 2));
-        logText += " / 2 (방어력 올인)";
+        val = Math.max(1, Math.floor(val * 0.1));
+        logText += " * 0.1 (방어력 올인)";
       }
     }
-    // 리미터 해제: 모든 능력치 3배
+    // 리미터 해제: 공격, 특공, 스피드 3배
     else if (augId === "limiterRemoval") {
-      val = Math.round(val * 3);
-      logText += " * 3 (리미터 해제)";
+      if (statKey === "atk" || statKey === "catk" || statKey === "speed") {
+        val = Math.round(val * 3);
+        logText += " * 3 (리미터 해제)";
+      }
     }
     // 미래융합－퓨처 퓨전: 팀의 강철/드래곤 포켓몬 수당 공/특공/스피드 0.5배씩 상승(1 + 0.5 * n)
     else if (augId === "futureFusion") {
@@ -541,6 +544,16 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     } else if (augId === "rush" && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
       val = Math.round(val * 1.7);
       logText += " * 1.7 (돌진)";
+    } else {
+      const typeSlayerSpec = getTypeSlayerSpec(augId);
+      if (typeSlayerSpec) {
+        const stack = getTypeSlayerStack(pokemon, augId);
+        if (stack > 0) {
+          const mult = getTypeSlayerStackMultiplier(pokemon, augId);
+          val = Math.round(val * mult);
+          logText += ` * ${mult} (${typeSlayerSpec.name}[${stack}])`;
+        }
+      }
     }
   }
 
@@ -583,7 +596,7 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     }
   }
 
-  // 첫 왕 고드프리 / 위대한 전사 호라 루: 기본 모든 능력치 1.5배, HP 절반 이하 시 방어/특방 0.5배 & 공/특공/스피드 3배
+  // 첫 왕 고드프리 / 위대한 전사 호라 루: 기본 모든 능력치 1.3배, HP 절반 이하 시 방어/특방 0.5배 & 공/특공/스피드 2.5배
   if (pokemon?.hasAugment?.("godfrey")) {
     const isHoarahLoux = Boolean(pokemon.maxHp > 0 && pokemon.hp <= pokemon.maxHp / 2);
     if (isHoarahLoux) {
@@ -591,12 +604,12 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
         val = Math.max(1, Math.round(val * 0.5));
         logText += " * 0.5 (위대한 전사 호라 루)";
       } else {
-        val = Math.round(val * 3);
-        logText += " * 3 (위대한 전사 호라 루)";
+        val = Math.round(val * 2.5);
+        logText += " * 2.5 (위대한 전사 호라 루)";
       }
     } else {
-      val = Math.round(val * 1.5);
-      logText += " * 1.5 (첫 왕 고드프리)";
+      val = Math.round(val * 1.3);
+      logText += " * 1.3 (첫 왕 고드프리)";
     }
   }
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import { AUGMENT_LIST, getAugmentDesc, getAugmentDisplayName, getAugmentStatusName, getAugmentStatusModalText } from "../../../entity/Augment/AugmentData";
 import { AugmentIcon, renderTypeListAccentedText } from "../augment/AugmentIcon";
+import { isTypeSlayerActive } from "../../../entity/Augment/special/typeSlayer";
 
 const RANDOM_TYPE_AFFINITY_IDS = new Set(["veryStrong", "veryTough", "superDamage", "flinchStop", "blowAway", "attackTargetLimit"]);
 
@@ -30,9 +31,9 @@ function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
     case "aThousandBlazingSuns":
       return Boolean(opponent?.ailment?.burn);
     case "dragonSlayer":
-      return Boolean(opponent && (opponent.type1 === "드래곤" || opponent.type2 === "드래곤"));
     case "yeokcheonGaemyeong":
-      return Boolean(opponent && (opponent.type1 === "비행" || opponent.type2 === "비행"));
+    case "crowbar":
+      return isTypeSlayerActive(pokemon, opponent, id);
     case "adcFound":
       return Boolean(opponent && (pokemon.maxHp || 0) > (opponent.maxHp || 0));
     case "godok":

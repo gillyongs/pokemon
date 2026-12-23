@@ -44,14 +44,6 @@ const TestingTools = ({ visible, onBack, onSkip, onOpenAugment, isDebugOpen, set
         >
           스킵
         </TestSkipButton>
-        <TestRefreshButton
-          onClick={(e) => {
-            e.stopPropagation();
-            window.location.reload();
-          }}
-        >
-          새로고침
-        </TestRefreshButton>
       </BottomRightActionContainer>
       {isModalOpen && <DebugLogModal onClose={() => setModalOpen(false)} />}
     </>
@@ -119,17 +111,6 @@ const TestSkipButton = styled(BaseTestButton)`
 
   &:hover {
     background: linear-gradient(135deg, rgba(248, 113, 113, 0.95), rgba(220, 38, 38, 0.95));
-    border-color: rgba(255, 255, 255, 0.6);
-    transform: scale(1.04);
-  }
-`;
-
-const TestRefreshButton = styled(BaseTestButton)`
-  grid-column: span 2;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.88), rgba(109, 40, 217, 0.88));
-
-  &:hover {
-    background: linear-gradient(135deg, rgba(167, 139, 250, 0.95), rgba(139, 92, 246, 0.95));
     border-color: rgba(255, 255, 255, 0.6);
     transform: scale(1.04);
   }

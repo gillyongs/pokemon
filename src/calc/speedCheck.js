@@ -3,6 +3,7 @@ import { getAugmentedStat, getHighestStatInfo } from "./getStat";
 import { skillTypeCalculate } from "./skillTypeCalculate";
 import { hasSomehowWorkOut } from "../util/randomCheck";
 import { consoleLog } from "../util/consoleLog";
+import { getTypeSlayerSpeedResult } from "../entity/Augment/special/typeSlayer";
 
 // 스피드 실 수치 계산 함수
 export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = pokemon?.abil?.name || pokemon?.abil, rankOverride = null, options = null) => {
@@ -91,13 +92,10 @@ export const speedCalculate = (pokemon, baseSpeed = null, battle = null, abil = 
   }
   if (battle) {
     const opponent = pokemon.team === "player" ? battle.npc : pokemon.team === "npc" ? battle.player : battle.player === pokemon ? battle.npc : battle.player;
-    if (opponent && pokemon?.hasAugment?.("dragonSlayer") && (opponent.type1 === "드래곤" || opponent.type2 === "드래곤")) {
-      speed *= 2;
-      pokemon.log.speedCalc += " * 2 (드래곤 슬레이어)";
-    }
-    if (opponent && pokemon?.hasAugment?.("yeokcheonGaemyeong") && (opponent.type1 === "비행" || opponent.type2 === "비행")) {
-      speed *= 2;
-      pokemon.log.speedCalc += " * 2 (역천개명)";
+    const typeSlayerSpeed = getTypeSlayerSpeedResult(pokemon, opponent);
+    if (typeSlayerSpeed.mult > 1) {
+      speed *= typeSlayerSpeed.mult;
+      pokemon.log.speedCalc += ` * ${typeSlayerSpeed.mult} (${typeSlayerSpeed.labels.join(", ")})`;
     }
     if (opponent && pokemon?.hasAugment?.("godok") && (opponent.ailment?.poison || opponent.ailment?.mpoison)) {
       speed *= 1.5;

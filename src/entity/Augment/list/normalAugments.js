@@ -344,7 +344,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "allInDefense",
     name: "아픈 건 싫으니까 방어력에 올인하려고 합니다.",
-    desc: "공격과 특수공격, 스피드가 절반이 됩니다.\n방어와 특수방어가 2.5배가 됩니다.",
+    desc: "공격과 특수공격, 스피드가 0.1배가 됩니다.\n방어와 특수방어가 5배가 됩니다.",
     cost: 2,
     isEligible: (pokemon) => isTankPokemon(pokemon),
     // getStat.js에 구현
@@ -850,7 +850,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "godfrey",
     name: "첫 왕 고드프리",
-    desc: "해당 포켓몬의 모든 능력치가 1.5배 증가합니다.\nHP가 절반 이하면 방어와 특수방어가 0.5배가 되고 공격, 특수공격, 스피드가 3배가 됩니다.",
+    desc: "해당 포켓몬의 모든 능력치가 1.3배 증가합니다.\nHP가 절반 이하면 방어와 특수방어가 절반이 되고 공격과 특수공격, 스피드가 2.5배가 됩니다.",
     statusName: function (pokemon) {
       if (pokemon && pokemon.maxHp > 0 && pokemon.hp <= pokemon.maxHp / 2) {
         return "위대한 전사 호라 루";
@@ -894,6 +894,7 @@ export const NORMAL_AUGMENTS = [
       return `${this.desc}\n(현재 누적 수치: +${bonus})`;
     },
     cost: 3,
+    weight: getHalfStatWeight("hp"),
     isEligible: (pokemon) => !pokemon?.hasAugment?.("particleBarrier"),
     // damage.js, getStat.js에 구현
   },

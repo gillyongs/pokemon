@@ -8,6 +8,7 @@ import { consoleLog } from "../util/consoleLog";
 import { getAugmentedStat } from "./getStat";
 import { getStabMultiplier } from "../entity/Skill/Terastal";
 import { hasSomehowWorkOut } from "../util/randomCheck";
+import { getTypeSlayerAttackResult } from "../entity/Augment/special/typeSlayer";
 
 // 3. atk랑 catk중 더 높은 값 구하는 공통함수 (adaptiveAtk feature / 마법공학 파괴광선 등)
 export const getHigherAtkStat = (atkVal, catkVal) => {
@@ -389,28 +390,11 @@ export const damageCalculate = (battle, num, ai) => {
     }
   }
 
-  // 드래곤 슬레이어: 드래곤 타입을 상대로 모든 능력치가 2배 증가
-  const isDefDragon = defensePokemon?.type1 === "드래곤" || defensePokemon?.type2 === "드래곤";
-  if (attackPokemon?.hasAugment?.("dragonSlayer") && isDefDragon) {
-    atkStat *= 2;
-    atkStr += " * 2 (드래곤 슬레이어)";
-  }
-  const isAtkDragon = attackPokemon?.type1 === "드래곤" || attackPokemon?.type2 === "드래곤";
-  if (defensePokemon?.hasAugment?.("dragonSlayer") && isAtkDragon) {
-    defStat *= 2;
-    defStr += " * 2 (드래곤 슬레이어)";
-  }
-
-  // 역천개명: 비행 타입을 상대로 모든 능력치가 2배 증가
-  const isDefFlying = defensePokemon?.type1 === "비행" || defensePokemon?.type2 === "비행";
-  if (attackPokemon?.hasAugment?.("yeokcheonGaemyeong") && isDefFlying) {
-    atkStat *= 2;
-    atkStr += " * 2 (역천개명)";
-  }
-  const isAtkFlying = attackPokemon?.type1 === "비행" || attackPokemon?.type2 === "비행";
-  if (defensePokemon?.hasAugment?.("yeokcheonGaemyeong") && isAtkFlying) {
-    defStat *= 2;
-    defStr += " * 2 (역천개명)";
+  // 드래곤 슬레이어 / 역천개명 / 빠루: 지정 타입을 상대로 공격/특공 3배
+  const typeSlayerAtk = getTypeSlayerAttackResult(attackPokemon, defensePokemon);
+  if (typeSlayerAtk.mult > 1) {
+    atkStat *= typeSlayerAtk.mult;
+    atkStr += ` * ${typeSlayerAtk.mult} (${typeSlayerAtk.labels.join(", ")})`;
   }
 
   // 고독: 중독된 포켓몬을 상대로 모든 능력치가 1.5배 증가

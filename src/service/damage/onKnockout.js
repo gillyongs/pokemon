@@ -1,6 +1,7 @@
 import { addBagItem } from "../../entity/BagItem.js";
 import { getAugmentedStat } from "../../calc/getStat.js";
 import { skillTypeCalculate } from "../../calc/skillTypeCalculate.js";
+import { applyTypeSlayerOnKnockout } from "../../entity/Augment/special/typeSlayer.js";
 
 /**
  * 공격 또는 공격 후 추가타로 상대를 쓰러뜨렸을 때 발동하는 기절/처치 후처리
@@ -90,15 +91,8 @@ export function handleOnKnockout({ battle, enqueue, atkPokemon, defPokemon, useS
     atkPokemon.agument.swiftStrikeTurns = "ready";
   }
 
-  // 드래곤 슬레이어 증강: 드래곤 타입 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승
-  if (atkPokemon.hasAugment?.("dragonSlayer") && isDefDragon && !atkPokemon.faint) {
-    atkPokemon.rankUp(battle, enqueue, "all", 1, "[증강 드래곤 슬레이어]");
-  }
-
-  // 역천개명 증강: 비행 타입 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승
-  if (atkPokemon.hasAugment?.("yeokcheonGaemyeong") && isDefFlying && !atkPokemon.faint) {
-    atkPokemon.rankUp(battle, enqueue, "all", 1, "[증강 역천개명]");
-  }
+  // 드래곤 슬레이어 / 역천개명 / 빠루: 지정 타입 포켓몬을 쓰러뜨릴 때마다 모든 능력치 0.3배 누적 증가
+  applyTypeSlayerOnKnockout(atkPokemon, defPokemon, battle, enqueue);
 
   // 집착광공 증강: 처음 마주친 포켓몬을 쓰러뜨리면 같이 기절
   if (atkPokemon.hasAugment?.("obsessiveAlpha") && defPokemon?.baseName && defPokemon.baseName === atkPokemon.obsessiveTarget && !atkPokemon.faint) {

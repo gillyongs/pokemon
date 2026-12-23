@@ -21,6 +21,7 @@ import { typeCheck } from "../../../calc/typeEffectCalculate";
 import { getAugmentedStat } from "../../../calc/getStat";
 import { getMultiplier } from "../../../calc/rankStat";
 import { speedCalculate } from "../../../calc/speedCheck";
+import { getTypeSlayerSpec, getTypeSlayerStack } from "../special/typeSlayer";
 
 const hasActiveEnemyType = (pokemon, battle, targetType) => {
   if (!isBattlePlayerActive(pokemon, battle)) return false;
@@ -28,6 +29,32 @@ const hasActiveEnemyType = (pokemon, battle, targetType) => {
   if (!enemy || enemy.faint || enemy.hp <= 0) return false;
   if (typeof enemy.hasType === "function") return enemy.hasType(targetType);
   return enemy.type1 === targetType || enemy.type2 === targetType;
+};
+
+const createTypeSlayerEntry = (id) => {
+  const spec = getTypeSlayerSpec(id);
+  return {
+    id: spec.id,
+    name: spec.name,
+    desc: `${spec.targetType}타입 상대로 공격과 특공, 스피드가 3배가 됩니다.\n${spec.targetType} 타입 포켓몬을 쓰러뜨릴때마다 모든 능력치가 0.3배 증가합니다.`,
+    statusModalText: function (pokemon) {
+      const stack = getTypeSlayerStack(pokemon, spec.id);
+      const bonusPct = Math.round(stack * 30);
+      return stack > 0 ? `${this.desc}\n(현재 누적: ${stack}회 / 모든 능력치 +${bonusPct}%)` : this.desc;
+    },
+    cost: 1,
+    weight: (pokemon, battle) => {
+      let w = 10;
+      if (pokemon?.type1 && typeCheck(spec.targetType, pokemon.type1, pokemon.type2) >= 2) {
+        w += 70;
+      }
+      if (hasActiveEnemyType(pokemon, battle, spec.targetType)) {
+        w += 70;
+      }
+      return w;
+    },
+    // typeSlayer.js, speedCheck.js, damageCalculate.js, getStat.js, onKnockout.js에 구현
+  };
 };
 
 export const SYNERGY_AUGMENTS = [
@@ -436,23 +463,7 @@ export const SYNERGY_AUGMENTS = [
   },
   // ================================================================================================================================
 
-  {
-    id: "dragonSlayer",
-    name: "드래곤 슬레이어",
-    desc: "드래곤타입을 상대로 모든 능력치가 2배 증가합니다.\n드래곤타입 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승합니다.",
-    cost: 1,
-    weight: (pokemon, battle) => {
-      let w = 10;
-      if (pokemon?.type1 && typeCheck("드래곤", pokemon.type1, pokemon.type2) >= 2) {
-        w += 70;
-      }
-      if (hasActiveEnemyType(pokemon, battle, "드래곤")) {
-        w += 70;
-      }
-      return w;
-    },
-    // speedCheck.js(speedCalculate), damageCalculate.js, damage.js에 구현
-  },
+  createTypeSlayerEntry("dragonSlayer"),
   // =============================================================================================================================
   {
     id: "breakTheSky",
@@ -473,23 +484,8 @@ export const SYNERGY_AUGMENTS = [
     },
     // typeEffectCalculate.js, skillFailCheck.js에 구현
   },
-  {
-    id: "yeokcheonGaemyeong",
-    name: "역천개명",
-    desc: "비행타입을 상대로 모든 능력치가 2배 증가합니다.\n비행타입 포켓몬을 쓰러뜨리면 모든 능력이 1랭크 상승합니다.",
-    cost: 1,
-    weight: (pokemon, battle) => {
-      let w = 10;
-      if (pokemon?.type1 && typeCheck("비행", pokemon.type1, pokemon.type2) >= 2) {
-        w += 70;
-      }
-      if (hasActiveEnemyType(pokemon, battle, "비행")) {
-        w += 70;
-      }
-      return w;
-    },
-    // speedCheck.js(speedCalculate), damageCalculate.js, damage.js에 구현
-  },
+  createTypeSlayerEntry("yeokcheonGaemyeong"),
+  createTypeSlayerEntry("crowbar"),
   createFixedTerastalAugment({
     id: "standOnTheSky",
     name: "내가 하늘에 서겠다.",
@@ -979,13 +975,22 @@ export const SYNERGY_AUGMENTS = [
     desc: "모든 아군 강철 포켓몬의 공격과 특공, 스피드가 3배, 방어와 특수방어가 절반이 됩니다.",
     cost: 5,
     unlockCondition: "강철타입 포켓몬에게만 등장",
+    weight: (pokemon, battle) => {
+      const team =
+        pokemon?.team === "npc"
+          ? [battle?.npc, battle?.npcBench1, battle?.npcBench2].filter(Boolean)
+          : [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
+      const list = team.length > 0 ? team : [pokemon].filter(Boolean);
+      const steelCount = list.filter((p) => p?.type1 === "강철" || p?.type2 === "강철").length;
+      return 10 + steelCount * 50;
+    },
     isEligible: (pokemon) => pokemon?.type1 === "강철" || pokemon?.type2 === "강철",
     // getStat.js에 구현
   },
   {
     id: "limiterRemoval",
     name: "리미터 해제",
-    desc: "해당 포켓몬의 모든 능력치가 3배가 됩니다. 상대 포켓몬을 공격한 턴 최대 HP의 45% 피해를 입습니다.",
+    desc: "해당 포켓몬의 공격과 특공, 스피드가 3배가 됩니다. 상대 포켓몬을 공격한 턴 최대 HP의 45% 피해를 입습니다.",
     cost: 5,
     // getStat.js, SkillEffect.js에 구현
   },

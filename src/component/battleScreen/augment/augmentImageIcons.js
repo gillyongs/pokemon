@@ -46,6 +46,11 @@ export const IMAGE_AUGMENT_ICONS = {
     bg: "#0f172a",
     border: "#8b5cf6",
   },
+  crowbar: {
+    src: "/pokemon/img/augment/crowbar.jpg",
+    bg: "#0f172a",
+    border: "#38bdf8",
+  },
   dragonKiller: {
     src: "/pokemon/img/augment/dragonKiller.png?v=2",
     bg: "#0f172a",

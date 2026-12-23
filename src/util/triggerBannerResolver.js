@@ -10,6 +10,7 @@ const SELF_NAMED_AUGMENT_IDS = [
   "limiterRemoval",
   "dragonSlayer",
   "yeokcheonGaemyeong",
+  "crowbar",
   "rampagingPower",
   "nothingHappened",
   "butItRefused",
