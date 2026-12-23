@@ -127,69 +127,6 @@ const Battle = () => {
     useBattleStore.getState().syncFromQueueHead(queueObject);
   }, [queueObject.queue]);
 
-  useEffect(() => {
-    const html = document.documentElement;
-    const body = document.body;
-    const prev = {
-      htmlOverscroll: html.style.overscrollBehavior,
-      bodyOverscroll: body.style.overscrollBehavior,
-      bodyMinHeight: body.style.minHeight,
-    };
-    html.style.overscrollBehavior = "none";
-    body.style.overscrollBehavior = "none";
-    body.style.minHeight = "calc(100lvh + 1px)";
-
-    let startX = 0;
-    let startY = 0;
-
-    const findScrollableParent = (el) => {
-      let cur = el;
-      while (cur && cur !== document.body && cur !== document.documentElement) {
-        const style = window.getComputedStyle(cur);
-        const overflowY = style.overflowY;
-        if ((overflowY === "auto" || overflowY === "scroll") && cur.scrollHeight > cur.clientHeight + 1) {
-          return cur;
-        }
-        cur = cur.parentElement;
-      }
-      return null;
-    };
-
-    const handleTouchStart = (e) => {
-      const t = e.touches?.[0];
-      if (!t) return;
-      startX = t.clientX;
-      startY = t.clientY;
-    };
-
-    const handleTouchMove = (e) => {
-      const t = e.touches?.[0];
-      if (!t) return;
-      const dx = t.clientX - startX;
-      const dy = t.clientY - startY;
-      if (Math.abs(dx) > Math.abs(dy)) return;
-
-      // dy > 0: 손가락을 아래로 내림(위로 스크롤 / 브라우저 바 노출 방향) -> 내부 스크롤 상단이면 차단
-      if (dy > 0) {
-        const scrollable = findScrollableParent(e.target);
-        if (!scrollable || scrollable.scrollTop <= 0) {
-          if (e.cancelable) e.preventDefault();
-        }
-      }
-    };
-
-    document.addEventListener("touchstart", handleTouchStart, { passive: true });
-    document.addEventListener("touchmove", handleTouchMove, { passive: false });
-
-    return () => {
-      document.removeEventListener("touchstart", handleTouchStart);
-      document.removeEventListener("touchmove", handleTouchMove);
-      html.style.overscrollBehavior = prev.htmlOverscroll;
-      body.style.overscrollBehavior = prev.bodyOverscroll;
-      body.style.minHeight = prev.bodyMinHeight;
-    };
-  }, []);
-
   const handleNextRound = () => {
     const { teamOption = gameOption.teamOption } = location.state || {};
     if (teamOption === "트레이드") {
@@ -494,13 +431,9 @@ const GlobalStyle = createGlobalStyle`
 `;
 
 const BATTLE = styled.div`
-  position: sticky;
-  top: 0;
   display: flex;
   flex-direction: column;
   height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
 `;
 
 const TOP = styled.div`
@@ -526,7 +459,6 @@ const IMAGE = styled.div`
 const BOTTOM = styled.div`
   width: 100vw;
   height: 57vh;
-  height: 57dvh;
   background-color: #6e7e7c;
   display: flex;
   justify-content: center;
@@ -595,11 +527,9 @@ const NpcActionItem = styled.div`
 const AugmentStatusButton = styled.div`
   position: absolute;
   top: 49.5vh;
-  top: 49.5dvh;
   right: 1vw;
   width: 14vw;
   height: 6vh;
-  height: 6dvh;
   border-radius: 5px;
   background: linear-gradient(135deg, rgba(20, 30, 40, 0.85), rgba(0, 0, 0, 0.7));
   border: 1px solid rgba(255, 255, 255, 0.1);

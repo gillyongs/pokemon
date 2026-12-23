@@ -167,15 +167,17 @@ const fadeIn = keyframes`
 
 const ModalOverlay = styled.div`
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
   background-color: rgba(0, 0, 0, 0.72);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 10050;
-  touch-action: none;
-  overscroll-behavior: none;
   padding: 16px;
+  box-sizing: border-box;
   animation: ${fadeIn} 0.16s ease-out;
 `;
 

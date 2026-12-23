@@ -15,6 +15,12 @@ export function checkPassiveEndure(pokemon) {
   if (pokemon.turn?.butItRefused) {
     endureText = "하지만 버텨냈다!";
     endureKey = "poke_but_it_refused";
+  } else if (pokemon.hasAugment?.("butItRefused") && !pokemon.agument?.butItRefusedUsed) {
+    if (pokemon.turn) pokemon.turn.butItRefused = true;
+    if (!pokemon.agument) pokemon.agument = {};
+    pokemon.agument.butItRefusedUsed = true;
+    endureText = `[증강 하지만 버텨냈다] ${pokemon.names("는")} 버텨냈다!`;
+    endureKey = "poke_but_it_refused";
   } else if (pokemon.hasAugment?.("nothingHappened") && !pokemon.agument?.nothingHappenedUsed) {
     pokemon.agument.nothingHappenedUsed = true;
     endureText = `[증강 아무일도 없었다] ${pokemon.names("는")} 버텨냈다!`;

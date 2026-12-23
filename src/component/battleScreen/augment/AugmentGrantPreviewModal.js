@@ -185,7 +185,10 @@ export default AugmentGrantPreviewModal;
 
 const ModalOverlay = styled.div`
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
   background: rgba(3, 7, 18, 0.78);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -193,9 +196,8 @@ const ModalOverlay = styled.div`
   align-items: center;
   justify-content: center;
   z-index: 10000;
-  touch-action: none;
-  overscroll-behavior: none;
   padding: 16px;
+  box-sizing: border-box;
   animation: fadeInOverlay 0.2s ease-out;
 
   @keyframes fadeInOverlay {
@@ -218,7 +220,7 @@ const ModalContainer = styled.div`
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
   display: flex;
   flex-direction: column;
-  max-height: 85vh;
+  max-height: 76vh;
   overflow-y: auto;
   box-sizing: border-box;
   animation: popInModal 0.22s cubic-bezier(0.16, 1, 0.3, 1);

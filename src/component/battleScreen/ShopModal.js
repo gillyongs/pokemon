@@ -382,14 +382,15 @@ export default ShopModal;
 
 const ModalBackground = styled.div`
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
   background-color: rgba(0, 0, 0, 0.78);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 10100;
-  touch-action: none;
-  overscroll-behavior: none;
 `;
 
 const ModalContainer = styled.div`

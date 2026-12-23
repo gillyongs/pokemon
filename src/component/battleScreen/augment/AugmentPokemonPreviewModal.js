@@ -648,8 +648,8 @@ const ModalOverlay = styled.div`
   position: fixed;
   top: 0;
   left: 0;
-  right: 0;
-  bottom: 0;
+  width: 100vw;
+  height: 100vh;
   background-color: rgba(0, 0, 0, 0.72);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -657,8 +657,6 @@ const ModalOverlay = styled.div`
   justify-content: center;
   align-items: center;
   z-index: 10015;
-  touch-action: none;
-  overscroll-behavior: none;
   animation: ${fadeIn} 0.18s ease-out;
   padding: 14px;
   box-sizing: border-box;
@@ -676,7 +674,7 @@ const ModalContainer = styled.div`
   padding: 16px 16px 14px;
   width: 100%;
   max-width: 440px;
-  max-height: 92vh;
+  max-height: 78vh;
   overflow-y: auto;
   display: flex;
   flex-direction: column;

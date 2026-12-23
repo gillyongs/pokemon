@@ -808,7 +808,10 @@ const slideUp = keyframes`
 
 const Overlay = styled.div`
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
   background: rgba(0, 0, 0, 0.38);
   display: flex;
   align-items: flex-end;

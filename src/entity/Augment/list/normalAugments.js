@@ -60,11 +60,12 @@ const createRandomTypeAffinityAugment = ({ id, name, desc, statusPrefix, upgrade
   // damageCalculate.js에 구현
 });
 
-const createUpgradedRandomTypeAffinityAugment = ({ id, baseId, name, desc, screenPrefix, upgradeCount = 7 }) => ({
+const createUpgradedRandomTypeAffinityAugment = ({ id, baseId, baseName, name, desc, screenPrefix, upgradeCount = 7, unlockCondition }) => ({
   id,
   name,
   desc,
   cost: "-",
+  unlockCondition: unlockCondition || (baseName ? `${baseName} 증강 보유시 등장` : undefined),
   isEligible: (pokemon) => {
     const baseAug = pokemon?.augments?.find((a) => a && a.id === baseId);
     return Boolean(baseAug && !baseAug.upgraded);
@@ -1198,7 +1199,7 @@ export const NORMAL_AUGMENTS = [
     isEligible: (pokemon) => !pokemon?.hasAugment?.("airmanGaTaosenai"),
     statusModalText: function (pokemon) {
       const chance = Number(pokemon?.airmanEndureChance ?? this?.airmanEndureChance ?? 100);
-      return `${this.desc}\n(현재 버티기 확률: ${chance}%)`;
+      return `${this.desc}\n(현재 확률: ${chance}%)`;
     },
     getDesc: (pokemon) => {
       const aug = pokemon?.augments?.find((a) => a.id === "airmanGaTaosenai");
@@ -1252,6 +1253,7 @@ export const NORMAL_AUGMENTS = [
   createUpgradedRandomTypeAffinityAugment({
     id: "reallyStrong",
     baseId: "veryStrong",
+    baseName: "엄청 강하다",
     name: "정말 강하다",
     desc: "엄청 강하다가 강화되어 해당 타입 포켓몬에게 입는 데미지가 1/3으로 감소하고 입히는 데미지가 3배가 됩니다.",
     screenPrefix: "정말 강해졌다!",
@@ -1260,6 +1262,7 @@ export const NORMAL_AUGMENTS = [
   createUpgradedRandomTypeAffinityAugment({
     id: "ultraTough",
     baseId: "veryTough",
+    baseName: "맷집이 좋다",
     name: "초 맷집이 좋다",
     desc: "맷집이 좋다가 강화되어 해당 타입 포켓몬에게 받는 데미지가 1/6으로 감소합니다.",
     screenPrefix: "초 맷집이 좋아졌다!",
@@ -1268,6 +1271,7 @@ export const NORMAL_AUGMENTS = [
   createUpgradedRandomTypeAffinityAugment({
     id: "extremeDamage",
     baseId: "superDamage",
+    baseName: "초 데미지",
     name: "극 데미지",
     desc: "초 데미지가 강화되어 해당 타입 포켓몬에게 입히는 데미지가 6배가 됩니다.",
     screenPrefix: "극 데미지를 입히게 되었다!",
@@ -1315,6 +1319,7 @@ export const NORMAL_AUGMENTS = [
   createUpgradedRandomTypeAffinityAugment({
     id: "attackTargetLimitPlus",
     baseId: "attackTargetLimit",
+    baseName: "공격 타겟 한정",
     name: "공격 타겟 한정 +",
     desc: "추가로 2개의 타입을 지정합니다.\n해당 타입 포켓몬에게 모든 능력치가 5배가 되는 대신 해당 타입이 아닌 포켓몬을 대상으로 하는 모든 기술이 실패합니다.",
     screenPrefix: "공격 타겟 한정이 강화되었다!",

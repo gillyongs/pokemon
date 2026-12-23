@@ -1885,8 +1885,8 @@ const ModalOverlay = styled.div`
   position: fixed;
   top: 0;
   left: 0;
-  right: 0;
-  bottom: 0;
+  width: 100vw;
+  height: 100vh;
   background-color: ${(props) => (props.$isBottomDocked ? "transparent" : props.$isPeek ? "rgba(0, 0, 0, 0.05)" : "rgba(0, 0, 0, 0.6)")};
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -1937,11 +1937,11 @@ const ModalContainer = styled.div`
   border: ${(props) => (props.$isBottomDocked ? "none" : "1px solid rgba(255, 255, 255, 0.12)")};
   border-top: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: ${(props) => (props.$isBottomDocked ? "12px 12px 0 0" : "12px")};
-  padding: ${(props) => (props.$isBottomDocked ? "6px 10px 1.2dvh" : "18px 16px")};
+  padding: ${(props) => (props.$isBottomDocked ? "6px 10px 1.2vh" : "18px 16px")};
   width: 100%;
   max-width: ${(props) => (props.$isBottomDocked ? "100%" : "430px")};
-  height: ${(props) => (props.$isBottomDocked ? "57dvh" : "580px")};
-  max-height: ${(props) => (props.$isBottomDocked ? "57dvh" : "88dvh")};
+  height: ${(props) => (props.$isBottomDocked ? "57vh" : "500px")};
+  max-height: ${(props) => (props.$isBottomDocked ? "57vh" : "74vh")};
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1957,17 +1957,17 @@ const ModalContainer = styled.div`
   cursor: ${(props) => (props.$isPeek ? "pointer" : "default")};
 
   @media (max-width: 480px) {
-    padding: ${(props) => (props.$isBottomDocked ? "6px 8px 1dvh" : "14px 10px")};
-    height: ${(props) => (props.$isBottomDocked ? "57dvh" : "530px")};
-    max-height: ${(props) => (props.$isBottomDocked ? "57dvh" : "90dvh")};
+    padding: ${(props) => (props.$isBottomDocked ? "6px 8px 1vh" : "14px 10px")};
+    height: ${(props) => (props.$isBottomDocked ? "57vh" : "460px")};
+    max-height: ${(props) => (props.$isBottomDocked ? "57vh" : "76vh")};
   }
 
   ${(props) =>
     props.$isScout &&
     `
       max-width: 620px;
-      height: 70.4vh;
-      max-height: 720px;
+      height: 64vh;
+      max-height: 640px;
       min-height: 0;
       padding: 14px;
       align-items: stretch;
@@ -1978,7 +1978,7 @@ const ModalContainer = styled.div`
         display: none;
       }
       @media (max-width: 760px) {
-        height: 72vh;
+        height: 66vh;
         min-height: 0;
         padding: 10px;
       }
@@ -2181,7 +2181,6 @@ const BottomDockRow = styled.div`
   width: auto;
   max-width: calc(100% - 31vw);
   height: 6vh;
-  height: 6dvh;
   min-height: 36px;
   margin-top: 2px;
   margin-bottom: 0;
@@ -2717,7 +2716,7 @@ const FilterMenu = styled.div`
   right: 0;
   min-width: 100%;
   width: max-content;
-  max-height: 36dvh;
+  max-height: 36vh;
   overflow-y: auto;
   z-index: 60;
   background: rgba(15, 23, 42, 0.97);

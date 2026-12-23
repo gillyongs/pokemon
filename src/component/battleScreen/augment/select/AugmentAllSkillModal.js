@@ -261,23 +261,25 @@ export default AugmentAllSkillModal;
 
 const ModalOverlay = styled.div`
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
   background: rgba(8, 12, 24, 0.78);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 10020;
-  touch-action: none;
-  overscroll-behavior: none;
   padding: 16px;
+  box-sizing: border-box;
 `;
 
 const ModalBox = styled.div`
   position: relative;
   width: min(860px, 95vw);
-  height: 77vh;
-  min-height: 77vh;
-  max-height: 77vh;
+  height: 68vh;
+  min-height: 68vh;
+  max-height: 68vh;
   background: linear-gradient(180deg, #1b2438 0%, #111827 100%);
   border: 1px solid rgba(148, 163, 184, 0.28);
   border-radius: 16px;

@@ -106,15 +106,17 @@ export default AugmentNoUnfairMissPreviewModal;
 
 const ModalOverlay = styled.div`
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
   background: rgba(3, 7, 18, 0.78);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 10000;
-  touch-action: none;
-  overscroll-behavior: none;
   padding: 16px;
+  box-sizing: border-box;
   animation: fadeIn 0.18s ease-out;
 
   @keyframes fadeIn {
@@ -133,7 +135,7 @@ const ModalContainer = styled.div`
   border-radius: 14px;
   width: 90%;
   max-width: 440px;
-  max-height: 85vh;
+  max-height: 76vh;
   padding: 16px 18px;
   box-shadow:
     0 16px 40px rgba(0, 0, 0, 0.8),

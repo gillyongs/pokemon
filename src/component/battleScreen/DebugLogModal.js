@@ -209,15 +209,16 @@ const slideUp = keyframes`
 
 const ModalBackground = styled.div`
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
   background-color: rgba(0, 0, 0, 0.75);
   backdrop-filter: blur(4px);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 1000;
-  touch-action: none;
-  overscroll-behavior: none;
   animation: ${fadeIn} 0.2s ease-out;
 `;
 
@@ -337,9 +338,6 @@ const LogViewArea = styled.div`
   flex: 1;
   padding: 10px 14px;
   overflow-y: auto;
-  touch-action: pan-y;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
   font-size: 0.88rem;
   line-height: 1.5;
   color: #e2e8f0;
@@ -380,7 +378,6 @@ const TreeWrapper = styled.div`
   flex-direction: column;
   gap: 4px;
   overflow-x: auto;
-  touch-action: pan-x pan-y;
 `;
 
 // Tree Node Elements

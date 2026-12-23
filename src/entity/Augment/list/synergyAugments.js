@@ -204,7 +204,7 @@ export const SYNERGY_AUGMENTS = [
       const used = Boolean(pokemon?.agument?.butItRefusedUsed);
       return `${this.name} (${used ? "사용됨" : "사용 가능"})`;
     },
-    desc: "기절할 공격을 받을 때 한번 HP 1로 버팁니다. 해당 턴 무슨 일이 있어도 기절하지 않습니다.",
+    desc: "기절할 데미지를 받을 때 한번 HP 1로 버팁니다. 해당 턴 무슨 일이 있어도 기절하지 않습니다.",
     cost: 1,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("obsessiveAlpha"),
     // damage.js, PokemonGetDamage.js에 구현

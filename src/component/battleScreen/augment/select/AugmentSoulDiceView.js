@@ -691,13 +691,17 @@ const RollActionButton = styled.button`
 
 const ConfirmOverlay = styled.div`
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
   background: rgba(8, 12, 22, 0.72);
   backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
+  box-sizing: border-box;
   z-index: 1200;
 `;
 
