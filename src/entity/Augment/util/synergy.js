@@ -43,9 +43,9 @@ export const AUGMENT_LINKAGE_MAP = {
     name: "초 데미지",
     members: ["superDamage", "extremeDamage"],
   },
-  attackDownLinkage: {
-    name: "공격력 다운",
-    members: ["attackDown", "superAttackDown"],
+  attackTargetLimitLinkage: {
+    name: "공격 타겟 한정",
+    members: ["attackTargetLimit", "attackTargetLimitPlus"],
   },
   holyElfLinkage: {
     name: "홀리엘프",

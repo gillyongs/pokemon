@@ -115,18 +115,34 @@ function skillEffectSearch(name) {
         }
       }
 
-      // [증강: 공격력 다운 / 초 공격력 다운] 지정 타입 포켓몬 공격 시 공격과 특수공격 70% / 90% 감소
+      // [증강: 공격력 다운] 상대 포켓몬 공격 시 공격과 특수공격 70% 감소
       const attackDownAug = atkPokemon.augments?.find((a) => a && a.id === "attackDown");
       if (attackDownAug && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
-        const targetTypes = Array.isArray(attackDownAug.selectedTypes) ? attackDownAug.selectedTypes : [];
+        const downRate = 0.7;
+        if (Number(def.tempStatus.attackDownRate || 0) < downRate) {
+          def.tempStatus.attackDownRate = downRate;
+          enqueue(battle, `[증강 공격력 다운] ${def.name}의 공격과 특수공격이 감소했다!`, "augment_attack_down");
+        }
+      }
+
+      // [증강: 움직임을 느리게 한다] 상대 포켓몬 공격 시 스피드 70% 감소
+      const speedDownAug = atkPokemon.augments?.find((a) => a && a.id === "speedDown");
+      if (speedDownAug && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
+        const downRate = 0.7;
+        if (Number(def.tempStatus.speedDownRate || 0) < downRate) {
+          def.tempStatus.speedDownRate = downRate;
+          enqueue(battle, `[증강 움직임을 느리게 한다] ${def.name}의 스피드가 감소했다!`, "augment_speed_down");
+        }
+      }
+
+      // [증강: 움직임을 멈춘다] 지정 타입 포켓몬 공격 시 95% 확률로 풀죽음
+      const flinchStopAug = atkPokemon.augments?.find((a) => a && a.id === "flinchStop");
+      if (flinchStopAug && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
+        const targetTypes = Array.isArray(flinchStopAug.selectedTypes) ? flinchStopAug.selectedTypes : [];
         const isMatchedType = targetTypes.includes(def.type1) || Boolean(def.type2 && targetTypes.includes(def.type2));
-        if (isMatchedType) {
-          const downRate = attackDownAug.upgraded ? 0.9 : 0.7;
-          if (Number(def.tempStatus.attackDownRate || 0) < downRate) {
-            def.tempStatus.attackDownRate = downRate;
-            const augTitle = attackDownAug.upgraded ? "초 공격력 다운" : "공격력 다운";
-            enqueue(battle, `[증강 ${augTitle}] ${def.name}의 공격과 특수공격이 감소했다!`, "augment_attack_down");
-          }
+        const noTggAtk = !atkPokemon.abil?.feature?.tgg;
+        if (isMatchedType && !(def.tempStatus?.dynamax > 0) && !(def.abil?.name === "정신력" && noTggAtk) && !isEffectMiss(95, atkPokemon)) {
+          def.turn.fullDeath = true;
         }
       }
 

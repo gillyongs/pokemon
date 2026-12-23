@@ -660,13 +660,40 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     logText += " * 0.7 (무형지독)";
   }
 
-  // 공격력 다운 / 초 공격력 다운: 공격·특수공격 70% / 90% 감소
+  // 공격 타겟 한정 / 공격 타겟 한정 +: 지정 타입 상대 시 모든 능력치 3배 / 5배
+  if (battle && STAT_KEYS.includes(statKey)) {
+    const targetLimitAug = pokemon?.augments?.find((a) => a && a.id === "attackTargetLimit");
+    if (targetLimitAug) {
+      const opponent = pokemon.team === "player" ? battle.npc : pokemon.team === "npc" ? battle.player : battle.player === pokemon ? battle.npc : battle.player;
+      if (opponent) {
+        const types = Array.isArray(targetLimitAug.selectedTypes) ? targetLimitAug.selectedTypes : [];
+        const isMatched = types.includes(opponent.type1) || Boolean(opponent.type2 && types.includes(opponent.type2));
+        if (isMatched) {
+          const mult = targetLimitAug.upgraded ? 5 : 3;
+          val = Math.round(val * mult);
+          logText += ` * ${mult} (${targetLimitAug.upgraded ? "공격 타겟 한정 +" : "공격 타겟 한정"})`;
+        }
+      }
+    }
+  }
+
+  // 공격력 다운: 공격·특수공격 70% 감소
   if (statKey === "atk" || statKey === "catk") {
     const attackDownRate = Number(pokemon?.tempStatus?.attackDownRate || 0);
     if (attackDownRate > 0) {
       const mult = Math.max(0, 1 - attackDownRate);
       val = Math.max(1, Math.round(val * mult));
-      logText += ` * ${mult.toFixed(1)} (${attackDownRate >= 0.9 ? "초 공격력 다운" : "공격력 다운"})`;
+      logText += ` * ${mult.toFixed(1)} (공격력 다운)`;
+    }
+  }
+
+  // 움직임을 느리게 한다: 스피드 70% 감소
+  if (statKey === "speed") {
+    const speedDownRate = Number(pokemon?.tempStatus?.speedDownRate || 0);
+    if (speedDownRate > 0) {
+      const mult = Math.max(0, 1 - speedDownRate);
+      val = Math.max(1, Math.round(val * mult));
+      logText += ` * ${mult.toFixed(1)} (움직임을 느리게 한다)`;
     }
   }
 

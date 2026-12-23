@@ -99,6 +99,17 @@ export const getSkillFailResult = (battle, atk, skill, options = {}) => {
   // B. 리베로 발동 이후 일반 실패 및 무효 판정
   // =========================================================================
 
+  // 0. 증강 "공격 타겟 한정": 지정된 타입이 아닌 포켓몬을 대상으로 하는 모든 기술 실패
+  const targetLimitAug = atkPokemon?.augments?.find((a) => a && a.id === "attackTargetLimit");
+  if (targetLimitAug && skillType !== "buf") {
+    const targetTypes = Array.isArray(targetLimitAug.selectedTypes) ? targetLimitAug.selectedTypes : [];
+    const isMatchedTarget = targetTypes.includes(defPokemon.type1) || Boolean(defPokemon.type2 && targetTypes.includes(defPokemon.type2));
+    if (!isMatchedTarget) {
+      const augTitle = targetLimitAug.upgraded ? "공격 타겟 한정 +" : "공격 타겟 한정";
+      return { text: `[증강 ${augTitle}] 하지만 실패했다!`, code: "chk_attack_target_limit_fail", jumpKickFail: true };
+    }
+  }
+
   // 1. 증강 "하지만 버텨냈다" 발동 턴의 치유소원 / 초승달춤
   if (atkPokemon.turn?.butItRefused) {
     if (skillObj.name === "치유소원") {

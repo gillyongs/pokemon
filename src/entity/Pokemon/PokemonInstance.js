@@ -168,6 +168,7 @@ class PokemonInstance {
       restAndStrikeReady: null, // [증강 쉬었다 때리기] 다음 턴 공격 데미지 1.5배
       trishulaFrost: 0, // [증강 빙룡창 트리슈라] 서리 중첩
       attackDownRate: null, // [증강 공격력 다운 / 초 공격력 다운] 공격·특공 감소 비율 (0.7 또는 0.9)
+      speedDownRate: null, // [증강 움직임을 느리게 한다 / 움직임을 느리게 한다 +] 스피드 감소 비율 (0.7 또는 0.9)
       seismicShardLost: null, // [기술 지진의파편] 빼앗긴 스피드량 (둔화)
       seismicShardLostTurns: null, // [기술 지진의파편] 둔화 남은 턴
       seismicShardGained: null, // [기술 지진의파편] 빼앗은 스피드량 (가속)
