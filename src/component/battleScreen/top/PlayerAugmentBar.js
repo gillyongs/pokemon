@@ -49,9 +49,9 @@ function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
     case "salamandra":
       return pokemon.type1 === "불꽃" || pokemon.type2 === "불꽃";
     case "cheonmaSingong":
-      return pokemon.type1 === "악" || pokemon.type2 === "악";
+      return Boolean(pokemon?.turn?.cheonmaSingongActive);
     case "cheonmaGunrimbo":
-      return pokemon.type1 === "악" || pokemon.type2 === "악" || Boolean(pokemon.getAttackSkills?.().some((sk) => sk.type === "악"));
+      return Boolean(pokemon.getSkills?.().some((sk) => sk?.type === "악"));
     case "powerOfKing": {
       const aug = pokemon?.augments?.find((a) => a && a.id === "powerOfKing");
       const targetKills = Number(aug?.kingTargetKills ?? pokemon?.kingTargetKills ?? 0);

@@ -521,11 +521,11 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "cheonmaGunrimbo",
     name: "천마 군림보",
-    desc: "악타입 포켓몬의 스피드가 2배로 증가합니다.\n악타입 기술의 우선도가 1 증가합니다.",
-    cost: 2,
-    unlockCondition: "악타입 포켓몬이 악타입 공격기 보유 시 등장",
-    isEligible: (pokemon) => (pokemon?.type1 === "악" || pokemon?.type2 === "악") && Boolean(pokemon?.getAttackSkills?.().some((sk) => sk.type === "악")),
-    // getStat.js, speedCheck.js(priCalculate)에 구현
+    desc: "악타입 기술의 우선도가 1 증가합니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // speedCheck.js(priCalculate)에 구현
   },
   createFixedTerastalAugment({
     id: "heavenlyDemonDescent",
@@ -538,11 +538,11 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "cheonmaSingong",
     name: "천마 신공",
-    desc: "해당 포켓몬이 악타입 포켓몬일 경우 모든 능력치가 2배 증가합니다.",
+    desc: "악타입 기술을 사용한 턴 모든 능력치가 2배가 됩니다.",
     cost: 3,
-    unlockCondition: "악타입 포켓몬에게만 등장",
-    isEligible: (pokemon) => pokemon?.type1 === "악" || pokemon?.type2 === "악",
-    // getStat.js에 구현
+    unlockCondition: "악타입 기술 보유 시 등장",
+    isEligible: (pokemon) => Boolean(pokemon?.getSkills?.().some((sk) => sk?.type === "악")),
+    // skillUse.js, getStat.js에 구현
   },
   // [기술교체 증강 -> skillChangeAugments.js] cheonmaPunch (천마 펀치)
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] cheonmaDeathBeam (천마 데스빔)

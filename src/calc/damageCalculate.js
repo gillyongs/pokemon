@@ -1022,14 +1022,14 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage2 += " * 2 (색안경)";
   }
 
-  // 난 3d로 본다: 효과가 별로인 기술(0.5배) 4배, 효과가 매우 별로인 기술(0.25배) 16배
+  // 난 3d로 본다: 효과가 별로인 기술(0.5배) 3배, 효과가 매우 별로인 기술(0.25배) 6배
   if (attackPokemon?.hasAugment?.("seeIn3D") && typeDamage > 0 && typeDamage < 1) {
     if (typeDamage <= 0.25) {
-      damage *= 16;
-      attackPokemon.log.damage2 += " * 16 (난 3d로 본다)";
+      damage *= 6;
+      attackPokemon.log.damage2 += " * 6 (난 3d로 본다)";
     } else {
-      damage *= 4;
-      attackPokemon.log.damage2 += " * 4 (난 3d로 본다)";
+      damage *= 3;
+      attackPokemon.log.damage2 += " * 3 (난 3d로 본다)";
     }
   }
 

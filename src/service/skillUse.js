@@ -116,6 +116,15 @@ export const skillUse = (bt, enqueue) => {
       }
     }
 
+    // [증강] 천마 신공: 악타입 기술 사용 시 해당 턴 모든 능력치 2배
+    if (atk.hasAugment?.("cheonmaSingong") && calculatedType === "악") {
+      if (!atk.turn) atk.turn = {};
+      if (!atk.turn.cheonmaSingongActive) {
+        atk.turn.cheonmaSingongActive = true;
+        enqueue(bt, `[증강 천마 신공] ${atk.names("는")} 천마의 기운으로 모든 능력치가 2배가 되었다!`, "aug_cheonma_singong");
+      }
+    }
+
     //충전 기술
     // 충전 후 리베로가 발동된다
     if (skill.feature?.charge) {

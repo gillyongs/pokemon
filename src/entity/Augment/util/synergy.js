@@ -12,14 +12,11 @@ export const AUGMENT_SYNERGY_MAP = {
   ekzahar: ["brionac", "gungnir", "trishula"],
   superheatedGladius: ["salamandra", "flamingKatana", "aThousandBlazingSuns", "sunfireCape", "sunfireAegis"],
   mortalWill: ["cometSpear", "grandStarfall", "shieldAssault", "mortalStrike"],
+  cheonmaGunrimbo: ["cheonmaPunch", "cheonmaDeathBeam", "cheonmaSingong", "heavenlyDemonDescent"],
 };
 
 // 연계 그룹 ID -> 연계 이름 및 소속 증강 목록 (시너지 버프 없이 등장 확률 보정만 적용)
 export const AUGMENT_LINKAGE_MAP = {
-  cheonmaLinkage: {
-    name: "천마",
-    members: ["cheonmaPunch", "cheonmaDeathBeam", "cheonmaSingong", "heavenlyDemonDescent", "cheonmaGunrimbo"],
-  },
   firePunchLinkage: {
     name: "파이어 펀치",
     members: ["becomeFirePunch", "iWillBecomeFirePunch", "firePunchHeIsGod"],
@@ -43,10 +40,6 @@ export const AUGMENT_LINKAGE_MAP = {
   superDamageLinkage: {
     name: "초 데미지",
     members: ["superDamage", "extremeDamage"],
-  },
-  attackTargetLimitLinkage: {
-    name: "공격 타겟 한정",
-    members: ["attackTargetLimit", "attackTargetLimitPlus"],
   },
   holyElfLinkage: {
     name: "홀리엘프",

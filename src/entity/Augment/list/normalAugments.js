@@ -888,7 +888,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "seeIn3D",
     name: "난 3d로 본다",
-    desc: "효과가 별로인 기술의 위력이 4배가 됩니다.\n효과가 매우 별로인 기술의 위력이 16배가 됩니다.",
+    desc: "효과가 별로인 기술의 위력이 3배가 됩니다.\n효과가 매우 별로인 기술의 위력이 6배가 됩니다.",
     cost: 2,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("seeIn3D"),
     // damageCalculate.js에 구현
@@ -1319,20 +1319,10 @@ export const NORMAL_AUGMENTS = [
   createRandomTypeAffinityAugment({
     id: "attackTargetLimit",
     name: "공격 타겟 한정",
-    desc: "랜덤한 5개의 타입을 지정합니다.\n해당 타입 포켓몬에게 모든 능력치가 3배가 되는 대신 해당 타입이 아닌 포켓몬을 대상으로 하는 모든 기술이 실패합니다.",
+    desc: "랜덤한 7개의 타입을 지정합니다.\n해당 타입 포켓몬에게 모든 능력치가 3배가 되는 대신 해당 타입이 아닌 포켓몬을 대상으로 하는 모든 기술이 실패합니다.",
     statusPrefix: "다음 타입 포켓몬에게 모든 능력치가 3배가 되는 대신 해당 타입이 아닌 포켓몬을 대상으로 하는 모든 기술이 실패합니다.",
-    upgradedStatusPrefix: "다음 타입 포켓몬에게 모든 능력치가 5배가 되는 대신 해당 타입이 아닌 포켓몬을 대상으로 하는 모든 기술이 실패합니다.",
     cost: 2,
-    baseCount: 5,
-  }),
-  createUpgradedRandomTypeAffinityAugment({
-    id: "attackTargetLimitPlus",
-    baseId: "attackTargetLimit",
-    baseName: "공격 타겟 한정",
-    name: "공격 타겟 한정 +",
-    desc: "추가로 2개의 타입을 지정합니다.\n해당 타입 포켓몬에게 모든 능력치가 5배가 되는 대신 해당 타입이 아닌 포켓몬을 대상으로 하는 모든 기술이 실패합니다.",
-    screenPrefix: "공격 타겟 한정이 강화되었다!",
-    upgradeCount: 2,
+    baseCount: 7,
   }),
   {
     id: "koMoneyUp",

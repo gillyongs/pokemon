@@ -321,16 +321,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += " * 1.5 (영혼의 심복)";
     }
 
-    // 천마 신공: 악 타입 포켓몬의 모든 능력치 2배
-    if (augId === "cheonmaSingong" && (pokemon?.type1 === "악" || pokemon?.type2 === "악")) {
+    // 천마 신공: 악 타입 기술을 사용한 턴 모든 능력치 2배
+    if (augId === "cheonmaSingong" && pokemon?.turn?.cheonmaSingongActive) {
       val = Math.round(val * 2);
       logText += " * 2 (천마 신공)";
-    }
-
-    // 천마 군림보: 악 타입 포켓몬의 스피드 2배
-    if (augId === "cheonmaGunrimbo" && statKey === "speed" && (pokemon?.type1 === "악" || pokemon?.type2 === "악")) {
-      val = Math.round(val * 2);
-      logText += " * 2 (천마 군림보)";
     }
 
     // 엎드려 살지 마라, 일어나 죽는 거다.: 모든 능력치 2배
@@ -695,7 +689,7 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     logText += " * 0.7 (무형지독)";
   }
 
-  // 공격 타겟 한정 / 공격 타겟 한정 +: 지정 타입 상대 시 모든 능력치 3배 / 5배
+  // 공격 타겟 한정: 지정 타입 상대 시 모든 능력치 3배
   if (battle && STAT_KEYS.includes(statKey)) {
     const targetLimitAug = pokemon?.augments?.find((a) => a && a.id === "attackTargetLimit");
     if (targetLimitAug) {
@@ -704,9 +698,8 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
         const types = Array.isArray(targetLimitAug.selectedTypes) ? targetLimitAug.selectedTypes : [];
         const isMatched = types.includes(opponent.type1) || Boolean(opponent.type2 && types.includes(opponent.type2));
         if (isMatched) {
-          const mult = targetLimitAug.upgraded ? 5 : 3;
-          val = Math.round(val * mult);
-          logText += ` * ${mult} (${targetLimitAug.upgraded ? "공격 타겟 한정 +" : "공격 타겟 한정"})`;
+          val = Math.round(val * 3);
+          logText += " * 3 (공격 타겟 한정)";
         }
       }
     }
