@@ -52,6 +52,8 @@ function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
       return Boolean(pokemon?.turn?.cheonmaSingongActive);
     case "cheonmaGunrimbo":
       return Boolean(pokemon.getSkills?.().some((sk) => sk?.type === "악"));
+    case "firePunchIsGod":
+      return Boolean(pokemon.getSkills?.().some((sk) => sk?.type === "불꽃"));
     case "powerOfKing": {
       const aug = pokemon?.augments?.find((a) => a && a.id === "powerOfKing");
       const targetKills = Number(aug?.kingTargetKills ?? pokemon?.kingTargetKills ?? 0);

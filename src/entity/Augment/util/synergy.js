@@ -13,14 +13,11 @@ export const AUGMENT_SYNERGY_MAP = {
   superheatedGladius: ["salamandra", "flamingKatana", "aThousandBlazingSuns", "sunfireCape", "sunfireAegis"],
   mortalWill: ["cometSpear", "grandStarfall", "shieldAssault", "mortalStrike"],
   cheonmaGunrimbo: ["cheonmaPunch", "cheonmaDeathBeam", "cheonmaSingong", "heavenlyDemonDescent"],
+  firePunchIsGod: ["becomeFirePunch", "iWillBecomeFirePunch", "firePunchHeIsGod"],
 };
 
 // 연계 그룹 ID -> 연계 이름 및 소속 증강 목록 (시너지 버프 없이 등장 확률 보정만 적용)
 export const AUGMENT_LINKAGE_MAP = {
-  firePunchLinkage: {
-    name: "파이어 펀치",
-    members: ["becomeFirePunch", "iWillBecomeFirePunch", "firePunchHeIsGod"],
-  },
   thunderBreathingLinkage: {
     name: "벽력일섬",
     members: ["thunderclapAndFlash", "thunderclapAndFlashSixfold"],

@@ -870,6 +870,12 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += ' * 2 ("내가 파이어펀치가 될게")';
   }
 
+  // 파이어 펀치 그는 신이야: 불꽃 타입 기술 위력 3배
+  if (attackPokemon?.hasAugment?.("firePunchIsGod") && (skill.stype === "atk" || skill.stype === "catk") && skillTypeCalculate(battle, skill, attackPokemon) === "불꽃") {
+    damage *= 3;
+    attackPokemon.log.damage1 += " * 3 (파이어 펀치 그는 신이야)";
+  }
+
   // 벽력일섬 「신속」: 전기 타입 베기 기술 위력 1.5배
   if (attackPokemon?.hasAugment?.("thunderclapAndFlashGodspeed") && (skill.stype === "atk" || skill.stype === "catk") && skill.feature?.slice && skill.type === "전기") {
     damage *= 1.5;

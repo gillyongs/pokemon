@@ -1121,6 +1121,15 @@ export const SYNERGY_AUGMENTS = [
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] ryuuYoWagaTekiWoKurae (류요 와가테키오 쿠라에!)
   // =========================================================================================================================================
   // 파이어펀치 연계 (becomeFirePunch는 skillChangeAugments.js, firePunchHeIsGod는 skillEnhanceAugments.js)
+  {
+    id: "firePunchIsGod",
+    name: "파이어 펀치 그는 신이야",
+    desc: "불꽃타입 기술의 위력이 3배 증가합니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // damageCalculate.js에 구현
+  },
   createFixedTerastalAugment({
     id: "iWillBecomeFirePunch",
     name: '"내가 파이어펀치가 될게"',
