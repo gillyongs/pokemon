@@ -830,6 +830,21 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 10 (인생은 한방)";
   }
 
+  // 혼신의 일격 증강: 기본 30% + 잃은 체력 2%당 1% 확률로 데미지 3배
+  if (!ai && attackPokemon?.hasAugment?.("allOutStrike") && (skill.stype === "atk" || skill.stype === "catk")) {
+    const maxHp = Math.max(1, Number(attackPokemon.maxHp || 1));
+    const curHp = Math.max(0, Number(attackPokemon.hp || 0));
+    const lostPct = Math.max(0, ((maxHp - curHp) / maxHp) * 100);
+    const prob = Math.min(100, 30 + lostPct / 2);
+    if (Math.random() * 100 < prob) {
+      damage *= 3;
+      attackPokemon.turn.allOutStrikeTriggered = true;
+      attackPokemon.log.damage1 += ` * 3 (혼신의 일격 ${prob.toFixed(1)}%)`;
+    } else {
+      attackPokemon.turn.allOutStrikeTriggered = false;
+    }
+  }
+
   // 원펀맨 증강: 공격기술의 위력 999배 증가
   if (attackPokemon?.hasAugment?.("onePunchMan") && (skill.stype === "atk" || skill.stype === "catk")) {
     damage *= 999;

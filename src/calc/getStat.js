@@ -648,10 +648,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     logText += ` * ${(1 - reductionPercent / 100).toFixed(2)} (방어구 부수기 -${reductionPercent}%)`;
   }
 
-  // 뇌진탕: 뇌진탕 상태인 포켓몬의 모든 능력치 70% 감소 (* 0.3)
+  // 뇌진탕: 뇌진탕 상태인 포켓몬의 모든 능력치 30% 감소 (* 0.7)
   if (Number(pokemon?.tempStatus?.concussion || 0) > 0) {
-    val = Math.max(1, Math.round(val * 0.3));
-    logText += " * 0.3 (뇌진탕 -70%)";
+    val = Math.max(1, Math.round(val * 0.7));
+    logText += " * 0.7 (뇌진탕 -30%)";
   }
 
   // 무형지독: 무형지독 증강을 지닌 포켓몬에게 독/맹독에 걸린 경우 모든 능력치 30% 감소 (* 0.7)
@@ -677,7 +677,7 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     }
   }
 
-  // 공격력 다운: 공격·특수공격 70% 감소
+  // 공격력 다운: 공격·특수공격 90% 감소
   if (statKey === "atk" || statKey === "catk") {
     const attackDownRate = Number(pokemon?.tempStatus?.attackDownRate || 0);
     if (attackDownRate > 0) {
@@ -687,7 +687,27 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     }
   }
 
-  // 움직임을 느리게 한다: 스피드 70% 감소
+  // 베리어 브레이커: 방어 90% 감소
+  if (statKey === "def") {
+    const defenseDownRate = Number(pokemon?.tempStatus?.defenseDownRate || 0);
+    if (defenseDownRate > 0) {
+      const mult = Math.max(0, 1 - defenseDownRate);
+      val = Math.max(1, Math.round(val * mult));
+      logText += ` * ${mult.toFixed(1)} (베리어 브레이커)`;
+    }
+  }
+
+  // 실드 브레이커: 특수방어 90% 감소
+  if (statKey === "cdef") {
+    const spDefDownRate = Number(pokemon?.tempStatus?.spDefDownRate || 0);
+    if (spDefDownRate > 0) {
+      const mult = Math.max(0, 1 - spDefDownRate);
+      val = Math.max(1, Math.round(val * mult));
+      logText += ` * ${mult.toFixed(1)} (실드 브레이커)`;
+    }
+  }
+
+  // 움직임을 느리게 한다: 스피드 90% 감소
   if (statKey === "speed") {
     const speedDownRate = Number(pokemon?.tempStatus?.speedDownRate || 0);
     if (speedDownRate > 0) {

@@ -66,6 +66,11 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
       enqueue(battle, (commonText || "") + "급소에 맞았다!", isSubstitute ? "dmg_sub_crit" : "dmg_crit");
       hasOutput = true;
     }
+    if (atkPokemon.turn.allOutStrikeTriggered) {
+      enqueue(battle, `[증강 혼신의 일격] ${atkPokemon.name}의 혼신의 일격!`, isSubstitute ? "dmg_sub_all_out_strike" : "dmg_all_out_strike");
+      atkPokemon.turn.allOutStrikeTriggered = false;
+      hasOutput = true;
+    }
     return hasOutput;
   };
 

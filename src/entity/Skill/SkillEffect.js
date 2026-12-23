@@ -115,20 +115,40 @@ function skillEffectSearch(name) {
         }
       }
 
-      // [증강: 공격력 다운] 상대 포켓몬 공격 시 공격과 특수공격 70% 감소
+      // [증강: 공격력 다운] 상대 포켓몬 공격 시 공격과 특수공격 90% 감소
       const attackDownAug = atkPokemon.augments?.find((a) => a && a.id === "attackDown");
       if (attackDownAug && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
-        const downRate = 0.7;
+        const downRate = 0.9;
         if (Number(def.tempStatus.attackDownRate || 0) < downRate) {
           def.tempStatus.attackDownRate = downRate;
           enqueue(battle, `[증강 공격력 다운] ${def.name}의 공격과 특수공격이 감소했다!`, "augment_attack_down");
         }
       }
 
-      // [증강: 움직임을 느리게 한다] 상대 포켓몬 공격 시 스피드 70% 감소
+      // [증강: 베리어 브레이커] 상대 포켓몬 공격 시 방어 90% 감소
+      const barrierBreakerAug = atkPokemon.augments?.find((a) => a && a.id === "barrierBreaker");
+      if (barrierBreakerAug && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
+        const downRate = 0.9;
+        if (Number(def.tempStatus.defenseDownRate || 0) < downRate) {
+          def.tempStatus.defenseDownRate = downRate;
+          enqueue(battle, `[증강 베리어 브레이커] ${def.name}의 방어가 감소했다!`, "augment_barrier_breaker");
+        }
+      }
+
+      // [증강: 실드 브레이커] 상대 포켓몬 공격 시 특수방어 90% 감소
+      const shieldBreakerAug = atkPokemon.augments?.find((a) => a && a.id === "shieldBreaker");
+      if (shieldBreakerAug && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
+        const downRate = 0.9;
+        if (Number(def.tempStatus.spDefDownRate || 0) < downRate) {
+          def.tempStatus.spDefDownRate = downRate;
+          enqueue(battle, `[증강 실드 브레이커] ${def.name}의 특수방어가 감소했다!`, "augment_shield_breaker");
+        }
+      }
+
+      // [증강: 움직임을 느리게 한다] 상대 포켓몬 공격 시 스피드 90% 감소
       const speedDownAug = atkPokemon.augments?.find((a) => a && a.id === "speedDown");
       if (speedDownAug && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
-        const downRate = 0.7;
+        const downRate = 0.9;
         if (Number(def.tempStatus.speedDownRate || 0) < downRate) {
           def.tempStatus.speedDownRate = downRate;
           enqueue(battle, `[증강 움직임을 느리게 한다] ${def.name}의 스피드가 감소했다!`, "augment_speed_down");
@@ -146,12 +166,12 @@ function skillEffectSearch(name) {
         }
       }
 
-      // [증강: 날려버린다] 지정 타입 포켓몬 공격 시 강제 교체 (드래곤테일과 동일)
+      // [증강: 날려버린다] 지정 타입 포켓몬 공격 시 70% 확률로 강제 교체 (드래곤테일과 동일)
       const blowAwayAug = atkPokemon.augments?.find((a) => a && a.id === "blowAway");
       if (blowAwayAug && !def.faint && battle[battle.turn.def] === def && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
         const targetTypes = Array.isArray(blowAwayAug.selectedTypes) ? blowAwayAug.selectedTypes : [];
         const isMatchedType = targetTypes.includes(def.type1) || Boolean(def.type2 && targetTypes.includes(def.type2));
-        if (isMatchedType && !(def.tempStatus?.dynamax > 0) && !def.hasAugment?.("dieStanding") && !battle?.duelActive) {
+        if (isMatchedType && !(def.tempStatus?.dynamax > 0) && !def.hasAugment?.("dieStanding") && !battle?.duelActive && !isEffectMiss(70, atkPokemon)) {
           if (battle.turn.atk === "player" && (battle.npcBench1?.faint !== true || battle.npcBench2?.faint !== true)) {
             enqueue(battle, `[증강 날려버린다] ${def.names("를")} 날려버렸다!`, "augment_blow_away");
             handleForceSwitch(battle, enqueue, "npcBench1", "npcBench2", switchNpc);

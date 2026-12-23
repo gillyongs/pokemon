@@ -402,7 +402,7 @@ export const extractPokemonStatuses = (pokemon, isNpc = false, opponent = null) 
     effects.push({
       name: "뇌진탕",
       badge: `${ts.concussion}턴`,
-      desc: "모든 능력치가 70% 감소합니다. 공격을 받으면 지속 턴이 3턴으로 갱신됩니다.",
+      desc: "모든 능력치가 30% 감소합니다. 공격을 받으면 지속 턴이 3턴으로 갱신됩니다.",
       tone: "negative",
     });
   }
@@ -421,6 +421,24 @@ export const extractPokemonStatuses = (pokemon, isNpc = false, opponent = null) 
       name: "공격력 다운",
       badge: `-${pct}%`,
       desc: `공격과 특수공격이 ${pct}% 감소했습니다.`,
+      tone: "negative",
+    });
+  }
+  if (ts.defenseDownRate > 0) {
+    const pct = Math.round(ts.defenseDownRate * 100);
+    effects.push({
+      name: "베리어 브레이커",
+      badge: `-${pct}%`,
+      desc: `방어가 ${pct}% 감소했습니다.`,
+      tone: "negative",
+    });
+  }
+  if (ts.spDefDownRate > 0) {
+    const pct = Math.round(ts.spDefDownRate * 100);
+    effects.push({
+      name: "실드 브레이커",
+      badge: `-${pct}%`,
+      desc: `특수방어가 ${pct}% 감소했습니다.`,
       tone: "negative",
     });
   }

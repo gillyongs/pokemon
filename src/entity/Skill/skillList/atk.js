@@ -136,7 +136,7 @@ export const atkSkills = [
   // 유턴
   new Skill("유턴", "벌레", 70, 100, 20, 0, "atk", "공격 후 다른 포켓몬과 교체한다.", [{ name: "유턴" }], { touch: true, uturn: true }),
   new Skill("퀵턴", "물", 60, 100, 20, 0, "atk", "공격 후 다른 포켓몬과 교체한다.", [{ name: "유턴" }], { touch: true, uturn: true }),
-  new Skill("뇌진탕펀치", "얼음", 70, 100, 20, 0, "atk", "공격과 특수공격 중 높은 쪽으로 공격하여 3턴간 뇌진탕 상태로 만들고 다른 포켓몬과 교체한다. 뇌진탕 상태가 된 적은 모든 능력치가 70% 감소한다.", [{ name: "유턴" }], { touch: true, punch: true, uturn: true, adaptiveAtk: true, fromAugment: true }),
+  new Skill("뇌진탕펀치", "얼음", 70, 100, 20, 0, "atk", "공격과 특수공격 중 높은 쪽으로 공격하여 3턴간 뇌진탕 상태로 만들고 다른 포켓몬과 교체한다. 뇌진탕 상태가 된 적은 모든 능력치가 30% 감소한다.", [{ name: "유턴" }], { touch: true, punch: true, uturn: true, adaptiveAtk: true, fromAugment: true }),
   new Skill("대못펀치", "격투", 120, 100, 12, 0, "atk", "공격과 특수공격 중 높은 쪽으로 연속 공격한다.", [], { touch: true, punch: true, adaptiveAtk: true, fromAugment: true }),
 
   // 벽파괴

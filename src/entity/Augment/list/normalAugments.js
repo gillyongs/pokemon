@@ -134,7 +134,7 @@ export const NORMAL_AUGMENTS = [
     desc: "급소 확률이 10%로 고정됩니다.\n사용한 기술이 급소에 맞았을 경우, 해당 기술은 영구적으로 급소에 적중합니다.",
     cost: 1,
     noFirst: true,
-    isEligible: (pokemon) => pokemon.hasAttackSkill(),
+    isEligible: (pokemon) => pokemon.hasAttackSkill() && !pokemon?.hasAugment?.("critical"),
     onApply: (pokemon, battle, options) => {
       const names = options?.fatalStrikeSkillNames;
       if (!pokemon || !Array.isArray(names) || names.length === 0) return;
@@ -1276,14 +1276,14 @@ export const NORMAL_AUGMENTS = [
   {
     id: "attackDown",
     name: "공격력 다운",
-    desc: "상대 포켓몬을 공격 시 공격과 특수공격을 70% 감소시킵니다.",
+    desc: "공격 시 상대 포켓몬의 공격과 특수공격을 90% 감소시킵니다.",
     cost: 2,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("attackDown"),
   },
   {
     id: "speedDown",
     name: "움직임을 느리게 한다",
-    desc: "상대 포켓몬을 공격 시 스피드를 70% 감소시킵니다.",
+    desc: "공격 시 상대 포켓몬의 스피드를 90% 감소시킵니다.",
     cost: 2,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("speedDown"),
   },
@@ -1298,8 +1298,8 @@ export const NORMAL_AUGMENTS = [
   createRandomTypeAffinityAugment({
     id: "blowAway",
     name: "날려버린다",
-    desc: "랜덤한 7개의 타입을 지정합니다.\n해당 타입의 포켓몬을 공격 시 강제로 교체시킵니다.",
-    statusPrefix: "다음 타입의 포켓몬을 공격 시 강제로 교체시킵니다.",
+    desc: "랜덤한 7개의 타입을 지정합니다.\n해당 타입의 포켓몬을 공격 시 70% 확률로 강제로 교체시킵니다.",
+    statusPrefix: "다음 타입의 포켓몬을 공격 시 70% 확률로 강제로 교체시킵니다.",
     cost: 2,
     baseCount: 7,
   }),
@@ -1327,6 +1327,36 @@ export const NORMAL_AUGMENTS = [
     cost: 2,
     noFirst: true,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("koMoneyUp"),
+  },
+  {
+    id: "barrierBreaker",
+    name: "베리어 브레이커",
+    desc: "공격 시 상대 포켓몬의 방어를 90% 감소시킵니다.",
+    cost: 2,
+    unlockCondition: "물리형 포켓몬에게만 등장",
+    isEligible: (pokemon) => isPhysicalPokemon(pokemon) && !pokemon?.hasAugment?.("barrierBreaker"),
+  },
+  {
+    id: "shieldBreaker",
+    name: "실드 브레이커",
+    desc: "공격 시 상대 포켓몬의 특수방어를 90% 감소시킵니다.",
+    cost: 2,
+    unlockCondition: "특수형 포켓몬에게만 등장",
+    isEligible: (pokemon) => isSpecialPokemon(pokemon) && !pokemon?.hasAugment?.("shieldBreaker"),
+  },
+  {
+    id: "allOutStrike",
+    name: "혼신의 일격",
+    desc: "상대 포켓몬을 공격 시 30% 확률로 데미지가 3배가 됩니다. 잃은 체력 2%당 발동 확률이 1% 증가합니다.",
+    cost: 2,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("allOutStrike"),
+  },
+  {
+    id: "critical",
+    name: "크리티컬",
+    desc: "급소 적중 확률이 70%로 고정됩니다.",
+    cost: 2,
+    isEligible: (pokemon) => pokemon.hasAttackSkill() && !pokemon?.hasAugment?.("fatalStrike") && !pokemon?.hasAugment?.("critical"),
   },
   ...SWORD_ENHANCE_AUGMENTS,
 ];

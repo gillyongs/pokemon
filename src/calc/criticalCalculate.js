@@ -63,6 +63,11 @@ export const criticalCalculate = (input, pokemon = null) => {
     probability = 0.1;
   }
 
+  // 증강 크리티컬: 급소 확률 70% 고정
+  if (pokemon?.hasAugment?.("critical")) {
+    probability = 0.7;
+  }
+
   if (probability >= 1) return true;
   if (probability <= 0) return false;
   if (hasSomehowWorkOut(pokemon)) return true;
