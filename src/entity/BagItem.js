@@ -93,7 +93,7 @@ const createPotionBagItem = ({ id, name, price, healAmount = 0, fullHp = false, 
 };
 
 const createAilmentHealBagItem = ({ id, name, ailmentKeys, statusLabel, image }) => {
-  const isTargetEligible = (pokemon) => Boolean(pokemon && !pokemon.faint && pokemon.hp > 0 && pokemon.ailment && ailmentKeys.some((k) => pokemon.ailment[k] !== null && pokemon.ailment[k] !== undefined));
+  const isTargetEligible = (pokemon) => Boolean(pokemon && !pokemon.faint && pokemon.hp > 0 && pokemon.ailment && ailmentKeys.some((k) => !(k === "burn" && pokemon.hasAugment?.("iWillBecomeFirePunch")) && pokemon.ailment[k] !== null && pokemon.ailment[k] !== undefined));
   return {
     id,
     name,
@@ -111,6 +111,7 @@ const createAilmentHealBagItem = ({ id, name, ailmentKeys, statusLabel, image })
     apply: (battle, targetPoke, enqueue) => {
       if (!isTargetEligible(targetPoke)) return false;
       ailmentKeys.forEach((k) => {
+        if (k === "burn" && targetPoke.hasAugment?.("iWillBecomeFirePunch")) return;
         if (targetPoke.ailment && k in targetPoke.ailment) {
           targetPoke.ailment[k] = null;
         }
@@ -228,7 +229,7 @@ export const BAG_ITEMS = {
     needsTarget: true,
     isTargetEligible: (pokemon) => {
       if (!pokemon || pokemon.faint || pokemon.hp <= 0) return false;
-      const hasAilment = Boolean(pokemon.ailment && Object.values(pokemon.ailment).some((v) => v !== null));
+      const hasAilment = Boolean(pokemon.ailment && Object.entries(pokemon.ailment).some(([k, v]) => v !== null && !(k === "burn" && pokemon.hasAugment?.("iWillBecomeFirePunch"))));
       const hasConfuse = Boolean(pokemon.tempStatus?.confuse);
       return hasAilment || hasConfuse;
     },
@@ -304,7 +305,7 @@ export const BAG_ITEMS = {
     isTargetEligible: (pokemon) => {
       if (!pokemon || pokemon.faint || pokemon.hp <= 0) return false;
       const needsHeal = pokemon.hp < pokemon.maxHp;
-      const hasAilment = Boolean(pokemon.ailment && Object.values(pokemon.ailment).some((v) => v !== null));
+      const hasAilment = Boolean(pokemon.ailment && Object.entries(pokemon.ailment).some(([k, v]) => v !== null && !(k === "burn" && pokemon.hasAugment?.("iWillBecomeFirePunch"))));
       const hasConfuse = Boolean(pokemon.tempStatus?.confuse);
       return needsHeal || hasAilment || hasConfuse;
     },

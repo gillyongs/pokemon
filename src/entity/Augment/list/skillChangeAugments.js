@@ -226,6 +226,7 @@ export const SKILL_CHANGE_AUGMENTS = [
     skillName: "지진의파편",
     desc: "기술 중 하나를 지진의파편과 교체합니다.\n위력 100의 바위타입 기술로 3턴간 상대방을 30% 둔화시키고 그만큼 자신의 스피드가 증가합니다.",
     cost: 3,
+    unlockCondition: "지진의파편 미보유 및 교체 가능한 기술 보유 시 등장",
     isEligible: (pokemon) => !pokemon.hasSkill("지진의파편"),
   }),
 
@@ -237,6 +238,7 @@ export const SKILL_CHANGE_AUGMENTS = [
     skillName: "벽력일섬",
     desc: "해당 포켓몬의 기술 중 하나를 위력 100의 전기타입 공격기와 교체합니다. (우선도 +1)\n공격과 특수공격 중 높은 쪽을 사용합니다.",
     cost: 1,
+    unlockCondition: "벽력일섬 미보유 및 교체 가능한 기술 보유 시 등장",
     isEligible: (pokemon) => !pokemon.hasSkill("벽력일섬"),
   }),
 
@@ -290,6 +292,7 @@ export const SKILL_CHANGE_AUGMENTS = [
     skillName: "천마펀치",
     desc: "기술 중 하나를 천마펀치와 교체합니다.\n위력 150의 악타입 공격기이며, 공격과 특수공격 중 높은 쪽을 사용합니다.",
     cost: 1,
+    unlockCondition: "천마펀치 미보유 및 교체 가능한 기술 보유 시 등장",
     isEligible: (pokemon) => !pokemon.hasSkill("천마펀치"),
   }),
 
@@ -301,6 +304,7 @@ export const SKILL_CHANGE_AUGMENTS = [
     skillName: "파이어펀치",
     desc: "해당 포켓몬의 기술 중 하나를 위력 150의 불꽃타입 펀치기술과 교체합니다.",
     cost: 3,
+    unlockCondition: "파이어펀치 미보유 및 교체 가능한 기술 보유 시 등장",
     isEligible: (pokemon) => !pokemon.hasSkill("파이어펀치"),
   }),
 

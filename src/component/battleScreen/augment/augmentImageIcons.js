@@ -1463,7 +1463,7 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 68,
   },
   becomeFirePunch: {
-    src: "/pokemon/img/augment/becomeFirePunch.jpg?v=5",
+    src: "/pokemon/img/augment/becomeFirePunch.jpg?v=6",
     bg: "#0f172a",
     border: "#ef4444",
     x: -5,
@@ -1472,7 +1472,7 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 74,
   },
   iWillBecomeFirePunch: {
-    src: "/pokemon/img/augment/iWillBecomeFirePunch.jpg?v=4",
+    src: "/pokemon/img/augment/iWillBecomeFirePunch.jpg?v=5",
     bg: "#0f172a",
     border: "#ef4444",
     x: -5,
@@ -1490,7 +1490,7 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 74,
   },
   firePunchHeIsGod: {
-    src: "/pokemon/img/augment/firePunchHeIsGod.jpg?v=3",
+    src: "/pokemon/img/augment/firePunchHeIsGod.jpg?v=4",
     bg: "#0f172a",
     border: "#38bdf8",
     x: -5,

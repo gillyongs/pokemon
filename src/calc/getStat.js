@@ -635,6 +635,12 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     logText += " * 5 (혼란하다 혼란해!)";
   }
 
+  // "내가 파이어펀치가 될게": 공격, 특공 2배
+  if (pokemon?.hasAugment?.("iWillBecomeFirePunch") && (statKey === "atk" || statKey === "catk")) {
+    val = Math.round(val * 2);
+    logText += ' * 2 ("내가 파이어펀치가 될게")';
+  }
+
   // 일기토 승리: 해당 라운드 동안 승리한 진영의 모든 포켓몬 능력치 2배
   const duelWins = Number(battle?.duelWinCount?.[pokemon?.team] || 0);
   if (duelWins > 0) {

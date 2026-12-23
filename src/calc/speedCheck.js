@@ -217,7 +217,8 @@ export const priCalculate = (battle, pokemon, skill) => {
   const pokeObj = typeof pokemon === "string" ? battle?.[pokemon] : pokemon;
   const skillType = skillTypeCalculate(battle, skill, pokeObj);
 
-  if (skill.name === "파이어펀치" && pokeObj?.hasAugment?.("firePunchHeIsGod")) {
+  // 파이어 펀치 그는 신이야: 불꽃 타입 기술의 우선도 +1
+  if (pokeObj?.hasAugment?.("firePunchIsGod") && skillType === "불꽃") {
     prior += 1;
   }
 

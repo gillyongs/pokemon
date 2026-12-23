@@ -245,6 +245,7 @@ export const switchPokemon = (battle, IN, OUT, options = {}, enqueue = null) => 
   if (pokemonIn.abil?.name === "자연회복") {
     // 자연회복 특성을 지닌 포켓몬은 교체시 상태이상을 회복
     Object.keys(pokemonIn.ailment).forEach((key) => {
+      if (key === "burn" && pokemonIn.hasAugment?.("iWillBecomeFirePunch")) return;
       pokemonIn.ailment[key] = null;
     });
   }

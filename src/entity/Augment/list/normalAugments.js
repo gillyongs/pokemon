@@ -838,6 +838,7 @@ export const NORMAL_AUGMENTS = [
     name: "신의 안배? 뭐, 그런 거야.",
     desc: "모든 기술의 위력이 3배 증가하고 우선도가 1 증가합니다.\n매 턴 임의의 기술 슬롯 2개에 못이 박히며, 해당 슬롯의 기술 사용 시 최대 HP의 70%의 데미지를 입습니다.",
     cost: 2,
+    unlockCondition: "공격 기술 2개 이상 보유 시 등장",
     weight: (pokemon) => {
       const attackCount = pokemon?.getAttackSkills?.()?.length ?? 0;
       return Math.max(0, (attackCount - 1) * 50);
@@ -1227,6 +1228,7 @@ export const NORMAL_AUGMENTS = [
     name: "진안상애",
     desc: "해당 포켓몬의 모든 능력치가 1.5배 상승합니다.\n해당 포켓몬은 엔트리에서 교체할 수 없습니다.",
     cost: 2,
+    unlockCondition: "트레이드 모드 및 팀 내 미보유 시 등장",
     isEligible: (pokemon, battle) => {
       if (battle?.teamOption !== "트레이드") return false;
       return !battle.hasAugmentOnTeam?.(pokemon, "jinanSangae");

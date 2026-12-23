@@ -976,10 +976,7 @@ export const SYNERGY_AUGMENTS = [
     cost: 5,
     unlockCondition: "강철타입 포켓몬에게만 등장",
     weight: (pokemon, battle) => {
-      const team =
-        pokemon?.team === "npc"
-          ? [battle?.npc, battle?.npcBench1, battle?.npcBench2].filter(Boolean)
-          : [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
+      const team = pokemon?.team === "npc" ? [battle?.npc, battle?.npcBench1, battle?.npcBench2].filter(Boolean) : [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
       const list = team.length > 0 ? team : [pokemon].filter(Boolean);
       const steelCount = list.filter((p) => p?.type1 === "강철" || p?.type2 === "강철").length;
       return 10 + steelCount * 50;
@@ -1124,20 +1121,26 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "firePunchIsGod",
     name: "파이어 펀치 그는 신이야",
-    desc: "불꽃타입 기술의 위력이 3배 증가합니다.",
+    desc: "불꽃타입 기술의 우선도가 1 증가합니다.",
     synergy: true,
     isRandom: false,
     weight: "-",
-    // damageCalculate.js에 구현
+    // speedCheck.js에 구현
   },
-  createFixedTerastalAugment({
+  {
     id: "iWillBecomeFirePunch",
     name: '"내가 파이어펀치가 될게"',
-    teraType: "불꽃",
-    desc: "불꽃타입으로 테라스탈합니다.\n모든 불꽃타입 기술의 위력이 2배가 됩니다.",
-    unlockCondition: "테라스탈 가능 및 불꽃타입 공격기 보유 시 등장",
-    isEligible: (pokemon) => pokemon.getAttackSkills().some((sk) => sk.type === "불꽃") || pokemon.hasSkill?.("파이어펀치"),
-  }),
+    desc: "해당 포켓몬이 화상 상태가 되고 절대 풀리지 않습니다.\n근성을 보여 공격과 특수공격이 2배가 됩니다.",
+    cost: 2,
+    weight: 50,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("iWillBecomeFirePunch"),
+    onApply: function (pokemon) {
+      if (pokemon?.ailment) {
+        pokemon.ailment.burn = pokemon.ailment.burn || 1;
+      }
+    },
+    // getStat.js, damageCalculate.js, PokemonInstance.js, BagItem.js, switch.js, SkillEffect.js에 구현
+  },
   // ============================================================================
 
   {

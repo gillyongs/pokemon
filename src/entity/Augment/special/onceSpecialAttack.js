@@ -98,9 +98,9 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
 
   // 연속기
   createOnceSpecialAttackAugment({ id: "justiceRainsFromAbove", name: "하늘에서 정의가 빗발친다!", skillName: "포화", type: "불꽃", category: "all", isSerial: true, cost: 3 }),
-  createOnceSpecialAttackAugment({ id: "mancheonhwau", name: "만천화우", type: "독", category: "all", isSerial: true, cost: 3, isEligible: () => true }),
+  createOnceSpecialAttackAugment({ id: "mancheonhwau", name: "만천화우", type: "독", category: "all", isSerial: true, cost: 3, unlockCondition: "교체 가능한 기술 보유 시 등장", isEligible: () => true }),
   createOnceSpecialAttackAugment({ id: "gworenda", name: "궈렌다!!!!", skillName: "에볼루션리절트버스트", type: "강철", category: "all", isSerial: true, cost: 3, isEligible: () => true }),
-  createOnceSpecialAttackAugment({ id: "chaosThunderSword", name: "카오스번개검", type: "전기", category: "all", isSerial: true, cost: 3 }),
+  createOnceSpecialAttackAugment({ id: "chaosThunderSword", name: "카오스번개검", type: "전기", category: "all", isSerial: true, cost: 3, unlockCondition: "교체 가능한 기술 보유 시 등장" }),
   createOnceSpecialAttackAugment({ id: "worldCuttingSlash", name: "용린(龍鱗), 반발(反発), 한 쌍의 유성", skillName: "세계를가르는참격", type: "노말", category: "all", isSerial: true, cost: 3 }),
 
   // 특수 효과 1회용 공격기 (원 히트 원더 제외)

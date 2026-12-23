@@ -413,7 +413,7 @@ function skillEffectSearch(name) {
         return;
       }
       const def = battle[battle.turn.def];
-      if (def.ailment.burn && !def.faint) {
+      if (def.ailment.burn && !def.faint && !def.hasAugment?.("iWillBecomeFirePunch")) {
         def.ailment.burn = null;
         enqueue(battle, def.name + "의 화상이 나았다!", "eff_cure_burn");
       }

@@ -228,7 +228,7 @@ export const damageCalculate = (battle, num, ai) => {
       atkStr += " * 1.3 (쿼크차지)";
     }
 
-    if (attackPokemon.ailment.burn !== null && attackStat === "atk" && atkAbil !== "근성") {
+    if (attackPokemon.ailment.burn !== null && attackStat === "atk" && atkAbil !== "근성" && !attackPokemon.hasAugment?.("iWillBecomeFirePunch")) {
       // 화상 상태이면 공격력 절반
       atkStat *= 0.5;
       atkStr += " * 0.5 (화상)";
@@ -862,18 +862,6 @@ export const damageCalculate = (battle, num, ai) => {
         attackPokemon.log.damage1 += ` * 2 (${teraAug.name})`;
       }
     }
-  }
-
-  // "내가 파이어펀치가 될게": 불꽃 타입 기술 위력 2배
-  if (attackPokemon?.hasAugment?.("iWillBecomeFirePunch") && (skill.stype === "atk" || skill.stype === "catk") && skillTypeCalculate(battle, skill, attackPokemon) === "불꽃") {
-    damage *= 2;
-    attackPokemon.log.damage1 += ' * 2 ("내가 파이어펀치가 될게")';
-  }
-
-  // 파이어 펀치 그는 신이야: 불꽃 타입 기술 위력 3배
-  if (attackPokemon?.hasAugment?.("firePunchIsGod") && (skill.stype === "atk" || skill.stype === "catk") && skillTypeCalculate(battle, skill, attackPokemon) === "불꽃") {
-    damage *= 3;
-    attackPokemon.log.damage1 += " * 3 (파이어 펀치 그는 신이야)";
   }
 
   // 벽력일섬 「신속」: 전기 타입 베기 기술 위력 1.5배
