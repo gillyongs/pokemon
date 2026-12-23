@@ -1007,6 +1007,38 @@ export const SYNERGY_AUGMENTS = [
     // ailment.js, turnEnd.js, FieldStatusModal.js에 구현
   },
   {
+    id: "mortalWill",
+    name: "창과 방패",
+    desc: (pokemon) => {
+      const spearOwned = [];
+      if (pokemon?.hasAugment?.("cometSpear")) spearOwned.push("혜성의창");
+      if (pokemon?.hasAugment?.("grandStarfall")) spearOwned.push("거대유성");
+      const shieldOwned = [];
+      if (pokemon?.hasAugment?.("shieldAssault")) shieldOwned.push("방패돌격");
+      if (pokemon?.hasAugment?.("mortalStrike")) shieldOwned.push("필멸자의일격");
+
+      const spearText = pokemon ? spearOwned.join(", ") : "혜성의창, 거대유성";
+      const shieldText = pokemon ? shieldOwned.join(", ") : "방패돌격, 필멸자의일격";
+      return `창 기술(${spearText}) 사용 시 공격과 특공이 2배가 되고 방어와 특방이 0.7배가 됩니다.\n방패 기술(${shieldText}) 사용 시 방어와 특방이 2배가 되고 공격과 특공이 0.7배가 됩니다.`;
+    },
+    statusName: function (pokemon) {
+      const mode = pokemon?.tempStatus?.spearAndShieldMode;
+      if (mode === "spear") return "창과 방패 (창의 태세)";
+      if (mode === "shield") return "창과 방패 (방패의 태세)";
+      return this.name;
+    },
+    statusModalText: function (pokemon) {
+      const baseDesc = typeof this.desc === "function" ? this.desc(pokemon) : this.desc;
+      const mode = pokemon?.tempStatus?.spearAndShieldMode;
+      const modeLabel = mode === "spear" ? "창의 태세 (공격·특공 2배 / 방어·특방 0.7배)" : mode === "shield" ? "방패의 태세 (방어·특방 2배 / 공격·특공 0.7배)" : "미발동";
+      return `${baseDesc}`;
+    },
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // skillUse.js, getStat.js에 구현
+  },
+  {
     id: "mandokbulchim",
     name: "만독불침",
     desc: "모든 상태이상으로부터 면역이 됩니다.\n모든 능력치가 1.3배 증가합니다.",

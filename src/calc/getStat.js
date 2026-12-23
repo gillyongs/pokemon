@@ -547,6 +547,25 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     } else if (augId === "injungYeopo") {
       val = Math.round(val * 1.5);
       logText += " * 1.5 (인중여포)";
+    } else if (augId === "mortalWill") {
+      const mode = pokemon?.tempStatus?.spearAndShieldMode;
+      if (mode === "spear") {
+        if (statKey === "atk" || statKey === "catk") {
+          val = Math.round(val * 2);
+          logText += " * 2 (창과 방패-창)";
+        } else if (statKey === "def" || statKey === "cdef") {
+          val = Math.max(1, Math.round(val * 0.7));
+          logText += " * 0.7 (창과 방패-창)";
+        }
+      } else if (mode === "shield") {
+        if (statKey === "def" || statKey === "cdef") {
+          val = Math.round(val * 2);
+          logText += " * 2 (창과 방패-방패)";
+        } else if (statKey === "atk" || statKey === "catk") {
+          val = Math.max(1, Math.round(val * 0.7));
+          logText += " * 0.7 (창과 방패-방패)";
+        }
+      }
     } else {
       const typeSlayerSpec = getTypeSlayerSpec(augId);
       if (typeSlayerSpec) {

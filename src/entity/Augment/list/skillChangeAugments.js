@@ -5,6 +5,48 @@ import { hasEligibleSkillForAnyMaxMove, isEligibleBaseSkillForAnyMaxMove, getMax
 import { hasEligibleSkillForAnyZMove, isEligibleBaseSkillForAnyZMove, getZMoveConfigByType, buildZMoveFromSkill } from "../../Skill/ZMove";
 import { createSkillChangeAugment, getHalfStatWeight } from "../util/augmentUtils";
 
+const createSkillEnhanceOnceAugment = ({ id, name, baseSkillName, upgradedSkillName, desc, cost = 2, unlockCondition }) => ({
+  id,
+  name,
+  desc,
+  unlockCondition: unlockCondition || `${baseSkillName} 증강 보유 시 등장`,
+  screenText: function (target) {
+    const names = target?.names ? target.names("는") : "포켓몬은";
+    return josa(`[증강] ${names} ${baseSkillName}#{을} ${upgradedSkillName}#{으로} 강화했다!`);
+  },
+  logModalText: function (target) {
+    const names = target?.names ? target.names("는") : "포켓몬은";
+    return josa(`${names} ${baseSkillName}#{을} ${upgradedSkillName}#{으로} 강화했다!`);
+  },
+  cost,
+  isEligible: (pokemon) => {
+    const slot = pokemon?.findSkillSlot?.(baseSkillName);
+    return Boolean(slot && pokemon?.canApplyOnceSpecialAttack?.(slot, { allowDedicatedSkill: true }));
+  },
+  onApply: function (pokemon, battle, options) {
+    if (!pokemon?.skill || options?.onceSpecialAttackUsed || this?.onceSpecialAttackUsed) return;
+    const slot = Number(options?.replaceSlot || this?.replacedSlot) || pokemon.findSkillSlot?.(baseSkillName);
+    if (!slot) return;
+    const prevSkill = pokemon.skill[slot];
+    if (!prevSkill || prevSkill.name !== baseSkillName || !pokemon.canApplyOnceSpecialAttack?.(slot, { allowDedicatedSkill: true })) return;
+    const prevPp = pokemon.pp?.[slot];
+
+    this.replacedSlot = slot;
+    this.replacedSkillName = prevSkill.name;
+    const augOnPoke = pokemon.augments?.find((a) => a && a.id === id);
+    if (augOnPoke) {
+      augOnPoke.replacedSlot = slot;
+      augOnPoke.replacedSkillName = prevSkill.name;
+    }
+
+    pokemon.replaceSkill(slot, upgradedSkillName, {
+      onceSpecialAttackAugmentId: id,
+      baseSkillSnapshot: { ...prevSkill },
+      prevPpSnapshot: typeof prevPp === "number" ? prevPp : prevSkill.pp,
+    });
+  },
+});
+
 export const NAIL_PUNCH_OPTIONS = [
   { hits: 1, pp: 12 },
   { hits: 2, pp: 6 },
@@ -214,14 +256,14 @@ export const SKILL_CHANGE_AUGMENTS = [
     cost: 2,
     isEligible: (pokemon) => {
       const slot = pokemon?.findSkillSlot?.("벽력일섬");
-      return Boolean(slot && pokemon?.canApplyOnceSpecialAttack?.(slot));
+      return Boolean(slot && pokemon?.canApplyOnceSpecialAttack?.(slot, { allowDedicatedSkill: true }));
     },
     onApply: function (pokemon, battle, options) {
       if (!pokemon?.skill || options?.onceSpecialAttackUsed || this?.onceSpecialAttackUsed) return;
       const slot = Number(options?.replaceSlot || this?.replacedSlot) || pokemon.findSkillSlot?.("벽력일섬");
       if (!slot) return;
       const prevSkill = pokemon.skill[slot];
-      if (!prevSkill || prevSkill.name !== "벽력일섬" || !pokemon.canApplyOnceSpecialAttack?.(slot)) return;
+      if (!prevSkill || prevSkill.name !== "벽력일섬" || !pokemon.canApplyOnceSpecialAttack?.(slot, { allowDedicatedSkill: true })) return;
       const prevPp = pokemon.pp?.[slot];
 
       this.replacedSlot = slot;
@@ -308,6 +350,40 @@ export const SKILL_CHANGE_AUGMENTS = [
       return w;
     },
     isEligible: (pokemon) => !pokemon.hasSkill("드레인실드"),
+  }),
+
+  // =================================================================================
+  // 창과 방패 시너지 (혜성의 창 -> 거대 유성 / 방패돌격 -> 필멸자의 일격)
+  createSkillChangeAugment({
+    id: "cometSpear",
+    name: "혜성의 창",
+    skillName: "혜성의창",
+    desc: "해당 포켓몬의 기술 중 하나를 위력 200의 강철타입 공격기와 교체합니다. (우선도 -1)",
+    cost: 2,
+    isEligible: (pokemon) => !pokemon.hasSkill("혜성의창") && !pokemon.hasSkill("거대유성"),
+  }),
+  createSkillEnhanceOnceAugment({
+    id: "grandStarfall",
+    name: "거대 유성",
+    baseSkillName: "혜성의창",
+    upgradedSkillName: "거대유성",
+    desc: "혜성의창이 강화되어 위력이 500이 됩니다.\n한번 사용 후 원래 상태로 되돌아갑니다.",
+    cost: 2,
+    unlockCondition: "혜성의 창 증강 보유 시 등장",
+  }),
+  createSkillChangeAugment({
+    id: "shieldAssault",
+    name: "방패돌격",
+    skillName: "방패돌격",
+    desc: "해당 포켓몬의 기술 중 하나를 방패돌격과 교체합니다.\n상대의 공격을 막고, 공격을 막는 데 성공하면 상대 최대 HP의 1/5만큼 데미지를 입힙니다.",
+    cost: 2,
+    weight: (pokemon, battle) => {
+      let w = getHalfStatWeight("hp")(pokemon, battle);
+      const skills = pokemon?.getSkills?.() || [];
+      if (skills.some((sk) => sk?.feature?.protect)) w += 50;
+      return w;
+    },
+    isEligible: (pokemon) => !pokemon.hasSkill("방패돌격"),
   }),
 
   createSkillChangeAugment({

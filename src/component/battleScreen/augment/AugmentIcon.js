@@ -224,6 +224,7 @@ export const resolveSkillAugmentType = (augOrId, pokemon = null) => {
   if (!id) return null;
   if (SMASH_DOWN_STAGE_IDS.includes(id)) return skillList.search("내려찍기")?.type || "노말";
   if (id === "thunderclapAndFlashSixfold") return "전기";
+  if (id === "grandStarfall") return "강철";
 
   const zMoveConfig = getZMoveConfig(id);
   if (zMoveConfig?.type) return zMoveConfig.type;

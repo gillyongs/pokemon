@@ -96,13 +96,13 @@ export const damageCalculate = (battle, num, ai) => {
 
   // 1. 공격자 / 방어자 스탯 선언 (getAugmentedStat * getMultiplier)
   const atkCombat = getPokemonCombatStats(attackPokemon, battle, false);
-  let { atk, catk, def } = atkCombat;
+  let { atk, catk, def, cdef } = atkCombat;
 
   const defCombat = getPokemonCombatStats(defensePokemon, battle, false);
   let { atk: defAtk, def: defDef, cdef: defCdef } = defCombat;
 
   const noRankAtkCombat = getPokemonCombatStats(attackPokemon, battle, true);
-  let { atk: noRankAtk, catk: noRankCatk, def: noRankDef } = noRankAtkCombat;
+  let { atk: noRankAtk, catk: noRankCatk, def: noRankDef, cdef: noRankCdef } = noRankAtkCombat;
 
   const noRankDefCombat = getPokemonCombatStats(defensePokemon, battle, true);
   let { atk: noRankDefAtk, def: noRankDefDef, cdef: noRankDefCdef } = noRankDefCombat;
@@ -140,13 +140,25 @@ export const damageCalculate = (battle, num, ai) => {
     atkStat = def;
     defenseStat = "def";
     defStat = defDef;
+  } else if (skill.feature?.adaptiveDef) {
+    if (def >= cdef) {
+      attackStat = "def";
+      atkStat = def;
+      defenseStat = "def";
+      defStat = defDef;
+    } else {
+      attackStat = "cdef";
+      atkStat = cdef;
+      defenseStat = "cdef";
+      defStat = defCdef;
+    }
   }
 
   // 랭크업 및 천진, 급소, 성스러운칼 처리
   if (defAbil === "천진" && noTggAtk) {
-    atkStat = attackStat === "def" ? noRankDef : attackStat === "catk" ? noRankCatk : noRankAtk;
+    atkStat = attackStat === "def" ? noRankDef : attackStat === "cdef" ? noRankCdef : attackStat === "catk" ? noRankCatk : noRankAtk;
   }
-  const curNoRankAtk = attackStat === "def" ? noRankDef : attackStat === "catk" ? noRankCatk : noRankAtk;
+  const curNoRankAtk = attackStat === "def" ? noRankDef : attackStat === "cdef" ? noRankCdef : attackStat === "catk" ? noRankCatk : noRankAtk;
   if (isCritical && atkStat < curNoRankAtk) {
     atkStat = curNoRankAtk;
   }

@@ -135,7 +135,7 @@ export const TOP_RIGHT_BADGE_STYLES = {
 // 궁극기(1회성 강화 기술) 증강 판정
 export const isUltimateSkillAugment = (augment) => {
   const id = getAugmentId(augment);
-  return Boolean(id && (isOnceSpecialAttackAugment(id) || id === "thunderclapAndFlashSixfold"));
+  return Boolean(id && (isOnceSpecialAttackAugment(id) || ["thunderclapAndFlashSixfold", "grandStarfall"].includes(id)));
 };
 
 // 증강 카드 우상단 표시 배지(라벨·색상) 결정

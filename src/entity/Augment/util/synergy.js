@@ -11,6 +11,7 @@ export const AUGMENT_SYNERGY_MAP = {
   mandoksingun: ["mancheonhwau", "muhyeongjidok", "godok"],
   ekzahar: ["brionac", "gungnir", "trishula"],
   superheatedGladius: ["salamandra", "flamingKatana", "aThousandBlazingSuns", "sunfireCape", "sunfireAegis"],
+  mortalWill: ["cometSpear", "grandStarfall", "shieldAssault", "mortalStrike"],
 };
 
 // 연계 그룹 ID -> 연계 이름 및 소속 증강 목록 (시너지 버프 없이 등장 확률 보정만 적용)

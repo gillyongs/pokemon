@@ -6,7 +6,15 @@ import { isTeraAble, applyTerastal } from "../../Skill/Terastal";
 import { getUsdKrwRate } from "../../../util/exchangeRate";
 import { findAugmentById } from "../util/augmentRegistry";
 import { isPhysicalPokemon } from "../util/augmentUtils";
-import { STAT_LABELS } from "../../../calc/getStat";
+import { STAT_LABELS, getAugmentedStat } from "../../../calc/getStat";
+import { switchNpcAuto } from "../../../service/switch";
+
+const calcSpearThrowDamage = (pokemon, battle) => {
+  const opponent = pokemon?.team === "npc" ? battle?.player : battle?.npc;
+  const myAtk = Math.max(1, getAugmentedStat(pokemon, "atk", battle) || 1);
+  const oppDef = Math.max(1, getAugmentedStat(opponent, "def", battle) || 1);
+  return Math.max(1, Math.round((150 * myAtk) / oppDef));
+};
 
 export const BATTLE_AUGMENTS = [
   {
@@ -25,6 +33,40 @@ export const BATTLE_AUGMENTS = [
     onApply: function (pokemon, battle) {
       const opponent = pokemon?.team === "npc" ? battle?.player : battle?.npc;
       if (opponent && !opponent.faint) opponent.exhaustion = true;
+    },
+  },
+  {
+    id: "spearThrow",
+    name: "투창",
+    desc: (pokemon, battle) => {
+      if (!pokemon || !battle) return "적에게 창을 던져 물리 피해를 입힙니다.";
+      const dmg = calcSpearThrowDamage(pokemon, battle);
+      return `적에게 창을 던져 ${dmg}의 물리 피해를 입힙니다.`;
+    },
+    screenText: function (target) {
+      return `[증강 투창] ${target?.names ? target.names("는") : "포켓몬은"} 상대에게 창을 던졌다!`;
+    },
+    cost: "-",
+    weight: (pokemon, battle) => Math.max(1, Math.floor(calcSpearThrowDamage(pokemon, battle) / 2)),
+    isEligible: (pokemon, battle) => {
+      if (!isPhysicalPokemon(pokemon)) return false;
+      const opponent = pokemon?.team === "npc" ? battle?.player : battle?.npc;
+      if (!opponent || opponent.faint || opponent.hp <= 0) return false;
+      const dmg = calcSpearThrowDamage(pokemon, battle);
+      return opponent.hp > dmg;
+    },
+    onApply: function (pokemon, battle, options) {
+      const opponent = pokemon?.team === "npc" ? battle?.player : battle?.npc;
+      if (!opponent || opponent.faint || opponent.hp <= 0) return;
+      const dmg = calcSpearThrowDamage(pokemon, battle);
+      const enqueue = options?.enqueue;
+      opponent.getDamage(battle, enqueue, dmg, `[증강 투창] ${opponent.names("는")} 투창에 의해 데미지를 입었다!`);
+      if (opponent === battle?.npc && opponent.faint) {
+        const hasNpcBench = [battle.npcBench1, battle.npcBench2].some((p) => p && !p.faint);
+        if (hasNpcBench) {
+          switchNpcAuto(battle, enqueue);
+        }
+      }
     },
   },
   {

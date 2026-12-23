@@ -26,6 +26,10 @@ export const skillUse = (bt, enqueue) => {
     const stats = getPokemonCombatStats(atk, bt);
     skill = { ...skill, stype: getHigherAtkStat(stats.atk, stats.catk) };
     atk.turn.useSkill = skill;
+  } else if (skill?.feature?.adaptiveDef) {
+    const stats = getPokemonCombatStats(atk, bt);
+    skill = { ...skill, stype: stats.def >= stats.cdef ? "atk" : "catk" };
+    atk.turn.useSkill = skill;
   }
   const skillType = skill.stype;
 
@@ -92,6 +96,23 @@ export const skillUse = (bt, enqueue) => {
         atk.setStanceForm?.("blade", bt, enqueue);
       } else if (skill.name === "킹실드") {
         atk.setStanceForm?.("shield", bt, enqueue);
+      }
+    }
+
+    // [시너지] 창과 방패: 기술 사용 전 태세 전환 (혜성의창/거대유성 -> 공격/특공 1.5배, 방패돌격/필멸자의일격 -> 방어/특방 1.5배)
+    if (atk.hasAugment?.("mortalWill")) {
+      if (skill.name === "혜성의창" || skill.name === "거대유성") {
+        if (!atk.tempStatus) atk.tempStatus = {};
+        if (atk.tempStatus.spearAndShieldMode !== "spear") {
+          atk.tempStatus.spearAndShieldMode = "spear";
+          enqueue(bt, `[시너지 창과 방패] ${atk.names("는")} 창의 태세를 취했다!`, "aug_spear_and_shield_spear", { triggerPokemon: atk });
+        }
+      } else if (skill.name === "방패돌격" || skill.name === "필멸자의일격") {
+        if (!atk.tempStatus) atk.tempStatus = {};
+        if (atk.tempStatus.spearAndShieldMode !== "shield") {
+          atk.tempStatus.spearAndShieldMode = "shield";
+          enqueue(bt, `[시너지 창과 방패] ${atk.names("는")} 방패의 태세를 취했다!`, "aug_spear_and_shield_shield", { triggerPokemon: atk });
+        }
       }
     }
 
@@ -344,7 +365,6 @@ export const skillUse = (bt, enqueue) => {
       if (augOnPoke) {
         augOnPoke.onceSpecialAttackUsed = true;
         augOnPoke.tigerSlashUsed = true;
-        augOnPoke.noCarryover = true;
       }
     }
   }

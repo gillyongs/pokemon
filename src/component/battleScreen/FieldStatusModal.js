@@ -414,6 +414,14 @@ export const extractPokemonStatuses = (pokemon, isNpc = false, opponent = null) 
       tone: "negative",
     });
   }
+  if (ts.spearAndShieldMode === "spear" || ts.spearAndShieldMode === "shield") {
+    const isSpear = ts.spearAndShieldMode === "spear";
+    effects.push({
+      name: isSpear ? "창의 태세" : "방패의 태세",
+      desc: isSpear ? "공격과 특공이 2배가 되고 방어와 특방이 0.7배가 됩니다." : "방어와 특방이 2배가 되고 공격과 특공이 0.7배가 됩니다.",
+      tone: "positive",
+    });
+  }
   const isPoisoned = Boolean(pokemon.ailment?.poison || pokemon.ailment?.mpoison);
   if (isPoisoned && pokemon.ailment?.muhyeongjidok) {
     effects.push({

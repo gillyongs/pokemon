@@ -133,6 +133,7 @@ export const catkSkills = [
   new Skill("벽력일섬", "전기", 100, 100, 30, 1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. (우선도 +1)", [], { touch: true, slice: true, adaptiveAtk: true, onlyAugment: true }),
   new Skill("원무", "불꽃", 100, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 기술을 사용할 때마다 위력이 30 증가하고 다른 기술을 사용하면 초기화된다.", [], { touch: true, slice: true, adaptiveAtk: true, onlyAugment: true }),
   new Skill("지진의파편", "바위", 100, 100, 30, 0, "catk", "3턴간 상대방을 30% 둔화시키고 그만큼 자신의 스피드가 증가한다.", [{ name: "지진의파편" }], { adaptiveAtk: true, onlyAugment: true }),
+  new Skill("혜성의창", "강철", 200, 100, 30, -1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. (우선도 -1)", [], { adaptiveAtk: true, onlyAugment: true }),
   new Skill("순애포", "노말", 50, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 해당 포켓몬과 라운드를 승리할 때마다 위력이 50 증가한다.", [], { adaptiveAtk: true, onlyAugment: true }),
   new Skill("에네르기파", "노말", 300, 100, 30, 1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 다음 턴 움직일 수 없지만 적을 쓰러뜨리면 반동을 받지 않는다. (우선도 +1)", [{ name: "반동휴식" }], { adaptiveAtk: true, onlyAugment: true }),
 
@@ -166,4 +167,6 @@ export const catkSkills = [
   new Skill("세계를가르는참격", "노말", 100, "-", 1, 0, "catk", "5회 연속으로 공간을 베어내 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { slice: true, serial: "five", once: true, adaptiveAtk: true }),
   new Skill("멈출수없는힘", "바위", 300, "-", 1, 1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 상대를 반드시 풀죽게 만든다. (우선도 +1)", [{ name: "풀죽음", probability: 100 }], { touch: true, once: true, adaptiveAtk: true }),
   new Skill("벽력일섬「육연」", "전기", 100, "-", 1, 0, "catk", "6회 연속으로 번개 같은 일섬을 가해 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, serial: "six", once: true, adaptiveAtk: true, onlyAugment: true }),
+  new Skill("거대유성", "강철", 500, "-", 1, -1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. (우선도 -1)", [], { once: true, adaptiveAtk: true, onlyAugment: true }),
+  new Skill("필멸자의일격", "강철", 300, "-", 1, 1, "catk", "방어와 특수방어 중 높은 쪽을 사용하여 공격한다. 상대를 반드시 풀죽게 만든다. (우선도 +1)", [{ name: "풀죽음", probability: 100 }], { touch: true, once: true, adaptiveDef: true, onlyAugment: true }),
 ];

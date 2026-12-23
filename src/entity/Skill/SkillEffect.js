@@ -679,6 +679,12 @@ function skillEffectSearch(name) {
       skillUser.turn.unbreakableShield = true;
       enqueue(battle, skillUser.names("는") + " 방어 태세에 들어갔다!", "eff_unbreakable_shield");
     },
+    방패돌격: (battle, enqueue, skillEffect) => {
+      const skillUser = battle[battle.turn.atk];
+      skillUser.turn.protect = true;
+      skillUser.turn.shieldAssault = true;
+      enqueue(battle, skillUser.names("는") + " 방어 태세에 들어갔다!", "eff_shield_assault");
+    },
     킹실드: (battle, enqueue, skillEffect) => {
       const skillUser = battle[battle.turn.atk];
       skillUser.turn.protect = true;

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import styled from "styled-components";
-import { AUGMENT_LIST, getAugmentDesc, getAugmentDisplayName, getAugmentStatusName, getAugmentStatusModalText } from "../../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, AUGMENT_TYPE, getAugmentDesc, getAugmentDisplayName, getAugmentStatusName, getAugmentStatusModalText, getAugmentType, isExclusiveAugment, isPermanentAugment, isSkillAugment } from "../../../entity/Augment/AugmentData";
 import { AugmentIcon, renderTypeListAccentedText } from "../augment/AugmentIcon";
 import { isTypeSlayerActive } from "../../../entity/Augment/special/typeSlayer";
 
@@ -28,6 +28,8 @@ function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
       return Boolean(battle?.isOneOnOne?.());
     case "restAndStrike":
       return Boolean(pokemon.tempStatus?.restAndStrikeReady);
+    case "mortalWill":
+      return Boolean(pokemon?.tempStatus?.spearAndShieldMode);
     case "aThousandBlazingSuns":
       return Boolean(opponent?.ailment?.burn);
     case "dragonSlayer":
@@ -90,18 +92,35 @@ const PlayerAugmentBar = ({ battle }) => {
 
   if (!pokemon || augments.length === 0) return null;
 
+  const getAugmentSortCategory = (aug) => {
+    const type = getAugmentType(aug);
+    if (isExclusiveAugment(aug)) return 0;
+    if (type === AUGMENT_TYPE.SYNERGY) return 3;
+    if (type === AUGMENT_TYPE.BUFF) return isPermanentAugment(aug) ? 4.5 : 4;
+    if (type === AUGMENT_TYPE.CURSE) return 5;
+    if (isSkillAugment(aug)) return 2;
+    return 1;
+  };
+
   const resolvedAugments = augments
     .map((aug, idx) => {
       const id = typeof aug === "string" ? aug : aug?.id;
       if (!id || HIDDEN_SOURCE_BUFF_AUGMENTS.has(id)) return null;
       const baseAug = AUGMENT_LIST.find((a) => a.id === id) || (typeof aug === "object" ? aug : null);
       const merged = baseAug ? { ...baseAug, ...(typeof aug === "object" ? aug : {}) } : aug;
+      if (isSkillAugment(merged)) return null;
       const name = getAugmentStatusName?.(merged, pokemon, battle) || getAugmentDisplayName?.(merged, pokemon) || merged?.name || id;
       const desc = getAugmentStatusModalText?.(merged, pokemon) || getAugmentDesc?.(merged, pokemon) || "";
       const isActive = isConditionalAugmentActive(id, pokemon, battle, typeof aug === "object" ? aug : null);
-      return { key: `${id}-${idx}`, id, name, desc, isActive };
+      const sortCategory = getAugmentSortCategory(merged);
+      const sortOrder = merged?.acquiredOrder ?? idx;
+      return { key: `${id}-${idx}`, id, name, desc, isActive, sortCategory, sortOrder };
     })
-    .filter(Boolean);
+    .filter(Boolean)
+    .sort((a, b) => {
+      if (a.sortCategory !== b.sortCategory) return a.sortCategory - b.sortCategory;
+      return a.sortOrder - b.sortOrder;
+    });
 
   if (resolvedAugments.length === 0) return null;
 

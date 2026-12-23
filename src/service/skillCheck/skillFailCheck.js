@@ -193,6 +193,11 @@ export const getSkillFailResult = (battle, atk, skill, options = {}) => {
               enqueue(bt, `[증강 불굴의방패] ${bt.common[defSide].teamKr} 편은 불굴의방패로 물리공격과 특수공격에 강해졌다!`, "eff_unbreakable_shield_set");
             }
           }
+          if (defPokemon.turn?.shieldAssault && (skillType === "atk" || skillType === "catk") && !atkPokemon.faint) {
+            const assaultDmg = Math.max(1, Math.floor((atkPokemon.maxHp || 0) / 5));
+            const assaultText = `[증강 방패돌격] ${atkPokemon.names("는")} 방패돌격에 의해 데미지를 입었다!`;
+            atkPokemon.getDamage(bt, enqueue, assaultDmg, assaultText);
+          }
         },
       };
     }

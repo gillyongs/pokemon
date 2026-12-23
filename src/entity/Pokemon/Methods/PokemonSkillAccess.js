@@ -2,6 +2,7 @@ import { isAttackSkill } from "../../Skill/Skill";
 import skillList from "../../Skill/skillList";
 
 const SKILL_SLOTS = [1, 2, 3, 4];
+const DEDICATED_ENHANCE_ONLY_SKILLS = new Set(["혜성의창", "벽력일섬"]);
 
 // 포켓몬 기술 슬롯(1~4, 5: 발버둥) 조회·탐색·교체 접근자 모음
 export const PokemonSkillAccess = {
@@ -83,11 +84,17 @@ export const PokemonSkillAccess = {
     });
   },
 
-  // 1회성 고위력기를 적용할 수 있는 슬롯인지 판별 (이미 1회성 강화 중이거나 이미 사용 완료된 슬롯, 쇠사슬 봉인 슬롯 제외)
-  canApplyOnceSpecialAttack(slot) {
+  // 1회성 고위력기를 적용할 수 있는 슬롯인지 판별 (이미 1회성 강화 중이거나 이미 사용 완료된 슬롯, 쇠사슬 봉인 슬롯, 전용 강화 대상 기술 제외)
+  canApplyOnceSpecialAttack(slot, { allowDedicatedSkill = false } = {}) {
     if (this.isChainsOfHeavenSealedSlot(slot)) return false;
     const sk = this.getSkill(slot);
-    return Boolean(sk && sk.name !== "발버둥" && !sk.feature?.once && !sk.onceSpecialAttackAugmentId && !sk.onceSpecialAttackConsumed);
+    if (!sk || sk.name === "발버둥" || sk.feature?.once || sk.onceSpecialAttackAugmentId || sk.onceSpecialAttackConsumed) {
+      return false;
+    }
+    if (!allowDedicatedSkill && DEDICATED_ENHANCE_ONLY_SKILLS.has(sk.name)) {
+      return false;
+    }
+    return true;
   },
 
   // 1회성 고위력기를 적용할 수 있는 슬롯이 1개 이상 있는지 판별

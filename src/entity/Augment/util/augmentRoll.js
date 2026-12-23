@@ -11,7 +11,7 @@
  *    (1) 최우선 고정 증강: 내려찍기 후속 강화
  *    (2) 슬롯 만석 -> 모루 능력치 한 칸 고정
  *        else -> 시너지 등장 보정
- *          - 시너지 증강을 1개 보유 시 50%, 2개 이상 보유 시 30% 확률로 해당 시너지의 미보유 증강 등장
+ *          - 시너지 증강을 1개 보유 시 70%, 2개 보유 시 50%, 3개 이상 보유 시 30% 확률로 해당 시너지의 미보유 증강 등장
  *          - 중복 시너지거나 서로 다른 시너지 증강을 지닌경우 합집합으로 적용
  *    (3) 남은 슬롯: 가중치 비례 랜덤 추첨 (unused 우선 -> 부족 시 already에서 추가)
  *
@@ -29,7 +29,7 @@
  *    - 슬롯 만석(isFull)인 경우 anvilStat(모루 능력치)이 항상 0번(최상단)에 오도록 고정
  */
 
-import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, AUGMENT_LINKAGE_MAP, MUTUALLY_EXCLUSIVE_MAP, AUGMENT_TYPE, getAugmentType, isSynergyComponentAugment, isLinkageAugment, getSynergiesForAugment, getLinkagesForAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isBuffAugment, isItemAugment, isShopAugment, isExclusiveAugment, isGimmickAugment, getSynergyThreshold, getNextSmashDownUpgradeAugment, getBlockedAugmentIdsForPokemon, isAugmentSlotsFull } from "../AugmentData";
+import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, AUGMENT_LINKAGE_MAP, MUTUALLY_EXCLUSIVE_MAP, AUGMENT_TYPE, getAugmentType, isSynergyComponentAugment, isLinkageAugment, getSynergiesForAugment, getLinkagesForAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isBuffAugment, isItemAugment, isShopAugment, isExclusiveAugment, isGimmickAugment, getNextSmashDownUpgradeAugment, getBlockedAugmentIdsForPokemon, isAugmentSlotsFull } from "../AugmentData";
 import { isBattlePlayerActive } from "./augmentUtils";
 import { HEAL_AUGMENT_IDS, SHIELD_AUGMENT_IDS } from "./augmentRules";
 
@@ -264,30 +264,23 @@ function pickWeightedIndex(pool, pokemon = null, battle = null) {
   return pool.length - 1;
 }
 
-// 시너지 보정 대상 후보 합집합과 등장 확률(1개 50%, 2개 이상 30%) 계산
+// 시너지 보정 대상 후보 합집합과 등장 확률(1개 70%, 2개 50%, 3개 이상 30%) 계산
 function getForcedSynergyInfo(pokemon, availablePool = null, battle = null, team = null, preferAvoidIds = null) {
   if (!pokemon) return null;
   if (isAugmentSlotsFull(pokemon, battle)) return null;
 
-  // 이미 시너지가 하나라도 활성화된 포켓몬은 시너지 등장 보정 제외
-  const hasActivatedSynergy = Object.keys(AUGMENT_SYNERGY_MAP).some((buffId) => pokemon.hasAugment?.(buffId));
-  if (hasActivatedSynergy) {
-    return null;
-  }
-
   // 해당 포켓몬이 1개 이상 보유하고 아직 남은 구성 증강이 있는 시너지 수집
   const activeSynergies = [];
   for (const [buffId, requiredIds] of Object.entries(AUGMENT_SYNERGY_MAP)) {
-    // 영메/메용 등 팀이 이미 시너지 버프를 보유 중이면 제외
-    if (battle?.hasAugmentOnTeam?.(pokemon, buffId)) {
+    // 영메/메용 등 다른 팀원이 시너지 버프를 보유 중이면 제외 (본인이 이미 보유한 경우는 남은 부품 등장 허용)
+    if (!pokemon.hasAugment?.(buffId) && battle?.hasAugmentOnTeam?.(pokemon, buffId)) {
       continue;
     }
-    const threshold = typeof getSynergyThreshold === "function" ? getSynergyThreshold(buffId, requiredIds) : requiredIds.length;
     const owned = requiredIds.filter((id) => pokemon.hasAugment?.(id));
     const missing = requiredIds.filter((id) => !pokemon.hasAugment?.(id));
 
-    // 이미 임계치 이상 보유했거나 남은 증강이 없으면 제외
-    if (owned.length >= threshold || missing.length === 0) {
+    // 남은 구성 증강이 없으면 제외 (시너지 버프 활성화 이후에도 남은 증강이 있으면 30% 확률로 등장)
+    if (missing.length === 0) {
       continue;
     }
 
@@ -305,7 +298,7 @@ function getForcedSynergyInfo(pokemon, availablePool = null, battle = null, team
     return null;
   }
 
-  // 보유 시너지 구성 증강 수 기준: 1개 -> 50%, 2개 이상 -> 30%
+  // 보유 시너지 구성 증강 수 기준: 1개 -> 70%, 2개 -> 50%, 3개 이상 -> 30%
   // 교차 시너지(1개가 복수 시너지 소속) 및 서로 다른 시너지 보유 모두 미보유 부품 합집합으로 처리
   const uniqueOwnedIds = new Set(activeSynergies.flatMap((s) => s.owned));
   if (uniqueOwnedIds.size === 0) {
@@ -313,7 +306,7 @@ function getForcedSynergyInfo(pokemon, availablePool = null, battle = null, team
   }
 
   const missingCandidates = Array.from(new Set(activeSynergies.flatMap((s) => s.missing)));
-  const chance = uniqueOwnedIds.size === 1 ? 0.5 : 0.3;
+  const chance = uniqueOwnedIds.size === 1 ? 0.7 : uniqueOwnedIds.size === 2 ? 0.5 : 0.3;
 
   if (missingCandidates.length === 0 || chance <= 0) {
     return null;
