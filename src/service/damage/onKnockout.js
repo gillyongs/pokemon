@@ -200,6 +200,12 @@ export function handleOnKnockout({ battle, enqueue, atkPokemon, defPokemon, useS
     }
   }
 
+  // 격파시 머니 UP 증강: 상대 포켓몬을 쓰러뜨리면 소지금을 1000원 획득
+  if (atkPokemon.team === "player" && atkPokemon.hasAugment?.("koMoneyUp") && !atkPokemon.faint) {
+    battle.addMoney?.(1000);
+    enqueue(battle, `[증강 격파시 머니 UP] 소지금을 1,000원 얻었다!`, "ko_money_up", { triggerPokemon: atkPokemon });
+  }
+
   // 총알값 아까울 놈들은 아닌갑네? 증강: 적을 쓰러뜨릴 때마다 맹호표탄 3개 추가 획득
   // (호랭이를 잡을라 그랬으믄! 보유 시 +4개 합산하여 총 7개 획득)
   if (atkPokemon.team === "player" && atkPokemon.hasAugment?.("worthTheBullets") && !atkPokemon.faint) {

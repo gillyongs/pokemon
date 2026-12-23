@@ -1296,6 +1296,14 @@ export const NORMAL_AUGMENTS = [
     baseCount: 7,
   }),
   createRandomTypeAffinityAugment({
+    id: "blowAway",
+    name: "날려버린다",
+    desc: "랜덤한 7개의 타입을 지정합니다.\n해당 타입의 포켓몬을 공격 시 강제로 교체시킵니다.",
+    statusPrefix: "다음 타입의 포켓몬을 공격 시 강제로 교체시킵니다.",
+    cost: 2,
+    baseCount: 7,
+  }),
+  createRandomTypeAffinityAugment({
     id: "attackTargetLimit",
     name: "공격 타겟 한정",
     desc: "랜덤한 5개의 타입을 지정합니다.\n해당 타입 포켓몬에게 모든 능력치가 3배가 되는 대신 해당 타입이 아닌 포켓몬을 대상으로 하는 모든 기술이 실패합니다.",
@@ -1312,6 +1320,14 @@ export const NORMAL_AUGMENTS = [
     screenPrefix: "공격 타겟 한정이 강화되었다!",
     upgradeCount: 2,
   }),
+  {
+    id: "koMoneyUp",
+    name: "격파시 머니 UP",
+    desc: "해당 포켓몬이 상대 포켓몬을 쓰러뜨리면 소지금을 1000원 얻습니다.",
+    cost: 2,
+    noFirst: true,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("koMoneyUp"),
+  },
   ...SWORD_ENHANCE_AUGMENTS,
 ];
 

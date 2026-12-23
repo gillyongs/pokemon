@@ -146,6 +146,22 @@ function skillEffectSearch(name) {
         }
       }
 
+      // [증강: 날려버린다] 지정 타입 포켓몬 공격 시 강제 교체 (드래곤테일과 동일)
+      const blowAwayAug = atkPokemon.augments?.find((a) => a && a.id === "blowAway");
+      if (blowAwayAug && !def.faint && battle[battle.turn.def] === def && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {
+        const targetTypes = Array.isArray(blowAwayAug.selectedTypes) ? blowAwayAug.selectedTypes : [];
+        const isMatchedType = targetTypes.includes(def.type1) || Boolean(def.type2 && targetTypes.includes(def.type2));
+        if (isMatchedType && !(def.tempStatus?.dynamax > 0) && !def.hasAugment?.("dieStanding") && !battle?.duelActive) {
+          if (battle.turn.atk === "player" && (battle.npcBench1?.faint !== true || battle.npcBench2?.faint !== true)) {
+            enqueue(battle, `[증강 날려버린다] ${def.names("를")} 날려버렸다!`, "augment_blow_away");
+            handleForceSwitch(battle, enqueue, "npcBench1", "npcBench2", switchNpc);
+          } else if (battle.turn.atk === "npc" && (battle.playerBench1?.faint !== true || battle.playerBench2?.faint !== true)) {
+            enqueue(battle, `[증강 날려버린다] ${def.names("를")} 날려버렸다!`, "augment_blow_away");
+            handleForceSwitch(battle, enqueue, "playerBench1", "playerBench2", switchPlayerForce);
+          }
+        }
+      }
+
       // [증강: 빙룡창 트리슈라] 서리 3중첩은 다른 상태이상이 없을 때 3턴 빙결
       const hasTrishula = atkPokemon.hasAugment("trishula");
       if (hasTrishula && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {

@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { AUGMENT_LIST, getAugmentDesc, getAugmentDisplayName, getAugmentStatusName, getAugmentStatusModalText } from "../../../entity/Augment/AugmentData";
 import { AugmentIcon, renderTypeListAccentedText } from "../augment/AugmentIcon";
 
-const RANDOM_TYPE_AFFINITY_IDS = new Set(["veryStrong", "veryTough", "superDamage", "flinchStop", "attackTargetLimit"]);
+const RANDOM_TYPE_AFFINITY_IDS = new Set(["veryStrong", "veryTough", "superDamage", "flinchStop", "blowAway", "attackTargetLimit"]);
 
 const HIDDEN_SOURCE_BUFF_AUGMENTS = new Set(["hyperBody", "sharpEyes", "haste", "mapleWarrior", "ironWall"]);
 
@@ -67,6 +67,7 @@ function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
     case "veryTough":
     case "superDamage":
     case "flinchStop":
+    case "blowAway":
     case "attackTargetLimit": {
       if (!opponent) return false;
       const types = Array.isArray(augObj?.selectedTypes) ? augObj.selectedTypes : [];
