@@ -131,6 +131,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
   const [selectedChangeSkillName, setSelectedChangeSkillName] = useState(null);
   const resolvedTeam = team && team.length > 0 ? team : [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
   const showFocus = useKeyboardFocus();
+  const [isDesktop, setIsDesktop] = useState(() => (typeof window !== "undefined" ? window.innerWidth >= 769 : false));
   const [selectedAugment, setSelectedAugment] = useState(null);
   const [isCarouselMode, setIsCarouselMode] = useState(() => {
     try {
@@ -139,7 +140,6 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       return true;
     }
   });
-  const [carouselIdx, setCarouselIdx] = useState(0);
   const touchStartPosRef = useRef(null);
   const [augmentActionFocus, setAugmentActionFocus] = useState("confirm"); // "confirm" | "info"
   const [keyboardFocusZone, setKeyboardFocusZone] = useState(() => (!isTitanSelection && resolvedTeam.length > 0 ? "pokemon" : null));
@@ -168,10 +168,13 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     return sampleList.getDataBySampleName(sampleKey) || null;
   };
 
-  const handleOpenPreview = (e, augId) => {
+  const handleOpenPreview = (e, augId, targetPoke = null) => {
     e?.stopPropagation();
     if (isPeekMode) {
       setIsPeekMode(false);
+    }
+    if (targetPoke && !isSamePoke(targetPoke, activePokemon)) {
+      setActivePokemon(targetPoke);
     }
     if (augId === "noUnfairMiss") {
       setNoUnfairMissPreviewOpen(true);
@@ -294,11 +297,19 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
   const handleRerollChoices = (e) => {
     e?.stopPropagation();
     if (!isTestMode || isTitanSelection) return;
-    setChoicesMap(rollTeamAugments(resolvedTeam, battle, { isBattleStartAugment }));
+    const nextMap = rollTeamAugments(resolvedTeam, battle, { isBattleStartAugment });
+    setChoicesMap(nextMap);
     setSelectedAugment(null);
     setPreviewInfo(null);
     setSynergyPreviewInfo(null);
     setGrantPreviewInfo(null);
+    if (isCarouselMode && !showAllList) {
+      const nextItems = resolvedTeam.flatMap((poke, idx) => {
+        const key = getPokeKey(poke, idx);
+        return (nextMap?.[key] || []).map((aug) => ({ pokemon: poke, aug }));
+      });
+      setCarouselIdx(getDefaultCarouselIdxForPokemon(activePokemon, nextItems));
+    }
   };
 
   const getChoicesForPokemon = useCallback(
@@ -350,6 +361,43 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     return resolvedTeam.flatMap((poke, idx) => getChoicesForPokemon(poke, idx).map((aug) => ({ pokemon: poke, aug })));
   }, [isTitanSelection, currentChoices, activePokemon, resolvedTeam, getChoicesForPokemon]);
 
+  const isSamePoke = (a, b) => Boolean(a && b && (a === b || (a.id !== undefined && a.id === b.id)));
+
+  const getDefaultCarouselIdxForPokemon = useCallback(
+    (poke, items = carouselItems) => {
+      if (!Array.isArray(items) || items.length === 0) return 0;
+      const firstIdx = items.findIndex((it) => isSamePoke(it.pokemon, poke));
+      if (firstIdx < 0) return 0;
+      const isDesktopView = typeof window !== "undefined" ? window.innerWidth >= 769 : false;
+      if (!isDesktopView) return firstIdx;
+
+      let pokeChoiceCount = 0;
+      for (let i = firstIdx; i < items.length; i += 1) {
+        if (isSamePoke(items[i].pokemon, poke)) {
+          pokeChoiceCount += 1;
+        } else {
+          break;
+        }
+      }
+      const isField = !isTitanSelection && isBattlePlayerActive(poke, battle);
+      const desiredOffset = isField ? 2 : 1;
+      const clampedOffset = Math.min(desiredOffset, Math.max(0, pokeChoiceCount - 1));
+      return firstIdx + clampedOffset;
+    },
+    [carouselItems, isTitanSelection, battle]
+  );
+
+  const [carouselIdx, setCarouselIdx] = useState(() => getDefaultCarouselIdxForPokemon(activePokemon, carouselItems));
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const handleResize = () => {
+      setIsDesktop(window.innerWidth >= 769);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   const safeCarouselIdx = carouselItems.length > 0 ? Math.min(carouselIdx, carouselItems.length - 1) : 0;
 
   useEffect(() => {
@@ -369,13 +417,12 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
         // ignore storage errors
       }
       if (next) {
-        const firstIdx = carouselItems.findIndex((it) => it.pokemon === activePokemon || it.pokemon?.id === activePokemon?.id);
-        setCarouselIdx(firstIdx >= 0 ? firstIdx : 0);
+        setCarouselIdx(getDefaultCarouselIdxForPokemon(activePokemon));
         setSelectedAugment(null);
       }
       return next;
     });
-  }, [carouselItems, activePokemon]);
+  }, [getDefaultCarouselIdxForPokemon, activePokemon]);
 
   const handleContainerClick = (e) => {
     e.stopPropagation();
@@ -388,10 +435,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     if (isPeekMode) setIsPeekMode(false);
     setKeyboardFocusZone(nextZone);
     if (isCarouselMode && !showAllList) {
-      const targetIdx = carouselItems.findIndex((it) => it.pokemon === poke || it.pokemon?.id === poke?.id);
-      if (targetIdx >= 0) {
-        setCarouselIdx(targetIdx);
-      }
+      setCarouselIdx(getDefaultCarouselIdxForPokemon(poke));
     }
     if (poke === activePokemon || poke?.id === activePokemon?.id) return;
     setActivePokemon(poke);
@@ -425,7 +469,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     setScoutAug(null);
   };
 
-  const handleCardClick = (e, aug) => {
+  const handleCardClick = (e, aug, targetPoke = null) => {
     e.stopPropagation();
     if (isPeekMode) {
       setIsPeekMode(false);
@@ -433,21 +477,29 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     }
     setKeyboardFocusZone("augment");
     setAugmentActionFocus("confirm");
+    if (targetPoke && !isSamePoke(targetPoke, activePokemon)) {
+      setActivePokemon(targetPoke);
+      setSelectedAugment(aug);
+      return;
+    }
     setSelectedAugment((prev) => (prev?.id === aug.id ? null : aug));
   };
 
-  const recordRejectedAugments = (pickedAug) => {
-    if (!battle || isTitanSelection || showAllList || !Array.isArray(currentChoices) || currentChoices.length === 0) {
+  const recordRejectedAugments = (pickedAug, targetPoke = null) => {
+    const ownerPoke = targetPoke || activePokemon;
+    const ownerIdx = resolvedTeam.findIndex((p) => isSamePoke(p, ownerPoke));
+    const ownerChoices = ownerPoke ? getChoicesForPokemon(ownerPoke, ownerIdx >= 0 ? ownerIdx : 0) : currentChoices;
+    if (!battle || isTitanSelection || showAllList || !Array.isArray(ownerChoices) || ownerChoices.length === 0) {
       return;
     }
     const pickedId = scoutAug?.id || pickedAug?.id;
-    if (!pickedId || !currentChoices.some((a) => a?.id === pickedId)) {
+    if (!pickedId || !ownerChoices.some((a) => a?.id === pickedId)) {
       return;
     }
     if (!battle.rejectedAugmentCounts) {
       battle.rejectedAugmentCounts = {};
     }
-    currentChoices.forEach((choice) => {
+    ownerChoices.forEach((choice) => {
       if (choice?.id && choice.id !== pickedId) {
         battle.rejectedAugmentCounts[choice.id] = (battle.rejectedAugmentCounts[choice.id] || 0) + 1;
       }
@@ -455,25 +507,30 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
   };
 
   const emitSelect = (aug, options) => {
-    recordRejectedAugments(aug);
+    recordRejectedAugments(aug, options?.targetPokemon);
     onSelect(aug, options);
   };
 
-  const handleConfirm = (e, aug = null) => {
+  const handleConfirm = (e, aug = null, targetPoke = null) => {
     e?.stopPropagation();
     const targetAug = aug || selectedAugment;
-    if (!targetAug || !activePokemon) return;
+    const resolvedPoke = targetPoke || activePokemon;
+    if (!targetAug || !resolvedPoke) return;
+
+    if (targetPoke && !isSamePoke(targetPoke, activePokemon)) {
+      setActivePokemon(targetPoke);
+    }
 
     if (targetAug.id === "nigerundayo") {
       setSwitchSelectAug(targetAug);
       return;
     }
 
-    if ((targetAug.id === "changeSkill" || targetAug.id === "oneHitWonder") && activePokemon?.skill) {
+    if ((targetAug.id === "changeSkill" || targetAug.id === "oneHitWonder") && resolvedPoke?.skill) {
       setAllSkillSelectAug(targetAug);
       return;
     }
-    if ((Boolean(targetAug.replaceSkillName) || targetAug.id === "choiceAndFocus" || targetAug.id === "chainsOfHeaven" || targetAug.id === "nimbleMoves" || targetAug.id === "rapidFireScarf" || isMaxMoveAugment(targetAug.id) || isZMoveAugment(targetAug.id)) && activePokemon?.skill) {
+    if ((Boolean(targetAug.replaceSkillName) || targetAug.id === "choiceAndFocus" || targetAug.id === "chainsOfHeaven" || targetAug.id === "nimbleMoves" || targetAug.id === "rapidFireScarf" || isMaxMoveAugment(targetAug.id) || isZMoveAugment(targetAug.id)) && resolvedPoke?.skill) {
       setSkillSelectAug(targetAug);
       return;
     }
@@ -575,12 +632,12 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       return;
     }
 
-    emitSelect(targetAug, { targetPokemon: activePokemon });
+    emitSelect(targetAug, { targetPokemon: resolvedPoke });
   };
 
-  const formatAugmentWeight = (aug) => {
+  const formatAugmentWeight = (aug, targetPoke = null) => {
     if (!aug || aug.weight === "-" || aug.isRandom === false) return "-";
-    const w = getAugmentWeight(aug, activePokemon, battle);
+    const w = getAugmentWeight(aug, targetPoke || activePokemon, battle);
     return Number.isInteger(w) ? String(w) : w.toFixed(1).replace(/\.0$/, "");
   };
 
@@ -854,6 +911,87 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
   );
 
   const isSubViewOpen = Boolean(scoutAug || quizAug || montyHallAug || revolutionAug || jeabongchimAug || rouletteAug || powerOfKingAug || threeThousandYearsAug || ninjaAppearedAug || arcaneShadeSwordAug || starforceAug || cleanSlateAug || cubeAug || swordEnhanceAug || soulDiceAug || switchSelectAug || allySelectAug || skillSelectAug || typeSelectAug);
+  const isDesktopListAll = isDesktop && !isCarouselMode && !showAllList && !isTitanSelection && resolvedTeam.length > 0;
+  const isDesktopWideList = isDesktop && !isCarouselMode;
+
+  const renderAugmentListCard = (aug, index, cardPoke, { isCompact = false, forceShowWeight = false } = {}) => {
+    const resolvedCardPoke = cardPoke || activePokemon;
+    const isCardSelected = selectedAugment?.id === aug.id && isSamePoke(activePokemon, resolvedCardPoke);
+    const augType = getAugmentType(aug);
+    const isCurse = augType === AUGMENT_TYPE.CURSE;
+    const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
+    const isBuff = augType === AUGMENT_TYPE.BUFF;
+    const isInstant = augType === AUGMENT_TYPE.NORMAL && aug?.cost === "-";
+    const topRightBadge = getAugmentTopRightBadge(aug);
+    const previewSample = getPreviewSample(aug.id);
+    const synergyData = getAugmentSynergyInfo(aug.id);
+    const grantData = getAugmentGrantInfo(aug.id);
+    const isNoUnfairMiss = aug.id === "noUnfairMiss";
+    const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
+    return (
+      <AugmentCard key={`${getPokeKey(resolvedCardPoke, 0)}-${aug.id || index}`} ref={isCardSelected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} $isCompact={isCompact} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isBattle={isBattleAugment(aug)} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} onClick={(e) => handleCardClick(e, aug, resolvedCardPoke)}>
+        {topRightBadge && (
+          <TopRightSynergyBadge $variant={topRightBadge.variant} $typeColor={getAugmentCustomColor(aug) || (isSkillAugment(aug) ? getSkillAugmentTypeColor(aug, resolvedCardPoke) : null)} $isUltimate={isUltimateSkillAugment(aug)}>
+            {topRightBadge.label}
+          </TopRightSynergyBadge>
+        )}
+        {(forceShowWeight || isTestMode) && <BottomRightWeightBadge $penaltyLevel={getRejectedPenaltyLevel(aug)}>{formatAugmentWeight(aug, resolvedCardPoke)}</BottomRightWeightBadge>}
+        <IconCol $isCompact={isCompact}>
+          <IconWrapper>
+            <AugmentIcon id={aug.id} size={isCompact ? 30 : 36} pokemon={resolvedCardPoke} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
+          </IconWrapper>
+          {isCurse ? (
+            <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge>
+          ) : isBattleAugment(aug) ? (
+            <FieldBadge>필드</FieldBadge>
+          ) : isBuff ? (
+            <BuffBadge>{isPermanentAugment(aug) ? "영구버프" : "버프"}</BuffBadge>
+          ) : PERM_BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
+            <BuffBadge>영구버프</BuffBadge>
+          ) : BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
+            <BuffBadge>버프</BuffBadge>
+          ) : isItemAugment(aug) ? (
+            <ItemBadge>아이템</ItemBadge>
+          ) : isShopAugment(aug) ? (
+            <ShopBadge>상점</ShopBadge>
+          ) : isExclusiveAugment(aug) ? (
+            <ExclusiveBadge>전용</ExclusiveBadge>
+          ) : isSkillAugment(aug) ? (
+            <SkillBadge $typeColor={getSkillAugmentTypeColor(aug, resolvedCardPoke)} $isUltimate={isUltimateSkillAugment(aug)}>
+              기술
+            </SkillBadge>
+          ) : isInstant ? (
+            <InstantBadge>즉발</InstantBadge>
+          ) : null}
+        </IconCol>
+        <CardContent>
+          <CardTitleRow $isCompact={isCompact}>
+            <CardTitle $isCompact={isCompact} $nameLength={aug.name?.length || 0}>
+              {aug.name}
+            </CardTitle>
+          </CardTitleRow>
+          <CardDescription $isCompact={isCompact}>{isSkillAugment(aug) ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, resolvedCardPoke, battle)) : aug?.fixedTeraType ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, resolvedCardPoke, battle), { firstOnly: true }) : getAugmentSelDesc(aug, resolvedCardPoke, battle)}</CardDescription>
+        </CardContent>
+        {isCardSelected && (
+          <CardActionOverlay
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedAugment(null);
+            }}
+          >
+            <CardActionButton type="button" $isCompact={isCompact} $variant="confirm" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "confirm")} onClick={(e) => handleConfirm(e, aug, resolvedCardPoke)}>
+              선택
+            </CardActionButton>
+            {hasPreview && (
+              <CardActionButton type="button" $isCompact={isCompact} $variant="info" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "info")} onClick={(e) => handleOpenPreview(e, aug.id, resolvedCardPoke)} title={isNoUnfairMiss ? "억까 방지 대상 기술 목록 보기" : previewSample ? (aug.id === "eternamax" || aug.id === "blackNight" ? "무한다이맥스 / 무한다이노 상세정보 보기" : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`) : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"}>
+                {isLinkageAugment(aug) ? "연계정보" : isSynergy ? "시너지정보" : "상세정보"}
+              </CardActionButton>
+            )}
+          </CardActionOverlay>
+        )}
+      </AugmentCard>
+    );
+  };
 
   return (
     <>
@@ -866,7 +1004,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       >
         <ModalWrapper $isScout={Boolean(scoutAug)} $isBottomDocked={!isSubViewOpen} onClick={(e) => e.stopPropagation()}>
           {!isSubViewOpen && !scoutAug && (isPeekMode || (isTestMode && !isTitanSelection)) && (
-            <TopFloatingBar>
+            <TopFloatingBar $isWideList={isDesktopWideList}>
               <TopFloatingLeftGroup>
                 {isPeekMode && (
                   <PeekRestoreButton
@@ -1177,7 +1315,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
               />
             ) : (
               <>
-                <HeaderArea>
+                <HeaderArea $isWideList={isDesktopWideList}>
                   <HeaderTopRow>
                     <TitleGroup>
                       <Title>{isTitanSelection ? "전설의 거인: 특성 증강 선택" : "증강 선택"}</Title>
@@ -1298,6 +1436,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                 </HeaderArea>
 
                 <ListStageOuter
+                  $isWideList={isDesktopWideList}
                   onTouchStart={(e) => {
                     if ((!showAllList && isCarouselMode) || isTitanSelection || resolvedTeam.length <= 1) return;
                     const t = e.touches?.[0];
@@ -1322,87 +1461,13 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                     }
                   }}
                 >
-                  <CardContainer $isAll={showAllList} $isCarousel={isCarouselMode && !showAllList} onClick={() => setSelectedAugment(null)}>
+                  <CardContainer $isAll={showAllList} $isTeamBoard={isDesktopListAll} $teamCount={resolvedTeam.length} $isWideList={isDesktopWideList} $isCarousel={isCarouselMode && !showAllList} onClick={() => setSelectedAugment(null)}>
                     {showAllList ? (
                       allEligible.length === 0 && allIneligible.length === 0 ? (
                         <EmptyChoiceText>등록된 증강이 없습니다.</EmptyChoiceText>
                       ) : (
                         <>
-                          {allEligible.map((aug, index) => {
-                            const isCardSelected = selectedAugment?.id === aug.id;
-                            const augType = getAugmentType(aug);
-                            const isCurse = augType === AUGMENT_TYPE.CURSE;
-                            const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
-                            const isBuff = augType === AUGMENT_TYPE.BUFF;
-                            const isInstant = augType === AUGMENT_TYPE.NORMAL && aug?.cost === "-";
-                            const topRightBadge = getAugmentTopRightBadge(aug);
-                            const previewSample = getPreviewSample(aug.id);
-                            const synergyData = getAugmentSynergyInfo(aug.id);
-                            const grantData = getAugmentGrantInfo(aug.id);
-                            const isNoUnfairMiss = aug.id === "noUnfairMiss";
-                            const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
-                            return (
-                              <AugmentCard key={aug.id || index} ref={isCardSelected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isBattle={isBattleAugment(aug)} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} onClick={(e) => handleCardClick(e, aug)}>
-                                {topRightBadge && (
-                                  <TopRightSynergyBadge $variant={topRightBadge.variant} $typeColor={getAugmentCustomColor(aug) || (isSkillAugment(aug) ? getSkillAugmentTypeColor(aug, activePokemon) : null)} $isUltimate={isUltimateSkillAugment(aug)}>
-                                    {topRightBadge.label}
-                                  </TopRightSynergyBadge>
-                                )}
-                                <BottomRightWeightBadge $penaltyLevel={getRejectedPenaltyLevel(aug)}>{formatAugmentWeight(aug)}</BottomRightWeightBadge>
-                                <IconCol>
-                                  <IconWrapper>
-                                    <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
-                                  </IconWrapper>
-                                  {isCurse ? (
-                                    <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge>
-                                  ) : isBattleAugment(aug) ? (
-                                    <FieldBadge>필드</FieldBadge>
-                                  ) : isBuff ? (
-                                    <BuffBadge>{isPermanentAugment(aug) ? "영구버프" : "버프"}</BuffBadge>
-                                  ) : PERM_BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
-                                    <BuffBadge>영구버프</BuffBadge>
-                                  ) : BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
-                                    <BuffBadge>버프</BuffBadge>
-                                  ) : isItemAugment(aug) ? (
-                                    <ItemBadge>아이템</ItemBadge>
-                                  ) : isShopAugment(aug) ? (
-                                    <ShopBadge>상점</ShopBadge>
-                                  ) : isExclusiveAugment(aug) ? (
-                                    <ExclusiveBadge>전용</ExclusiveBadge>
-                                  ) : isSkillAugment(aug) ? (
-                                    <SkillBadge $typeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)}>
-                                      기술
-                                    </SkillBadge>
-                                  ) : isInstant ? (
-                                    <InstantBadge>즉발</InstantBadge>
-                                  ) : null}
-                                </IconCol>
-                                <CardContent>
-                                  <CardTitleRow>
-                                    <CardTitle $nameLength={aug.name?.length || 0}>{aug.name}</CardTitle>
-                                  </CardTitleRow>
-                                  <CardDescription>{isSkillAugment(aug) ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, activePokemon, battle)) : aug?.fixedTeraType ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, activePokemon, battle), { firstOnly: true }) : getAugmentSelDesc(aug, activePokemon, battle)}</CardDescription>
-                                </CardContent>
-                                {isCardSelected && (
-                                  <CardActionOverlay
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setSelectedAugment(null);
-                                    }}
-                                  >
-                                    <CardActionButton type="button" $variant="confirm" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "confirm")} onClick={(e) => handleConfirm(e, aug)}>
-                                      선택
-                                    </CardActionButton>
-                                    {hasPreview && (
-                                      <CardActionButton type="button" $variant="info" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "info")} onClick={(e) => handleOpenPreview(e, aug.id)} title={isNoUnfairMiss ? "억까 방지 대상 기술 목록 보기" : previewSample ? (aug.id === "eternamax" || aug.id === "blackNight" ? "무한다이맥스 / 무한다이노 상세정보 보기" : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`) : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"}>
-                                        {isLinkageAugment(aug) ? "연계정보" : isSynergy ? "시너지정보" : "상세정보"}
-                                      </CardActionButton>
-                                    )}
-                                  </CardActionOverlay>
-                                )}
-                              </AugmentCard>
-                            );
-                          })}
+                          {allEligible.map((aug, index) => renderAugmentListCard(aug, index, activePokemon, { forceShowWeight: true }))}
 
                           {allIneligible.length > 0 && (
                             <>
@@ -1551,7 +1616,11 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                                     {formatAugmentWeight(aug)}
                                   </BottomRightWeightBadge>
                                 )}
-                                <CarouselCardBody onClick={(e) => e.stopPropagation()}>
+                                <CarouselCardBody
+                                  onClick={(e) => {
+                                    if (!isSide) e.stopPropagation();
+                                  }}
+                                >
                                   <CarouselIconBox>
                                     <AugmentIcon id={aug.id} size={70} pokemon={cardPoke} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
                                   </CarouselIconBox>
@@ -1652,84 +1721,62 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                           );
                         })()
                       )
+                    ) : isDesktopListAll ? (
+                      resolvedTeam.map((poke, pokeIdx) => {
+                        const pokeChoices = getChoicesForPokemon(poke, pokeIdx);
+                        const isColActive = isSamePoke(activePokemon, poke);
+                        const isFieldPoke = isBattlePlayerActive(poke, battle);
+                        const count = getNormalAugmentCount(poke);
+                        const maxSlots = getMaxAugmentSlots(poke, battle);
+                        return (
+                          <TeamColumn key={getPokeKey(poke, pokeIdx)} $isActive={isColActive} onClick={(e) => e.stopPropagation()}>
+                            <TeamColumnHeader
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleSelectPokemon(poke);
+                              }}
+                              title={`${poke.name} (보유 증강 ${count}/${maxSlots})`}
+                            >
+                              <TeamColumnPokeInfo>
+                                <TeamColumnPokeImg
+                                  src={`/pokemon/img/pokemon/${poke.uniqueKey}.webp`}
+                                  alt={poke.name}
+                                  onError={(e) => {
+                                    e.currentTarget.src = "/pokemon/img/pokemon/0000.webp";
+                                  }}
+                                />
+                                <TeamColumnPokeName>{poke.name}</TeamColumnPokeName>
+                                {isFieldPoke && <TeamColumnFieldTag>필드</TeamColumnFieldTag>}
+                                <EntryCountBadge $hasAugment={count > 0}>
+                                  {count}/{maxSlots}
+                                </EntryCountBadge>
+                              </TeamColumnPokeInfo>
+                              <TeamColumnDetailButton
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (isPeekMode) setIsPeekMode(false);
+                                  setDetailPokemon(poke);
+                                }}
+                                title={`${poke.name} 상세정보 보기`}
+                              >
+                                상세정보
+                              </TeamColumnDetailButton>
+                            </TeamColumnHeader>
+                            <TeamColumnCards>
+                              {pokeChoices.length === 0 ? (
+                                <EmptyChoiceText>선택 가능한 증강이 없습니다.</EmptyChoiceText>
+                              ) : (
+                                pokeChoices.map((aug, index) => renderAugmentListCard(aug, index, poke, { isCompact: true }))
+                              )}
+                            </TeamColumnCards>
+                          </TeamColumn>
+                        );
+                      })
                     ) : currentChoices.length === 0 ? (
                       <EmptyChoiceText>선택 가능한 증강이 없습니다.</EmptyChoiceText>
                     ) : (
-                      currentChoices.map((aug, index) => {
-                        const isCardSelected = selectedAugment?.id === aug.id;
-                        const augType = getAugmentType(aug);
-                        const isCurse = augType === AUGMENT_TYPE.CURSE;
-                        const isSynergy = augType === AUGMENT_TYPE.SYNERGY;
-                        const isBuff = augType === AUGMENT_TYPE.BUFF;
-                        const isInstant = augType === AUGMENT_TYPE.NORMAL && aug?.cost === "-";
-                        const topRightBadge = getAugmentTopRightBadge(aug);
-                        const previewSample = getPreviewSample(aug.id);
-                        const synergyData = getAugmentSynergyInfo(aug.id);
-                        const grantData = getAugmentGrantInfo(aug.id);
-                        const isNoUnfairMiss = aug.id === "noUnfairMiss";
-                        const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
-                        return (
-                          <AugmentCard key={aug.id || index} ref={isCardSelected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isBattle={isBattleAugment(aug)} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} onClick={(e) => handleCardClick(e, aug)}>
-                            {topRightBadge && (
-                              <TopRightSynergyBadge $variant={topRightBadge.variant} $typeColor={getAugmentCustomColor(aug) || (isSkillAugment(aug) ? getSkillAugmentTypeColor(aug, activePokemon) : null)} $isUltimate={isUltimateSkillAugment(aug)}>
-                                {topRightBadge.label}
-                              </TopRightSynergyBadge>
-                            )}
-                            {isTestMode && <BottomRightWeightBadge $penaltyLevel={getRejectedPenaltyLevel(aug)}>{formatAugmentWeight(aug)}</BottomRightWeightBadge>}
-                            <IconCol>
-                              <IconWrapper>
-                                <AugmentIcon id={aug.id} size={36} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
-                              </IconWrapper>
-                              {isCurse ? (
-                                <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge>
-                              ) : isBattleAugment(aug) ? (
-                                <FieldBadge>필드</FieldBadge>
-                              ) : isBuff ? (
-                                <BuffBadge>{isPermanentAugment(aug) ? "영구버프" : "버프"}</BuffBadge>
-                              ) : PERM_BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
-                                <BuffBadge>영구버프</BuffBadge>
-                              ) : BUFF_GRANTING_AUGMENTS.has(aug.id) ? (
-                                <BuffBadge>버프</BuffBadge>
-                              ) : isItemAugment(aug) ? (
-                                <ItemBadge>아이템</ItemBadge>
-                              ) : isShopAugment(aug) ? (
-                                <ShopBadge>상점</ShopBadge>
-                              ) : isExclusiveAugment(aug) ? (
-                                <ExclusiveBadge>전용</ExclusiveBadge>
-                              ) : isSkillAugment(aug) ? (
-                                <SkillBadge $typeColor={getSkillAugmentTypeColor(aug, activePokemon)} $isUltimate={isUltimateSkillAugment(aug)}>
-                                  기술
-                                </SkillBadge>
-                              ) : isInstant ? (
-                                <InstantBadge>즉발</InstantBadge>
-                              ) : null}
-                            </IconCol>
-                            <CardContent>
-                              <CardTitleRow>
-                                <CardTitle $nameLength={aug.name?.length || 0}>{aug.name}</CardTitle>
-                              </CardTitleRow>
-                              <CardDescription>{isSkillAugment(aug) ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, activePokemon, battle)) : aug?.fixedTeraType ? renderSkillTypeAccentedText(getAugmentSelDesc(aug, activePokemon, battle), { firstOnly: true }) : getAugmentSelDesc(aug, activePokemon, battle)}</CardDescription>
-                            </CardContent>
-                            {isCardSelected && (
-                              <CardActionOverlay
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedAugment(null);
-                                }}
-                              >
-                                <CardActionButton type="button" $variant="confirm" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "confirm")} onClick={(e) => handleConfirm(e, aug)}>
-                                  선택
-                                </CardActionButton>
-                                {hasPreview && (
-                                  <CardActionButton type="button" $variant="info" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "info")} onClick={(e) => handleOpenPreview(e, aug.id)} title={isNoUnfairMiss ? "억까 방지 대상 기술 목록 보기" : previewSample ? (aug.id === "eternamax" || aug.id === "blackNight" ? "무한다이맥스 / 무한다이노 상세정보 보기" : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`) : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"}>
-                                    {isLinkageAugment(aug) ? "연계정보" : isSynergy ? "시너지정보" : "상세정보"}
-                                  </CardActionButton>
-                                )}
-                              </CardActionOverlay>
-                            )}
-                          </AugmentCard>
-                        );
-                      })
+                      currentChoices.map((aug, index) => renderAugmentListCard(aug, index, activePokemon))
                     )}
                   </CardContainer>
               </ListStageOuter>
@@ -1990,6 +2037,10 @@ const HeaderArea = styled.div`
   max-width: 460px;
   margin-bottom: 2px;
   flex-shrink: 0;
+
+  @media (min-width: 769px) {
+    max-width: ${(props) => (props.$isWideList ? "min(1360px, calc(100vw - 24px))" : "920px")};
+  }
 `;
 
 const HeaderTopRow = styled.div`
@@ -2068,6 +2119,14 @@ const TopFloatingBar = styled.div`
   justify-content: space-between;
   pointer-events: none;
   z-index: 10002;
+
+  @media (min-width: 769px) {
+    left: 50%;
+    right: auto;
+    width: ${(props) => (props.$isWideList ? "calc(100% - 24px)" : "calc(100% - 32px)")};
+    max-width: ${(props) => (props.$isWideList ? "1360px" : "920px")};
+    transform: translateX(-50%);
+  }
 `;
 
 const TopFloatingLeftGroup = styled.div`
@@ -2187,6 +2246,11 @@ const BottomDockRow = styled.div`
   flex-shrink: 0;
   box-sizing: border-box;
 
+  @media (min-width: 769px) {
+    gap: 10px;
+    margin-top: 6px;
+  }
+
   @media (max-width: 480px) {
     gap: 5px;
     margin-top: 2px;
@@ -2209,6 +2273,11 @@ const BottomViewToggleButton = styled.button`
   padding: 0;
   transition: all 0.15s ease;
 
+  @media (min-width: 769px) {
+    width: 38px;
+    height: 38px;
+  }
+
   &:hover {
     border-color: #64ffda;
     color: #64ffda;
@@ -2227,6 +2296,10 @@ const EntryContainer = styled.div`
   gap: 5px;
   height: 100%;
   box-sizing: border-box;
+
+  @media (min-width: 769px) {
+    gap: 8px;
+  }
 `;
 
 const EntryCard = styled.div`
@@ -2251,6 +2324,13 @@ const EntryCard = styled.div`
   outline-offset: 2px;
   user-select: none;
   box-sizing: border-box;
+
+  @media (min-width: 769px) {
+    width: 96px;
+    flex-direction: row;
+    gap: 6px;
+    padding: 3px 8px;
+  }
 
   @media (max-width: 480px) {
     padding: 2px;
@@ -2313,6 +2393,12 @@ const EntryDetailButton = styled.button`
     transform: scale(0.96);
   }
 
+  @media (min-width: 769px) {
+    padding: 0 6px;
+    font-size: 0.76rem;
+    letter-spacing: 0;
+  }
+
   @media (max-width: 480px) {
     padding: 0 1px;
     font-size: 0.6rem;
@@ -2324,6 +2410,11 @@ const EntryPokemonImg = styled.img`
   height: 22px;
   object-fit: contain;
   flex-shrink: 0;
+
+  @media (min-width: 769px) {
+    width: 28px;
+    height: 28px;
+  }
 `;
 
 const EntryCountBadge = styled.span`
@@ -2334,6 +2425,11 @@ const EntryCountBadge = styled.span`
   padding: 1px 5px;
   border-radius: 4px;
   line-height: 1.2;
+
+  @media (min-width: 769px) {
+    font-size: 0.72rem;
+    padding: 2px 6px;
+  }
 `;
 
 const ListStageOuter = styled.div`
@@ -2344,6 +2440,10 @@ const ListStageOuter = styled.div`
   min-height: 0;
   display: flex;
   flex-direction: column;
+
+  @media (min-width: 769px) {
+    max-width: ${(props) => (props.$isWideList ? "min(1360px, calc(100vw - 24px))" : "920px")};
+  }
 `;
 
 const CardContainer = styled.div`
@@ -2360,6 +2460,26 @@ const CardContainer = styled.div`
   padding: 0 2px;
   margin-bottom: 0;
 
+  @media (min-width: 769px) {
+    max-width: ${(props) => (props.$isWideList ? "min(1360px, calc(100vw - 24px))" : "920px")};
+    ${(props) =>
+      props.$isTeamBoard
+        ? `
+        display: grid;
+        grid-template-columns: repeat(${Math.max(1, props.$teamCount || 3)}, minmax(0, 1fr));
+        gap: 10px;
+        align-items: stretch;
+        overflow: hidden;
+      `
+        : !props.$isCarousel &&
+          `
+        display: grid;
+        grid-template-columns: repeat(${props.$isAll ? 3 : 2}, minmax(0, 1fr));
+        gap: 8px;
+        align-content: start;
+      `}
+  }
+
   &::-webkit-scrollbar {
     width: 6px;
   }
@@ -2373,6 +2493,109 @@ const CardContainer = styled.div`
   }
   &::-webkit-scrollbar-thumb:hover {
     background: rgba(100, 255, 218, 0.65);
+  }
+`;
+
+const TeamColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: ${(props) => (props.$isActive ? "rgba(20, 40, 56, 0.62)" : "rgba(15, 23, 42, 0.52)")};
+  border: 1px solid ${(props) => (props.$isActive ? "rgba(100, 255, 218, 0.55)" : "rgba(148, 163, 184, 0.2)")};
+  border-radius: 10px;
+  padding: 5px 7px;
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: border-color 0.2s ease, background 0.2s ease;
+`;
+
+const TeamColumnHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 2px 3px 5px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  cursor: pointer;
+  user-select: none;
+`;
+
+const TeamColumnPokeInfo = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+`;
+
+const TeamColumnPokeImg = styled.img`
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex-shrink: 0;
+`;
+
+const TeamColumnPokeName = styled.span`
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+`;
+
+const TeamColumnFieldTag = styled.span`
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  border-radius: 4px;
+  padding: 1px 4px;
+  flex-shrink: 0;
+`;
+
+const TeamColumnDetailButton = styled.button`
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 5px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(100, 255, 218, 0.45);
+  color: #64ffda;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: #64ffda;
+    color: #0f172a;
+  }
+`;
+
+const TeamColumnCards = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 1px;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(100, 255, 218, 0.3);
+    border-radius: 4px;
   }
 `;
 
@@ -2412,6 +2635,7 @@ const AllListButton = styled.button`
 `;
 
 const IneligibleDivider = styled.div`
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   margin: 12px 0 6px;
@@ -2586,7 +2810,7 @@ const CardTitleRow = styled.div`
   gap: 4px;
   width: 100%;
   box-sizing: border-box;
-  margin-bottom: 4px;
+  margin-bottom: ${(props) => (props.$isCompact ? "2px" : "4px")};
   padding-right: 52px;
 
   @media (max-width: 480px) {
@@ -2613,11 +2837,11 @@ const CardActionButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  width: 100px;
-  padding: 10px 0;
+  min-height: ${(props) => (props.$isCompact ? "34px" : "44px")};
+  width: ${(props) => (props.$isCompact ? "88px" : "100px")};
+  padding: ${(props) => (props.$isCompact ? "6px 0" : "10px 0")};
   border-radius: 8px;
-  font-size: 0.95rem;
+  font-size: ${(props) => (props.$isCompact ? "0.85rem" : "0.95rem")};
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
@@ -2798,6 +3022,7 @@ const SearchClearButton = styled.button`
 `;
 
 const EmptyChoiceText = styled.div`
+  grid-column: 1 / -1;
   flex: 1;
   display: flex;
   align-items: center;
@@ -2813,11 +3038,11 @@ const IconCol = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  min-width: 48px;
-  margin-right: 13px;
+  width: ${(props) => (props.$isCompact ? "38px" : "48px")};
+  min-width: ${(props) => (props.$isCompact ? "38px" : "48px")};
+  margin-right: ${(props) => (props.$isCompact ? "9px" : "13px")};
   flex-shrink: 0;
-  gap: 4px;
+  gap: ${(props) => (props.$isCompact ? "2px" : "4px")};
 
   @media (max-width: 480px) {
     width: 42px;
@@ -2841,7 +3066,7 @@ const AugmentCard = styled.div`
   background: ${(props) => (props.$disabled ? "rgba(15, 23, 42, 0.35)" : props.$customColor ? (props.$isSelected ? `linear-gradient(${hexToRgba(props.$customColor, 0.52)}, ${hexToRgba(props.$customColor, 0.52)}), rgba(10, 14, 22, 0.98)` : hexToRgba(props.$customColor, 0.28)) : props.$isCurse ? (props.$isSelected ? "rgba(68, 22, 26, 0.96)" : "rgba(239, 68, 68, 0.12)") : props.$isSynergy ? (props.$isSelected ? "rgba(50, 42, 16, 0.98)" : "rgba(255, 215, 0, 0.12)") : props.$isBuff || props.$isBuffGrant ? (props.$isSelected ? "rgba(14, 45, 68, 0.98)" : "rgba(56, 189, 248, 0.12)") : props.$isReplacement ? (props.$isSelected ? "rgba(48, 22, 74, 0.98)" : "rgba(168, 85, 247, 0.14)") : props.$isItem ? (props.$isSelected ? "rgba(62, 50, 14, 0.98)" : "rgba(234, 179, 8, 0.14)") : props.$isShop ? (props.$isSelected ? "rgba(23, 32, 84, 0.98)" : "rgba(30, 41, 107, 0.35)") : props.$isBattle ? (props.$isSelected ? "rgba(16, 56, 32, 0.98)" : "rgba(34, 197, 94, 0.14)") : props.$isSelected ? "rgba(22, 45, 64, 0.98)" : "rgba(0, 0, 0, 0.45)")};
   border: ${(props) => (props.$disabled ? "1px solid rgba(255, 255, 255, 0.14)" : props.$customColor ? (props.$isSelected ? `1.5px solid ${props.$customColor}` : `1.5px solid ${hexToRgba(props.$customColor, 0.85)}`) : props.$isCurse ? (props.$isSelected ? "1.5px solid #ef4444" : "1.5px solid rgba(239, 68, 68, 0.68)") : props.$isSynergy ? (props.$isSelected ? "1.5px solid #ffd700" : "1.5px solid rgba(255, 215, 0, 0.65)") : props.$isBuff || props.$isBuffGrant ? (props.$isSelected ? "1.5px solid #38bdf8" : "1.5px solid rgba(56, 189, 248, 0.68)") : props.$isReplacement ? (props.$isSelected ? "1.5px solid #c084fc" : "1.5px solid rgba(192, 132, 252, 0.68)") : props.$isItem ? (props.$isSelected ? "1.5px solid #facc15" : "1.5px solid rgba(250, 204, 21, 0.68)") : props.$isShop ? (props.$isSelected ? "1.5px solid #818cf8" : "1.5px solid rgba(99, 102, 241, 0.68)") : props.$isBattle ? (props.$isSelected ? "1.5px solid #22c55e" : "1.5px solid rgba(34, 197, 94, 0.68)") : props.$isSelected ? "1.5px solid #64ffda" : "1.5px solid rgba(148, 163, 184, 0.5)")};
   border-radius: 8px;
-  padding: 12px 14px;
+  padding: ${(props) => (props.$isCompact ? "6px 10px" : "12px 14px")};
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -2893,6 +3118,12 @@ const CardTitle = styled.h3`
   margin: 0;
   font-size: ${(props) => {
     const len = props.$nameLength ?? (typeof props.children === "string" ? props.children.length : 0);
+    if (props.$isCompact) {
+      if (len >= 20) return "0.69rem";
+      if (len >= 13) return "0.75rem";
+      if (len >= 9) return "0.80rem";
+      return "0.84rem";
+    }
     if (len >= 20) return "0.72rem";
     if (len >= 13) return "0.79rem";
     if (len >= 9) return "0.85rem";
@@ -2968,9 +3199,9 @@ const BottomRightWeightBadge = styled.span`
 
 const CardDescription = styled.p`
   margin: 0;
-  font-size: 0.76rem;
+  font-size: ${(props) => (props.$isCompact ? "0.71rem" : "0.76rem")};
   color: #cbd5e1;
-  line-height: 1.38;
+  line-height: ${(props) => (props.$isCompact ? "1.3" : "1.38")};
   word-break: keep-all;
   white-space: pre-wrap;
 
@@ -3005,6 +3236,11 @@ const CarouselStage = styled.div`
   overflow: hidden;
   padding: 0 4px;
   box-sizing: border-box;
+
+  @media (min-width: 769px) {
+    gap: 20px;
+    padding: 0 56px;
+  }
 `;
 
 const CarouselNavButton = styled.button`
@@ -3030,6 +3266,13 @@ const CarouselNavButton = styled.button`
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   transition: all 0.2s ease;
+
+  @media (min-width: 769px) {
+    width: 38px;
+    height: 64px;
+    font-size: 26px;
+    ${(props) => (props.$side === "left" ? "left: 8px;" : "right: 8px;")}
+  }
 
   &:hover {
     background: rgba(30, 41, 59, 0.95);
@@ -3077,6 +3320,16 @@ const CarouselBigCard = styled.div`
   background: ${(props) => (props.$customColor ? `linear-gradient(${hexToRgba(props.$customColor, 0.44)}, ${hexToRgba(props.$customColor, 0.24)}), rgba(10, 15, 25, 0.96)` : props.$isCurse ? "rgba(68, 22, 26, 0.94)" : props.$isSynergy ? "rgba(50, 42, 16, 0.94)" : props.$isBuff || props.$isBuffGrant ? "rgba(14, 45, 68, 0.94)" : props.$isReplacement ? "rgba(48, 22, 74, 0.94)" : props.$isItem ? "rgba(62, 50, 14, 0.94)" : props.$isShop ? "rgba(23, 32, 84, 0.94)" : props.$isBattle ? "rgba(16, 56, 32, 0.94)" : "rgba(15, 23, 42, 0.94)")};
   border: ${(props) => (props.$customColor ? `2px solid ${props.$customColor}` : props.$isCurse ? "2px solid #ef4444" : props.$isSynergy ? "2px solid #ffd700" : props.$isBuff || props.$isBuffGrant ? "2px solid #38bdf8" : props.$isReplacement ? "2px solid #c084fc" : props.$isItem ? "2px solid #facc15" : props.$isShop ? "2px solid #818cf8" : props.$isBattle ? "2px solid #22c55e" : "2px solid rgba(100, 255, 218, 0.7)")};
   box-shadow: ${(props) => (props.$role === "center" ? "0 12px 28px rgba(0, 0, 0, 0.55)" : "none")};
+
+  @media (min-width: 769px) {
+    flex: 0 0 ${(props) => (props.$role === "center" ? "330px" : "200px")};
+    max-height: ${(props) => (props.$role === "center" ? "360px" : "300px")};
+    margin-left: 0;
+    margin-right: 0;
+    transform: ${(props) => (props.$role === "center" ? "scale(1)" : "scale(0.92)")};
+    opacity: ${(props) => (props.$role === "center" ? 1 : 0.6)};
+    padding: 14px 16px 12px;
+  }
 
   @media (max-width: 480px) {
     flex: 0 0 ${(props) => (props.$role === "center" ? "min(256px, 74vw)" : "min(165px, 42vw)")};
