@@ -504,6 +504,11 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 72,
     h: 72,
   },
+  drainShield: {
+    src: "/pokemon/img/augment/drainShield.jpg",
+    bg: "#071326",
+    border: "#38bdf8",
+  },
   heartOfWinter: {
     src: "/pokemon/img/augment/heartOfWinter.jpg",
     bg: "#0f172a",

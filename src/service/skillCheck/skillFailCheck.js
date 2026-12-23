@@ -4,6 +4,7 @@ import { skillTypeCalculate } from "../../calc/skillTypeCalculate.js";
 import { priCalculate } from "../../calc/speedCheck.js";
 import { isAilmentCheck, ailmentAbleCheck } from "../ailment.js";
 import { noNullItem } from "../../entity/Item.js";
+import { damageCalculate } from "../../calc/damageCalculate.js";
 
 const NO_SUBSTITUTE_SKILLS = ["가드스왑", "날려버리기", "냄새구별", "도발", "멸망의노래", "미라클아이", "봉인", "사슬묶기", "스킬스왑", "앙코르", "역할", "울부짖기", "원념", "원한", "자기암시", "저주", "트집", "하트스왑", "헤롱헤롱", "흑안개"];
 
@@ -137,10 +138,7 @@ export const getSkillFailResult = (battle, atk, skill, options = {}) => {
   }
 
   // 잔화태도: 필드에 있는 동안 모든 물타입 공격 무효화
-  const hasZanhwataedoOnField = Boolean(
-    (battle.player && !battle.player.faint && battle.player.hasAugment?.("zanhwataedo")) ||
-      (battle.npc && !battle.npc.faint && battle.npc.hasAugment?.("zanhwataedo"))
-  );
+  const hasZanhwataedoOnField = Boolean((battle.player && !battle.player.faint && battle.player.hasAugment?.("zanhwataedo")) || (battle.npc && !battle.npc.faint && battle.npc.hasAugment?.("zanhwataedo")));
   if (hasZanhwataedoOnField && (skillType === "atk" || skillType === "catk") && skillObj.type === "물") {
     return {
       text: "[증강 잔화태도] 뜨거운 열기로 물타입의 공격이 증발했다!",
@@ -180,6 +178,20 @@ export const getSkillFailResult = (battle, atk, skill, options = {}) => {
           }
           if (defPokemon.turn?.kingsShield && isTouch && !atkPokemon.faint) {
             atkPokemon.applyRankChange(bt, enqueue, "atk", -1, null, true);
+          }
+          if (defPokemon.turn?.drainShield && (skillType === "atk" || skillType === "catk") && !defPokemon.faint) {
+            const blockedDamage = Math.max(0, Math.floor(damageCalculate(bt, null, true) || 0));
+            if (blockedDamage > 0 && defPokemon.hp < defPokemon.maxHp) {
+              defPokemon.recover(bt, blockedDamage, enqueue, `[증강 드레인실드] ${defPokemon.names("는")} 상대의 공격을 흡수해 HP를 회복했다!`);
+            }
+          }
+          if (defPokemon.turn?.unbreakableShield && (skillType === "atk" || skillType === "catk") && !defPokemon.faint) {
+            const defSide = bt.turn.def;
+            const field = bt.field?.[defSide];
+            if (field && !field.unbreakableShield) {
+              field.unbreakableShield = 5;
+              enqueue(bt, `[증강 불굴의방패] ${bt.common[defSide].teamKr} 편은 불굴의방패로 물리공격과 특수공격에 강해졌다!`, "eff_unbreakable_shield_set");
+            }
           }
         },
       };

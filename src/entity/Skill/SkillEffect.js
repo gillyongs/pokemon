@@ -667,6 +667,18 @@ function skillEffectSearch(name) {
       skillUser.turn.spikyShield = true;
       enqueue(battle, skillUser.names("는") + " 방어 태세에 들어갔다!", "eff_spiky_shield");
     },
+    드레인실드: (battle, enqueue, skillEffect) => {
+      const skillUser = battle[battle.turn.atk];
+      skillUser.turn.protect = true;
+      skillUser.turn.drainShield = true;
+      enqueue(battle, skillUser.names("는") + " 방어 태세에 들어갔다!", "eff_drain_shield");
+    },
+    불굴의방패: (battle, enqueue, skillEffect) => {
+      const skillUser = battle[battle.turn.atk];
+      skillUser.turn.protect = true;
+      skillUser.turn.unbreakableShield = true;
+      enqueue(battle, skillUser.names("는") + " 방어 태세에 들어갔다!", "eff_unbreakable_shield");
+    },
     킹실드: (battle, enqueue, skillEffect) => {
       const skillUser = battle[battle.turn.atk];
       skillUser.turn.protect = true;
@@ -991,15 +1003,6 @@ function skillEffectSearch(name) {
       if (skillUser.item === "빛의점토") num = 8;
       field.auroraVeil = num;
       enqueue(battle, battle.common[user].teamKr + " 편은 오로라베일로 물리공격과 특수공격에 강해졌다!", "eff_aveil_set");
-    },
-
-    불굴의방패: (battle, enqueue) => {
-      const user = battle.turn.atk;
-      const field = battle.field[user];
-      if (!field.unbreakableShield) {
-        field.unbreakableShield = 5;
-        enqueue(battle, battle.common[user].teamKr + " 편은 불굴의방패로 물리공격과 특수공격에 강해졌다!", "eff_unbreakable_shield_set");
-      }
     },
 
     순풍: (battle, enqueue, skillEffect) => {

@@ -3,7 +3,7 @@
 import { josa } from "josa";
 import { hasEligibleSkillForAnyMaxMove, isEligibleBaseSkillForAnyMaxMove, getMaxMoveConfigByType, buildMaxMoveFromSkill } from "../../Skill/DymaxMove";
 import { hasEligibleSkillForAnyZMove, isEligibleBaseSkillForAnyZMove, getZMoveConfigByType, buildZMoveFromSkill } from "../../Skill/ZMove";
-import { createSkillChangeAugment } from "../util/augmentUtils";
+import { createSkillChangeAugment, getHalfStatWeight } from "../util/augmentUtils";
 
 export const NAIL_PUNCH_OPTIONS = [
   { hits: 1, pp: 12 },
@@ -283,7 +283,7 @@ export const SKILL_CHANGE_AUGMENTS = [
     id: "unbreakableShield",
     name: "불굴의 방패",
     skillName: "불굴의방패",
-    desc: "해당 포켓몬의 기술 중 하나를 불굴의방패와 교체합니다.\n상대의 공격을 막고 5턴 동안 상대 기술의 위력을 50% 감소시킵니다.",
+    desc: "해당 포켓몬의 기술 중 하나를 불굴의방패와 교체합니다.\n상대의 공격을 막고, 공격을 막는데 성공하면 벽을 세워 5턴 동안 상대 기술의 위력을 50% 감소시킵니다.",
     cost: 2,
     weight: (pokemon) => {
       let w = 30;
@@ -293,6 +293,21 @@ export const SKILL_CHANGE_AUGMENTS = [
       return w;
     },
     isEligible: (pokemon) => !pokemon.hasSkill("불굴의방패"),
+  }),
+
+  createSkillChangeAugment({
+    id: "drainShield",
+    name: "드레인 실드",
+    skillName: "드레인실드",
+    desc: "해당 포켓몬의 기술 중 하나를 드레인실드와 교체합니다.\n상대의 공격의 데미지 만큼 HP를 회복합니다.",
+    cost: 2,
+    weight: (pokemon, battle) => {
+      let w = getHalfStatWeight("hp")(pokemon, battle);
+      const skills = pokemon?.getSkills?.() || [];
+      if (skills.some((sk) => sk?.feature?.protect)) w += 50;
+      return w;
+    },
+    isEligible: (pokemon) => !pokemon.hasSkill("드레인실드"),
   }),
 
   createSkillChangeAugment({
