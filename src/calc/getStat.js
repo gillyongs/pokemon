@@ -544,6 +544,9 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     } else if (augId === "rush" && (statKey === "atk" || statKey === "catk" || statKey === "speed")) {
       val = Math.round(val * 1.7);
       logText += " * 1.7 (돌진)";
+    } else if (augId === "injungYeopo") {
+      val = Math.round(val * 1.5);
+      logText += " * 1.5 (인중여포)";
     } else {
       const typeSlayerSpec = getTypeSlayerSpec(augId);
       if (typeSlayerSpec) {
@@ -596,7 +599,7 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     }
   }
 
-  // 첫 왕 고드프리 / 위대한 전사 호라 루: 기본 모든 능력치 1.3배, HP 절반 이하 시 방어/특방 0.5배 & 공/특공/스피드 2.5배
+  // 첫 왕 고드프리 / 위대한 전사 호라 루: 기본 모든 능력치 1.5배, HP 절반 이하 시 방어/특방 0.5배 & 공/특공/스피드 2배
   if (pokemon?.hasAugment?.("godfrey")) {
     const isHoarahLoux = Boolean(pokemon.maxHp > 0 && pokemon.hp <= pokemon.maxHp / 2);
     if (isHoarahLoux) {
@@ -604,12 +607,12 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
         val = Math.max(1, Math.round(val * 0.5));
         logText += " * 0.5 (위대한 전사 호라 루)";
       } else {
-        val = Math.round(val * 2.5);
-        logText += " * 2.5 (위대한 전사 호라 루)";
+        val = Math.round(val * 2);
+        logText += " * 2 (위대한 전사 호라 루)";
       }
     } else {
-      val = Math.round(val * 1.3);
-      logText += " * 1.3 (첫 왕 고드프리)";
+      val = Math.round(val * 1.5);
+      logText += " * 1.5 (첫 왕 고드프리)";
     }
   }
 

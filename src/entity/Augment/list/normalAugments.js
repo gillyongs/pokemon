@@ -858,7 +858,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "godfrey",
     name: "첫 왕 고드프리",
-    desc: "해당 포켓몬의 모든 능력치가 1.3배 증가합니다.\nHP가 절반 이하면 방어와 특수방어가 절반이 되고 공격과 특수공격, 스피드가 2.5배가 됩니다.",
+    desc: "해당 포켓몬의 모든 능력치가 1.5배 증가합니다.\nHP가 절반 이하면 방어와 특수방어가 절반이 되고 공격과 특수공격, 스피드가 2배가 됩니다.",
     statusName: function (pokemon) {
       if (pokemon && pokemon.maxHp > 0 && pokemon.hp <= pokemon.maxHp / 2) {
         return "위대한 전사 호라 루";
@@ -1371,6 +1371,14 @@ export const NORMAL_AUGMENTS = [
     desc: "급소 적중 확률이 70%로 고정됩니다.",
     cost: 2,
     isEligible: (pokemon) => pokemon.hasAttackSkill() && !pokemon?.hasAugment?.("fatalStrike") && !pokemon?.hasAugment?.("critical"),
+  },
+  {
+    id: "injungYeopo",
+    name: "인중여포",
+    desc: "모든 능력치가 1.5배 증가합니다.",
+    cost: 3,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("injungYeopo"),
+    // getStat.js에 구현
   },
   ...SWORD_ENHANCE_AUGMENTS,
 ];

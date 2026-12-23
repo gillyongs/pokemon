@@ -16,6 +16,12 @@ export const deleted_augment = [
     cost: "-",
   },
   {
+    id: "scrapGiant",
+    name: "고철장 거인",
+    desc: "보류 중인 증강입니다.",
+    cost: "-",
+  },
+  {
     id: "legendaryTitan",
     name: "전설의 거인",
     desc: `현재 포켓몬을 레지기가스와 교체합니다.\n특성과 관련된 증강을 추가로 획득합니다.`,
