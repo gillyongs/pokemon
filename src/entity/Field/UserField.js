@@ -12,6 +12,7 @@ export const NO_CLEAN_FIELD_KEYS = new Set([
   "unbreakableShield",
   "tailwind",
   "dragonStrikeTurns",
+  "equalizer",
 ]);
 
 export class userField {
@@ -32,6 +33,7 @@ export class userField {
     this.unbreakableShield = null; // 불굴의방패
     this.tailwind = null; // 순풍 (남은 턴 수)
     this.dragonStrikeTurns = null; // 용의일격 (남은 턴 수)
+    this.equalizer = null; // 이퀄라이저 미사일 (남은 턴 수)
   }
 
   // 고속스핀 등으로 제거 가능한 장판만 초기화 (NO_CLEAN_FIELD_KEYS 제외)

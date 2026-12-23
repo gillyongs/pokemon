@@ -37,6 +37,12 @@ const BAG_ITEM_ICON_CONFIG = {
     bg: "#0f172a",
     border: "#f59e0b",
   },
+  equalizerMissile: {
+    fullCover: true,
+    scale: 1.12,
+    bg: "#1a0808",
+    border: "#f97316",
+  },
   elixirOfIron: {
     fullCover: true,
     bg: "#1c1405",

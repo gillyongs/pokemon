@@ -116,6 +116,10 @@ export const turnEnd = (battle, enqueue) => {
   applyToxicZone(battle, enqueue, fastUser);
   applyToxicZone(battle, enqueue, slowUser);
 
+  // [아이템] 이퀄라이저 미사일 (매 턴 100 데미지, 5턴)
+  applyEqualizer(battle, enqueue, fastUser);
+  applyEqualizer(battle, enqueue, slowUser);
+
   // 날씨 데미지 (모래바람)
   // 모래바람이 종료되는 턴엔 데미지를 입지 않는다.
   battle.field.weather.handleWeatherDamageTurnEnd(battle, enqueue, fastUser);
@@ -662,5 +666,22 @@ function applyAmpItUp(battle, enqueue, user) {
 
   if (healedAny) {
     enqueue(battle, `[증강 볼륨을 높여라!] ${holder.names("는")} 아군을 회복시켰다!`, "aug_amp_it_up_heal", { triggerPokemon: holder });
+  }
+}
+
+function applyEqualizer(battle, enqueue, user) {
+  const field = battle.field?.[user];
+  if (!field || !field.equalizer || field.equalizer <= 0) return;
+
+  const p = battle[user];
+  if (p && !p.faint && p.hp > 0) {
+    p.getDamage(battle, enqueue, 100, `${p.names("는")} 불타는 궤적으로 인해 데미지를 입었다!`);
+  }
+
+  field.equalizer--;
+  if (field.equalizer <= 0) {
+    field.equalizer = null;
+    const teamText = battle.common?.[user]?.teamKr || "";
+    enqueue(battle, `${teamText} 필드의 불타는 궤적이 사라졌다!`, "field_equalizer_end");
   }
 }

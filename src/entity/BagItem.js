@@ -395,6 +395,23 @@ export const BAG_ITEMS = {
       return true;
     },
   },
+  equalizerMissile: {
+    id: "equalizerMissile",
+    name: "이퀄라이저 미사일",
+    price: 1000,
+    desc: "상대방 필드에 불타는 궤적을 깔아 5턴간 100의 데미지를 준다.",
+    image: "/pokemon/img/item/bag/이퀄라이저미사일.jpg",
+    needsTarget: false,
+    instant: true,
+    requiresEnqueue: true,
+    canUse: (battle) => Boolean(battle?.field?.npc && !battle.field.npc.equalizer),
+    apply: (battle, targetPoke, enqueue) => {
+      if (!battle?.field?.npc || battle.field.npc.equalizer) return false;
+      battle.field.npc.equalizer = 5;
+      enqueue?.(battle, "상대방 필드에 불타는 궤적을 깔았다!", "item_equalizer_missile");
+      return true;
+    },
+  },
   hellfireBomb: {
     id: "hellfireBomb",
     name: "지옥화염폭탄",

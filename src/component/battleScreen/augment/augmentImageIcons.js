@@ -50,6 +50,10 @@ export const IMAGE_AUGMENT_ICONS = {
     src: "/pokemon/img/augment/crowbar.jpg",
     bg: "#0f172a",
     border: "#38bdf8",
+    x: -4,
+    y: -4,
+    w: 72,
+    h: 72,
   },
   dragonKiller: {
     src: "/pokemon/img/augment/dragonKiller.png?v=2",
@@ -508,6 +512,10 @@ export const IMAGE_AUGMENT_ICONS = {
     src: "/pokemon/img/augment/drainShield.jpg",
     bg: "#071326",
     border: "#38bdf8",
+    x: -4,
+    y: -4,
+    w: 72,
+    h: 72,
   },
   heartOfWinter: {
     src: "/pokemon/img/augment/heartOfWinter.jpg",

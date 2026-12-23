@@ -126,6 +126,14 @@ export const extractSideFieldEntries = (sideField, teamMembers = []) => {
       tone: "negative",
     });
   }
+  if (sf.equalizer > 0) {
+    hazards.push({
+      name: "이퀄라이저",
+      badge: `${sf.equalizer}턴`,
+      desc: `매 턴 종료 시 필드에 있는 포켓몬에게 100의 고정 피해를 입힙니다. (남은 턴: ${sf.equalizer}턴)`,
+      tone: "negative",
+    });
+  }
   if (sf.spikes) {
     const ratio = sf.spikes === 1 ? "1/8" : sf.spikes === 2 ? "1/6" : "1/4";
     hazards.push({

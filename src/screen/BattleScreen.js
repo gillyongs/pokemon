@@ -359,6 +359,16 @@ const Battle = () => {
             <BottomActionBar $cols={isMayhemActive ? 5 : 3} $elevated={Boolean(augmentModalOpen)}>
               <BottomActionButton
                 type="button"
+                $isFocused={showFocus && bottom === "skill" && skillFocus === "log"}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsLogOpen(true);
+                }}
+              >
+                로그
+              </BottomActionButton>
+              <BottomActionButton
+                type="button"
                 $isFocused={showFocus && bottom === "skill" && skillFocus === "info"}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -376,16 +386,6 @@ const Battle = () => {
                 }}
               >
                 필드
-              </BottomActionButton>
-              <BottomActionButton
-                type="button"
-                $isFocused={showFocus && bottom === "skill" && skillFocus === "log"}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsLogOpen(true);
-                }}
-              >
-                로그
               </BottomActionButton>
               {isMayhemActive && (
                 <>
