@@ -134,6 +134,17 @@ export const extractSideFieldEntries = (sideField, teamMembers = []) => {
       tone: "negative",
     });
   }
+  if (sf.futureSight != null) {
+    const remainTurns = Number(sf.futureSight.turnRemain || 0);
+    const timingLabel = remainTurns === 0 ? "이번 턴" : `${remainTurns}턴 뒤`;
+    const timingDesc = remainTurns === 0 ? "이번 턴 종료 시" : `${remainTurns}턴 뒤 턴 종료 시`;
+    hazards.push({
+      name: "미래예지",
+      badge: timingLabel,
+      desc: `${timingDesc} 필드에 있는 포켓몬에게 에스퍼타입 특수 공격을 날립니다. (시전자: ${sf.futureSight.casterName})`,
+      tone: "negative",
+    });
+  }
   if (sf.spikes) {
     const ratio = sf.spikes === 1 ? "1/8" : sf.spikes === 2 ? "1/6" : "1/4";
     hazards.push({

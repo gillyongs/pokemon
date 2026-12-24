@@ -169,24 +169,7 @@ export const afterSkillCheck = (bt, enqueue) => {
   // 기술을 사용 헀으므로 방어에 막히거나 기술이 빗나가더라도 자폭이나 철제광선 디메리트를 받는다.
   atk.turn.skillLaunched = true;
 
-  // 무한 리베로/변환자재 증강
-  const hasInfiniteTypeChange = Boolean((atk.abil?.name === "리베로" && atk.hasAugment?.("libero")) || (atk.abil?.name === "변환자재" && atk.hasAugment?.("protean")));
-
-  if ((atk.abil?.name === "리베로" || atk.abil?.name === "변환자재") && (!atk.abil?.used || hasInfiniteTypeChange)) {
-    if (skill.type === atk.type1 && atk.type2 === null) {
-      // 사용자 타입이랑 스킬 타입 같으면 발동 안함
-      // 에이스번이 불꽃볼 쓰면 발동 안함
-      // 풀,악 복합타입이 풀스킬 쓰면 단일 풀타입 됨
-    } else {
-      if (!hasInfiniteTypeChange) {
-        atk.abil.used = true;
-      }
-      atk.type1 = skill.type;
-      atk.type2 = null;
-      if (atk.tempStatus) atk.tempStatus.soak = null;
-      enqueue(bt, `[특성 ${atk.abil?.name}] ` + atk.names("는") + " " + skill.type + "타입이 됐다!", "chk_libero");
-    }
-  }
+  atk.applyLibero?.(bt, enqueue, skill);
 
   // 특성 맞춤가구: 불꽃/물/풀/비행/얼음 기술 사용 시 해당 로토무 폼과 타입(전기/해당타입)으로 변화
   if (atk.abil?.name === "맞춤가구") {

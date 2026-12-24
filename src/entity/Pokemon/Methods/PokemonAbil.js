@@ -137,4 +137,26 @@ export const PokemonAbil = {
     }
     return true;
   },
+
+  // 리베로 / 변환자재 특성 타입 변경 처리
+  applyLibero(battle, enqueue, skill) {
+    if (!skill?.type) return false;
+    const hasInfiniteTypeChange = Boolean((this.abil?.name === "리베로" && this.hasAugment?.("libero")) || (this.abil?.name === "변환자재" && this.hasAugment?.("protean")));
+
+    if ((this.abil?.name === "리베로" || this.abil?.name === "변환자재") && (!this.abil?.used || hasInfiniteTypeChange)) {
+      if (skill.type === this.type1 && this.type2 === null) {
+        // 사용자 타입이랑 스킬 타입 같으면 발동 안함
+        return false;
+      }
+      if (!hasInfiniteTypeChange) {
+        this.abil.used = true;
+      }
+      this.type1 = skill.type;
+      this.type2 = null;
+      if (this.tempStatus) this.tempStatus.soak = null;
+      enqueue(battle, `[특성 ${this.abil?.name}] ${this.names("는")} ${skill.type}타입이 됐다!`, "chk_libero");
+      return true;
+    }
+    return false;
+  },
 };

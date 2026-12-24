@@ -120,11 +120,31 @@ export const skillUse = (bt, enqueue) => {
 
     // [증강] 천마 신공: 악타입 기술 사용 시 해당 턴 모든 능력치 2배
     if (atk.hasAugment?.("cheonmaSingong") && calculatedType === "악") {
-      if (!atk.turn) atk.turn = {};
       if (!atk.turn.cheonmaSingongActive) {
         atk.turn.cheonmaSingongActive = true;
-        enqueue(bt, `[증강 천마 신공] ${atk.names("는")} 천마의 기운으로 모든 능력치가 2배가 되었다!`, "aug_cheonma_singong");
       }
+    }
+
+    // 미래예지: 상대 기절 여부/방어/상성과 무관하게 필드에 예약하며, 리베로/변환자재는 발동
+    if (skill?.feature?.futureSight) {
+      atk.turn.skillLaunched = true;
+      atk.applyLibero?.(bt, enqueue, skill);
+
+      const defSide = bt.turn.def;
+      if (bt.field?.[defSide]?.futureSight) {
+        enqueue(bt, "하지만 실패했다!", "use_future_sight_fail");
+      } else if (bt.field?.[defSide]) {
+        bt.field[defSide].futureSight = {
+          casterSide: bt.turn.atk,
+          casterIndex: atk.originalIndex ?? 0,
+          casterName: atk.baseName || atk.name,
+          skill: { ...skill },
+          turnRemain: 2,
+        };
+        enqueue(bt, `${atk.names("는")} 미래에 공격을 예지했다!`, "use_future_sight");
+        effectsApplied = true;
+      }
+      return;
     }
 
     //충전 기술

@@ -27,17 +27,17 @@ export const getPokemonCombatStats = (pokemon, battle, noRank = false) => {
   };
   return applyStatSwapAugments(stats, pokemon);
 };
-export const damageCalculate = (battle, num, ai) => {
+export const damageCalculate = (battle, num, ai, override = null) => {
   // 데미지를 "계산"만 해서 주는 함수
   // battle 객체 내부의 값을 바꾸지 않는다 (log 제외)
   // => 지닌 아이템, 특성이 바뀌는 기합의띠, 탈은 attackDamage 함수에서 처리한다
   // num은 연속기 횟수 (트악 위력보정)
   // ai가 스킬 점수 계산할때도 쓴다
-  const attackPokemon = battle[battle.turn.atk];
-  const defensePokemon = battle[battle.turn.def];
+  const attackPokemon = override?.atkPokemon || battle[battle.turn.atk];
+  const defensePokemon = override?.defPokemon || battle[battle.turn.def];
 
   const skillNumber = battle.turn.atkSN;
-  const originSkill = attackPokemon.skill[skillNumber]; // 시전 스킬
+  const originSkill = override?.skill || attackPokemon.skill[skillNumber]; // 시전 스킬
   const calculatedType = skillTypeCalculate(battle, originSkill, attackPokemon);
   let skill = originSkill && originSkill.type !== calculatedType ? { ...originSkill, type: calculatedType } : originSkill;
 

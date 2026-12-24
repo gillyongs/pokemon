@@ -11,12 +11,12 @@ export { confuseDamage } from "./confuseDamage.js";
 
 // 공격으로 데미지를 줄때
 // skillUse에서 호출
-export function attackDamage(battle, enqueue, num, isFinalSerialHit = false) {
-  const skillDamage = damageCalculate(battle, num);
+export function attackDamage(battle, enqueue, num, isFinalSerialHit = false, override = null) {
+  const skillDamage = damageCalculate(battle, num, null, override);
 
-  const atkPokemon = battle[battle.turn.atk];
-  const defPokemon = battle[battle.turn.def];
-  const useSkill = atkPokemon.turn.useSkill;
+  const atkPokemon = override?.atkPokemon || battle[battle.turn.atk];
+  const defPokemon = override?.defPokemon || battle[battle.turn.def];
+  const useSkill = override?.skill || atkPokemon.turn.useSkill;
 
   // 상성 텍스트 계산
   const typeDamage = typeCheckOnBattle(battle, useSkill, atkPokemon, defPokemon);

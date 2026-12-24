@@ -9,16 +9,31 @@ export const turnEnd = (battle, enqueue) => {
   // 화상딜, 독딜, 날개쉬기 타입복구, NPC 기절시 교체
   // turnEnd를 trigger로 사용하여 모든 이벤트가 끝나야 교체화면이 나오게 함
 
-  // 트릭룸, 날씨, 필드 카운트
+  // 트릭룸, 날씨 카운트
   battle.field.room.handleTrickRoomTurnEnd(battle, enqueue);
   battle.field.weather.handleWeatherTurnEnd(battle, enqueue);
-  battle.field.terrain.handleTerrainTurnEnd(battle, enqueue);
 
   // 트릭룸이 끝나고 스피드 계산
   const fastUser = speedCheck(battle);
   const slowUser = fastUser === "player" ? "npc" : "player";
 
   // ====================================================================
+  // 1순위: 날씨 및 날씨 관련 특성 (모래바람, 선파워 등)
+  // ====================================================================
+
+  // 날씨 데미지 (모래바람)
+  // 모래바람이 종료되는 턴엔 데미지를 입지 않는다.
+  battle.field.weather.handleWeatherDamageTurnEnd(battle, enqueue, fastUser);
+  battle.field.weather.handleWeatherDamageTurnEnd(battle, enqueue, slowUser);
+
+  // [특성] 선파워 (쾌청 시 매 턴 종료마다 최대 HP의 1/8 데미지)
+  [fastUser, slowUser].forEach((user) => {
+    const p = battle[user];
+    if (!p || p.faint || p.hp <= 0) return;
+    if (p.abil?.name === "선파워" && battle.isSunny) {
+      p.getDamage(battle, enqueue, Math.max(1, Math.floor(p.maxHp / 8)), `[특성 선파워] ${p.name}의 생명이 조금 깎였다!`);
+    }
+  });
 
   // 순풍
   battle.field[fastUser].handleTailwindTurnEnd(battle, enqueue);
@@ -28,12 +43,24 @@ export const turnEnd = (battle, enqueue) => {
   battle.field[fastUser].handleWallTurnEnd(battle, enqueue);
   battle.field[slowUser].handleWallTurnEnd(battle, enqueue);
 
-  // 회복 =============================================================================================
+  // ====================================================================
+  // 2순위: 미래예지 · 희망사항 (먹밥 회복 전에 판정)
+  // ====================================================================
+
+  // 미래예지 (2턴 뒤 턴 종료 시 착탄)
+  battle.field[fastUser].handleFutureSightTurnEnd(battle, enqueue);
+  battle.field[slowUser].handleFutureSightTurnEnd(battle, enqueue);
 
   // 희망사항
   battle.field[fastUser].handleWishTurnEnd(battle, enqueue);
   battle.field[slowUser].handleWishTurnEnd(battle, enqueue);
-  // 희망사항 -> 먹밥 -> 독뎀 순서, 어지간하면 회복이 먼저
+
+  // ====================================================================
+  // 3순위: 먹다남은음식 · 그래스필드 (및 턴 종료 회복 증강)
+  // ====================================================================
+
+  // 필드 카운트 및 그래스필드 회복
+  battle.field.terrain.handleTerrainTurnEnd(battle, enqueue);
 
   // 아이템 (먹밥)
   battle[fastUser].leftOver(battle, enqueue);
@@ -55,7 +82,7 @@ export const turnEnd = (battle, enqueue) => {
   applyBeholder(battle, enqueue, fastUser);
   applyBeholder(battle, enqueue, slowUser);
 
-  // 기술 ==========================================================================================
+  // 기술 & 4순위: 씨뿌리기 · 독 · 화상 등 도트 대미지 =================================================
 
   // 씨뿌리기
   seed(battle, enqueue, fastUser, slowUser);
@@ -119,20 +146,6 @@ export const turnEnd = (battle, enqueue) => {
   // [아이템] 이퀄라이저 미사일 (매 턴 100 데미지, 5턴)
   applyEqualizer(battle, enqueue, fastUser);
   applyEqualizer(battle, enqueue, slowUser);
-
-  // 날씨 데미지 (모래바람)
-  // 모래바람이 종료되는 턴엔 데미지를 입지 않는다.
-  battle.field.weather.handleWeatherDamageTurnEnd(battle, enqueue, fastUser);
-  battle.field.weather.handleWeatherDamageTurnEnd(battle, enqueue, slowUser);
-
-  // [특성] 선파워 (쾌청 시 매 턴 종료마다 최대 HP의 1/8 데미지)
-  [fastUser, slowUser].forEach((user) => {
-    const p = battle[user];
-    if (!p || p.faint || p.hp <= 0) return;
-    if (p.abil?.name === "선파워" && battle.isSunny) {
-      p.getDamage(battle, enqueue, Math.max(1, Math.floor(p.maxHp / 8)), `[특성 선파워] ${p.name}의 생명이 조금 깎였다!`);
-    }
-  });
 
   // [증강] 태양불꽃방패 (매 턴 내 HP의 10%만큼 상대에게 데미지)
   applySunfireCape(battle, enqueue, fastUser);

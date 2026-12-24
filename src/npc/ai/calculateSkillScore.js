@@ -45,12 +45,7 @@ export function estimatePlayerThreat(bt) {
   const skillsObj = sim.player?.skill || {};
   let maxDmg = 0;
 
-  const candidateEntries =
-    sim.player?.charge && sim.player?.autoSN && skillsObj[sim.player.autoSN]
-      ? [[Number(sim.player.autoSN), skillsObj[sim.player.autoSN]]]
-      : [1, 2, 3, 4]
-          .map((sn) => [sn, skillsObj[sn]])
-          .filter(([, sk]) => sk && (sk.stype === "atk" || sk.stype === "catk") && (!onlySkillName || sk.name === onlySkillName));
+  const candidateEntries = sim.player?.charge && sim.player?.autoSN && skillsObj[sim.player.autoSN] ? [[Number(sim.player.autoSN), skillsObj[sim.player.autoSN]]] : [1, 2, 3, 4].map((sn) => [sn, skillsObj[sn]]).filter(([, sk]) => sk && (sk.stype === "atk" || sk.stype === "catk") && (!onlySkillName || sk.name === onlySkillName));
 
   for (const [sn, sk] of candidateEntries) {
     sim.turn.atkSN = sn;
@@ -124,6 +119,19 @@ export const calculateSkillScore = (bt, sn, skObj, isAttack, options = {}) => {
   // 공격기일 경우 (데미지 * 명중률) 값으로 가중치 정산을 시작한다
   // 변화기, 버프기는 0으로 시작
   if (isAttack) {
+    if (skill?.feature?.futureSight) {
+      if (bt.field?.player?.futureSight) {
+        skObj.log.score = "이미 미래예지 존재";
+        return -999;
+      }
+      const hasDarkOnPlayerTeam = [bt.player, bt.playerBench1, bt.playerBench2]
+        .some((p) => p && !p.faint && p.hp > 0 && (p.type1 === "악" || p.type2 === "악"));
+      if (hasDarkOnPlayerTeam) {
+        skObj.log.score = "상대 팀 악타입 존재 (미래예지 무효)";
+        return -999;
+      }
+    }
+
     let avrDmg = damageCalculate(bt, null, { atkSN: sn, randNum: 92 }); // 평균 데미지 계산
     if (avrDmg === 0) {
       // 무효 스킬, 옹골참에 일격기, 타오르는 불꽃
@@ -141,6 +149,11 @@ export const calculateSkillScore = (bt, sn, skObj, isAttack, options = {}) => {
     score = Math.floor((avrDmg * accur) / playerHp); // 평균 데미지 * 명중률 / 상대방 체력
     log = score;
     skObj.log.atkScoreOrigin = `${avrDmg} * ${accur} / ${playerHp} = ${score}`;
+
+    if (skill?.feature?.futureSight) {
+      score *= 0.5;
+      log += " * 0.5 (미래예지 지연)";
+    }
 
     // 위력과 연관된 부가효과 (합적용이 아닌 곱적용이므로 여기서 따로 계산한다)
     if (skill.skillEffectList && typeof skill.skillEffectList[Symbol.iterator] === "function") {
