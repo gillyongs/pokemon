@@ -119,13 +119,6 @@ export const skillUse = (bt, enqueue) => {
       }
     }
 
-    // [증강] 천마 신공: 악타입 기술 사용 시 해당 턴 모든 능력치 2배
-    if (atk.hasAugment?.("cheonmaSingong") && calculatedType === "악") {
-      if (!atk.turn.cheonmaSingongActive) {
-        atk.turn.cheonmaSingongActive = true;
-      }
-    }
-
     // 미래예지: 상대 기절 여부/방어/상성과 무관하게 필드에 예약하며, 리베로/변환자재는 발동
     if (skill?.feature?.futureSight) {
       atk.turn.skillLaunched = true;

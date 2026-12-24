@@ -3,6 +3,7 @@ import styled from "styled-components";
 import { AUGMENT_LIST, AUGMENT_TYPE, getAugmentDesc, getAugmentDisplayName, getAugmentStatusName, getAugmentStatusModalText, getAugmentType, isExclusiveAugment, isPermanentAugment, isSkillAugment } from "../../../entity/Augment/AugmentData";
 import { AugmentIcon, renderTypeListAccentedText } from "../augment/AugmentIcon";
 import { isTypeSlayerActive } from "../../../entity/Augment/special/typeSlayer";
+import { skillTypeCalculate } from "../../../calc/skillTypeCalculate";
 
 const RANDOM_TYPE_AFFINITY_IDS = new Set(["veryStrong", "veryTough", "superDamage", "flinchStop", "blowAway", "attackTargetLimit"]);
 
@@ -49,7 +50,7 @@ function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
     case "salamandra":
       return pokemon.type1 === "불꽃" || pokemon.type2 === "불꽃";
     case "cheonmaSingong":
-      return Boolean(pokemon?.turn?.cheonmaSingongActive);
+      return Boolean(pokemon?.turn?.useSkill && skillTypeCalculate(battle, pokemon.turn.useSkill, pokemon) === "악");
     case "cheonmaGunrimbo":
       return Boolean(pokemon.getSkills?.().some((sk) => sk?.type === "악"));
     case "firePunchIsGod":

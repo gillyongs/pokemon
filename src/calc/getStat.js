@@ -2,6 +2,7 @@ import { getMultiplier } from "./rankStat";
 import { getBearMultiplier } from "../entity/Augment/special/threeBears";
 import { getBagItemCount } from "../entity/BagItem";
 import { getTypeSlayerSpec, getTypeSlayerStack, getTypeSlayerStackMultiplier } from "../entity/Augment/special/typeSlayer";
+import { skillTypeCalculate } from "./skillTypeCalculate";
 
 const STAT_SUM_AUGMENTS = [
   { id: "swordAndShield", name: "오른손엔 방패 왼손엔 검", keys: ["atk", "def"] },
@@ -327,8 +328,8 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += " * 1.5 (영혼의 심복)";
     }
 
-    // 천마 신공: 악 타입 기술을 사용한 턴 모든 능력치 2배
-    if (augId === "cheonmaSingong" && pokemon?.turn?.cheonmaSingongActive) {
+    // 천마 신공: 악 타입 기술을 선택한 턴 모든 능력치 2배
+    if (augId === "cheonmaSingong" && pokemon?.turn?.useSkill && skillTypeCalculate(battle, pokemon.turn.useSkill, pokemon) === "악") {
       val = Math.round(val * 2);
       logText += " * 2 (천마 신공)";
     }

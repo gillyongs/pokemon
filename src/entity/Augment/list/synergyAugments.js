@@ -538,11 +538,11 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "cheonmaSingong",
     name: "천마 신공",
-    desc: "악타입 기술을 사용한 턴 모든 능력치가 2배가 됩니다.",
+    desc: "악타입 기술을 선택한 턴 모든 능력치가 2배가 됩니다.",
     cost: 3,
     unlockCondition: "악타입 기술 보유 시 등장",
     isEligible: (pokemon) => Boolean(pokemon?.getSkills?.().some((sk) => sk?.type === "악")),
-    // skillUse.js, getStat.js에 구현
+    // getStat.js에 구현
   },
   // [기술교체 증강 -> skillChangeAugments.js] cheonmaPunch (천마 펀치)
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] cheonmaDeathBeam (천마 데스빔)
