@@ -450,6 +450,7 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
 
       {isAllSkillsDisabled && (
         <StruggleButton
+          data-autotest="struggle-btn"
           $disabled={!queueObject.queueCheck()}
           $isFocused={showFocus && activeFocus === "struggle"}
           onClick={(e) => {
@@ -468,6 +469,8 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
 
       {isMegaEvolveAble && (
         <MegaButton
+          data-autotest="gimmick-btn"
+          data-active={Boolean(useMega && curBattle?.system?.megaTrigger?.player) ? "true" : "false"}
           $active={Boolean(useMega && curBattle?.system?.megaTrigger?.player)}
           $disabled={!queueObject.queueCheck()}
           $isFocused={showFocus && activeFocus === "gimmick"}
@@ -483,6 +486,8 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
 
       {isZMoveAvailable && zCrystal && (
         <ZMoveButton
+          data-autotest="gimmick-btn"
+          data-active={zMoveActive ? "true" : "false"}
           $active={zMoveActive}
           $typeColor={zTypeColor}
           $disabled={!queueObject.queueCheck()}
@@ -499,6 +504,8 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
 
       {isTeraAvailable && (
         <TerastalButton
+          data-autotest="gimmick-btn"
+          data-active={teraActive ? "true" : "false"}
           $active={teraActive}
           $typeColor={teraTypeColor}
           $disabled={!queueObject.queueCheck()}
@@ -515,6 +522,8 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
 
       {isDynamaxAvailable && (
         <DynamaxButton
+          data-autotest="gimmick-btn"
+          data-active={dynamaxActive ? "true" : "false"}
           $active={dynamaxActive}
           $disabled={!queueObject.queueCheck()}
           $isFocused={showFocus && activeFocus === "gimmick"}
@@ -529,6 +538,7 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
       )}
 
       <SwitchButton
+        autotest="open-switch-btn"
         disabled={!queueObject.queueCheck()}
         isFocused={showFocus && activeFocus === "switch"}
         onClick={handleSwitchAction}

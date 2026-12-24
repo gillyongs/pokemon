@@ -1,5 +1,5 @@
 import { FEEDBACK_SCRIPT_URL, isFeedbackConfigured } from "./feedbackBoard";
-import { testmode } from "./testMode";
+import { testmode, autoTestActive } from "./testMode";
 
 const CLIENT_ID_KEY = "pokemon_client_id";
 const LAST_VISIT_DATE_KEY = "pokemon_last_visit_date";
@@ -40,7 +40,7 @@ export const getOrCreateRunId = (forceNew = false) => {
 };
 
 const postAnalytics = (payload) => {
-  if (testmode !== false || !isFeedbackConfigured() || typeof fetch !== "function") return;
+  if (testmode !== false || autoTestActive || !isFeedbackConfigured() || typeof fetch !== "function") return;
   try {
     fetch(FEEDBACK_SCRIPT_URL.trim(), {
       method: "POST",
@@ -56,7 +56,7 @@ const postAnalytics = (payload) => {
 };
 
 export const trackDailyVisit = () => {
-  if (typeof window === "undefined" || testmode !== false) return false;
+  if (typeof window === "undefined" || testmode !== false || autoTestActive) return false;
   const today = getKstDateString();
   try {
     const lastVisit = window.localStorage.getItem(LAST_VISIT_DATE_KEY);
@@ -75,7 +75,7 @@ export const trackDailyVisit = () => {
 };
 
 export const trackRunRound = ({ round = 1, difficulty = "노말", mayhemMode = false, teamOption = "자율", result = "playing", isNewRun = false } = {}) => {
-  if (typeof window === "undefined" || testmode !== false) return null;
+  if (typeof window === "undefined" || testmode !== false || autoTestActive) return null;
   const runId = getOrCreateRunId(Boolean(isNewRun));
   postAnalytics({
     type: "runProgress",

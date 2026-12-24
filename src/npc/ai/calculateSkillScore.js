@@ -1,11 +1,77 @@
 import { aiItemScore } from "../../entity/Item";
 import { damageCalculate } from "../../calc/damageCalculate";
 import { getAccuracy } from "../../calc/accuracyCalculate";
+import { speedCheck, priCalculate } from "../../calc/speedCheck";
+import { cloneWithMethods } from "../../util/cloneWithMethods";
 import { statusAbleCheck } from "./easy";
 import { skillFailCheck } from "../../service/skillCheck/skillFailCheck";
 import { getEffectiveEffectProbability } from "../../util/randomCheck";
 
-export const calculateSkillScore = (bt, sn, skObj, isAttack) => {
+export function estimatePlayerThreat(bt) {
+  const player = bt?.player;
+  const npc = bt?.npc;
+  if (!player || !npc || player.faint || npc.faint) {
+    return {
+      maxDmg: 0,
+      canOhkoNpc: false,
+      canTwoHitNpc: false,
+      isPlayerFaster: false,
+      isPlayerCharging: false,
+      isPlayerRecharging: false,
+      onlySkillName: null,
+    };
+  }
+  if (player.recharge) {
+    return {
+      maxDmg: 0,
+      canOhkoNpc: false,
+      canTwoHitNpc: false,
+      isPlayerFaster: false,
+      isPlayerCharging: false,
+      isPlayerRecharging: true,
+      onlySkillName: null,
+    };
+  }
+
+  const sim = cloneWithMethods(bt);
+  sim.turn.atk = "player";
+  sim.turn.def = "npc";
+  if (sim.player?.isMegaEvolveAble?.(sim)) {
+    sim.player.megaEvolve(sim, () => {});
+  }
+
+  const isPlayerFaster = speedCheck(sim) === "player";
+  const onlySkillName = sim.player?.tempStatus?.onlySkill || null;
+  const skillsObj = sim.player?.skill || {};
+  let maxDmg = 0;
+
+  const candidateEntries =
+    sim.player?.charge && sim.player?.autoSN && skillsObj[sim.player.autoSN]
+      ? [[Number(sim.player.autoSN), skillsObj[sim.player.autoSN]]]
+      : [1, 2, 3, 4]
+          .map((sn) => [sn, skillsObj[sn]])
+          .filter(([, sk]) => sk && (sk.stype === "atk" || sk.stype === "catk") && (!onlySkillName || sk.name === onlySkillName));
+
+  for (const [sn, sk] of candidateEntries) {
+    sim.turn.atkSN = sn;
+    sim.player.turn.useSkill = sk;
+    const dmg = damageCalculate(sim, null, { atkSN: sn, randNum: 92 }) || 0;
+    if (dmg > maxDmg) maxDmg = dmg;
+  }
+
+  const npcHp = Math.max(1, npc.hp || 1);
+  return {
+    maxDmg,
+    canOhkoNpc: maxDmg >= npcHp,
+    canTwoHitNpc: maxDmg * 2 >= npcHp,
+    isPlayerFaster,
+    isPlayerCharging: Boolean(player.charge),
+    isPlayerRecharging: false,
+    onlySkillName,
+  };
+}
+
+export const calculateSkillScore = (bt, sn, skObj, isAttack, options = {}) => {
   // 메가진화 가능한 포켓몬이면 메가진화 상태 기준으로 계산
   if (bt.npc.isMegaEvolveAble?.(bt)) {
     bt.npc.megaEvolve(bt, () => {});
@@ -13,6 +79,9 @@ export const calculateSkillScore = (bt, sn, skObj, isAttack) => {
   const npc = bt.npc;
   const player = bt.player;
   const skill = bt.npc.skill[sn];
+  const threatInfo = options.playerThreat || null;
+  const history = bt.npcAiHistory || null;
+  const isSameNpcActive = Boolean(history && history.lastActiveIndex === npc?.originalIndex);
 
   // 리턴값
   let score = 0; // 가중치
@@ -125,11 +194,15 @@ export const calculateSkillScore = (bt, sn, skObj, isAttack) => {
       // 1) 랭크 변화 ============================================================================
       if (skillEffect?.name === "랭크변화") {
         if (skillEffect.stat === "all") {
-          let plus = 1.5 * effectProbability;
+          const hpRatio = npc.maxHp > 0 ? Math.max(0, Math.min(1, npc.hp / npc.maxHp)) : 1;
+          const hpFactor = hpRatio < 0.25 ? 0 : hpRatio < 0.45 ? 0.3 : hpRatio < 0.7 ? 0.7 : 1;
+          const consecRankUps = isSameNpcActive ? Number(history?.consecutiveRankUps || 0) : 0;
+          const consecFactor = consecRankUps >= 2 ? 0.15 : consecRankUps === 1 ? 0.45 : 1;
+          let plus = Math.round(1.5 * effectProbability * hpFactor * consecFactor);
           score += plus;
           log += ` + ${plus} (모든 능력치 증가)`;
         } else {
-          let { rankScore, logText } = rankScoreCalculate(bt, sn, skillEffect);
+          let { rankScore, logText } = rankScoreCalculate(bt, sn, skillEffect, { threatInfo, history, isSameNpcActive });
           score += rankScore;
           log += logText;
         }
@@ -139,7 +212,7 @@ export const calculateSkillScore = (bt, sn, skObj, isAttack) => {
           let se = structuredClone(skillEffect);
           se.stat = info.stat;
           se.value = info.value;
-          let { rankScore, logText } = rankScoreCalculate(bt, sn, se);
+          let { rankScore, logText } = rankScoreCalculate(bt, sn, se, { threatInfo, history, isSameNpcActive });
           score += rankScore;
           log += logText;
         }
@@ -239,7 +312,7 @@ export const calculateSkillScore = (bt, sn, skObj, isAttack) => {
         }
       }
 
-      if (skillEffect.name === "구속" && player.tempStatus.switchLock !== null) {
+      if (skillEffect.name === "구속" && player.tempStatus.switchLock === null) {
         score += 30;
         log += ` + 30 (구속)`;
       }
@@ -325,8 +398,9 @@ export const calculateSkillScore = (bt, sn, skObj, isAttack) => {
         if (typeof v === "number") return acc + v;
         return acc;
       }, 0);
+      const playerHasAnyAilment = Object.values(player.ailment || {}).some((v) => v !== null);
       if (skillEffect.name === "하품") {
-        if (player.tempStatus.hapum === null) {
+        if (player.tempStatus.hapum === null && !playerHasAnyAilment) {
           let value = 0;
           if (playerRankCount > 0) {
             value = playerRankCount * 30;
@@ -396,7 +470,7 @@ export const calculateSkillScore = (bt, sn, skObj, isAttack) => {
         if (npc.item?.startsWith("구애") && !player.item?.startsWith("구애")) {
           value = 50;
         }
-        if (score) {
+        if (value > 0) {
           score += value;
           log += ` + ${value} (${skillEffect.name})`;
         }
@@ -436,6 +510,38 @@ export const calculateSkillScore = (bt, sn, skObj, isAttack) => {
     }
   }
 
+  // 플레이어 공개 행동 예측 보정 (충전 / 반동 / 일격 위기 선공기)
+  if (threatInfo?.isPlayerCharging && skill.feature?.protect) {
+    score += 90;
+    log += ` + 90 (상대충전-방어예측)`;
+  }
+  if (threatInfo?.isPlayerRecharging) {
+    if (skill.feature?.protect) {
+      score -= 200;
+      log += ` - 200 (상대반동-방어무의미)`;
+    } else if (!isAttack && score > 0) {
+      score = Math.round(score * 1.2);
+      log += ` * 1.2 (상대반동-안전턴)`;
+    }
+  }
+  if (threatInfo?.canOhkoNpc && threatInfo?.isPlayerFaster && !threatInfo?.isPlayerRecharging) {
+    const skPri = priCalculate(bt, "npc", skill) || 0;
+    if (isAttack && skPri > 0) {
+      score += 50;
+      log += ` + 50 (위기 선공기)`;
+    } else if (!isAttack && !skill.feature?.protect && score > 0) {
+      score = Math.round(score * 0.3);
+      log += ` * 0.3 (OHKO 위기-비공격 억제)`;
+    }
+  }
+
+  // 이전 턴 동일 행동 반복 감점 (구애 고정/1회성 필살기 제외)
+  if (!options.skipRepeatPenalty && isSameNpcActive && history?.lastSkillName === skill.name && !npc.tempStatus?.onlySkill && !skill.feature?.once && score > 0) {
+    const repeatFactor = isAttack ? 0.85 : 0.35;
+    score = Math.round(score * repeatFactor);
+    log += ` * ${repeatFactor} (연속사용감점)`;
+  }
+
   log += ` = ${score}`;
   skObj.log.score = log;
   return score;
@@ -455,13 +561,14 @@ function remainPokemonCount(battle, user) {
   return result;
 }
 
-const rankScoreCalculate = (bt, sn, skillEffect) => {
+const rankScoreCalculate = (bt, sn, skillEffect, ctx = {}) => {
   const npc = bt.npc;
   const player = bt.player;
   const skill = bt.npc.skill[sn];
   const npcRole = npc.role || "";
   const playerRole = player.role || "";
   const effectProbability = getEffectiveEffectProbability(skillEffect.probability, npc);
+  const { threatInfo = null, history = null, isSameNpcActive = false } = ctx;
 
   let rankUpValue = skillEffect.value;
   if ((npc.abil?.name === "심술꾸러기" && skillEffect.target === "atk") || (player.abil?.name === "심술꾸러기" && skillEffect.target === "def")) {
@@ -476,8 +583,9 @@ const rankScoreCalculate = (bt, sn, skillEffect) => {
 
   // 1. 자기자신에게 이로운 효과
   if (skillEffect.target === "atk" && typeof rankUpValue === "number" && rankUpValue > 0) {
+    const curRank = npc.tempStatus.rank[skillEffect.stat] ?? 0;
     // 이미 랭크업이 되어있으면 제외 (랭크업만 하다 죽는거 방지)
-    if (npc.tempStatus.rank[skillEffect.stat] < 2) {
+    if (curRank < 2) {
       if (skillEffect.stat === "speed") {
         value = npcRole.includes("어태커") ? 50 : 30;
       } else if (skillEffect.stat === "atk") {
@@ -497,7 +605,18 @@ const rankScoreCalculate = (bt, sn, skillEffect) => {
       }
     }
 
+    const rankScale = curRank <= 0 ? 1 : 0.45;
+    const hpRatio = npc.maxHp > 0 ? Math.max(0, Math.min(1, npc.hp / npc.maxHp)) : 1;
+    const hpFactor = hpRatio < 0.25 ? 0 : hpRatio < 0.45 ? 0.3 : hpRatio < 0.7 ? 0.7 : 1;
+    let threatFactor = 1;
+    if (threatInfo?.isPlayerRecharging) threatFactor = 1.25;
+    else if (threatInfo?.canOhkoNpc) threatFactor = 0.1;
+    else if (threatInfo?.canTwoHitNpc && threatInfo?.isPlayerFaster) threatFactor = 0.4;
+    const consecRankUps = isSameNpcActive ? Number(history?.consecutiveRankUps || 0) : 0;
+    const consecFactor = consecRankUps >= 2 ? 0.15 : consecRankUps === 1 ? 0.45 : 1;
+
     let plus = (value * rankUpValue * effectProbability) / 100; // 랭크업 확률과 수치 적용
+    plus = Math.round(plus * rankScale * hpFactor * threatFactor * consecFactor);
     if (player.abil?.name === "천진") plus = Math.floor(plus * 0.1);
     rankScore = plus;
     logText = ` + ${plus}(자벞 ${skillEffect.stat}(${value})*${rankUpValue})`;

@@ -140,7 +140,7 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem, onOpenTestShop }
         }
       }}
     >
-      <ModalContainer onClick={(e) => e.stopPropagation()}>
+      <ModalContainer data-autotest="bag-modal" onClick={(e) => e.stopPropagation()}>
         <Header>
           <MoneyWrap>
             <MoneyLabel>소지금</MoneyLabel>
@@ -185,6 +185,7 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem, onOpenTestShop }
                 return (
                   <PartyCard
                     key={key}
+                    data-autotest={eligible ? "bag-target" : undefined}
                     $disabled={!eligible}
                     onClick={() => {
                       if (!eligible) return;
@@ -218,6 +219,7 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem, onOpenTestShop }
                 return (
                   <ItemCard
                     key={id}
+                    data-autotest={usable ? "bag-item" : undefined}
                     $usable={usable}
                     $isSelected={isInstantSelected}
                     onClick={(e) => {
@@ -249,6 +251,7 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem, onOpenTestShop }
                       >
                         <CardActionButton
                           type="button"
+                          data-autotest="bag-instant-confirm"
                           onClick={(e) => {
                             e.stopPropagation();
                             setSelectedInstantId(null);
@@ -270,7 +273,7 @@ const BagModal = ({ isOpen, battle, canAct, onClose, onUseItem, onOpenTestShop }
           </ItemList>
         )}
 
-        <FooterRow>{selectedEntry ? (!isTargetLocked ? <BackButton onClick={() => setSelectedItemId(null)}>뒤로</BackButton> : null) : <CloseButton onClick={onClose}>닫기</CloseButton>}</FooterRow>
+        <FooterRow>{selectedEntry ? (!isTargetLocked ? <BackButton onClick={() => setSelectedItemId(null)}>뒤로</BackButton> : null) : <CloseButton data-autotest="bag-close" onClick={onClose}>닫기</CloseButton>}</FooterRow>
       </ModalContainer>
     </ModalBackground>
   );

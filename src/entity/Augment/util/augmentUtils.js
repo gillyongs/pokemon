@@ -253,6 +253,30 @@ export const resolveTeamMembers = (pokemon, battle, team) => {
   return pokemon ? [pokemon] : [];
 };
 
+/**
+ * 프렌드실드 증강 보유 시 공격을 대신 맞을 생존 벤치 아군(남은 HP 최대)을 반환한다.
+ */
+export const resolveFriendShieldTarget = (battle, defSide, { ignoreTurnGuard = false } = {}) => {
+  if (!battle || !defSide) return null;
+  const originalDef = battle[defSide];
+  if (!originalDef || originalDef.faint || !originalDef.hasAugment?.("friendShield")) return null;
+  if (!ignoreTurnGuard && (originalDef.turn?.protect || originalDef.turn?.maxGuard)) return null;
+
+  const benchKeys = defSide === "player" ? ["playerBench1", "playerBench2"] : ["npcBench1", "npcBench2"];
+  let bestBenchKey = null;
+  let bestTarget = null;
+  for (const key of benchKeys) {
+    const ally = battle[key];
+    if (!ally || ally.faint || ally.hp <= 0 || ally === originalDef) continue;
+    if (!bestTarget || (ally.hp || 0) > (bestTarget.hp || 0)) {
+      bestBenchKey = key;
+      bestTarget = ally;
+    }
+  }
+
+  return bestBenchKey && bestTarget ? { defSide, benchKey: bestBenchKey, originalDef, targetBench: bestTarget } : null;
+};
+
 export const isSamePokemonRef = (a, b) => {
   if (!a || !b) return false;
   if (a === b) return true;

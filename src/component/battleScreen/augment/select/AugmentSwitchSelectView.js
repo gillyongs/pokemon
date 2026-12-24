@@ -98,6 +98,7 @@ const AugmentSwitchSelectView = ({ switchSelectAug, activePokemon, battle, onSel
 
           return (
             <BenchCard
+              data-autotest={!isFainted ? "sub-option" : undefined}
               key={key}
               $isSelected={isSelected}
               $isFocused={isFocused}
@@ -148,7 +149,7 @@ const AugmentSwitchSelectView = ({ switchSelectAug, activePokemon, battle, onSel
         <ActionButton $variant="back" $isFocused={showFocus && focusState.zone === "back"} onClick={handleBack}>
           뒤로가기
         </ActionButton>
-        <ActionButton $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedBenchKey} onClick={handleConfirm}>
+        <ActionButton data-autotest="sub-confirm" $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedBenchKey} onClick={handleConfirm}>
           교체하기
         </ActionButton>
       </ButtonGroup>

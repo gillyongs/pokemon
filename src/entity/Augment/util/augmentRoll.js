@@ -30,8 +30,30 @@
  */
 
 import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, AUGMENT_LINKAGE_MAP, MUTUALLY_EXCLUSIVE_MAP, AUGMENT_TYPE, getAugmentType, isSynergyComponentAugment, isLinkageAugment, getSynergiesForAugment, getLinkagesForAugment, isReplacementAugment, isSkillAugment, isBattleAugment, isBuffAugment, isItemAugment, isShopAugment, isExclusiveAugment, isGimmickAugment, getNextSmashDownUpgradeAugment, getBlockedAugmentIdsForPokemon, isAugmentSlotsFull } from "../AugmentData";
+import { autoTestActive } from "../../../config/testMode";
 import { isBattlePlayerActive } from "./augmentUtils";
 import { HEAL_AUGMENT_IDS, SHIELD_AUGMENT_IDS } from "./augmentRules";
+
+const AUTO_TEST_EXCLUDED_AUGMENT_IDS = new Set([
+  "wanderingMerchant",
+  "gemShop",
+  "potionShop",
+  "bombShop",
+  "allOrNothing",
+  "russianRoulette",
+  "highRiskHighReturn",
+  "randomAbility",
+  "oddEven",
+  "timeWizard",
+  "rouletteWheel",
+]);
+
+const isExcludedInAutoTest = (aug) => {
+  if (!autoTestActive || !aug) return false;
+  if (isShopAugment(aug)) return true;
+  if (AUTO_TEST_EXCLUDED_AUGMENT_IDS.has(aug.id)) return true;
+  return false;
+};
 
 // 필드 위 포켓몬 전용 분류(배틀 / 아이템 / 상점) 증강 여부
 export const isActiveOnlyCategoryAugment = (aug) => Boolean(aug && (isBattleAugment(aug) || isItemAugment(aug) || isShopAugment(aug)));
@@ -317,7 +339,7 @@ function getForcedSynergyInfo(pokemon, availablePool = null, battle = null, team
     candidates = availablePool.filter((a) => missingCandidates.includes(a.id));
   } else {
     const blockedIds = getBlockedAugmentIdsForPokemon(pokemon, team || battle);
-    candidates = AUGMENT_LIST.filter((a) => missingCandidates.includes(a.id) && !blockedIds.has(a.id) && !pokemon.hasAugment?.(a.id) && isRollableAugmentType(a) && a.weight !== "-" && (typeof a.isEligible !== "function" || a.isEligible(pokemon, battle, team)));
+    candidates = AUGMENT_LIST.filter((a) => !isExcludedInAutoTest(a) && missingCandidates.includes(a.id) && !blockedIds.has(a.id) && !pokemon.hasAugment?.(a.id) && isRollableAugmentType(a) && a.weight !== "-" && (typeof a.isEligible !== "function" || a.isEligible(pokemon, battle, team)));
   }
 
   if (candidates.length === 0) {
@@ -362,7 +384,7 @@ function getForcedLinkageInfo(pokemon, availablePool = null, battle = null, team
     candidates = availablePool.filter((a) => missingCandidates.includes(a.id));
   } else {
     const blockedIds = getBlockedAugmentIdsForPokemon(pokemon, team || battle);
-    candidates = AUGMENT_LIST.filter((a) => missingCandidates.includes(a.id) && !blockedIds.has(a.id) && !pokemon.hasAugment?.(a.id) && isRollableAugmentType(a) && a.weight !== "-" && (typeof a.isEligible !== "function" || a.isEligible(pokemon, battle, team)));
+    candidates = AUGMENT_LIST.filter((a) => !isExcludedInAutoTest(a) && missingCandidates.includes(a.id) && !blockedIds.has(a.id) && !pokemon.hasAugment?.(a.id) && isRollableAugmentType(a) && a.weight !== "-" && (typeof a.isEligible !== "function" || a.isEligible(pokemon, battle, team)));
   }
 
   if (candidates.length === 0) return null;
@@ -402,6 +424,7 @@ function getPriorityTopAugment(pokemon) {
 function getAvailableAugmentsForPokemon(pokemon, isFull, battle, team, options) {
   const blockedIds = getBlockedAugmentIdsForPokemon(pokemon, team);
   return AUGMENT_LIST.filter((aug) => {
+    if (isExcludedInAutoTest(aug)) return false;
     if (isFull && aug.cost !== "-" && !isSkillAugment(aug) && !isExclusiveAugment(aug)) return false;
     if (!isRollableAugmentType(aug) || aug.isRandom === false || aug.weight === "-" || getAugmentWeight(aug, pokemon, battle) <= 0) return false;
     if (blockedIds.has(aug.id) || pokemon.hasAugment?.(aug.id)) return false;

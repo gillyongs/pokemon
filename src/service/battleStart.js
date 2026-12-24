@@ -27,6 +27,9 @@ export const battleStart = (battle, actNumber, npcActNumber, queueObject, option
   recordObsessiveTarget(battle);
   battle.player.turn.choice = actNumber;
   battle.npc.turn.choice = npcActNumber;
+  if (!options?.skipNpcHistory) {
+    recordNpcAiHistory(battle, npcActNumber);
+  }
 
   // 이번턴 대타출동 상태였는지 여부, 대타출동이 깨뜨린 기술의 부가효과를 막기 위함
   battle.player.turn.substitute = Boolean(battle.player.tempStatus.substitute);
@@ -232,4 +235,44 @@ export const skillUseNpc = (bt, actNumber, npcActNumber, enqueue) => {
   bt.turn.atkSN = npcActNumber;
   bt.turn.defSN = actNumber;
   skillUse(bt, enqueue);
+};
+
+const recordNpcAiHistory = (battle, npcActNumber) => {
+  if (!battle || npcActNumber === null || npcActNumber === undefined) return;
+  if (!battle.npcAiHistory) {
+    battle.npcAiHistory = {
+      lastChoice: null,
+      lastSkillName: null,
+      lastActiveIndex: null,
+      lastSwitchedOutIndex: null,
+      consecutiveSwitches: 0,
+      consecutiveRankUps: 0,
+      lastTurnCount: 0,
+    };
+  }
+  const h = battle.npcAiHistory;
+  const activeNpc = battle.npc;
+  const activeIndex = activeNpc?.originalIndex ?? null;
+  const isSameActive = h.lastActiveIndex === activeIndex;
+
+  if (npcActNumber === "npcBench1" || npcActNumber === "npcBench2") {
+    h.lastSwitchedOutIndex = activeIndex;
+    h.consecutiveSwitches = (h.consecutiveSwitches || 0) + 1;
+    h.consecutiveRankUps = 0;
+    h.lastSkillName = null;
+    h.lastActiveIndex = battle[npcActNumber]?.originalIndex ?? activeIndex;
+  } else {
+    const usedSk = activeNpc?.skill?.[npcActNumber];
+    const isRankUpMove =
+      usedSk?.stype === "buf" &&
+      Array.isArray(usedSk?.skillEffectList) &&
+      usedSk.skillEffectList.some((e) => (e?.name === "랭크변화" || e?.name === "랭크다수변화") && e?.target === "atk" && ((e.value ?? 0) > 0 || (Array.isArray(e.stats) && e.stats.some((st) => (st?.value ?? 0) > 0))));
+    h.consecutiveSwitches = 0;
+    h.lastSwitchedOutIndex = null;
+    h.consecutiveRankUps = isRankUpMove ? (isSameActive ? (h.consecutiveRankUps || 0) + 1 : 1) : 0;
+    h.lastSkillName = usedSk?.name || null;
+    h.lastActiveIndex = activeIndex;
+  }
+  h.lastChoice = npcActNumber;
+  h.lastTurnCount = battle.currentTurnCount ?? battle.turnCount ?? 0;
 };

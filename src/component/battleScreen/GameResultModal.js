@@ -37,6 +37,7 @@ const GameResultModal = ({ gameResult, onMainMenu, onNextRound, onSave }) => {
         <ModalTitle $isWin={isWin}>{isWin ? "승리!" : "패배..."}</ModalTitle>
         <ModalButtonContainer>
           <ModalButton
+            data-autotest={isWin ? "result-save" : "result-main"}
             style={{ outline: showFocus && (!isWin || focusBtn === "save") ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
             onClick={(e) => {
               e.stopPropagation();
@@ -53,6 +54,7 @@ const GameResultModal = ({ gameResult, onMainMenu, onNextRound, onSave }) => {
             <ModalButton
               $primary
               $isWin={true}
+              data-autotest="result-next-round"
               style={{ outline: showFocus && focusBtn === "next" ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
               onClick={(e) => {
                 e.stopPropagation();

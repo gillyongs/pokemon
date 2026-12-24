@@ -205,6 +205,7 @@ const BottomSectionSwitch = ({ battle, text, bottom, setBottom, setBench, queueO
       <BenchPokemon battle={battle} index={"playerBench2"} selected={selected} handleSelected={handleSelected} setBench={setBench} setBottom={setBottom} handleSwitch={handleSwitch} focusSubBtn={showFocus && !topFocus && selected === "playerBench2" ? subBtnFocus : null} />
       {bottom === "switch" && (
         <SwitchButton
+          autotest="switch-back-btn"
           // 교체 -> 기술 화면으로 되돌아가는 뒤로가기 버튼
           isFocused={showFocus && topFocus === "back"}
           onClick={() => {

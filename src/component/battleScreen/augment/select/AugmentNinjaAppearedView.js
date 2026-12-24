@@ -140,7 +140,7 @@ const AugmentNinjaAppearedView = ({ ninjaAppearedAug, activePokemon, onSelect, o
           const isSelected = selectedSampleName === opt.sampleName;
           const isFocused = showFocus && focusState.zone === "options" && focusState.idx === idx;
           return (
-            <OptionCard key={opt.sampleName} style={{ outline: isFocused && !isSelected ? "2px solid #fde047" : "none", outlineOffset: "2px" }} $isSelected={isSelected} onClick={(e) => handleCardClick(e, opt)}>
+            <OptionCard data-autotest="sub-option" key={opt.sampleName} style={{ outline: isFocused && !isSelected ? "2px solid #fde047" : "none", outlineOffset: "2px" }} $isSelected={isSelected} onClick={(e) => handleCardClick(e, opt)}>
               <OptionIconWrapper>
                 <PokemonImg
                   src={`/pokemon/img/pokemon/${opt.imgId}.webp`}
@@ -173,7 +173,7 @@ const AugmentNinjaAppearedView = ({ ninjaAppearedAug, activePokemon, onSelect, o
                     setSelectedSampleName(null);
                   }}
                 >
-                  <CardActionButton type="button" style={{ outline: showFocus && focusState.subBtn === "select" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={(e) => handleConfirm(e, opt)}>
+                  <CardActionButton type="button" data-autotest="sub-confirm" style={{ outline: showFocus && focusState.subBtn === "select" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={(e) => handleConfirm(e, opt)}>
                     선택
                   </CardActionButton>
                   <CardActionButton type="button" style={{ outline: showFocus && focusState.subBtn === "info" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={(e) => handleOpenPreview(e, opt)} title={`${opt.title} 상세정보 보기`}>

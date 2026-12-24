@@ -139,6 +139,7 @@ const AugmentTypeSelectView = ({
             const typeCol = TYPE_COLORS[tName] || "#64ffda";
             return (
               <TypeCard
+                data-autotest={!isDisabled ? "sub-option" : undefined}
                 key={tName}
                 $isSelected={isSelected}
                 $isFocused={isFocused}
@@ -178,7 +179,7 @@ const AugmentTypeSelectView = ({
         <ActionButton type="button" $variant="back" $isFocused={showFocus && focusState.zone === "back"} onClick={handleCancel}>
           취소
         </ActionButton>
-        <ActionButton type="button" $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedType} onClick={handleConfirm}>
+        <ActionButton type="button" data-autotest="sub-confirm" $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedType} onClick={handleConfirm}>
           {isHiddenPower || isTerastal ? "다음" : "선택"}
         </ActionButton>
       </ButtonGroup>

@@ -115,6 +115,7 @@ const AugmentAllySelectView = ({ allySelectAug, battle, team = [], onSelect, onC
 
           return (
             <AllyCard
+              data-autotest={!isDisabled ? "sub-option" : undefined}
               key={key}
               $isSelected={isSelected}
               $isFocused={showFocus && focusState.zone === "list" && focusState.idx === idx}
@@ -174,7 +175,7 @@ const AugmentAllySelectView = ({ allySelectAug, battle, team = [], onSelect, onC
         <ActionButton $variant="back" $isFocused={showFocus && focusState.zone === "back"} onClick={handleCancel}>
           취소
         </ActionButton>
-        <ActionButton $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedEntry?.poke} onClick={handleConfirm}>
+        <ActionButton data-autotest="sub-confirm" $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedEntry?.poke} onClick={handleConfirm}>
           선택
         </ActionButton>
       </ButtonGroup>

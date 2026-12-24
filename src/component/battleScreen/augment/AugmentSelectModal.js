@@ -959,7 +959,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     const isNoUnfairMiss = aug.id === "noUnfairMiss";
     const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
     return (
-      <AugmentCard key={`${getPokeKey(resolvedCardPoke, 0)}-${aug.id || index}`} ref={isCardSelected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} $isCompact={isCompact} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isBattle={isBattleAugment(aug)} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} onClick={(e) => handleCardClick(e, aug, resolvedCardPoke)}>
+      <AugmentCard data-autotest="augment-card" key={`${getPokeKey(resolvedCardPoke, 0)}-${aug.id || index}`} ref={isCardSelected ? (el) => el?.scrollIntoView?.({ block: "nearest" }) : undefined} $isCompact={isCompact} $isPeek={isPeekMode} $isSelected={isCardSelected} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isBattle={isBattleAugment(aug)} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={getAugmentCustomColor(aug)} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} onClick={(e) => handleCardClick(e, aug, resolvedCardPoke)}>
         {topRightBadge && (
           <TopRightSynergyBadge $variant={topRightBadge.variant} $typeColor={getAugmentCustomColor(aug) || (isSkillAugment(aug) ? getSkillAugmentTypeColor(aug, resolvedCardPoke) : null)} $isUltimate={isUltimateSkillAugment(aug)}>
             {topRightBadge.label}
@@ -1009,7 +1009,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
               setSelectedAugment(null);
             }}
           >
-            <CardActionButton type="button" $isCompact={isCompact} $variant="confirm" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "confirm")} onClick={(e) => handleConfirm(e, aug, resolvedCardPoke)}>
+            <CardActionButton type="button" data-autotest="augment-confirm" $isCompact={isCompact} $variant="confirm" $isKeyboardFocused={Boolean(showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "confirm")} onClick={(e) => handleConfirm(e, aug, resolvedCardPoke)}>
               선택
             </CardActionButton>
             {hasPreview && (
@@ -1050,6 +1050,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
             </TopFloatingBar>
           )}
           <ModalContainer
+            data-autotest="augment-modal"
             $isPeek={isPeekMode}
             $isScout={Boolean(scoutAug)}
             $isBottomDocked={!isSubViewOpen}
@@ -1422,6 +1423,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                         </HeaderPeekButton>
                       )}
                       <CloseButton
+                        data-autotest="augment-close"
                         onClick={(e) => {
                           e.stopPropagation();
                           if (onClose) onClose();
@@ -1675,6 +1677,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                             const isCardSelected = !isSide && selectedAugment?.id === aug.id;
                             return (
                               <CarouselBigCard
+                                data-autotest={!isSide ? "augment-card" : undefined}
                                 key={`${role}-${getPokeKey(cardPoke, 0)}-${aug.id}`}
                                 $role={role}
                                 $isPeek={isPeekMode}
@@ -1727,7 +1730,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
                                 </CarouselCardBody>
                                 {!isSide && (
                                   <CarouselCardFooter onClick={(e) => e.stopPropagation()}>
-                                    <CarouselFooterButton type="button" $variant="confirm" $isKeyboardFocused={Boolean(isCardSelected && showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "confirm")} onClick={(e) => handleConfirm(e, aug)}>
+                                    <CarouselFooterButton type="button" data-autotest="augment-confirm" $variant="confirm" $isKeyboardFocused={Boolean(isCardSelected && showFocus && keyboardFocusZone === "augment" && augmentActionFocus === "confirm")} onClick={(e) => handleConfirm(e, aug)}>
                                       선택
                                     </CarouselFooterButton>
                                     {hasPreview && (

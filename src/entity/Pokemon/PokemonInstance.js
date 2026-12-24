@@ -16,6 +16,7 @@ export const NPC_ROUND_STEP_BY_DIFFICULTY = {
   이지: 0.1,
   노말: 0.2,
   하드: 0.3,
+  테스트: 0,
 };
 
 export const getNpcRoundStatMultiplier = (difficulty = "이지", round = 1) => {
@@ -32,6 +33,14 @@ class PokemonInstance {
     this.team = team; // "player" or "npc", 인스턴스 만들때 인자로 받는다
 
     this.o = cloneWithMethods(sample);
+
+    // 테스트 모드 아군 HP 배율 보정 =============================================
+    if (team === "player") {
+      const playerHpMultiplier = Number(options?.playerHpMultiplier ?? 1);
+      if (Number.isFinite(playerHpMultiplier) && playerHpMultiplier > 1) {
+        this.o.hp = Math.max(1, Math.floor(this.o.hp * playerHpMultiplier));
+      }
+    }
 
     // 난이도 및 라운드에 따른 NPC 스탯 보정 =============================================
     if (team === "npc") {

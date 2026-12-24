@@ -311,6 +311,7 @@ const AugmentScoutView = ({ scoutAug, team, battle, onSelect, onCancel }) => {
                   <CardSlot key={candidate.sampleName}>
                     <ScoutCard
                       type="button"
+                      data-autotest={isReady ? "sub-option" : undefined}
                       style={{ outline: showFocus && focusState.zone === "items" && focusState.idx === index ? "2px solid #fde047" : "none", outlineOffset: "2px" }}
                       $selected={isSelected}
                       $legendary={isLegendary}
@@ -353,7 +354,7 @@ const AugmentScoutView = ({ scoutAug, team, battle, onSelect, onCancel }) => {
               <TeamPokemonGrid>
                 {team.map((pokemon, index) => (
                   <TeamPokemonSlot key={pokemon.originalIndex ?? pokemon.id ?? index} $selected={selectedTarget === pokemon}>
-                    <TeamPokemonButton type="button" style={{ outline: showFocus && focusState.zone === "items" && focusState.idx === index ? "2px solid #fde047" : "none", outlineOffset: "2px" }} $selected={selectedTarget === pokemon} disabled={!isReady} aria-pressed={selectedTarget === pokemon} aria-label={`교체할 포켓몬 ${pokemon.name} 선택`} onClick={() => setSelectedTarget(pokemon)}>
+                    <TeamPokemonButton type="button" data-autotest={isReady ? "sub-option" : undefined} style={{ outline: showFocus && focusState.zone === "items" && focusState.idx === index ? "2px solid #fde047" : "none", outlineOffset: "2px" }} $selected={selectedTarget === pokemon} disabled={!isReady} aria-pressed={selectedTarget === pokemon} aria-label={`교체할 포켓몬 ${pokemon.name} 선택`} onClick={() => setSelectedTarget(pokemon)}>
                       <TeamPokemonImage
                         src={`/pokemon/img/pokemon/${pokemon.img_id || pokemon.uniqueKey || pokemon.dexNo}.webp`}
                         alt=""
@@ -392,7 +393,7 @@ const AugmentScoutView = ({ scoutAug, team, battle, onSelect, onCancel }) => {
           <CancelButton type="button" style={{ outline: showFocus && focusState.zone === "cancel" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} onClick={selectionStep === "team" ? handleBack : handleCancel}>
             {selectionStep === "team" ? "되돌아가기" : "포기"}
           </CancelButton>
-          <ConfirmButton type="button" style={{ outline: showFocus && focusState.zone === "confirm" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={!selectedPokemon || !isReady || (selectionStep === "team" && !selectedTarget)} onClick={handleConfirm}>
+          <ConfirmButton type="button" data-autotest="sub-confirm" style={{ outline: showFocus && focusState.zone === "confirm" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={!selectedPokemon || !isReady || (selectionStep === "team" && !selectedTarget)} onClick={handleConfirm}>
             스카우트
           </ConfirmButton>
         </Footer>

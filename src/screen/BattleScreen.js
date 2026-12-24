@@ -4,7 +4,8 @@ import "./Main.css";
 import { useRecoilValue } from "recoil";
 import { defaultOption } from "../config/defaultOption";
 import { gameOptionState } from "../store/recoilState";
-import { testmode, subscribeTestMode } from "../config/testMode";
+import { testmode, subscribeTestMode, autoTestActive, autoTestConfig, setAutoTestActive, subscribeAutoTest } from "../config/testMode";
+import AutoTestController from "../component/battleScreen/AutoTestController";
 import AugmentSelectModal from "../component/battleScreen/augment/AugmentSelectModal";
 import AugmentStatusModal from "../component/battleScreen/augment/AugmentStatusModal";
 import AugmentCarryoverModal from "../component/battleScreen/augment/AugmentCarryoverModal";
@@ -86,6 +87,7 @@ const Battle = () => {
   const toggleNpcAction = useBattleStore((s) => s.toggleNpcAction);
 
   const [isTestMode, setIsTestMode] = useState(() => Boolean(testmode));
+  const [autoTestOn, setAutoTestOn] = useState(() => Boolean(location.state?.autoTest || autoTestActive));
 
   useEffect(() => {
     return subscribeTestMode(({ testmode: tm }) => {
@@ -94,7 +96,19 @@ const Battle = () => {
   }, []);
 
   useEffect(() => {
+    if (location.state?.autoTest && !autoTestActive) {
+      setAutoTestActive(true);
+    }
+    return subscribeAutoTest((val) => {
+      setAutoTestOn(Boolean(val));
+    });
+  }, [location.state?.autoTest]);
+
+  useEffect(() => {
     return () => {
+      if (autoTestActive) {
+        setAutoTestActive(false);
+      }
       queueObject.initQueue(); // unmount 시 큐 비우기
       useBattleStore.getState().resetStore();
     };
@@ -261,7 +275,7 @@ const Battle = () => {
   return (
     <>
       <GlobalStyle />
-      <BATTLE onClick={handleDequeue}>
+      <BATTLE data-autotest="battle-root" onClick={handleDequeue}>
         <TOP>
           <RoundIndicator
             onClick={(e) => {
@@ -391,6 +405,7 @@ const Battle = () => {
                 <>
                   <BottomActionButton
                     type="button"
+                    data-autotest="open-bag-btn"
                     $isFocused={showFocus && bottom === "skill" && skillFocus === "bag"}
                     $disabled={!queueObject.queueCheck() && !augmentModalOpen}
                     onClick={(e) => {
@@ -468,6 +483,13 @@ const Battle = () => {
             }
           }}
           onSkip={handleTestSkipNpc}
+        />
+        <AutoTestController
+          active={autoTestOn}
+          queueObject={queueObject}
+          tickSeconds={location.state?.autoTestTickSeconds ?? autoTestConfig.tickSeconds}
+          playerHpMultiplier={location.state?.playerHpMultiplier ?? autoTestConfig.playerHpMultiplier}
+          onStop={() => setAutoTestActive(false)}
         />
       </BATTLE>
     </>

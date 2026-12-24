@@ -123,7 +123,7 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
 
   return (
     <ModalOverlay onClick={onClose}>
-      <ModalBox onClick={(e) => e.stopPropagation()}>
+      <ModalBox data-autotest="all-skill-modal" onClick={(e) => e.stopPropagation()}>
         <CloseButton type="button" onClick={onClose} aria-label="닫기">
           ✕
         </CloseButton>
@@ -211,7 +211,7 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
                 const descText = skill.text || skill.originText || "";
 
                 return (
-                  <SkillCard key={skill.name} $isSelected={isSelected} $isFocused={isFocused} onClick={() => setSelectedSkillName(skill.name)} title={descText || skill.name}>
+                  <SkillCard data-autotest="sub-option" key={skill.name} $isSelected={isSelected} $isFocused={isFocused} onClick={() => setSelectedSkillName(skill.name)} title={descText || skill.name}>
                     <TypeIconWrapper>
                       <img src={`/pokemon/img/type/${skill.type}.svg`} alt={skill.type} style={{ width: "26px", height: "26px", borderRadius: "4px" }} />
                     </TypeIconWrapper>
@@ -240,7 +240,7 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
             <ActionButton type="button" $variant="back" $isFocused={showFocus && focusState.zone === "back"} onClick={onClose}>
               되돌아가기
             </ActionButton>
-            <ActionButton type="button" $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedSkillName} onClick={() => selectedSkillName && onConfirm(selectedSkillName)}>
+            <ActionButton type="button" data-autotest="sub-confirm" $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedSkillName} onClick={() => selectedSkillName && onConfirm(selectedSkillName)}>
               선택
             </ActionButton>
           </FooterButtonGroup>

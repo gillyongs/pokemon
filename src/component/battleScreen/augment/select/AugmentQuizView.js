@@ -369,7 +369,7 @@ const AugmentQuizView = ({ quizAug, activePokemon, onSelect }) => {
             const isFocused = showFocus && focusState.zone === "options" && focusState.idx === idx;
 
             return (
-              <OptionItem key={idx} $status={status} $isFocused={isFocused} onClick={() => setSelectedIdx(idx)}>
+              <OptionItem data-autotest="sub-option" key={idx} $status={status} $isFocused={isFocused} onClick={() => setSelectedIdx(idx)}>
                 <OptionHeader>
                   <OptionNumber $status={status}>{idx + 1}</OptionNumber>
                 </OptionHeader>
@@ -381,7 +381,7 @@ const AugmentQuizView = ({ quizAug, activePokemon, onSelect }) => {
       </QuizContainer>
 
       <FooterArea>
-        <SubmitButton $isFocused={showFocus && focusState.zone === "submit"} disabled={selectedIdx === null} onClick={handleSubmit}>
+        <SubmitButton data-autotest="sub-confirm" $isFocused={showFocus && focusState.zone === "submit"} disabled={selectedIdx === null} onClick={handleSubmit}>
           정답 제출하기
         </SubmitButton>
       </FooterArea>

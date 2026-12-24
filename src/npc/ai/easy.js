@@ -3,8 +3,10 @@ import { priCalculate } from "../../calc/speedCheck";
 import { typeCheck } from "../../calc/typeEffectCalculate";
 import { cloneWithMethods } from "../../util/cloneWithMethods";
 import { getAccuracy } from "../../calc/accuracyCalculate";
-import { calculateSkillScore } from "./calculateSkillScore";
+import { calculateSkillScore, estimatePlayerThreat } from "./calculateSkillScore";
 import { consoleLog } from "../../util/consoleLog";
+import { resolveFriendShieldTarget } from "../../entity/Augment/util/augmentUtils";
+import { isShadowTagged } from "../../calc/shadowTag";
 
 export function npcAiEasy(choices, battle) {
   // 상대 HP
@@ -14,6 +16,11 @@ export function npcAiEasy(choices, battle) {
   const base = cloneWithMethods(battle);
   base.turn.atk = "npc";
   base.turn.def = "player";
+  const friendShieldRedirect = resolveFriendShieldTarget(base, "player", { ignoreTurnGuard: true });
+  const attackTargetHp = friendShieldRedirect?.targetBench?.hp ?? hp;
+  const playerThreat = estimatePlayerThreat(base);
+  const playerSwitchPred = !friendShieldRedirect ? estimatePlayerSwitch(base, choices, playerThreat) : { prob: 0, benchKey: null };
+  const skipRepeatPenalty = choices.filter((c) => typeof c === "number" && c >= 1 && c <= 4).length <= 1;
 
   // 기술 객체 생성
   // 각 기술의 최소, 최대 데미지, 가중치 계산하여 지니고있는다
@@ -21,7 +28,7 @@ export function npcAiEasy(choices, battle) {
   const skObj = {};
   choices.forEach((c) => {
     if (typeof c === "number") {
-      skObj[c] = createSkObj(base, c, hp);
+      skObj[c] = createSkObj(base, c, hp, { playerThreat, playerSwitchPred, skipRepeatPenalty });
     } else if (c === "npcBench1") {
       skObj[c] = createPkObj(base, 1, hp);
     } else if (c === "npcBench2") {
@@ -33,19 +40,90 @@ export function npcAiEasy(choices, battle) {
 
   // 상대를 쓰러뜨릴 수 있는 기술이 있으면 이를 사용한다
   let result;
-  result = getKillableSkill(skObj, hp, base);
+  result = getKillableSkill(skObj, attackTargetHp, base);
   if (result) return result;
 
-  // 그 외엔 가중치가 가장 높은 기술을 사용한다
-  result = getHighestScoreKey(skObj);
+  // 가중치 비율 및 난수 기반 선택 (유효 후보군 컷오프 적용)
+  result = selectWeightedChoice(skObj);
   return result;
+}
+
+// 상대(플레이어)의 교체 가능성 및 예상 착지 벤치 추론 (치팅 없이 공개 상태만 사용)
+function estimatePlayerSwitch(base, choices, playerThreat) {
+  const player = base?.player;
+  if (!player || player.faint || player.hp <= 0) return { prob: 0, benchKey: null };
+  if (player.tempStatus?.switchLock !== null || isShadowTagged(base, "player") || player.hasAugment?.("dieStanding") || base.duelActive) {
+    return { prob: 0, benchKey: null };
+  }
+  if (player.charge || player.recharge) return { prob: 0, benchKey: null };
+
+  const aliveBenches = ["playerBench1", "playerBench2"].filter((k) => base[k] && !base[k].faint && base[k].hp > 0);
+  if (aliveBenches.length === 0) return { prob: 0, benchKey: null };
+
+  const sim = cloneWithMethods(base);
+  if (sim.npc?.isMegaEvolveAble?.(sim)) {
+    sim.npc.megaEvolve(sim, () => {});
+  }
+  const skillNums = choices.filter((c) => typeof c === "number" && c >= 1 && c <= 4);
+  let bestActiveDmg = 0;
+  let bestSn = null;
+  for (const sn of skillNums) {
+    const sk = sim.npc?.skill?.[sn];
+    if (!sk || (sk.stype !== "atk" && sk.stype !== "catk")) continue;
+    sim.turn.atkSN = sn;
+    sim.npc.turn.useSkill = sk;
+    const dmg = damageCalculate(sim, null, { atkSN: sn, randNum: 92 }) || 0;
+    if (dmg > bestActiveDmg) {
+      bestActiveDmg = dmg;
+      bestSn = sn;
+    }
+  }
+  if (!bestSn || bestActiveDmg <= 0) return { prob: 0, benchKey: null };
+
+  const activeDangerRatio = bestActiveDmg / Math.max(1, player.hp || 1);
+  const npcLowDangerFromPlayer = (playerThreat?.maxDmg || 0) < Math.max(1, (base.npc?.hp || 1) * 0.25);
+  if (activeDangerRatio < 0.4 && !npcLowDangerFromPlayer) {
+    return { prob: 0, benchKey: null };
+  }
+
+  let bestBenchKey = null;
+  let bestBenchRatio = Infinity;
+  for (const bKey of aliveBenches) {
+    const predSim = cloneWithMethods(base);
+    if (predSim.npc?.isMegaEvolveAble?.(predSim)) {
+      predSim.npc.megaEvolve(predSim, () => {});
+    }
+    const origSimPlayer = predSim.player;
+    predSim.player = predSim[bKey];
+    predSim[bKey] = origSimPlayer;
+    predSim.turn.atkSN = bestSn;
+    predSim.npc.turn.useSkill = predSim.npc.skill[bestSn];
+    const bDmg = damageCalculate(predSim, null, { atkSN: bestSn, randNum: 92 }) || 0;
+    const bRatio = bDmg / Math.max(1, predSim.player.hp || 1);
+    if (bRatio < bestBenchRatio) {
+      bestBenchRatio = bRatio;
+      bestBenchKey = bKey;
+    }
+  }
+  if (!bestBenchKey) return { prob: 0, benchKey: null };
+
+  let prob = 0;
+  if (activeDangerRatio >= 0.85 && bestBenchRatio <= 0.35) {
+    prob = 0.35;
+  } else if (activeDangerRatio >= 0.55 && bestBenchRatio <= activeDangerRatio * 0.55 && bestBenchRatio < 0.55) {
+    prob = 0.25;
+  } else if ((activeDangerRatio >= 0.4 || npcLowDangerFromPlayer) && bestBenchRatio <= 0.25 && bestBenchRatio < activeDangerRatio * 0.6) {
+    prob = 0.15;
+  }
+  return { prob, benchKey: bestBenchKey };
 }
 
 // =====================================================================
 
 // 스킬 객체 생성 함수
 // 해당 스킬 사용시 적에게 입히는 최소데미지, 최대데미지, 가중치 값을 지니고있는다
-function createSkObj(baseBattle, sn, hp) {
+function createSkObj(baseBattle, sn, hp, context = {}) {
+  const { playerThreat = null, playerSwitchPred = null, skipRepeatPenalty = false } = context;
   const bt = cloneWithMethods(baseBattle);
   const skill = bt.npc.skill[sn];
 
@@ -72,12 +150,40 @@ function createSkObj(baseBattle, sn, hp) {
   };
 
   if (isAttack(skill.stype)) {
+    const redirect = resolveFriendShieldTarget(bt, "player", { ignoreTurnGuard: true });
+    if (redirect) {
+      bt.player = redirect.targetBench;
+      bt[redirect.benchKey] = redirect.originalDef;
+    }
     bt.turn.atkSN = sn;
     skObj.minDmg = damageCalculate(bt, null, { atkSN: sn, randNum: 85 });
     skObj.maxDmg = damageCalculate(bt, null, { atkSN: sn, randNum: 100 });
   }
   // 기술 가중치 계산 함수
-  skObj.score = calculateSkillScore(bt, sn, skObj, isAttack(skill.stype));
+  skObj.score = calculateSkillScore(bt, sn, skObj, isAttack(skill.stype), { playerThreat, skipRepeatPenalty });
+
+  // 상대 교체 예측 시뮬레이션 블렌딩 (공격기 기대값 혼합 + 장판/자벞 보너스)
+  if (playerSwitchPred?.prob > 0 && playerSwitchPred?.benchKey && skObj.score > -999) {
+    if (isAttack(skill.stype)) {
+      const predBt = cloneWithMethods(baseBattle);
+      const origPredPlayer = predBt.player;
+      predBt.player = predBt[playerSwitchPred.benchKey];
+      predBt[playerSwitchPred.benchKey] = origPredPlayer;
+      predBt.turn.atkSN = sn;
+      predBt.npc.turn.useSkill = predBt.npc.skill[sn];
+      const predSkObj = { name: skill.name, score: 0, sk: predBt.npc.skill[sn], number: sn, minDmg: 0, maxDmg: 0, log: { atkScoreOrigin: null, score: null } };
+      const predScore = calculateSkillScore(predBt, sn, predSkObj, true, { playerThreat, skipRepeatPenalty: true });
+      const effectivePredScore = predScore <= -999 ? 0 : predScore;
+      const blended = Math.round(skObj.score * (1 - playerSwitchPred.prob) + effectivePredScore * playerSwitchPred.prob);
+      skObj.log.score += ` | 교체예측(${playerSwitchPred.benchKey}, ${Math.round(playerSwitchPred.prob * 100)}%: ${effectivePredScore}) -> ${blended}`;
+      skObj.score = blended;
+    } else if (skObj.score > 0 && skill.skillEffectList?.some((e) => ["스텔스록", "압정뿌리기", "독압정", "끈적끈적네트", "랭크변화", "랭크다수변화"].includes(e?.name))) {
+      const bonus = Math.round(25 * playerSwitchPred.prob);
+      skObj.score += bonus;
+      skObj.log.score += ` + ${bonus} (교체예측-전개)`;
+    }
+  }
+
   return skObj;
 }
 
@@ -146,6 +252,41 @@ const findBestSkill = (skillList, bt) => {
   const maxMinDmg = Math.max(...candidatesAfterWeak.map((s) => s.minDmg || 0));
   return candidatesAfterWeak.find((s) => (s.minDmg || 0) === maxMinDmg) || null;
 };
+
+function selectWeightedChoice(skObj) {
+  const positiveEntries = Object.entries(skObj).filter(([, value]) => Number.isFinite(value?.score) && value.score > 0);
+  if (positiveEntries.length === 0) {
+    return getHighestScoreKey(skObj);
+  }
+
+  const maxScore = Math.max(...positiveEntries.map(([, v]) => v.score));
+  const minThreshold = maxScore * 0.5;
+  const candidates = positiveEntries.filter(([, v]) => v.score >= minThreshold);
+  if (candidates.length === 1) {
+    return candidates[0][0];
+  }
+
+  const power = 2.5;
+  const weighted = candidates.map(([key, v]) => ({
+    key,
+    score: v.score,
+    weight: Math.pow(v.score / maxScore, power),
+  }));
+  const totalWeight = weighted.reduce((sum, item) => sum + item.weight, 0);
+  consoleLog(
+    "AI 확률 선택 후보",
+    weighted.map((w) => ({ choice: w.key, score: w.score, prob: `${Math.round((w.weight / totalWeight) * 100)}%` }))
+  );
+
+  let rand = Math.random() * totalWeight;
+  for (const item of weighted) {
+    rand -= item.weight;
+    if (rand <= 0) {
+      return item.key;
+    }
+  }
+  return weighted[weighted.length - 1].key;
+}
 
 function getHighestScoreKey(skObj) {
   let bestKey = null;
@@ -320,6 +461,18 @@ export function calculatePokemonSwitchScore(bt, sn, skObj) {
   const totalResult = "totalResult";
   log[totalResult] = score;
 
+  // 기본 교체 기회비용 (턴 소모 보정)
+  score -= 20;
+  log[totalResult] += ` - 20 (교체비용)`;
+
+  // 필드 포켓몬에 쌓인 랭크업 손실 감점
+  const npcPosRanks = Object.values(bt.npc?.tempStatus?.rank || {}).reduce((acc, v) => acc + (typeof v === "number" && v > 0 ? v : 0), 0);
+  if (npcPosRanks > 0) {
+    const rankLossPenalty = npcPosRanks * 20;
+    score -= rankLossPenalty;
+    log[totalResult] += ` - ${rankLossPenalty} (랭크손실)`;
+  }
+
   // 필드 장애물 존재시 교체 디메리트 보정
   if (bt.field.npc.sRock) {
     score -= 25;
@@ -335,6 +488,23 @@ export function calculatePokemonSwitchScore(bt, sn, skObj) {
     // 역할군에 따른 보정 추가필요
     score -= 20;
     log[totalResult] += ` - 20 (교체-끈적끈적네트)`;
+  }
+
+  if ((bt.field.npc.sRock || bt.field.npc.spikes) && (benchPokemon.hp || 0) <= Math.max(1, Math.floor((benchPokemon.maxHp || 1) * 0.25))) {
+    score -= 40;
+    log[totalResult] += ` - 40 (저체력-장판진입)`;
+  }
+
+  // 연속 교체 및 직전 퇴장 포켓몬 복귀(핑퐁) 억제
+  const history = bt.npcAiHistory;
+  if (history?.consecutiveSwitches >= 1) {
+    const consecPenalty = 60 * history.consecutiveSwitches;
+    score -= consecPenalty;
+    log[totalResult] += ` - ${consecPenalty} (연속교체방지)`;
+    if (history.lastSwitchedOutIndex !== null && benchPokemon?.originalIndex === history.lastSwitchedOutIndex) {
+      score -= 60;
+      log[totalResult] += ` - 60 (핑퐁복귀방지)`;
+    }
   }
 
   if (bt.field.npc.poisonSpikes && !isFly) {
@@ -395,8 +565,10 @@ function calculateTypeScore(bt, index, log) {
     }
   }
 
-  const maxHp = pokemon.maxHp;
-  let score = Math.floor((maxHp * pokemon.stat[defStat]) / result / 1000);
-  log[index] = `${maxHp} * ${pokemon.stat[defStat]} / ${result} / 1000 = ${score}`;
+  const curHp = Math.max(0, pokemon.hp || 0);
+  const maxHp = Math.max(1, pokemon.maxHp || 1);
+  const effectiveHp = Math.round(curHp * (0.7 + 0.3 * Math.min(1, curHp / maxHp)));
+  let score = Math.min(120, Math.floor((effectiveHp * pokemon.stat[defStat]) / result / 2500));
+  log[index] = `${effectiveHp}(hp:${curHp}) * ${pokemon.stat[defStat]} / ${result} / 2500 = ${score}`;
   return score;
 }

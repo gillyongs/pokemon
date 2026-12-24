@@ -105,6 +105,8 @@ const SkillButton = ({ battle, skillNumber, queueObject, setText, battleStartByS
   return (
     <SKILL
       className={sn}
+      data-autotest="skill-btn"
+      data-usable={isUnusable ? "false" : "true"}
       $disabled={!queueObject.queueCheck()}
       $isUnusable={isUnusable}
       $zTypeColor={zTypeColor}

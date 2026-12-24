@@ -369,7 +369,7 @@ const ShopModal = ({ battle, shopType = "merchant", onComplete, onCancel = null 
               ↺ 리롤 (테스트)
             </RerollButton>
           )}
-          <CompleteButton type="button" onClick={handleFinish}>
+          <CompleteButton type="button" data-autotest="shop-complete" onClick={handleFinish}>
             {hasTransacted ? "거래 완료" : onCancel ? "취소" : "닫기"}
           </CompleteButton>
         </FooterRow>

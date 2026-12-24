@@ -138,6 +138,7 @@ const AugmentMontyHallView = ({ montyHallAug, activePokemon, onSelect, onCancel 
 
             return (
               <DoorCard
+                data-autotest={isClickable ? "sub-option" : undefined}
                 key={doorIdx}
                 type="button"
                 disabled={!isClickable}
@@ -180,7 +181,7 @@ const AugmentMontyHallView = ({ montyHallAug, activePokemon, onSelect, onCancel 
         <ActionButton type="button" $variant="back" disabled={stage !== "pick"} onClick={handleCancel}>
           뒤로가기
         </ActionButton>
-        <ActionButton type="button" disabled={stage !== "result"} onClick={handleConfirm}>
+        <ActionButton type="button" data-autotest={stage === "result" ? "sub-confirm" : undefined} disabled={stage !== "result"} onClick={handleConfirm}>
           확인
         </ActionButton>
       </ButtonGroup>

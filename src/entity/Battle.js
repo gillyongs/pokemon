@@ -65,6 +65,15 @@ class Battle {
     this.duelWinCount = { player: 0, npc: 0 }; // [증강 일기토] 진영별 일기토 승리 횟수
     this.bag = {}; // 가방 아이템 ({ [itemId]: count })
     this.money = 0; // 보유 돈
+    this.npcAiHistory = {
+      lastChoice: null,
+      lastSkillName: null,
+      lastActiveIndex: null,
+      lastSwitchedOutIndex: null,
+      consecutiveSwitches: 0,
+      consecutiveRankUps: 0,
+      lastTurnCount: 0,
+    };
 
     this._events = {};
     this.initEventListeners();
@@ -143,19 +152,19 @@ class Battle {
 Object.defineProperties(Battle.prototype, Object.getOwnPropertyDescriptors(BattleAccess));
 
 export function createBattle(playerArray, npcArray, options = { difficulty: "이지", round: 1 }) {
-  const player = generatePokemonInstance(playerArray[0], "player");
+  const player = generatePokemonInstance(playerArray[0], "player", options);
   player.originalIndex = 0;
   player.isFirst = true;
   const npc = generatePokemonInstance(npcArray[0], "npc", options);
   npc.originalIndex = 0;
   npc.isFirst = true;
 
-  const playerBench1 = generatePokemonInstance(playerArray[1], "player");
+  const playerBench1 = generatePokemonInstance(playerArray[1], "player", options);
   playerBench1.originalIndex = 1;
   const npcBench1 = generatePokemonInstance(npcArray[1], "npc", options);
   npcBench1.originalIndex = 1;
 
-  const playerBench2 = generatePokemonInstance(playerArray[2], "player");
+  const playerBench2 = generatePokemonInstance(playerArray[2], "player", options);
   playerBench2.originalIndex = 2;
   const npcBench2 = generatePokemonInstance(npcArray[2], "npc", options);
   npcBench2.originalIndex = 2;
@@ -164,5 +173,6 @@ export function createBattle(playerArray, npcArray, options = { difficulty: "이
   b.difficulty = options?.difficulty || "이지";
   b.isMayhem = Boolean(options?.mayhemMode);
   b.teamOption = options?.teamOption || null;
+  b.playerHpMultiplier = Number(options?.playerHpMultiplier ?? 1);
   return b;
 }

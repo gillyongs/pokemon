@@ -80,6 +80,7 @@ export const DIFFICULTY_BASE_AUGMENT_SLOTS = {
   이지: 3,
   노말: 4,
   하드: 5,
+  테스트: 5,
 };
 
 // 난이도 기본 슬롯 + 포켓몬 추가 슬롯 합산 최대 슬롯 수 계산

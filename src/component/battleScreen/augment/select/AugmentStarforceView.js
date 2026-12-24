@@ -199,7 +199,7 @@ const AugmentStarforceView = ({ starforceAug, activePokemon, onSelect, onCancel 
 
       {/* Bottom Button Row: 취소/완료(왼쪽), 강화(오른쪽) */}
       <ButtonRow>
-        <CloseButton type="button" style={{ outline: showFocus && focusBtn === "close" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={isEnhancing} onClick={handleClose}>
+        <CloseButton type="button" data-autotest={attemptCount > 0 ? "sub-confirm" : undefined} style={{ outline: showFocus && focusBtn === "close" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={isEnhancing} onClick={handleClose}>
           {attemptCount > 0 ? "완료" : "취소"}
         </CloseButton>
 

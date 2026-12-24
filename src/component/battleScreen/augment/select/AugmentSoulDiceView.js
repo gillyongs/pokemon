@@ -307,6 +307,7 @@ const AugmentSoulDiceView = ({ soulDiceAug, activePokemon, onSelect }) => {
               </ConfirmCancelBtn>
               <ConfirmApplyBtn
                 type="button"
+                data-autotest="sub-confirm"
                 $isFocused={showFocus && confirmFocusBtn === "apply"}
                 onClick={(e) => {
                   setShowConfirmModal(false);

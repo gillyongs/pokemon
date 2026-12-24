@@ -10,6 +10,7 @@ import { applyAilment } from "./ailment";
 import { josa } from "josa";
 import { getSkillDisplayName, advanceSunBreathingSkill, resetSunBreathingSkill, isAttackSkill as isPowerAttackSkill } from "../entity/Skill/Skill";
 import { consumeBagItem, getBagItemCount } from "../entity/BagItem";
+import { resolveFriendShieldTarget } from "../entity/Augment/util/augmentUtils";
 
 export const skillUse = (bt, enqueue) => {
   const skillNumber = bt.turn.atkSN;
@@ -161,26 +162,15 @@ export const skillUse = (bt, enqueue) => {
     }
 
     // [증강 프렌드실드] 공격기가 향할 대상을 남은 HP가 가장 많은 다른 아군으로 일시 치환
-    if ((skillType === "atk" || skillType === "catk") && !def.faint && !def.turn?.protect && !def.turn?.maxGuard && def.hasAugment?.("friendShield")) {
-      const defSide = bt.turn.def;
-      const benchKeys = defSide === "player" ? ["playerBench1", "playerBench2"] : ["npcBench1", "npcBench2"];
-      let bestBenchKey = null;
-      let bestTarget = null;
-      for (const key of benchKeys) {
-        const ally = bt[key];
-        if (!ally || ally.faint || ally.hp <= 0 || ally === def) continue;
-        if (!bestTarget || (ally.hp || 0) > (bestTarget.hp || 0)) {
-          bestBenchKey = key;
-          bestTarget = ally;
-        }
-      }
-      if (bestBenchKey && bestTarget) {
-        const originalDef = def;
-        bt[defSide] = bestTarget;
-        bt[bestBenchKey] = originalDef;
-        def = bestTarget;
-        friendShieldSwap = { defSide, benchKey: bestBenchKey, originalDef, targetBench: bestTarget };
-        enqueue(bt, `[증강 프렌드실드] ${originalDef.names("을")} 향한 공격이 ${bestTarget.names("를")} 향했다!`, "aug_friend_shield", { triggerPokemon: originalDef });
+    if (skillType === "atk" || skillType === "catk") {
+      const redirect = resolveFriendShieldTarget(bt, bt.turn.def);
+      if (redirect) {
+        const { defSide, benchKey, originalDef, targetBench } = redirect;
+        bt[defSide] = targetBench;
+        bt[benchKey] = originalDef;
+        def = targetBench;
+        friendShieldSwap = redirect;
+        enqueue(bt, `[증강 프렌드실드] ${originalDef.names("을")} 향한 공격이 ${targetBench.names("를")} 향했다!`, "aug_friend_shield", { triggerPokemon: originalDef });
       }
     }
 

@@ -4,7 +4,13 @@ import HpBar from "../../HpBar";
 const BenchPokemon = ({ battle, index, selected, handleSelected, setBench, setBottom, handleSwitch, focusSubBtn = null }) => {
   const pokemon = battle[index];
   return (
-    <BenchWrapper className={`${index} ${selected === index ? "selected" : ""}`} onClick={() => handleSelected(index)}>
+    <BenchWrapper
+      className={`${index} ${selected === index ? "selected" : ""}`}
+      data-autotest="switch-card"
+      data-bench-key={index}
+      data-alive={!pokemon.faint && pokemon.hp > 0 ? "true" : "false"}
+      onClick={() => handleSelected(index)}
+    >
       <PokemonName className={`${index}`}>
         {pokemon.name}
         {pokemon.isMega && <BenchMegaBadge src="/pokemon/img/background/mega.webp" alt="mega" />}
@@ -27,6 +33,7 @@ const BenchPokemon = ({ battle, index, selected, handleSelected, setBench, setBo
           {index !== "player" && !pokemon.faint && (
             <PokemonButton
               className="switch"
+              data-autotest="switch-confirm"
               style={focusSubBtn === "switch" ? { outline: "2px solid #fde047", outlineOffset: "2px" } : undefined}
               onClick={() => handleSwitch(index)}
             >

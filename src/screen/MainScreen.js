@@ -3,12 +3,13 @@ import { useNavigate } from "react-router-dom";
 import styled, { createGlobalStyle, keyframes } from "styled-components";
 import { useRecoilState } from "recoil";
 import { defaultOption } from "../config/defaultOption";
-import { testmode, subscribeTestMode } from "../config/testMode";
+import { testmode, subscribeTestMode, autoTestConfig, setAutoTestConfig, setAutoTestActive, getAutoTestPresetTeams } from "../config/testMode";
 import { gameOptionState } from "../store/recoilState";
 import { getRandomTeam } from "../calc/randomTeam";
 import FeedbackModal from "../component/mainScreen/FeedbackModal";
 import ReleaseNotesModal from "../component/mainScreen/ReleaseNotesModal";
 import GameOptionModal from "../component/customScreen/GameOptionModal";
+import TestOptionModal from "../component/mainScreen/TestOptionModal";
 import { CURRENT_RELEASE } from "../config/releaseNotes";
 import { parseBattleSave } from "../util/battleSave";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../util/useKeyboardLayer";
@@ -20,6 +21,7 @@ const MainScreen = () => {
   const [isTestMode, setIsTestMode] = useState(testmode);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isOptionModalOpen, setIsOptionModalOpen] = useState(false);
+  const [isTestModalOpen, setIsTestModalOpen] = useState(false);
   const [isReleaseOpen, setIsReleaseOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(0);
   const saveFileInput = useRef(null);
@@ -78,6 +80,39 @@ const MainScreen = () => {
         teamOption: gameOption.teamOption,
         round: defaultOption.round,
         mayhemMode: gameOption.mayhemMode,
+      },
+    });
+  };
+
+  const handleStartAutoTest = (config) => {
+    const nextConfig = {
+      difficulty: config.difficulty,
+      teamOption: config.teamOption,
+      mayhemMode: config.mayhemMode,
+      autoPreset: Boolean(config.autoPreset),
+      randomNpcAi: Boolean(config.randomNpcAi),
+      playerHpMultiplier: config.playerHpMultiplier,
+      tickSeconds: config.tickSeconds,
+    };
+    setAutoTestConfig(nextConfig);
+    setAutoTestActive(true);
+    setIsTestModalOpen(false);
+    const presetTeams = nextConfig.autoPreset ? getAutoTestPresetTeams() : null;
+    const team1 = presetTeams ? presetTeams.team1 : getRandomTeam(3);
+    const team2 = presetTeams ? presetTeams.team2 : getRandomTeam(3);
+    navigate("/battle", {
+      state: {
+        team1,
+        team2,
+        isNew: true,
+        difficulty: nextConfig.difficulty,
+        teamOption: nextConfig.teamOption,
+        mayhemMode: nextConfig.mayhemMode,
+        autoPreset: nextConfig.autoPreset,
+        playerHpMultiplier: nextConfig.playerHpMultiplier,
+        autoTestTickSeconds: nextConfig.tickSeconds,
+        round: defaultOption.round,
+        autoTest: true,
       },
     });
   };
@@ -144,7 +179,7 @@ const MainScreen = () => {
         else if (focusedIndex === 4) setIsFeedbackOpen(true);
       }
     },
-    Boolean(!isFeedbackOpen && !isOptionModalOpen && !isReleaseOpen),
+    Boolean(!isFeedbackOpen && !isOptionModalOpen && !isReleaseOpen && !isTestModalOpen),
   );
 
   return (
@@ -212,6 +247,13 @@ const MainScreen = () => {
             <FeedbackButtonImg src="/pokemon/img/ui/feedback_mailbox.png" alt="피드백환영" />
           </FeedbackImageButton>
         </FeedbackButtonContainer>
+        {isTestMode && (
+          <TestTopLeftContainer>
+            <TestTopLeftButton type="button" onClick={() => setIsTestModalOpen(true)}>
+              테스트
+            </TestTopLeftButton>
+          </TestTopLeftContainer>
+        )}
         <ReleaseVersionContainer>
           <ReleaseVersionButton type="button" onClick={() => setIsReleaseOpen(true)} title="릴리즈 노트 보기">
             {CURRENT_RELEASE?.version}
@@ -228,6 +270,13 @@ const MainScreen = () => {
             mayhemMode={gameOption.mayhemMode}
             setMayhemMode={(val) => setGameOption((prev) => ({ ...prev, mayhemMode: val }))}
             onClose={() => setIsOptionModalOpen(false)}
+          />
+        )}
+        {isTestMode && isTestModalOpen && (
+          <TestOptionModal
+            initialConfig={autoTestConfig}
+            onStart={handleStartAutoTest}
+            onClose={() => setIsTestModalOpen(false)}
           />
         )}
       </BackgroundWrapper>
@@ -650,6 +699,45 @@ const FeedbackButtonImg = styled.img`
 
   @media (max-width: 768px) {
     width: 74px;
+  }
+`;
+
+const TestTopLeftContainer = styled.div`
+  position: fixed;
+  top: 18px;
+  left: 20px;
+  z-index: 20;
+
+  @media (max-width: 768px) {
+    top: 14px;
+    left: 14px;
+  }
+`;
+
+const TestTopLeftButton = styled.button`
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  background: rgba(6, 78, 59, 0.72);
+  backdrop-filter: blur(8px);
+  color: #a7f3d0;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    background: rgba(16, 185, 129, 0.38);
+    border-color: rgba(110, 231, 183, 0.85);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: scale(0.97);
   }
 `;
 

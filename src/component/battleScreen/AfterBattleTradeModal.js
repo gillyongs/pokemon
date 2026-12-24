@@ -354,7 +354,7 @@ const AfterBattleTradeModal = ({ isOpen, battle, onConfirmTrade, onSkipTrade }) 
           </TradeColumn>
         </TradeContainer>
         <ModalButtonContainer>
-          <ModalButton $isFocused={showFocus && focusState.zone === "skip"} onClick={onSkipTrade}>
+          <ModalButton data-autotest="trade-skip" $isFocused={showFocus && focusState.zone === "skip"} onClick={onSkipTrade}>
             건너뛰기
           </ModalButton>
           <ModalButton

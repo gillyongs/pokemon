@@ -408,6 +408,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
 
               return (
                 <SkillCard
+                  data-autotest={!isDisabled ? "sub-option" : undefined}
                   key={slot}
                   $isSelected={isSelected}
                   $isFocused={isFocused}
@@ -458,7 +459,7 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
         <ActionButton type="button" $variant="back" $isFocused={showFocus && focusState.zone === "back"} onClick={handleBack}>
           되돌아가기
         </ActionButton>
-        <ActionButton type="button" $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedSlot} onClick={handleConfirm}>
+        <ActionButton type="button" data-autotest="sub-confirm" $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedSlot} onClick={handleConfirm}>
           {skillSelectAug?.id === "choiceAndFocus" || isChainsOfHeaven || isNimbleMoves || isRapidFireScarf ? "선택" : "교체"}
         </ActionButton>
         {skillSelectAug?.id === "terastal" && (

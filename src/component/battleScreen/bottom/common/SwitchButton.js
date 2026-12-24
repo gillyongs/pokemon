@@ -32,14 +32,14 @@ const SwitchButtonContainer = styled.div`
   align-items: center;
 `;
 
-const SwitchButton = ({ onClick, innerText, disabled, isFocused = false }) => {
+const SwitchButton = ({ onClick, innerText, disabled, isFocused = false, autotest }) => {
   const handleClick = (e) => {
     if (disabled) return;
     setTimeout(() => {
       if (onClick) onClick(e);
     }, 50);
   };
-  return <SwitchButtonContainer disabled={disabled} $isFocused={isFocused} onClick={handleClick}>{innerText}</SwitchButtonContainer>;
+  return <SwitchButtonContainer data-autotest={autotest} disabled={disabled} $isFocused={isFocused} onClick={handleClick}>{innerText}</SwitchButtonContainer>;
 };
 
 export default SwitchButton;

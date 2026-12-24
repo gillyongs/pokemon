@@ -1,11 +1,9 @@
 import { npcAiEasy } from "./ai/easy";
-import { npcAiRandom } from "./ai/random";
-import { testmode, selectedNpcAct, setSelectedNpcAct } from "../config/testMode";
+import { testmode, selectedNpcAct, setSelectedNpcAct, autoTestActive, autoTestConfig } from "../config/testMode";
 import { isShadowTagged } from "../calc/shadowTag";
 import { isSkillUsable } from "../service/skillCheck/skillDisableCheck";
 import { cloneWithMethods } from "../util/cloneWithMethods";
 
-let before = null;
 export const npcChoice = (battle, actNumber) => {
   if (testmode && selectedNpcAct !== null) {
     // 테스트모드 지정 기술 사용
@@ -23,12 +21,13 @@ export const npcChoice = (battle, actNumber) => {
   if (choices.length === 1) return choices[0];
   else if (choices.length < 1) return null;
 
-  let result = npcAiEasy(choices, choiceBattle);
-  return isNaN(Number(result)) ? result : Number(result);
+  if (autoTestActive && autoTestConfig.randomNpcAi) {
+    const randomPick = choices[Math.floor(Math.random() * choices.length)];
+    return isNaN(Number(randomPick)) ? randomPick : Number(randomPick);
+  }
 
-  // 디버깅용
-  return npcAiRandom(choices);
-  return "npcBench2"; //npcact
+  const result = npcAiEasy(choices, choiceBattle);
+  return isNaN(Number(result)) ? result : Number(result);
 };
 
 export const makeNpcChoice = (battle, actNumber) => {

@@ -338,7 +338,7 @@ const AugmentCubeView = ({ cubeAug, activePokemon, onSelect, onCancel }) => {
 
       {/* Bottom Button Row: 취소를 좌측에, 한번 더 돌리기를 우측에 배치 */}
       <ButtonRow>
-        <LeftButton type="button" style={{ outline: showFocus && focusBtn === "left" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={isRolling} onClick={handleLeftAction} $isConfirm={hasRolled}>
+        <LeftButton type="button" data-autotest={hasRolled ? "sub-confirm" : undefined} style={{ outline: showFocus && focusBtn === "left" ? "2px solid #fde047" : "none", outlineOffset: "2px" }} disabled={isRolling} onClick={handleLeftAction} $isConfirm={hasRolled}>
           {hasRolled ? "완료" : "취소"}
         </LeftButton>
 

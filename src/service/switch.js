@@ -3,6 +3,7 @@ import { applyFieldEffects } from "./field";
 import { calculatePokemonSwitchScore } from "../npc/ai/easy";
 import { speedCheck } from "../calc/speedCheck";
 import { restoreDynamax } from "../entity/Skill/DymaxMove";
+import { autoTestActive, autoTestConfig } from "../config/testMode";
 
 const applyAfterYouAugment = (battle, side, leavingPokemon, enqueue) => {
   const incomingPokemon = battle[side];
@@ -126,6 +127,9 @@ export const switchNpc = (battle, actNumber, enqueue, force, options = {}) => {
 const getNpcAutoSwitchTarget = (battle) => {
   // 교체할 포켓몬 계산 함수
   if (battle.npcBench1.faint !== true && battle.npcBench2.faint !== true) {
+    if (autoTestActive && autoTestConfig.randomNpcAi) {
+      return Math.random() < 0.5 ? "npcBench1" : "npcBench2";
+    }
     // 둘 다 기절하지 않았으면 가중치가 더 높은 포켓몬으로 교체
     const score1 = calculatePokemonSwitchScore(battle, 1).score;
     const score2 = calculatePokemonSwitchScore(battle, 2).score;

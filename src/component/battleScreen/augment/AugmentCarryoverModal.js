@@ -324,7 +324,7 @@ const AugmentCarryoverModal = ({ battle, onConfirm }) => {
         </CardScrollArea>
 
         <FooterArea>
-          <ConfirmButton type="button" $isFocused={showFocus && focusArea.zone === "confirm"} onClick={handleComplete}>
+          <ConfirmButton type="button" data-autotest="carryover-confirm" $isFocused={showFocus && focusArea.zone === "confirm"} onClick={handleComplete}>
             선택 완료
           </ConfirmButton>
         </FooterArea>
@@ -343,6 +343,7 @@ const AugmentCarryoverModal = ({ battle, onConfirm }) => {
               </CancelBtn>
               <ProceedBtn
                 type="button"
+                data-autotest="carryover-empty-confirm"
                 style={{ outline: showFocus && emptyConfirmBtn === "proceed" ? "2px solid #fde047" : "none" }}
                 onClick={() => {
                   setShowEmptyConfirm(false);

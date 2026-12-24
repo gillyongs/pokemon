@@ -112,6 +112,8 @@ const TimeRouletteModal = ({ isOpen, rouletteData, onComplete }) => {
       }}
     >
       <ModalCard
+        data-autotest="time-roulette"
+        data-settled={settled ? "true" : "false"}
         onClick={(e) => {
           e.stopPropagation();
           if (settled) finishOnce();

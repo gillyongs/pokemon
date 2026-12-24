@@ -1,7 +1,7 @@
 import { createStore } from "./createStore";
 import { createBattle } from "../entity/Battle";
 import { defaultOption } from "../config/defaultOption";
-import { setSelectedNpcAct } from "../config/testMode";
+import { setSelectedNpcAct, getAutoTestPresetTeams } from "../config/testMode";
 import { consoleLog } from "../util/consoleLog";
 import { rollTeamAugments } from "../entity/Augment/util/augmentRoll";
 import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentSelDesc, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isReplacementAugment, extractSynergyStacks, restoreSynergyStacks, hasAnySynergyStack } from "../entity/Augment/AugmentData";
@@ -23,6 +23,7 @@ const ROUND_CLEAR_MONEY_BY_DIFFICULTY = {
   이지: 100,
   노말: 200,
   하드: 300,
+  테스트: 200,
 };
 
 // 배틀 승리 시 증강 효과 처리
@@ -141,7 +142,7 @@ export const useBattleStore = createStore((set, get) => ({
       return;
     }
 
-    const { team1, team2, difficulty = gameOption.difficulty, teamOption = gameOption.teamOption, round = defaultOption.round, mayhemMode = gameOption.mayhemMode, carriedAugments, carriedAnvilStats, carriedExtraAugmentSlots, carriedRejectedAugmentCounts, carriedBag, carriedMoney } = locationState || {};
+    const { team1, team2, difficulty = gameOption.difficulty, teamOption = gameOption.teamOption, round = defaultOption.round, mayhemMode = gameOption.mayhemMode, playerHpMultiplier = 1, carriedAugments, carriedAnvilStats, carriedExtraAugmentSlots, carriedRejectedAugmentCounts, carriedBag, carriedMoney } = locationState || {};
 
     queueObject.initQueue();
     set({
@@ -156,7 +157,7 @@ export const useBattleStore = createStore((set, get) => ({
     });
 
     const isMayhem = mayhemMode !== undefined ? mayhemMode : gameOption.mayhemMode;
-    const nextBattle = createBattle(team1, team2, { difficulty, round, mayhemMode: isMayhem, teamOption });
+    const nextBattle = createBattle(team1, team2, { difficulty, round, mayhemMode: isMayhem, teamOption, playerHpMultiplier });
     if (carriedRejectedAugmentCounts && typeof carriedRejectedAugmentCounts === "object") {
       nextBattle.rejectedAugmentCounts = { ...carriedRejectedAugmentCounts };
     }
@@ -1079,20 +1080,25 @@ export const useBattleStore = createStore((set, get) => ({
     const curBattle = get().battleLive;
     const curPlayerTeam = [curBattle?.player, curBattle?.playerBench1, curBattle?.playerBench2].filter(Boolean).sort((a, b) => (a.originalIndex ?? 0) - (b.originalIndex ?? 0));
 
-    let nextTeam1 = customTeam1
-      ? customTeam1
-      : teamOption === "랜덤"
-        ? getRandomTeam(3)
-        : curPlayerTeam.map((p, idx) => {
-            const originalCustom = Array.isArray(team1) ? team1[p.originalIndex ?? idx] : null;
-            const sName = p.sampleName || p.id;
-            if (originalCustom && typeof originalCustom === "object" && (originalCustom.sampleName === sName || originalCustom.id === sName)) {
-              return originalCustom;
-            }
-            return sName;
-          });
+    const useAutoPreset = Boolean(locationState?.autoPreset);
+    const presetTeams = useAutoPreset ? getAutoTestPresetTeams() : null;
 
-    const nextTeam2 = getRandomTeam(3);
+    let nextTeam1 = presetTeams
+      ? presetTeams.team1
+      : customTeam1
+        ? customTeam1
+        : teamOption === "랜덤"
+          ? getRandomTeam(3)
+          : curPlayerTeam.map((p, idx) => {
+              const originalCustom = Array.isArray(team1) ? team1[p.originalIndex ?? idx] : null;
+              const sName = p.sampleName || p.id;
+              if (originalCustom && typeof originalCustom === "object" && (originalCustom.sampleName === sName || originalCustom.id === sName)) {
+                return originalCustom;
+              }
+              return sName;
+            });
+
+    const nextTeam2 = presetTeams ? presetTeams.team2 : getRandomTeam(3);
 
     const effectiveCarriedMap = carriedMap ? { ...carriedMap } : { 0: [], 1: [], 2: [] };
     curPlayerTeam.forEach((p, idx) => {
@@ -1312,6 +1318,12 @@ export const useBattleStore = createStore((set, get) => ({
         round: round + 1,
         fromCustom,
         mayhemMode,
+        ...(useAutoPreset ? { autoPreset: true } : {}),
+        ...(locationState?.autoTest ? { autoTest: true } : {}),
+        ...(Number(locationState?.playerHpMultiplier || curBattle?.playerHpMultiplier || 1) > 1
+          ? { playerHpMultiplier: Number(locationState?.playerHpMultiplier || curBattle?.playerHpMultiplier) }
+          : {}),
+        ...(locationState?.autoTestTickSeconds ? { autoTestTickSeconds: locationState.autoTestTickSeconds } : {}),
         carriedAugments: serializedCarried,
         carriedAnvilStats: serializedAnvilStats,
         carriedExtraAugmentSlots: serializedExtraSlots,
