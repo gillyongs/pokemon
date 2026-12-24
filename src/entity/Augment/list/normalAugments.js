@@ -437,6 +437,22 @@ export const NORMAL_AUGMENTS = [
     weight: "-",
   },
   {
+    id: "tempIconPreview3",
+    name: "임시 증강 3",
+    desc: "아이콘 확인용 임시 증강 3입니다.",
+    cost: 1,
+    isRandom: false,
+    weight: "-",
+  },
+  {
+    id: "tempIconPreview4",
+    name: "임시 증강 4",
+    desc: "아이콘 확인용 임시 증강 4입니다.",
+    cost: 1,
+    isRandom: false,
+    weight: "-",
+  },
+  {
     id: "unboundChoice",
     name: "구애받지않는",
     desc: "기술 고정 효과를 받지 않습니다.",
@@ -1490,15 +1506,7 @@ export const NORMAL_AUGMENTS = [
       });
       return Math.max(0, weight);
     },
-    isEligible: (pokemon) =>
-      Boolean(
-        pokemon &&
-          (isPhysicalPokemon(pokemon) || isSpecialPokemon(pokemon)) &&
-          !pokemon?.hasAugment?.("excessiveDedication") &&
-          !pokemon?.hasAugment?.("hhgghgg") &&
-          !pokemon?.hasAugment?.("specialSwordAndShield") &&
-          !pokemon?.hasAugment?.("swordAndShield")
-      ),
+    isEligible: (pokemon) => Boolean(pokemon && (isPhysicalPokemon(pokemon) || isSpecialPokemon(pokemon)) && !pokemon?.hasAugment?.("excessiveDedication") && !pokemon?.hasAugment?.("hhgghgg") && !pokemon?.hasAugment?.("specialSwordAndShield") && !pokemon?.hasAugment?.("swordAndShield")),
     onApply: function (pokemon, battle, options) {
       const atkVal = getAugmentedStat(pokemon, "atk", battle);
       const catkVal = getAugmentedStat(pokemon, "catk", battle);
