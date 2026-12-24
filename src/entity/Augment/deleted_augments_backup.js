@@ -591,4 +591,12 @@ export const deleted_augment = [
     isEligible: (pokemon) => Boolean(pokemon?.hasSkill?.("벽력일섬")),
     // speedCheck.js(priCalculate), damageCalculate.js에 구현
   },
+  {
+    id: "germanScience",
+    name: "독일의 기술력은 세계제일!",
+    desc: "아이콘 참고용 증강입니다.",
+    cost: 0,
+    isRandom: false,
+    weight: "-",
+  },
 ];

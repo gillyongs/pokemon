@@ -14,7 +14,7 @@ import { consumeBagItem, getBagItemCount } from "../entity/BagItem";
 export const skillUse = (bt, enqueue) => {
   const skillNumber = bt.turn.atkSN;
   const atk = bt[bt.turn.atk];
-  const def = bt[bt.turn.def];
+  let def = bt[bt.turn.def];
   let skill = atk.turn.useSkill;
   const calculatedType = skillTypeCalculate(bt, skill, atk);
   // 기술 타입이 바뀌는 경우 (웨더볼, 스킨류 특성)
@@ -36,6 +36,7 @@ export const skillUse = (bt, enqueue) => {
   let effectsApplied = false;
   let skillAttempted = false;
   let normalGemUsed = false;
+  let friendShieldSwap = null;
 
   try {
     if (beforeSkillCheck(bt, enqueue) === false) {
@@ -156,6 +157,30 @@ export const skillUse = (bt, enqueue) => {
           atk.autoSN = skillNumber;
           return;
         }
+      }
+    }
+
+    // [증강 프렌드실드] 공격기가 향할 대상을 남은 HP가 가장 많은 다른 아군으로 일시 치환
+    if ((skillType === "atk" || skillType === "catk") && !def.faint && !def.turn?.protect && !def.turn?.maxGuard && def.hasAugment?.("friendShield")) {
+      const defSide = bt.turn.def;
+      const benchKeys = defSide === "player" ? ["playerBench1", "playerBench2"] : ["npcBench1", "npcBench2"];
+      let bestBenchKey = null;
+      let bestTarget = null;
+      for (const key of benchKeys) {
+        const ally = bt[key];
+        if (!ally || ally.faint || ally.hp <= 0 || ally === def) continue;
+        if (!bestTarget || (ally.hp || 0) > (bestTarget.hp || 0)) {
+          bestBenchKey = key;
+          bestTarget = ally;
+        }
+      }
+      if (bestBenchKey && bestTarget) {
+        const originalDef = def;
+        bt[defSide] = bestTarget;
+        bt[bestBenchKey] = originalDef;
+        def = bestTarget;
+        friendShieldSwap = { defSide, benchKey: bestBenchKey, originalDef, targetBench: bestTarget };
+        enqueue(bt, `[증강 프렌드실드] ${originalDef.names("을")} 향한 공격이 ${bestTarget.names("를")} 향했다!`, "aug_friend_shield", { triggerPokemon: originalDef });
       }
     }
 
@@ -311,6 +336,15 @@ export const skillUse = (bt, enqueue) => {
     // 기술 사용 성공: 연속 사용 횟수 증가 (도구 소지 여부와 관계없이 누적)
     atk.recordConsecutiveSkill?.(skill.name);
   } finally {
+    if (friendShieldSwap) {
+      const { defSide, benchKey, originalDef, targetBench } = friendShieldSwap;
+      if (bt[defSide] === targetBench && bt[benchKey] === originalDef) {
+        bt[defSide] = originalDef;
+        bt[benchKey] = targetBench;
+      }
+      def = bt[defSide];
+    }
+
     if (normalGemUsed && atk.item === "노말주얼") {
       atk.consumeItem();
     }

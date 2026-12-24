@@ -1918,7 +1918,7 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 68,
   },
   tempIconPreview: {
-    src: "/pokemon/img/augment/tempIconPreview1.jpg?v=2",
+    src: "/pokemon/img/augment/tempIconPreview1.jpg?v=4",
     bg: "#0f172a",
     border: "#38bdf8",
     x: -4,
@@ -1954,7 +1954,7 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 72,
   },
   tempIconPreview2: {
-    src: "/pokemon/img/augment/tempIconPreview2.jpg?v=2",
+    src: "/pokemon/img/augment/tempIconPreview2.jpg?v=4",
     bg: "#0f172a",
     border: "#38bdf8",
     x: -4,
@@ -2176,5 +2176,23 @@ export const IMAGE_AUGMENT_ICONS = {
     y: -5,
     w: 74,
     h: 74,
+  },
+  germanScience: {
+    src: "/pokemon/img/augment/germanScience.jpg",
+    bg: "#12081c",
+    border: "#a855f7",
+    x: -4,
+    y: -4,
+    w: 72,
+    h: 72,
+  },
+  friendShield: {
+    src: "/pokemon/img/augment/friendShield.jpg",
+    bg: "#0f172a",
+    border: "#38bdf8",
+    x: -4,
+    y: -4,
+    w: 72,
+    h: 72,
   },
 };

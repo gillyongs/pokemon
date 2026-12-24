@@ -904,6 +904,20 @@ export const NORMAL_AUGMENTS = [
     // damageCalculate.js에 구현
   },
   {
+    id: "friendShield",
+    name: "프렌드실드",
+    desc: "해당 포켓몬을 향한 공격이 남은 HP가 가장 많은 다른 아군 포켓몬에게로 향합니다.",
+    cost: 2,
+    noFirst: true,
+    unlockCondition: "생존한 다른 아군 포켓몬이 있을 때 등장",
+    isEligible: (pokemon, battle, team) => {
+      if (pokemon?.hasAugment?.("friendShield")) return false;
+      const members = Array.isArray(team) && team.length > 0 ? team : [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
+      return members.some((p) => p && p !== pokemon && !p.faint && p.hp > 0);
+    },
+    // skillUse.js에 구현
+  },
+  {
     id: "particleBarrier",
     name: "입자 방벽",
     desc: "적으로부터 받는 공격의 데미지가 50% 감소합니다. 해당 수치만큼 공격과 특수공격이 증가합니다.",
