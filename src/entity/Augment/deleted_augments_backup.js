@@ -427,14 +427,6 @@ export const deleted_augment = [
     isEligible: (pokemon) => (idx > 0 ? Boolean(pokemon?.hasAugment?.(arr[idx - 1])) : true),
   })),
   {
-    id: "meteor",
-    name: "메테오",
-    type: "바위",
-    category: "all",
-    isSerial: true,
-    cost: 3,
-  },
-  {
     id: "heartOfWinter",
     name: "혹한의 심장",
     desc: "모든 아군 포켓몬이 상태이상에 면역이 됩니다.",

@@ -232,6 +232,11 @@ export const priCalculate = (battle, pokemon, skill) => {
     prior += 1;
   }
 
+  // 재미있게 가는 정의: 바위 타입 기술의 우선도 +1
+  if (pokeObj?.hasAugment?.("funJustice") && skillType === "바위") {
+    prior += 1;
+  }
+
   // 벽력일섬「신속」: 전기 타입 베기 기술의 우선도 +1
   if (skill.feature?.slice && pokeObj?.hasAugment?.("thunderclapAndFlashGodspeed") && skillType === "전기") {
     prior += 1;

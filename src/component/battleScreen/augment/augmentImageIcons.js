@@ -2140,4 +2140,22 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 68,
     h: 68,
   },
+  bambooSpear: {
+    src: "/pokemon/img/augment/bambooSpear.jpg",
+    bg: "#0f172a",
+    border: "#ef4444",
+    x: -5,
+    y: -5,
+    w: 74,
+    h: 74,
+  },
+  nibiru: {
+    src: "/pokemon/img/augment/nibiru.jpg",
+    bg: "#1c1208",
+    border: "#eab308",
+    x: -5,
+    y: -5,
+    w: 74,
+    h: 74,
+  },
 };

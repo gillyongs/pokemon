@@ -880,6 +880,17 @@ export const damageCalculate = (battle, num, ai) => {
     attackPokemon.log.damage1 += " * 0.5 (나노강화제 방어)";
   }
 
+  // 너도 한방 나도 한방: 입히는 데미지 10배, 받는 데미지 10배
+  if (attackPokemon.hasAugment?.("bambooSpear")) {
+    damage *= 10;
+    attackPokemon.log.damage1 += " * 10 (너도 한방 나도 한방 공격)";
+  }
+
+  if (defensePokemon.hasAugment?.("bambooSpear")) {
+    damage *= 10;
+    attackPokemon.log.damage1 += " * 10 (너도 한방 나도 한방 방어)";
+  }
+
   // 선택과 집중: 선택한 슬롯의 기술 3배, 다른 기술 0.7배
   if (attackPokemon?.hasAugment?.("choiceAndFocus")) {
     if (attackPokemon?.isEnhancedSkill?.("choiceAndFocus", "choiceAndFocusSlot", skill, "choiceAndFocusSkillName")) {

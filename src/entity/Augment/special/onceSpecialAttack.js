@@ -102,6 +102,17 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   createOnceSpecialAttackAugment({ id: "gworenda", name: "궈렌다!!!!", skillName: "에볼루션리절트버스트", type: "강철", category: "all", isSerial: true, cost: 3, isEligible: () => true }),
   createOnceSpecialAttackAugment({ id: "chaosThunderSword", name: "카오스번개검", type: "전기", category: "all", isSerial: true, cost: 3, unlockCondition: "교체 가능한 기술 보유 시 등장" }),
   createOnceSpecialAttackAugment({ id: "worldCuttingSlash", name: "용린(龍鱗), 반발(反発), 한 쌍의 유성", skillName: "세계를가르는참격", type: "노말", category: "all", isSerial: true, cost: 3 }),
+  createOnceSpecialAttackAugment({ id: "meteor", name: "메테오", type: "바위", category: "all", isSerial: true, cost: 3 }),
+  createOnceSpecialAttackAugment({
+    id: "nibiru",
+    name: "원시생명체 니비루",
+    skillName: "니비루",
+    type: "바위",
+    category: "all",
+    cost: 3,
+    desc: "해당 포켓몬의 기술 중 하나를 위력 300의 강력한 바위타입 공격기와 교체합니다. 공격 후 상대 필드를 스텔스록 상태로 만듭니다.\n한번 사용 후 원래 기술로 되돌아갑니다.",
+    skillDesc: "공격 후 상대 필드에 스텔스록을 설치합니다.",
+  }),
 
   // 특수 효과 1회용 공격기 (원 히트 원더 제외)
   createOnceSpecialAttackAugment({

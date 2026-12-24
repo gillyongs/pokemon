@@ -895,6 +895,14 @@ export const NORMAL_AUGMENTS = [
     // damageCalculate.js에 구현
   },
   {
+    id: "bambooSpear",
+    name: "너도 한 방 나도 한 방",
+    desc: "상대에게 입히는 데미지와 받는 데미지가 10배가 됩니다.",
+    cost: 3,
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("bambooSpear"),
+    // damageCalculate.js에 구현
+  },
+  {
     id: "particleBarrier",
     name: "입자 방벽",
     desc: "적으로부터 받는 공격의 데미지가 50% 감소합니다. 해당 수치만큼 공격과 특수공격이 증가합니다.",

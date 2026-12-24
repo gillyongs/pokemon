@@ -1162,13 +1162,11 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "funJustice",
     name: "재미있게 가는 정의",
-    desc: "바위타입 기술의 위력이 2배 증가합니다.\n바위타입 기술로 적을 쓰러뜨렸을 경우, 적과 아군 포켓몬 중 하나가 추가로 기절합니다.",
-    cost: "-",
-    buf: true,
-    permanent: true,
-    unlockCondition: "천애진성 보유 시 등장",
-    isEligible: (pokemon) => Boolean(pokemon?.hasAugment?.("tengaiShinsei")) && !pokemon?.hasAugment?.("funJustice"),
-    // damageCalculate.js, damage.js에 구현
+    desc: "바위타입 기술의 위력이 2배 증가하고 우선도가 1 증가합니다.\n바위타입 기술로 적을 쓰러뜨렸을 경우, 적과 아군 포켓몬 중 하나가 추가로 기절합니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // damageCalculate.js, speedCheck.js, onKnockout.js에 구현
   },
   {
     id: "rememberPunishment",

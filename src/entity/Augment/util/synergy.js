@@ -14,6 +14,7 @@ export const AUGMENT_SYNERGY_MAP = {
   mortalWill: ["cometSpear", "grandStarfall", "shieldAssault", "mortalStrike"],
   cheonmaGunrimbo: ["cheonmaPunch", "cheonmaDeathBeam", "cheonmaSingong", "heavenlyDemonDescent"],
   firePunchIsGod: ["becomeFirePunch", "iWillBecomeFirePunch", "firePunchHeIsGod"],
+  funJustice: ["tengaiShinsei", "meteor", "nibiru"],
 };
 
 // 연계 그룹 ID -> 연계 이름 및 소속 증강 목록 (시너지 버프 없이 등장 확률 보정만 적용)
@@ -45,10 +46,6 @@ export const AUGMENT_LINKAGE_MAP = {
   tigerBulletLinkage: {
     name: "맹호표탄",
     members: ["worthTheBullets", "tigerSlash"],
-  },
-  funJusticeLinkage: {
-    name: "재미있게 가는 정의",
-    members: ["tengaiShinsei", "funJustice"],
   },
   godsProvidenceLinkage: {
     name: "신의 안배",
