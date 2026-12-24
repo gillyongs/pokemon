@@ -41,9 +41,9 @@ const createOnceSpecialAttackAugment = ({ id, name, skillName, type, category = 
     },
     cost,
     weight: (pokemon) => {
-      if (category === "buf") return 50;
-      if (pokemon?.type1 === type || pokemon?.type2 === type) return 70;
-      return 25;
+      if (category === "buf" || category === "natk") return 50;
+      if (pokemon?.type1 === type || pokemon?.type2 === type) return 120;
+      return 10;
     },
     isEligible: (pokemon) => {
       const matchesCategory = typeof customIsEligible === "function" ? customIsEligible(pokemon) : category === "all" ? true : category === "atk" ? isPhysicalPokemon(pokemon) : isSpecialPokemon(pokemon);
@@ -84,7 +84,15 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   createOnceSpecialAttackAugment({ id: "honoikazuchi", name: "화뢰신", type: "전기", category: "all", desc: "해당 포켓몬의 기술 중 하나를 위력 500의 강력한 전기타입 베기 기술로 강화합니다.\n한번 사용 후 원래 기술로 되돌아갑니다." }),
   createOnceSpecialAttackAugment({ id: "finituraFettuccia", name: "피니투라 페투치아", type: "페어리", category: "all" }),
   createOnceSpecialAttackAugment({ id: "centipedeDance", name: "백족사복", type: "벌레", category: "all" }),
-  createOnceSpecialAttackAugment({ id: "cheongcheonDaejeong", name: "청천대정", type: "비행", category: "all" }),
+  createOnceSpecialAttackAugment({ id: "birdMissile", name: "한번만 버드 미사일을 쏘게 해줘!", skillName: "버드미사일", type: "비행", category: "all" }),
+  createOnceSpecialAttackAugment({
+    id: "cheongcheonDaejeong",
+    name: "청천대정",
+    type: "격투",
+    category: "all",
+    desc: "해당 포켓몬의 기술 중 하나를 위력 300의 강력한 격투타입 공격기와 교체합니다. 상대의 능력 변화에 관계없이 데미지를 줍니다. (우선도 +1)\n한번 사용 후 원래 기술로 되돌아갑니다.",
+    skillDesc: "상대의 능력 변화에 관계없이 데미지를 줍니다. (우선도 +1)",
+  }),
   createOnceSpecialAttackAugment({ id: "cheonmaDeathBeam", name: "천마 데스빔", type: "악", category: "all" }),
   createOnceSpecialAttackAugment({ id: "dragonSnivel", name: "용의콧물", type: "드래곤", category: "all" }),
   createOnceSpecialAttackAugment({ id: "cocytusBreath", name: "썰렁포", type: "얼음", category: "all" }),

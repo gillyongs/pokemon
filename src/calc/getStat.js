@@ -770,14 +770,14 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     }
   }
 
-  // 볼륨을 높여라!: 보유한 생존 아군이 교체 대기중일 경우 모든 아군 포켓몬의 스피드 30% 증가
+  // 오우, 제대로 놀아보자!: 보유한 생존 아군이 교체 대기중일 경우 모든 아군 포켓몬의 스피드 30% 증가
   if (statKey === "speed" && battle && !pokemon?.faint && pokemon?.hp > 0) {
     const isNpcSide = pokemon?.team === "npc" || [battle.npc, battle.npcBench1, battle.npcBench2].includes(pokemon);
     const benchTeam = (isNpcSide ? [battle.npcBench1, battle.npcBench2] : [battle.playerBench1, battle.playerBench2]).filter(Boolean);
     const benchHolders = benchTeam.filter((ally) => !ally.faint && ally.hp > 0 && ally.hasAugment?.("ampItUp"));
     if (benchHolders.length > 0) {
       val = Math.round(val * 1.3);
-      logText += " * 1.3 (볼륨을 높여라!)";
+      logText += " * 1.3 (오우, 제대로 놀아보자!)";
     }
   }
 

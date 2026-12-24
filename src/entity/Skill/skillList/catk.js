@@ -138,7 +138,8 @@ export const catkSkills = [
   new Skill("에네르기파", "노말", 300, 100, 30, 1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 다음 턴 움직일 수 없지만 적을 쓰러뜨리면 반동을 받지 않는다. (우선도 +1)", [{ name: "반동휴식" }], { adaptiveAtk: true, onlyAugment: true }),
 
  // 1회성 강화기
-  new Skill("청천대정", "비행", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
+  new Skill("청천대정", "격투", 300, "-", 1, 1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 상대의 능력 변화에 상관없이 데미지를 준다. (우선도 +1)", [{ name: "천진" }], { once: true, adaptiveAtk: true }),
+  new Skill("버드미사일", "비행", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
   new Skill("무량공처", "에스퍼", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { once: true, adaptiveAtk: true }),
   // new Skill("초절맹호살격난참", "격투", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, slice: true, once: true, adaptiveAtk: true }),
   new Skill("근육파괴술", "격투", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),

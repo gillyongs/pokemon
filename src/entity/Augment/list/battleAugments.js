@@ -252,7 +252,7 @@ export const BATTLE_AUGMENTS = [
   },
   {
     id: "soundBarrier",
-    name: "비트에 몸을 맡겨라!",
+    name: "소리 방벽",
     desc: "아군 전체에게 600의 일시적인 추가 HP를 부여합니다. 추가된 HP는 매 턴 200씩 감소합니다.",
     screenText: function (target) {
       const names = target?.names ? target.names("는") : "포켓몬은";
@@ -271,7 +271,7 @@ export const BATTLE_AUGMENTS = [
         if (!ally || ally.faint) return;
         ally.addShield?.({
           id: "soundBarrier",
-          name: "비트에 몸을 맡겨라!",
+          name: "소리 방벽",
           amount: 600,
           maxAmount: 600,
           decayPerTurn: 200,

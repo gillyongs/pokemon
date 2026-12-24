@@ -699,7 +699,7 @@ export const NORMAL_AUGMENTS = [
   },
   {
     id: "ampItUp",
-    name: "볼륨을 높여라!",
+    name: "오우, 제대로 놀아보자!",
     desc: "해당 포켓몬이 필드 위에 있을 경우 매 턴 모든 아군 포켓몬의 HP를 50 회복시킵니다.\n해당 포켓몬이 교체 대기중일 경우 모든 아군 포켓몬의 스피드가 30% 증가합니다.",
     cost: 2,
     // turnEnd.js, getStat.js에 구현

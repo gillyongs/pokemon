@@ -665,7 +665,7 @@ function applyAmpItUp(battle, enqueue, user) {
   });
 
   if (healedAny) {
-    enqueue(battle, `[증강 볼륨을 높여라!] ${holder.names("는")} 아군을 회복시켰다!`, "aug_amp_it_up_heal", { triggerPokemon: holder });
+    enqueue(battle, `[증강 오우, 제대로 놀아보자!] ${holder.names("는")} 아군을 회복시켰다!`, "aug_amp_it_up_heal", { triggerPokemon: holder });
   }
 }
 

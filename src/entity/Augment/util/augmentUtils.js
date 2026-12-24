@@ -1,5 +1,6 @@
 import { josa } from "josa";
 import { isTeraAble, applyTerastal } from "../../Skill/Terastal";
+import { allSkills } from "../../Skill/skillList";
 import { getAugmentedStat } from "../../../calc/getStat";
 import { hasMegaCapability } from "../../Item";
 
@@ -119,8 +120,17 @@ export const canInflictPoison = (pokemon) => {
 // ===========================================================================================
 // 기술 교체 증강 공통 생성 함수
 // skillChangeAugments, pokemonAugments, special/smashDown에서 공용 사용
-export const createSkillChangeAugment = ({ id, name, skillName, desc, cost = 0, weight = 100, defaultSlot = 4, extraEffectDesc = null, isEligible = null, beforeReplace = null, afterReplace = null, statusModalText = null, ...rest }) => {
+export const createSkillChangeAugment = ({ id, name, skillName, desc, cost = 0, weight = null, defaultSlot = 4, extraEffectDesc = null, isEligible = null, beforeReplace = null, afterReplace = null, statusModalText = null, ...rest }) => {
   const replaceSuffix = extraEffectDesc ? `\n${extraEffectDesc}` : "";
+  const resolvedWeight =
+    weight !== null && weight !== undefined
+      ? weight
+      : (pokemon) => {
+          const skill = allSkills.find((s) => s && s.name === skillName);
+          if (!skill || !skill.type || skill.stype === "buf" || skill.stype === "natk") return 30;
+          if (pokemon?.type1 === skill.type || pokemon?.type2 === skill.type) return 80;
+          return 10;
+        };
   return {
     id,
     name,
@@ -149,7 +159,7 @@ export const createSkillChangeAugment = ({ id, name, skillName, desc, cost = 0, 
         return this.desc;
       },
     cost,
-    weight,
+    weight: resolvedWeight,
     isEligible: (pokemon, battle, team) => {
       if (!pokemon?.hasReplaceableSkill?.()) return false;
       return typeof isEligible === "function" ? isEligible(pokemon, battle, team) : true;

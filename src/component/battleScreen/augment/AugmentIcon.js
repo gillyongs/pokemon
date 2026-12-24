@@ -418,7 +418,7 @@ export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, pok
       size,
       noGlow,
       ...imageConfig,
-      ...(iconBorderColor ? { border: iconBorderColor } : {}),
+      ...(customColor ? { border: customColor } : !imageConfig.keepImageBorder && iconBorderColor ? { border: iconBorderColor } : {}),
     });
   }
 
