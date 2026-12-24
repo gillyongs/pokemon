@@ -631,6 +631,62 @@ export const BATTLE_AUGMENTS = [
     },
   },
   {
+    id: "heartOfBeast",
+    name: "야수의 심장",
+    desc: "룰렛을 돌려 소지금이 10배가 되거나 전부 잃습니다.",
+    selDesc: function (pokemon, battle) {
+      const money = battle?.getMoney?.() ?? Number(battle?.money || 0);
+      return `룰렛을 돌려 소지금이 10배가 되거나 전부 잃습니다.\n(현재 소지금: ${money.toLocaleString()}원)`;
+    },
+    cost: "-",
+    rejectedPenaltyBase: 0.1,
+    weight: (pokemon, battle) => Math.max(0, Number(battle?.money || 0) / 10),
+    isEligible: (pokemon, battle) => Number(battle?.money || 0) > 0,
+    screenText: function (target, prevPokeName, options) {
+      const targetName = typeof target?.names === "function" ? target.names("는") : `${target?.name || "포켓몬"}은`;
+      const result = options?.resolvedHeartOfBeastResult || options?.heartOfBeastResult;
+      const beforeMoney = Number(options?.resolvedBeforeMoney ?? 0);
+      const afterMoney = Number(options?.resolvedAfterMoney ?? 0);
+      if (result === "win") {
+        return `[증강] 인생 역전! 소지금이 10배가 되었다!`;
+      }
+      if (result === "lose") {
+        return `[증강] ${targetName} 배팅에 실패해 소지금을 전부 잃었다...`;
+      }
+      return `[증강] ${targetName} 야수의 심장을 선택했다!`;
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const result = options?.resolvedHeartOfBeastResult || options?.heartOfBeastResult;
+      const beforeMoney = Number(options?.resolvedBeforeMoney ?? 0);
+      const afterMoney = Number(options?.resolvedAfterMoney ?? 0);
+      if (result === "win") {
+        return `룰렛에 성공해 소지금이 10배가 되었습니다.`;
+      }
+      if (result === "lose") {
+        return `룰렛에 실패해 소지금을 전부 잃었습니다.`;
+      }
+      return this.desc;
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const result = options?.resolvedHeartOfBeastResult || options?.heartOfBeastResult;
+      if (result === "win") return "룰렛에 성공해 소지금이 10배가 되었습니다.";
+      if (result === "lose") return "룰렛에 실패해 소지금을 전부 잃었습니다.";
+      return this.desc;
+    },
+    onApply: function (pokemon, battle, options) {
+      if (!battle) return;
+      const result = options?.heartOfBeastResult === "win" || options?.heartOfBeastResult === "lose" ? options.heartOfBeastResult : Math.random() < 0.5 ? "win" : "lose";
+      const beforeMoney = Math.max(0, Math.floor(Number(battle.money || 0)));
+      const afterMoney = result === "win" ? beforeMoney * 10 : 0;
+      battle.money = afterMoney;
+      if (options && typeof options === "object") {
+        options.resolvedHeartOfBeastResult = result;
+        options.resolvedBeforeMoney = beforeMoney;
+        options.resolvedAfterMoney = afterMoney;
+      }
+    },
+  },
+  {
     id: "oddEven",
     name: "홀짝",
     desc: "랜덤한 수치의 긍정적인 랭크업을 얻습니다.",

@@ -46,6 +46,7 @@ const AUTO_TEST_EXCLUDED_AUGMENT_IDS = new Set([
   "oddEven",
   "timeWizard",
   "rouletteWheel",
+  "heartOfBeast",
 ]);
 
 const isExcludedInAutoTest = (aug) => {
@@ -499,7 +500,7 @@ export function getAugmentWeight(aug, pokemon = null, battle = null, options = {
     }
     const rejectedCount = battle?.rejectedAugmentCounts?.[aug.id] || 0;
     if (rejectedCount <= 0) return weight;
-    const penaltyBase = isExclusiveAugment(aug) ? 0.1 : 0.5;
+    const penaltyBase = Number.isFinite(Number(aug.rejectedPenaltyBase)) ? Number(aug.rejectedPenaltyBase) : isExclusiveAugment(aug) ? 0.1 : 0.5;
     return weight * Math.pow(penaltyBase, rejectedCount);
   };
 

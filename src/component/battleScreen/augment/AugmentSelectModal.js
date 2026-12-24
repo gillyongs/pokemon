@@ -657,7 +657,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       return;
     }
 
-    if (["allOrNothing", "russianRoulette", "highRiskHighReturn", "randomAbility", "oddEven"].includes(targetAug.id)) {
+    if (["allOrNothing", "russianRoulette", "highRiskHighReturn", "randomAbility", "oddEven", "heartOfBeast"].includes(targetAug.id)) {
       setRouletteAug(targetAug);
       return;
     }

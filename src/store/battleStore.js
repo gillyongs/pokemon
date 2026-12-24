@@ -1,7 +1,7 @@
 import { createStore } from "./createStore";
 import { createBattle } from "../entity/Battle";
 import { defaultOption } from "../config/defaultOption";
-import { setSelectedNpcAct, getAutoTestPresetTeams } from "../config/testMode";
+import { testmode, setSelectedNpcAct, getAutoTestPresetTeams } from "../config/testMode";
 import { consoleLog } from "../util/consoleLog";
 import { rollTeamAugments } from "../entity/Augment/util/augmentRoll";
 import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentSelDesc, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isReplacementAugment, extractSynergyStacks, restoreSynergyStacks, hasAnySynergyStack } from "../entity/Augment/AugmentData";
@@ -166,6 +166,8 @@ export const useBattleStore = createStore((set, get) => ({
     }
     if (carriedMoney !== undefined && Number.isFinite(Number(carriedMoney))) {
       nextBattle.money = Math.max(0, Math.floor(Number(carriedMoney)));
+    } else if (testmode) {
+      nextBattle.money = 10000;
     }
     set({ battleLive: nextBattle, battle: nextBattle });
 

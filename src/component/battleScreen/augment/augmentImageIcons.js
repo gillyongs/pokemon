@@ -991,6 +991,11 @@ export const IMAGE_AUGMENT_ICONS = {
     bg: "#0f172a",
     border: "#38bdf8",
   },
+  heartOfBeast: {
+    src: "/pokemon/img/augment/intimidate.png",
+    bg: "#0f172a",
+    border: "#38bdf8",
+  },
   threeBears: {
     src: "/pokemon/img/augment/threeBears.png",
     bg: "#0f172a",

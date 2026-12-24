@@ -34,6 +34,15 @@ const HIGH_RISK_SLICES = [
   { result: "curse", label: "디버프", sub: "0.1배" },
 ];
 
+const HEART_OF_BEAST_SLICES = [
+  { result: "win", label: "당첨" },
+  { result: "lose", label: "꽝" },
+  { result: "win", label: "당첨" },
+  { result: "lose", label: "꽝" },
+  { result: "win", label: "당첨" },
+  { result: "lose", label: "꽝" },
+];
+
 const formatDeltaText = (val) => (val > 0 ? `+${val}` : `${val}`);
 
 const getRandomAbilityPool = (pokemon) => {
@@ -280,6 +289,11 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
       const matchingSlices = pick === "buff" ? [0, 2, 4] : [1, 3, 5];
       const chosenSliceIdx = matchingSlices[Math.floor(Math.random() * matchingSlices.length)];
       hitAngle = chosenSliceIdx * 60 + 10 + Math.random() * 40;
+    } else if (rouletteAug.id === "heartOfBeast") {
+      pick = Math.random() < 0.5 ? "win" : "lose";
+      const matchingSlices = pick === "win" ? [0, 2, 4] : [1, 3, 5];
+      const chosenSliceIdx = matchingSlices[Math.floor(Math.random() * matchingSlices.length)];
+      hitAngle = chosenSliceIdx * 60 + 10 + Math.random() * 40;
     } else {
       pick = Math.random() < 0.5 ? "atk" : "catk";
       const matchingSlices = pick === "atk" ? [0, 2, 4] : [1, 3, 5];
@@ -320,6 +334,8 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
       payload.faintTarget = rouletteResult;
     } else if (rouletteAug.id === "highRiskHighReturn") {
       payload.highRiskResult = rouletteResult;
+    } else if (rouletteAug.id === "heartOfBeast") {
+      payload.heartOfBeastResult = rouletteResult;
     } else if (rouletteAug.id === "randomAbility") {
       payload.pickedAbility = rouletteResult;
     } else if (rouletteAug.id === "oddEven") {
@@ -380,6 +396,12 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
     }
     if (rouletteAug.id === "highRiskHighReturn") {
       return rouletteResult === "buff" ? "하이 리턴! 이번 라운드 모든 능력치 10배" : "하이 리스크... 이번 라운드 모든 능력치 0.1배";
+    }
+    if (rouletteAug.id === "heartOfBeast") {
+      const curMoney = Math.max(0, Math.floor(Number(battle?.money || 0)));
+      return rouletteResult === "win"
+        ? `대성공!`
+        : `실패...`;
     }
     if (rouletteAug.id === "randomAbility") {
       const prevAbil = activePokemon?.abil?.name || activePokemon?.abil;
@@ -482,7 +504,7 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
       );
     }
 
-    const slices = rouletteAug?.id === "highRiskHighReturn" ? HIGH_RISK_SLICES : ALL_OR_NOTHING_SLICES;
+    const slices = rouletteAug?.id === "highRiskHighReturn" ? HIGH_RISK_SLICES : rouletteAug?.id === "heartOfBeast" ? HEART_OF_BEAST_SLICES : ALL_OR_NOTHING_SLICES;
 
     return (
       <svg viewBox="0 0 220 220" width="212" height="212" xmlns="http://www.w3.org/2000/svg">
@@ -496,18 +518,31 @@ const AugmentRouletteView = ({ rouletteAug, activePokemon, battle, onSelect, onC
           const x2 = cx + r * Math.sin(toRad(endDeg));
           const y2 = cy - r * Math.cos(toRad(endDeg));
           const d = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
-          const fill = rouletteAug?.id === "highRiskHighReturn" ? (slice.result === "buff" ? "#0f766e" : "#c94a4a") : slice.stat === "atk" ? "#c94a4a" : "#3a6ec4";
+          const fill =
+            rouletteAug?.id === "highRiskHighReturn"
+              ? slice.result === "buff"
+                ? "#0f766e"
+                : "#c94a4a"
+              : rouletteAug?.id === "heartOfBeast"
+                ? slice.result === "win"
+                  ? "#0f766e"
+                  : "#c94a4a"
+                : slice.stat === "atk"
+                  ? "#c94a4a"
+                  : "#3a6ec4";
 
           return (
             <g key={idx}>
               <path d={d} fill={fill} stroke="#0f172a" strokeWidth="2" />
               <g transform={`rotate(${midDeg} ${cx} ${cy})`}>
-                <text x={cx} y={cy - 60} textAnchor="middle" fill="#f8fafc" fontSize="14" fontWeight="700">
+                <text x={cx} y={slice.sub ? cy - 60 : cy - 52} textAnchor="middle" fill="#f8fafc" fontSize={slice.sub ? "14" : "16"} fontWeight="700">
                   {slice.label}
                 </text>
-                <text x={cx} y={cy - 42} textAnchor="middle" fill="rgba(248,250,252,0.9)" fontSize="13" fontWeight="700">
-                  {slice.sub}
-                </text>
+                {slice.sub && (
+                  <text x={cx} y={cy - 42} textAnchor="middle" fill="rgba(248,250,252,0.9)" fontSize="13" fontWeight="700">
+                    {slice.sub}
+                  </text>
+                )}
               </g>
             </g>
           );
