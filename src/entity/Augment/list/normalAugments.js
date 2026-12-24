@@ -899,6 +899,7 @@ export const NORMAL_AUGMENTS = [
     name: "너도 한 방 나도 한 방",
     desc: "상대에게 입히는 데미지와 받는 데미지가 10배가 됩니다.",
     cost: 3,
+    weight: (pokemon) => (hasSomeItem(pokemon, "기합의띠") ? 1 : 100),
     isEligible: (pokemon) => !pokemon?.hasAugment?.("bambooSpear"),
     // damageCalculate.js에 구현
   },

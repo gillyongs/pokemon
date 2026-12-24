@@ -85,6 +85,11 @@ export function handleOnKnockout({ battle, enqueue, atkPokemon, defPokemon, useS
     atkPokemon.rankUp(battle, enqueue, "all", 3, "[증강 한 방이면 충분해]");
   }
 
+  // 한 방에 주님 곁으로: 강화된 첫 번째 공격으로 상대를 쓰러뜨리면 다시 활성화
+  if (atkPokemon.hasAugment?.("oneShotToHeaven") && atkPokemon.turn?.isFirstAttackSkill) {
+    atkPokemon.usedFirstAttackSkill = false;
+  }
+
   // 질풍참 증강: 적을 처치하면 재사용 대기시간 초기화
   if (atkPokemon.hasAugment?.("swiftStrike") && !atkPokemon.faint) {
     if (!atkPokemon.agument) atkPokemon.agument = {};

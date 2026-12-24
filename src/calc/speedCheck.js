@@ -237,6 +237,13 @@ export const priCalculate = (battle, pokemon, skill) => {
     prior += 1;
   }
 
+  // 한 방에 주님 곁으로: 첫 번째 공격 기술의 우선도 +3
+  const isAttackMove = skill?.stype === "atk" || skill?.stype === "catk";
+  const isFirstAttackReady = Boolean(pokeObj?.turn?.isFirstAttackSkill || !pokeObj?.usedFirstAttackSkill);
+  if (pokeObj?.hasAugment?.("oneShotToHeaven") && isAttackMove && isFirstAttackReady) {
+    prior += 3;
+  }
+
   // 벽력일섬「신속」: 전기 타입 베기 기술의 우선도 +1
   if (skill.feature?.slice && pokeObj?.hasAugment?.("thunderclapAndFlashGodspeed") && skillType === "전기") {
     prior += 1;

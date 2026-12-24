@@ -2158,4 +2158,13 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 74,
     h: 74,
   },
+  oneShotToHeaven: {
+    src: "/pokemon/img/augment/oneShotToHeaven.jpg",
+    bg: "#0f172a",
+    border: "#38bdf8",
+    x: -5,
+    y: -5,
+    w: 74,
+    h: 74,
+  },
 };

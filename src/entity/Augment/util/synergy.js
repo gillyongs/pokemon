@@ -15,6 +15,7 @@ export const AUGMENT_SYNERGY_MAP = {
   cheonmaGunrimbo: ["cheonmaPunch", "cheonmaDeathBeam", "cheonmaSingong", "heavenlyDemonDescent"],
   firePunchIsGod: ["becomeFirePunch", "iWillBecomeFirePunch", "firePunchHeIsGod"],
   funJustice: ["tengaiShinsei", "meteor", "nibiru"],
+  oneShotToHeaven: ["lifeIsOneShot", "bambooSpear", "oneShotIsEnough"],
 };
 
 // 연계 그룹 ID -> 연계 이름 및 소속 증강 목록 (시너지 버프 없이 등장 확률 보정만 적용)

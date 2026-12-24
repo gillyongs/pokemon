@@ -16,7 +16,7 @@ import { addBagItem, getBagItemCount } from "../../BagItem";
 import { rollSoulDiceStats } from "../../../component/battleScreen/augment/select/AugmentSoulDiceView";
 import { findAugmentById } from "../util/augmentRegistry";
 import { HEAL_AUGMENT_IDS, SHIELD_AUGMENT_IDS } from "../util/augmentRules";
-import { hasPokemonName, isTankPokemon, isPhysicalPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison, createFixedTerastalAugment, isBattlePlayerActive, getHalfStatWeight } from "../util/augmentUtils";
+import { hasPokemonName, hasSomeItem, isTankPokemon, isPhysicalPokemon, isSpecialPokemon, canInflictBurn, canInflictPoison, createFixedTerastalAugment, isBattlePlayerActive, getHalfStatWeight } from "../util/augmentUtils";
 import { typeCheck } from "../../../calc/typeEffectCalculate";
 import { getAugmentedStat } from "../../../calc/getStat";
 import { getMultiplier } from "../../../calc/rankStat";
@@ -870,6 +870,7 @@ export const SYNERGY_AUGMENTS = [
     name: "인생은 한 방",
     desc: "공격 기술 위력이 10배로 증가하지만 50% 확률로 실패합니다.",
     cost: 0,
+    weight: (pokemon) => (hasSomeItem(pokemon, "기합의띠") ? 1 : 100),
     // damageCalculate.js, skillCheck.js에 구현
   },
   // [기술교체 증강 -> skillChangeAugments.js] timeWizard (시간의 마술사)
@@ -1111,9 +1112,19 @@ export const SYNERGY_AUGMENTS = [
     desc: "HP가 최대인 상대를 한 방에 쓰러뜨리면 모든 능력이 3랭크 증가합니다.",
     cost: 3,
     noFirst: true,
+    weight: (pokemon) => (hasSomeItem(pokemon, "기합의띠") ? 1 : 100),
     unlockCondition: "공격 기술 보유 시 등장",
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
     // damage.js에 구현
+  },
+  {
+    id: "oneShotToHeaven",
+    name: "한 방에 주님 곁으로",
+    desc: "해당 포켓몬의 첫번째 공격이 강화되어 우선도가 3 증가합니다. 해당 공격으로 상대를 쓰러뜨리면 다시 활성화됩니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // speedCheck.js, skillUse.js, onKnockout.js에 구현
   },
   // [1회용 강화 기술 -> special/onceSpecialAttack.js] ryuuYoWagaTekiWoKurae (류요 와가테키오 쿠라에!)
   // =========================================================================================================================================
