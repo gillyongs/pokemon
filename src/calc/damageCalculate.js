@@ -1239,6 +1239,17 @@ export const damageCalculate = (battle, num, ai, override = null) => {
     }
   }
 
+  // [증강] 그곳이 터져 죽습니다.: 적으로부터 받는 공격의 데미지 70% 감소, 급소 적중 시 데미지 7배 증폭
+  if (defensePokemon?.hasAugment?.("burstAndDie")) {
+    if (isCritical) {
+      damage *= 7;
+      attackPokemon.log.damage2 += " * 7 (그곳이 터져 죽습니다.-급소)";
+    } else {
+      damage *= 0.3;
+      attackPokemon.log.damage2 += " * 0.3 (그곳이 터져 죽습니다.)";
+    }
+  }
+
   // 랜덤값 ======================================================================================================
 
   let randomNum = getRandomNumber(); // 랜덤값

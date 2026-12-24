@@ -946,6 +946,15 @@ export const NORMAL_AUGMENTS = [
     // damage.js, getStat.js에 구현
   },
   {
+    id: "burstAndDie",
+    name: "그곳이 터져 죽습니다.",
+    desc: "적으로부터 받는 공격의 데미지가 70% 감소합니다. 급소에 적중할 경우 데미지가 7배로 증폭됩니다.",
+    cost: 2,
+    weight: getHalfStatWeight("hp"),
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("burstAndDie"),
+    // damageCalculate.js에 구현
+  },
+  {
     id: "bestDefense",
     name: "최선의 방어는...",
     desc: "상대에게 입힌 데미지만큼 보호막을 얻습니다.\n적에게 공격을 받으면 남은 수치와 상관없이 보호막이 제거됩니다.",
