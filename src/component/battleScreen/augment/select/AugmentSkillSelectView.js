@@ -153,6 +153,10 @@ const AugmentSkillSelectView = ({ skillSelectAug, activePokemon, battle, selecte
       const base = skillList.search("테라버스트");
       return base ? { ...base, type: selectedType || "노말" } : null;
     }
+    if (skillSelectAug?.id === "hotteokFire") {
+      const base = skillList.search("미래호떡");
+      return base ? { ...base, name: "미래예지" } : null;
+    }
     if (skillSelectAug?.replaceSkillName) {
       const base = skillList.search(skillSelectAug.replaceSkillName);
       if (isNailPunch && base) {

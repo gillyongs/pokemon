@@ -16,7 +16,8 @@ export const skillUse = (bt, enqueue) => {
   const skillNumber = bt.turn.atkSN;
   const atk = bt[bt.turn.atk];
   let def = bt[bt.turn.def];
-  let skill = atk.turn.useSkill;
+  let skill = atk?.turn?.useSkill;
+  if (!atk || !def || !skill) return;
   const calculatedType = skillTypeCalculate(bt, skill, atk);
   // 기술 타입이 바뀌는 경우 (웨더볼, 스킨류 특성)
   if (skill && skill.type !== calculatedType) {

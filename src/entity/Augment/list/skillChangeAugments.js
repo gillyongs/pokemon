@@ -568,4 +568,70 @@ export const SKILL_CHANGE_AUGMENTS = [
       pokemon.replaceBaseSkill(slot, zMoveSkill, { resetPp: true });
     },
   },
+
+  {
+    id: "hotteokFire",
+    name: "이따 5시에 호떡집에 불이 날거에요",
+    desc: "해당 포켓몬의 기술 중 하나를 위력 500의 미래예지와 교체합니다. 기술을 사용한 2턴 뒤 상대에게 데미지를 줍니다.\n(이미 미래예지를 보유한 경우 위력이 500으로 강화됩니다.)",
+    selDesc: function (pokemon) {
+      if (pokemon?.hasSkill?.("미래예지")) {
+        return "미래예지의 위력이 500으로 강화됩니다.";
+      }
+      return "해당 포켓몬의 기술 중 하나를 위력 500의 미래예지와 교체합니다. 기술을 사용한 2턴 뒤 상대에게 데미지를 줍니다.";
+    },
+    replaceSkillName: "미래예지",
+    cost: 3,
+    weight: (pokemon) => {
+      const baseWeight = pokemon?.type1 === "에스퍼" || pokemon?.type2 === "에스퍼" ? 80 : 25;
+      return pokemon?.hasSkill?.("미래예지") ? baseWeight * 2 : baseWeight;
+    },
+    isEligible: (pokemon) => Boolean(pokemon?.hasSkill?.("미래예지") || pokemon?.hasReplaceableSkill?.()),
+    screenText: function (target, prevPokeName, options) {
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      if (options?.enhancedOnly || this?.enhancedOnly) {
+        return `[증강] ${target.name}의 미래예지가 강화되었다!`;
+      }
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      return josa(`[증강] ${names} ${prevSkillName}#{을} 위력 500의 미래예지와 교체했다!`);
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const names = target?.names ? target.names("는") : "포켓몬은";
+      if (options?.enhancedOnly || this?.enhancedOnly) {
+        return `${target.name}의 미래예지가 강화되었다!`;
+      }
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || "기존 기술";
+      return josa(`${names} ${prevSkillName}#{을} 강화된 미래예지와 교체했다!`);
+    },
+    statusModalText: function (pokemon, battle, options) {
+      if (options?.enhancedOnly || this?.enhancedOnly) {
+        return "미래예지의 위력이 500으로 강화되었습니다.";
+      }
+      const prevSkillName = options?.replacedSkillName || this?.replacedSkillName;
+      if (prevSkillName) {
+        return josa(`${prevSkillName}#{을} 강화된 미래예지와 교체했습니다.`);
+      }
+      return this.desc;
+    },
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon?.skill) return;
+      const existingSlot = pokemon.findSkillSlot?.("미래예지");
+      if (existingSlot) {
+        this.enhancedOnly = true;
+        if (options && typeof options === "object") options.enhancedOnly = true;
+        pokemon.replaceBaseSkill(existingSlot, "미래호떡", { overrides: { name: "미래예지" }, resetPp: false });
+        const augOnPoke = pokemon.augments?.find((a) => a && a.id === "hotteokFire");
+        if (augOnPoke) augOnPoke.enhancedOnly = true;
+        return;
+      }
+
+      const slot = Number(options?.replaceSlot || options?.chosenSlot || this?.replacedSlot) || 4;
+      const prevSkill = pokemon.getBaseSkill ? pokemon.getBaseSkill(slot) : pokemon.skill[slot];
+      const prevSkillName = options?.replacedSkillName || prevSkill?.name || "기존 기술";
+
+      this.replacedSlot = slot;
+      this.replacedSkillName = prevSkillName;
+      this.enhancedOnly = false;
+      pokemon.replaceBaseSkill(slot, "미래호떡", { overrides: { name: "미래예지" } });
+    },
+  },
 ];

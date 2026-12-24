@@ -8,6 +8,7 @@ const TestOptionModal = ({ initialConfig, onStart, onClose }) => {
   const [teamOption, setTeamOption] = useState(initialConfig?.teamOption || "랜덤");
   const [mayhemMode, setMayhemMode] = useState(initialConfig?.mayhemMode ?? true);
   const [autoPreset, setAutoPreset] = useState(initialConfig?.autoPreset ?? true);
+  const [fullRandom, setFullRandom] = useState(initialConfig?.fullRandom ?? false);
   const [randomNpcAi, setRandomNpcAi] = useState(initialConfig?.randomNpcAi ?? false);
   const [playerHpMultiplier, setPlayerHpMultiplier] = useState(Number(initialConfig?.playerHpMultiplier || 1));
   const [tickSeconds, setTickSeconds] = useState(Number(initialConfig?.tickSeconds || 0.1));
@@ -33,6 +34,7 @@ const TestOptionModal = ({ initialConfig, onStart, onClose }) => {
       teamOption,
       mayhemMode,
       autoPreset,
+      fullRandom,
       randomNpcAi,
       playerHpMultiplier: clampHpMultiplier(playerHpMultiplier),
       tickSeconds: clampTickSeconds(tickSeconds),
@@ -99,7 +101,33 @@ const TestOptionModal = ({ initialConfig, onStart, onClose }) => {
             { label: "OFF", value: false },
             { label: "ON", value: true },
           ].map((item) => (
-            <DifficultyButton key={item.label} $active={Boolean(autoPreset) === item.value} onClick={() => setAutoPreset(item.value)}>
+            <DifficultyButton
+              key={item.label}
+              $active={Boolean(autoPreset) === item.value}
+              onClick={() => {
+                setAutoPreset(item.value);
+                if (item.value) setFullRandom(false);
+              }}
+            >
+              {item.label}
+            </DifficultyButton>
+          ))}
+        </DifficultyContainer>
+
+        <ModalSubTitle>완전 랜덤 (포켓몬/특성/기술)</ModalSubTitle>
+        <DifficultyContainer>
+          {[
+            { label: "OFF", value: false },
+            { label: "ON", value: true },
+          ].map((item) => (
+            <DifficultyButton
+              key={item.label}
+              $active={Boolean(fullRandom) === item.value}
+              onClick={() => {
+                setFullRandom(item.value);
+                if (item.value) setAutoPreset(false);
+              }}
+            >
               {item.label}
             </DifficultyButton>
           ))}

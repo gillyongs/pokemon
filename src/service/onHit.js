@@ -6,16 +6,16 @@ import { getSkillDisplayName } from "../entity/Skill/Skill";
 import { getAugmentedStat } from "../calc/getStat";
 import { getMultiplier } from "../calc/rankStat";
 
-export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = false) => {
+export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = false, override = null) => {
   // 피격시 마다 발동되는 특성, 아이템, 부가효과 모음
   // 연속기면 여러번 터진다
   // 독치장(킬라플로르), 울퉁불퉁멧, 철가시(까칠한피부), 정전기, 풍선 터짐
   // [증강] 연습이 치명타를 낳는다, 맞은 거 까먹기, 가시갑옷, 태양불꽃망토
 
   const atk = battle.turn.atk;
-  const atkPokemon = battle[battle.turn.atk];
-  const defPokemon = battle[battle.turn.def];
-  const useSkill = atkPokemon.turn.useSkill;
+  const atkPokemon = override?.atkPokemon || battle[battle.turn.atk];
+  const defPokemon = override?.defPokemon || battle[battle.turn.def];
+  const useSkill = override?.skill || atkPokemon?.turn?.useSkill;
 
   if (defPokemon.item === "풍선") {
     //기절하거나 탁떨, 대타출동 상태중에 맞아도 풍선은 무조건 터진다

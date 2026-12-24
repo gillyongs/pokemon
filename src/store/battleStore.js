@@ -1,7 +1,7 @@
 import { createStore } from "./createStore";
 import { createBattle } from "../entity/Battle";
 import { defaultOption } from "../config/defaultOption";
-import { testmode, setSelectedNpcAct, getAutoTestPresetTeams } from "../config/testMode";
+import { testmode, setSelectedNpcAct, getAutoTestPresetTeams, getAutoTestFullRandomTeams } from "../config/testMode";
 import { consoleLog } from "../util/consoleLog";
 import { rollTeamAugments } from "../entity/Augment/util/augmentRoll";
 import { AUGMENT_LIST, AUGMENT_SYNERGY_MAP, attachAugmentScreenTag, getAugmentScreenText, getAugmentLogModalText, getAugmentStatusModalText, getAugmentSelDesc, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isReplacementAugment, extractSynergyStacks, restoreSynergyStacks, hasAnySynergyStack } from "../entity/Augment/AugmentData";
@@ -1082,8 +1082,9 @@ export const useBattleStore = createStore((set, get) => ({
     const curBattle = get().battleLive;
     const curPlayerTeam = [curBattle?.player, curBattle?.playerBench1, curBattle?.playerBench2].filter(Boolean).sort((a, b) => (a.originalIndex ?? 0) - (b.originalIndex ?? 0));
 
-    const useAutoPreset = Boolean(locationState?.autoPreset);
-    const presetTeams = useAutoPreset ? getAutoTestPresetTeams() : null;
+    const useFullRandom = Boolean(locationState?.fullRandom);
+    const useAutoPreset = !useFullRandom && Boolean(locationState?.autoPreset);
+    const presetTeams = useFullRandom ? getAutoTestFullRandomTeams() : useAutoPreset ? getAutoTestPresetTeams() : null;
 
     let nextTeam1 = presetTeams
       ? presetTeams.team1
@@ -1321,6 +1322,7 @@ export const useBattleStore = createStore((set, get) => ({
         fromCustom,
         mayhemMode,
         ...(useAutoPreset ? { autoPreset: true } : {}),
+        ...(useFullRandom ? { fullRandom: true } : {}),
         ...(locationState?.autoTest ? { autoTest: true } : {}),
         ...(Number(locationState?.playerHpMultiplier || curBattle?.playerHpMultiplier || 1) > 1
           ? { playerHpMultiplier: Number(locationState?.playerHpMultiplier || curBattle?.playerHpMultiplier) }

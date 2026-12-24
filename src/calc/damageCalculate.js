@@ -498,7 +498,7 @@ export const damageCalculate = (battle, num, ai, override = null) => {
 
   // 위력 ======================================================================================================
 
-  let power = powerCalculate(battle, skill, num, ai);
+  let power = powerCalculate(battle, skill, num, ai, attackPokemon);
   // 위력이 바뀌는 기술은 여기서 처리
   // ex) 해수스파우팅, 탁쳐서 떨구기
 
@@ -1379,10 +1379,10 @@ const getRandomNumber = (atk = null) => {
   return weightedNumbers.find(({ cumulative }) => randomValue <= cumulative)?.num ?? 100;
 };
 
-const powerCalculate = (battle, skill, num, ai) => {
+const powerCalculate = (battle, skill, num, ai, atkPokemon = null) => {
   // 위력이 변하는 기술의 위력 계산
   // 단순히 위력 n배 같은 보정은 damageCalculate에서 적용
-  const atk = battle[battle.turn.atk];
+  const atk = atkPokemon || battle[battle.turn.atk];
   let power = skill.power;
 
   // 인공지능 데미지 계산시 연속기는 기대값으로 측정

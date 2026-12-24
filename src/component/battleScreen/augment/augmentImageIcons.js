@@ -2214,4 +2214,13 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 72,
     h: 72,
   },
+  hotteokFire: {
+    src: "/pokemon/img/augment/hotteokFire.jpg",
+    bg: "#071326",
+    border: "#38bdf8",
+    x: -4,
+    y: -4,
+    w: 72,
+    h: 72,
+  },
 };

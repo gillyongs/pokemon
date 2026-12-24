@@ -1,8 +1,12 @@
+import { getRandomTeam } from "../calc/randomTeam";
+import { abilObject, noRandomAbil } from "../entity/Ability";
+import { getAllSkillSearch } from "../entity/Skill/skillList";
+
 // 전역 testmode 및 선택된 NPC 행동 관리
 export let testmode = true;
 export let selectedNpcAct = null;
 export const testValue = {
-  searchAugmentWord: "도를",
+  searchAugmentWord: "5시",
 };
 
 const listeners = new Set();
@@ -50,6 +54,44 @@ export const AUTO_TEST_PRESET_NPC_TEAM = [
   },
 ];
 
+const FULL_RANDOM_EXCLUDED_SKILLS = new Set(["테라버스트", "앙코르", "발버둥"]);
+
+const pickRandomItem = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+const pickRandomSkills = (pool, count = 4) => {
+  const copy = [...pool];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  const picked = copy.slice(0, count);
+  return {
+    1: picked[0],
+    2: picked[1],
+    3: picked[2],
+    4: picked[3],
+  };
+};
+
+export const getAutoTestFullRandomTeams = () => {
+  const abilPool = Object.keys(abilObject).filter((name) => !noRandomAbil.includes(name));
+  const skillPool = getAllSkillSearch()
+    .map((sk) => sk.name)
+    .filter((name) => !FULL_RANDOM_EXCLUDED_SKILLS.has(name));
+
+  const buildRandomTeam = () =>
+    getRandomTeam(3).map((sampleName) => ({
+      sampleName,
+      abil: pickRandomItem(abilPool),
+      skills: pickRandomSkills(skillPool, 4),
+    }));
+
+  return {
+    team1: buildRandomTeam(),
+    team2: buildRandomTeam(),
+  };
+};
+
 export const getAutoTestPresetTeams = () => ({
   team1: AUTO_TEST_PRESET_PLAYER_TEAM.map((entry) => ({ ...entry, skills: { ...entry.skills } })),
   team2: AUTO_TEST_PRESET_NPC_TEAM.map((entry) => ({ ...entry, skills: { ...entry.skills } })),
@@ -61,6 +103,7 @@ export let autoTestConfig = {
   teamOption: "랜덤",
   mayhemMode: true,
   autoPreset: true,
+  fullRandom: false,
   randomNpcAi: false,
   playerHpMultiplier: 1,
   tickSeconds: 0.1,
@@ -77,6 +120,7 @@ export const normalizeAutoTestConfig = (partial = {}) => {
     teamOption: partial.teamOption ?? autoTestConfig.teamOption ?? "랜덤",
     mayhemMode: partial.mayhemMode ?? autoTestConfig.mayhemMode ?? true,
     autoPreset: partial.autoPreset ?? autoTestConfig.autoPreset ?? true,
+    fullRandom: partial.fullRandom ?? autoTestConfig.fullRandom ?? false,
     randomNpcAi: partial.randomNpcAi ?? autoTestConfig.randomNpcAi ?? false,
     playerHpMultiplier,
     tickSeconds,

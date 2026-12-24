@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import styled, { createGlobalStyle, keyframes } from "styled-components";
 import { useRecoilState } from "recoil";
 import { defaultOption } from "../config/defaultOption";
-import { testmode, subscribeTestMode, autoTestConfig, setAutoTestConfig, setAutoTestActive, getAutoTestPresetTeams } from "../config/testMode";
+import { testmode, subscribeTestMode, autoTestConfig, setAutoTestConfig, setAutoTestActive, getAutoTestPresetTeams, getAutoTestFullRandomTeams } from "../config/testMode";
 import { gameOptionState } from "../store/recoilState";
 import { getRandomTeam } from "../calc/randomTeam";
 import FeedbackModal from "../component/mainScreen/FeedbackModal";
@@ -90,6 +90,7 @@ const MainScreen = () => {
       teamOption: config.teamOption,
       mayhemMode: config.mayhemMode,
       autoPreset: Boolean(config.autoPreset),
+      fullRandom: Boolean(config.fullRandom),
       randomNpcAi: Boolean(config.randomNpcAi),
       playerHpMultiplier: config.playerHpMultiplier,
       tickSeconds: config.tickSeconds,
@@ -97,7 +98,7 @@ const MainScreen = () => {
     setAutoTestConfig(nextConfig);
     setAutoTestActive(true);
     setIsTestModalOpen(false);
-    const presetTeams = nextConfig.autoPreset ? getAutoTestPresetTeams() : null;
+    const presetTeams = nextConfig.fullRandom ? getAutoTestFullRandomTeams() : nextConfig.autoPreset ? getAutoTestPresetTeams() : null;
     const team1 = presetTeams ? presetTeams.team1 : getRandomTeam(3);
     const team2 = presetTeams ? presetTeams.team2 : getRandomTeam(3);
     navigate("/battle", {
@@ -109,6 +110,7 @@ const MainScreen = () => {
         teamOption: nextConfig.teamOption,
         mayhemMode: nextConfig.mayhemMode,
         autoPreset: nextConfig.autoPreset,
+        fullRandom: nextConfig.fullRandom,
         playerHpMultiplier: nextConfig.playerHpMultiplier,
         autoTestTickSeconds: nextConfig.tickSeconds,
         round: defaultOption.round,

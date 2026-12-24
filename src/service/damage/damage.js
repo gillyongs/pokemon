@@ -107,7 +107,7 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false, ove
       // defPokemon.turn.recentDamageGet = actualGiveDamage;
       // 대타출동을 때렸을때 반동, 흡수 (recentDamageGive)는 정상 작동 (대타출동체력으로 계산)
       // 대타출동 상태로 카운터 사용시 실패
-      applyOnHitEvents(battle, enqueue, true);
+      applyOnHitEvents(battle, enqueue, true, false, override);
       // 대타출동 상태일땐 대부분의 피격 이벤트 (ex:울멧)가 발동하지 않음
       // 대타출동 상태일때에도 발생하는 이벤트 처리 (풍선)
       return;
@@ -323,5 +323,5 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false, ove
     });
   }
 
-  applyOnHitEvents(battle, enqueue, false, talTrigger);
+  applyOnHitEvents(battle, enqueue, false, talTrigger, override);
 }

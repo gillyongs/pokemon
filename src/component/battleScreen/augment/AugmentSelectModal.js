@@ -560,7 +560,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       setAllSkillSelectAug(targetAug);
       return;
     }
-    if ((Boolean(targetAug.replaceSkillName) || targetAug.id === "choiceAndFocus" || targetAug.id === "chainsOfHeaven" || targetAug.id === "nimbleMoves" || targetAug.id === "rapidFireScarf" || isMaxMoveAugment(targetAug.id) || isZMoveAugment(targetAug.id)) && resolvedPoke?.skill) {
+    if (((Boolean(targetAug.replaceSkillName) && !(targetAug.id === "hotteokFire" && resolvedPoke?.hasSkill?.("미래예지"))) || targetAug.id === "choiceAndFocus" || targetAug.id === "chainsOfHeaven" || targetAug.id === "nimbleMoves" || targetAug.id === "rapidFireScarf" || isMaxMoveAugment(targetAug.id) || isZMoveAugment(targetAug.id)) && resolvedPoke?.skill) {
       setSkillSelectAug(targetAug);
       return;
     }
