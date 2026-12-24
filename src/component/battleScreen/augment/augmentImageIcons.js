@@ -1710,6 +1710,15 @@ export const IMAGE_AUGMENT_ICONS = {
     src: "/pokemon/img/augment/meteor.png",
     shape: "rounded",
   },
+  hokutoHyakuretsuken: {
+    src: "/pokemon/img/augment/hokutoHyakuretsuken.jpg?v=2",
+    bg: "#081428",
+    border: "#38bdf8",
+    x: -4,
+    y: -4,
+    w: 72,
+    h: 72,
+  },
   unstoppableForce: {
     src: "/pokemon/img/augment/unstoppableForce.jpg?v=2",
     bg: "#1c1208",
@@ -1739,6 +1748,11 @@ export const IMAGE_AUGMENT_ICONS = {
   },
   worthTheBullets: {
     src: "/pokemon/img/augment/worthTheBullets.png",
+    shape: "raw",
+    rawScale: "120%",
+  },
+  excessiveDedication: {
+    src: "/pokemon/img/augment/excessiveDedication.png",
     shape: "raw",
     rawScale: "120%",
   },

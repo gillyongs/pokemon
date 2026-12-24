@@ -165,6 +165,7 @@ export const catkSkills = [
   new Skill("포화", "불꽃", 100, "-", 1, 0, "catk", "5회 연속으로 미사일을 퍼부어 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
   new Skill("카오스번개검", "전기", 100, "-", 1, 0, "catk", "5회 연속으로 혼돈의 전격을 휘둘러 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
   new Skill("메테오", "바위", 100, "-", 1, 0, "catk", "5회 연속으로 운석을 떨어뜨려 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),
+  new Skill("북두백렬권", "격투", 100, "-", 1, 0, "catk", "5회 연속으로 격투의 연격을 퍼부어 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, punch: true, serial: "five", once: true, adaptiveAtk: true }),
   new Skill("니비루", "바위", 300, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 공격 후 상대 필드가 스텔스록 상태가 된다.", [{ name: "암석액스" }], { once: true, adaptiveAtk: true, onlyAugment: true }),
   new Skill("세계를가르는참격", "노말", 100, "-", 1, 0, "catk", "5회 연속으로 공간을 베어내 상대를 공격한다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { slice: true, serial: "five", once: true, adaptiveAtk: true }),
   new Skill("멈출수없는힘", "바위", 300, "-", 1, 1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 상대를 반드시 풀죽게 만든다. (우선도 +1)", [{ name: "풀죽음", probability: 100 }], { touch: true, once: true, adaptiveAtk: true }),

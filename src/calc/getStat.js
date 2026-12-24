@@ -183,6 +183,12 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     } else if (augId === "axeOfDespair" && statKey === "atk") {
       val += 1000;
       logText += ` + 1000 (데몬의 도끼)`;
+    } else if (augId === "excessiveDedication") {
+      const targetStat = aug?.targetStat || pokemon?.excessiveDedicationStat || ((pokemon?.stat?.atk ?? 0) <= (pokemon?.stat?.catk ?? 0) ? "atk" : "catk");
+      if (statKey === targetStat) {
+        val += 500;
+        logText += ` + 500 (도를 넘는 전념)`;
+      }
     } else if (augId === "powerOfKing" && (statKey === "atk" || statKey === "catk")) {
       const targetKills = Number(aug?.kingTargetKills ?? pokemon?.kingTargetKills ?? 0);
       const currentKills = Number(aug?.kingCurrentKills ?? pokemon?.kingCurrentKills ?? 0);

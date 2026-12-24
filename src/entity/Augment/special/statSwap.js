@@ -57,7 +57,7 @@ export const STAT_SWAP_AUGMENTS = [
     },
     cost: 10,
     weight: 30,
-    isEligible: canPickStatSwapAugment,
+    isEligible: (pokemon) => canPickStatSwapAugment(pokemon) && !pokemon?.hasAugment?.("excessiveDedication"),
     // damageCalculate.js, speedCheck.js에 구현
   },
 ];

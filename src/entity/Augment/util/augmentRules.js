@@ -310,7 +310,7 @@ export const getBlockedAugmentIdsForPokemon = (pokemon, teamOrBattle = null) => 
 
 // 1회 추첨에 동시 등장 불가한 상호 배타 증강 그룹을 O(1) 조회 맵으로 생성
 export const buildMutuallyExclusiveMap = (replacementIds, fixedTeraIds = []) => {
-  const groups = [[...replacementIds], [...STAT_SWAP_AUGMENT_IDS], [...SHIELD_AUGMENT_IDS], [...JEABONGCHIM_AUGMENT_IDS], [...FAINT_ENDURE_AUGMENT_IDS], ["forgetGettingHit", "spiritVisage"], ["fatalStrike", "critical"], ["ksante", "allOut"], ["terastal", "terastalOrb", ...fixedTeraIds, "dynamax", "dynamaxBand"], ["nanoEnhancer", "youArePoweredUp"], ["easyToDodge", "easyToBlock", "easyToSeeThrough", "justEasy"]];
+  const groups = [[...replacementIds], [...STAT_SWAP_AUGMENT_IDS], [...SHIELD_AUGMENT_IDS], [...JEABONGCHIM_AUGMENT_IDS], [...FAINT_ENDURE_AUGMENT_IDS], ["forgetGettingHit", "spiritVisage"], ["fatalStrike", "critical"], ["ksante", "allOut"], ["hhgghgg", "excessiveDedication"], ["terastal", "terastalOrb", ...fixedTeraIds, "dynamax", "dynamaxBand"], ["nanoEnhancer", "youArePoweredUp"], ["easyToDodge", "easyToBlock", "easyToSeeThrough", "justEasy"]];
 
   return groups.reduce((acc, group) => {
     group.forEach((id) => {

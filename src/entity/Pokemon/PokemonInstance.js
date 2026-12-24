@@ -335,12 +335,22 @@ class PokemonInstance {
   }
 
   names(postposition) {
-    return josa(`${this.name}#{${postposition}}`);
+    if (!postposition) return this.name || "";
+    try {
+      return josa(`${this.name}#{${postposition}}`);
+    } catch {
+      return `${this.name || ""}${postposition}`;
+    }
   }
 
   // 원본 이름 기반 조사 헬퍼 (로그 출력 시 "상대 " 접두사 방지 등)
   baseNames(postposition) {
-    return josa(`${this.o.name}#{${postposition}}`);
+    if (!postposition) return this.o?.name || "";
+    try {
+      return josa(`${this.o.name}#{${postposition}}`);
+    } catch {
+      return `${this.o?.name || ""}${postposition}`;
+    }
   }
 
   // 도구 소모/상실 전용 메서드 (곡예 특성 발동 포함)

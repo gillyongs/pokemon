@@ -14,6 +14,8 @@ import { isDynamaxAble } from "../../Skill/DymaxMove";
 import { isTeraAble } from "../../Skill/Terastal";
 import { findAugmentById } from "../util/augmentRegistry";
 import { hasPokemonName, hasSomeAbil, hasSomeItem, isTankPokemon, isPhysicalPokemon, isSpecialPokemon, canInflictBurn, getHalfStatWeight, isAbilityChangeEligible } from "../util/augmentUtils";
+import { getAugmentedStat } from "../../../calc/getStat";
+import { isAdaptiveAtkSkill } from "../../../calc/damageCalculate";
 import { TYPE_CHART, ALL_POKEMON_TYPES } from "../../TypeData";
 import { typeCheck } from "../../../calc/typeEffectCalculate";
 import { SWORD_ENHANCE_AUGMENTS } from "../special/swordEnhance";
@@ -190,6 +192,19 @@ export const NORMAL_AUGMENTS = [
     name: "함께 폭사하자",
     desc: "상대의 공격으로 기절했을 때, 공격받기 전 남은 HP만큼 상대에게 데미지를 줍니다",
     cost: 1,
+    weight: (pokemon) => {
+      let weight = 100;
+      const skills = pokemon?.getSkills ? pokemon.getSkills() : Object.values(pokemon?.skill || {});
+      skills.forEach((sk) => {
+        if (!sk) return;
+        if (sk?.feature?.once) {
+          weight -= 20;
+        } else if (isAdaptiveAtkSkill(sk, pokemon)) {
+          weight -= 50;
+        }
+      });
+      return Math.max(0, weight);
+    },
     isEligible: (pokemon) => !hasSomeAbil(pokemon, "내용물분출") && !hasSomeItem(pokemon, "기합의띠"),
     // damage.js에 구현
   },
@@ -1394,6 +1409,60 @@ export const NORMAL_AUGMENTS = [
     cost: 3,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("injungYeopo"),
     // getStat.js에 구현
+  },
+  {
+    id: "excessiveDedication",
+    name: "도를 넘는 전념",
+    desc: "공격과 특수공격 중 낮은 쪽이 500 상승합니다.",
+    selDesc: (pokemon, battle) => {
+      if (!pokemon) return "공격과 특수공격 중 낮은 쪽이 500 상승합니다.";
+      const atkVal = Math.floor(getAugmentedStat(pokemon, "atk", battle));
+      const catkVal = Math.floor(getAugmentedStat(pokemon, "catk", battle));
+      return `공격(${atkVal})과 특수공격(${catkVal})중 낮은쪽이 500 상승합니다.`;
+    },
+    logModalText: function (target, prevPokeName, options) {
+      const targetStat = options?.targetStat || this?.targetStat || target?.excessiveDedicationStat || "catk";
+      return targetStat === "atk" ? "공격이 500 증가했다." : "특수공격이 500 증가했다.";
+    },
+    statusModalText: function (pokemon, battle, options) {
+      const targetStat = options?.targetStat || this?.targetStat || pokemon?.excessiveDedicationStat || "catk";
+      return targetStat === "atk" ? "공격이 500 증가합니다." : "특수공격이 500 증가합니다.";
+    },
+    cost: 1,
+    weight: (pokemon) => {
+      let weight = 100;
+      const skills = pokemon?.getSkills ? pokemon.getSkills() : Object.values(pokemon?.skill || {});
+      skills.forEach((sk) => {
+        if (!sk) return;
+        if (sk?.feature?.once) {
+          weight -= 20;
+        } else if (isAdaptiveAtkSkill(sk, pokemon)) {
+          weight -= 50;
+        }
+      });
+      return Math.max(0, weight);
+    },
+    isEligible: (pokemon) =>
+      Boolean(
+        pokemon &&
+          (isPhysicalPokemon(pokemon) || isSpecialPokemon(pokemon)) &&
+          !pokemon?.hasAugment?.("excessiveDedication") &&
+          !pokemon?.hasAugment?.("hhgghgg") &&
+          !pokemon?.hasAugment?.("specialSwordAndShield") &&
+          !pokemon?.hasAugment?.("swordAndShield")
+      ),
+    onApply: function (pokemon, battle, options) {
+      const atkVal = getAugmentedStat(pokemon, "atk", battle);
+      const catkVal = getAugmentedStat(pokemon, "catk", battle);
+      const targetStat = options?.targetStat || (atkVal <= catkVal ? "atk" : "catk");
+      this.targetStat = targetStat;
+      if (pokemon) {
+        pokemon.excessiveDedicationStat = targetStat;
+      }
+      if (options && typeof options === "object") {
+        options.targetStat = targetStat;
+      }
+    },
   },
   ...SWORD_ENHANCE_AUGMENTS,
 ];

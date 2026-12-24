@@ -111,6 +111,7 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
   createOnceSpecialAttackAugment({ id: "chaosThunderSword", name: "카오스번개검", type: "전기", category: "all", isSerial: true, cost: 3, unlockCondition: "교체 가능한 기술 보유 시 등장" }),
   createOnceSpecialAttackAugment({ id: "worldCuttingSlash", name: "용린(龍鱗), 반발(反発), 한 쌍의 유성", skillName: "세계를가르는참격", type: "노말", category: "all", isSerial: true, cost: 3 }),
   createOnceSpecialAttackAugment({ id: "meteor", name: "메테오", type: "바위", category: "all", isSerial: true, cost: 3 }),
+  createOnceSpecialAttackAugment({ id: "hokutoHyakuretsuken", name: "북두백렬권", type: "격투", category: "all", isSerial: true, cost: 3 }),
   createOnceSpecialAttackAugment({
     id: "nibiru",
     name: "원시생명체 니비루",
