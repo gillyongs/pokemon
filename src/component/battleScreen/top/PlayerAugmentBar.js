@@ -115,7 +115,7 @@ const PlayerAugmentBar = ({ battle }) => {
       const merged = baseAug ? { ...baseAug, ...(typeof aug === "object" ? aug : {}) } : aug;
       if (isSkillAugment(merged)) return null;
       const name = getAugmentStatusName?.(merged, pokemon, battle) || getAugmentDisplayName?.(merged, pokemon) || merged?.name || id;
-      const desc = getAugmentStatusModalText?.(merged, pokemon) || getAugmentDesc?.(merged, pokemon) || "";
+      const desc = getAugmentStatusModalText?.(merged, pokemon, battle) || getAugmentDesc?.(merged, pokemon, battle) || "";
       const isActive = isConditionalAugmentActive(id, pokemon, battle, typeof aug === "object" ? aug : null);
       const sortCategory = getAugmentSortCategory(merged);
       const sortOrder = merged?.acquiredOrder ?? idx;

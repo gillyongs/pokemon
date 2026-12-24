@@ -955,6 +955,45 @@ export const NORMAL_AUGMENTS = [
     // damageCalculate.js에 구현
   },
   {
+    id: "triceratopsPower",
+    name: "트리케라톱스 파워",
+    desc: "드래곤 또는 격투 타입 기술의 위력이 2배가 됩니다.",
+    cost: 3,
+    weight: (pokemon) => {
+      const skills = pokemon?.getAttackSkills?.() || [];
+      const matchingSkills = skills.filter((sk) => sk?.type === "드래곤" || sk?.type === "격투").length;
+      let w = matchingSkills * 50;
+      if (pokemon?.type1 === "드래곤" || pokemon?.type2 === "드래곤") w += 50;
+      if (pokemon?.type1 === "격투" || pokemon?.type2 === "격투") w += 50;
+      return w;
+    },
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("triceratopsPower") && Boolean(pokemon?.getAttackSkills?.().some((sk) => sk?.type === "드래곤" || sk?.type === "격투")),
+    // damageCalculate.js에 구현
+  },
+  {
+    id: "punchingNobita",
+    name: "때리는 형태의...",
+    desc: "생존한 아군 포켓몬 하나 당 공격과 특수공격이 0.5배 상승합니다. 아군 포켓몬의 HP가 절반 이하일 경우 2배로 적용합니다.",
+    statusModalText: function (pokemon, battle) {
+      const team = battle?.getTeam?.(pokemon) || [];
+      let bonusMult = 0;
+      for (const ally of team) {
+        if (!ally || ally === pokemon || ally.faint || ally.hp <= 0) continue;
+        const isHalfOrLess = (ally.hp || 0) <= Math.floor((ally.maxHp || 1) / 2);
+        bonusMult += isHalfOrLess ? 1 : 0.5;
+      }
+      const totalMult = 1 + bonusMult;
+      return `${this.desc}\n(현재 배율: ${totalMult}배)`;
+    },
+    cost: 3,
+    isEligible: (pokemon, battle, team) => {
+      if (pokemon?.hasAugment?.("punchingNobita")) return false;
+      const members = Array.isArray(team) && team.length > 0 ? team : battle?.getTeam?.(pokemon) || [];
+      return members.some((p) => p && p !== pokemon && !p.faint && p.hp > 0);
+    },
+    // getStat.js에 구현
+  },
+  {
     id: "bestDefense",
     name: "최선의 방어는...",
     desc: "상대에게 입힌 데미지만큼 보호막을 얻습니다.\n적에게 공격을 받으면 남은 수치와 상관없이 보호막이 제거됩니다.",

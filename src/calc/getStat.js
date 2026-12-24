@@ -383,6 +383,22 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       }
     }
 
+    // 때리는 형태의...: 생존한 다른 아군 포켓몬 하나당 공격/특공 +0.5배 (아군 HP 절반 이하 시 2배로 +1.0배)
+    if (augId === "punchingNobita" && (statKey === "atk" || statKey === "catk") && battle?.getTeam) {
+      const team = battle.getTeam(pokemon) || [];
+      let bonusMult = 0;
+      for (const ally of team) {
+        if (!ally || ally === pokemon || ally.faint || ally.hp <= 0) continue;
+        const isHalfOrLess = (ally.hp || 0) <= Math.floor((ally.maxHp || 1) / 2);
+        bonusMult += isHalfOrLess ? 1 : 0.5;
+      }
+      if (bonusMult > 0) {
+        const totalMult = 1 + bonusMult;
+        val = Math.round(val * totalMult);
+        logText += ` * ${totalMult} (때리는 형태의...)`;
+      }
+    }
+
     // 이빨요정: 이빨 1개당 모든 능력치 10% 상승
     if (augId === "toothFairy") {
       const stack = Number(pokemon?.toothFairyStack ?? aug?.toothFairyStack ?? 0);

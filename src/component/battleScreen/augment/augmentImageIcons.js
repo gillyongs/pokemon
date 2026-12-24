@@ -1937,7 +1937,7 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 68,
   },
   tempIconPreview: {
-    src: "/pokemon/img/augment/tempIconPreview1.jpg?v=4",
+    src: "/pokemon/img/augment/tempIconPreview1.jpg?v=6",
     bg: "#0f172a",
     border: "#38bdf8",
     x: -4,
@@ -1973,7 +1973,7 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 72,
   },
   tempIconPreview2: {
-    src: "/pokemon/img/augment/tempIconPreview2.jpg?v=4",
+    src: "/pokemon/img/augment/tempIconPreview2.jpg?v=5",
     bg: "#0f172a",
     border: "#38bdf8",
     x: -4,
@@ -2226,6 +2226,24 @@ export const IMAGE_AUGMENT_ICONS = {
   burstAndDie: {
     src: "/pokemon/img/augment/burstAndDie.jpg",
     bg: "#071326",
+    border: "#38bdf8",
+    x: -4,
+    y: -4,
+    w: 72,
+    h: 72,
+  },
+  punchingNobita: {
+    src: "/pokemon/img/augment/punchingNobita.jpg",
+    bg: "#111827",
+    border: "#e5e7eb",
+    x: -4,
+    y: -4,
+    w: 72,
+    h: 72,
+  },
+  triceratopsPower: {
+    src: "/pokemon/img/augment/triceratopsPower.jpg",
+    bg: "#0f172a",
     border: "#38bdf8",
     x: -4,
     y: -4,

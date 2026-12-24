@@ -1155,6 +1155,15 @@ export const damageCalculate = (battle, num, ai, override = null) => {
     attackPokemon.log.damage2 += " * 2 (재미있게 가는 정의)";
   }
 
+  // [증강] 트리케라톱스 파워: 드래곤 또는 격투 타입 기술 위력 2배
+  if (attackPokemon.hasAugment?.("triceratopsPower")) {
+    const usedType = skillTypeCalculate(battle, skill, attackPokemon);
+    if (usedType === "드래곤" || usedType === "격투") {
+      damage *= 2;
+      attackPokemon.log.damage2 += " * 2 (트리케라톱스 파워)";
+    }
+  }
+
   // [증강] 총공세: 총공세 상태일 때 적에게 입히는 데미지 2배
   if (attackPokemon?.hasAugment?.("allOut") && (attackPokemon?.tempStatus?.allOutActive || (ai && (skill?.stype === "atk" || skill?.stype === "catk")))) {
     damage *= 2;
