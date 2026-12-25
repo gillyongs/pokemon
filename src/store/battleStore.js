@@ -354,6 +354,8 @@ export const useBattleStore = createStore((set, get) => ({
                   zeroSumNerfSlots: savedAug?.zeroSumNerfSlots,
                   fatalStrikeSkillNames: savedAug?.fatalStrikeSkillNames,
                   adaptedSkillNames: savedAug?.adaptedSkillNames,
+                  witheredFlowerActivated: savedAug?.witheredFlowerActivated,
+                  witheredFlowerBonusPct: savedAug?.witheredFlowerBonusPct,
                   ...extractSynergyStacks(savedAug, p, { withDefaults: false }),
                   smashDownStage: savedAug?.smashDownStage ?? p.smashDownStage,
                   soulDiceStats: savedAug?.soulDiceStats,
@@ -1181,6 +1183,8 @@ export const useBattleStore = createStore((set, get) => ({
             montyHallCorrect: aug.id === "montyHallResult" ? aug.montyHallCorrect : undefined,
             fatalStrikeSkillNames,
             adaptedSkillNames: aug.id === "adaptToAllSkills" ? (Array.isArray(p.adaptedSkillNames) ? [...p.adaptedSkillNames] : Array.isArray(aug.adaptedSkillNames) ? [...aug.adaptedSkillNames] : []) : undefined,
+            witheredFlowerActivated: aug.id === "witheredFlowerRegret" ? Boolean(p.witheredFlowerActivated ?? aug.witheredFlowerActivated) : undefined,
+            witheredFlowerBonusPct: aug.id === "witheredFlowerRegret" ? Number(p.witheredFlowerBonusPct ?? aug.witheredFlowerBonusPct ?? 0) : undefined,
             ...extractSynergyStacks(aug, p),
             smashDownStage: aug.smashDownStage ?? p.smashDownStage ?? 0,
             ...(isArcaneSword
@@ -1216,6 +1220,18 @@ export const useBattleStore = createStore((set, get) => ({
           isStackMeta: true,
           anvilStats: { ...p.anvilStats },
         });
+      }
+    });
+
+    curPlayerTeam.forEach((p, idx) => {
+      const pIdx = p.originalIndex ?? idx;
+      if (!Array.isArray(effectiveCarriedMap[pIdx])) return;
+      const carriedWithered = effectiveCarriedMap[pIdx].find((a) => (a.id || a) === "witheredFlowerRegret");
+      if (carriedWithered && !carriedWithered.witheredFlowerActivated) {
+        const lostCount = (p.augments || []).filter((a) => (typeof a === "string" ? a : a?.id) !== "witheredFlowerRegret").length;
+        carriedWithered.witheredFlowerActivated = true;
+        carriedWithered.witheredFlowerBonusPct = lostCount * 90;
+        effectiveCarriedMap[pIdx] = effectiveCarriedMap[pIdx].filter((a) => (a.id || a) === "witheredFlowerRegret");
       }
     });
 
@@ -1274,6 +1290,8 @@ export const useBattleStore = createStore((set, get) => ({
           zeroSumNerfSlots: aug.zeroSumNerfSlots,
           fatalStrikeSkillNames: Array.isArray(aug.fatalStrikeSkillNames) ? [...aug.fatalStrikeSkillNames] : undefined,
           adaptedSkillNames: Array.isArray(aug.adaptedSkillNames) ? [...aug.adaptedSkillNames] : undefined,
+          witheredFlowerActivated: aug.witheredFlowerActivated,
+          witheredFlowerBonusPct: aug.witheredFlowerBonusPct,
           ...extractSynergyStacks(aug, null, { withDefaults: false }),
           smashDownStage: aug.smashDownStage,
           anvilStats: aug.anvilStats ? { ...aug.anvilStats } : undefined,

@@ -191,7 +191,19 @@ const AugmentCarryoverModal = ({ battle, onConfirm }) => {
           smashDownStage: item.augment.smashDownStage ?? item.pokemon?.smashDownStage ?? 0,
           fatalStrikeSkillNames,
           adaptedSkillNames: item.augment.id === "adaptToAllSkills" ? (Array.isArray(item.pokemon?.adaptedSkillNames) ? [...item.pokemon.adaptedSkillNames] : Array.isArray(item.augment?.adaptedSkillNames) ? [...item.augment.adaptedSkillNames] : []) : undefined,
+          witheredFlowerActivated: item.augment.id === "witheredFlowerRegret" ? Boolean(item.pokemon?.witheredFlowerActivated ?? item.augment?.witheredFlowerActivated) : undefined,
+          witheredFlowerBonusPct: item.augment.id === "witheredFlowerRegret" ? Number(item.pokemon?.witheredFlowerBonusPct ?? item.augment?.witheredFlowerBonusPct ?? 0) : undefined,
         });
+      }
+    });
+    teamMembers.forEach(({ poke, index }) => {
+      if (!poke || !Array.isArray(carriedMap[index])) return;
+      const carriedWithered = carriedMap[index].find((a) => (a.id || a) === "witheredFlowerRegret");
+      if (carriedWithered && !carriedWithered.witheredFlowerActivated) {
+        const lostCount = (poke.augments || []).filter((a) => (typeof a === "string" ? a : a?.id) !== "witheredFlowerRegret").length;
+        carriedWithered.witheredFlowerActivated = true;
+        carriedWithered.witheredFlowerBonusPct = lostCount * 90;
+        carriedMap[index] = carriedMap[index].filter((a) => (a.id || a) === "witheredFlowerRegret");
       }
     });
     onConfirm(carriedMap);

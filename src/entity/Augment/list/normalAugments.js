@@ -485,6 +485,22 @@ export const NORMAL_AUGMENTS = [
     weight: "-",
   },
   {
+    id: "tempIconPreview5",
+    name: "임시 증강 5",
+    desc: "아이콘 확인용 임시 증강 5입니다.",
+    cost: 1,
+    isRandom: false,
+    weight: "-",
+  },
+  {
+    id: "tempIconPreview6",
+    name: "임시 증강 6",
+    desc: "아이콘 확인용 임시 증강 6입니다.",
+    cost: 1,
+    isRandom: false,
+    weight: "-",
+  },
+  {
     id: "unboundChoice",
     name: "구애받지않는",
     desc: "기술 고정 효과를 받지 않습니다.",
@@ -1572,6 +1588,43 @@ export const NORMAL_AUGMENTS = [
       }
     },
     // onHit.js, damageCalculate.js, AugmentStatusModal.js에 구현
+  },
+  {
+    id: "witheredFlowerRegret",
+    name: "시들어버린 꽃의 마지막 미련",
+    desc: function (pokemon) {
+      const aug = pokemon?.augments?.find((a) => a.id === "witheredFlowerRegret");
+      const activated = Boolean(pokemon?.witheredFlowerActivated ?? aug?.witheredFlowerActivated);
+      const bonusPct = Number(pokemon?.witheredFlowerBonusPct ?? aug?.witheredFlowerBonusPct ?? 0);
+      if (activated) {
+        return `해당 포켓몬의 모든 능력치가 ${bonusPct}% 증가합니다.`;
+      }
+      return "다음 라운드 해당 포켓몬은 지닌 모든 증강을 잃습니다.\n잃은 증강 하나 당 모든 능력치가 90% 상승합니다.";
+    },
+    statusModalText: function (pokemon) {
+      const aug = pokemon?.augments?.find((a) => a.id === "witheredFlowerRegret");
+      const activated = Boolean(pokemon?.witheredFlowerActivated ?? aug?.witheredFlowerActivated);
+      const bonusPct = Number(pokemon?.witheredFlowerBonusPct ?? aug?.witheredFlowerBonusPct ?? 0);
+      if (activated) {
+        return `해당 포켓몬의 모든 능력치가 ${bonusPct}% 증가합니다.`;
+      }
+      return "다음 라운드 해당 포켓몬은 지닌 모든 증강을 잃습니다.\n잃은 증강 하나 당 모든 능력치가 90% 상승합니다.";
+    },
+    cost: 2,
+    weight: (pokemon) => (Array.isArray(pokemon?.augments) ? pokemon.augments.length : 0) * 20,
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon) return;
+      const activated = Boolean(options?.witheredFlowerActivated ?? pokemon.witheredFlowerActivated);
+      const bonusPct = Number(options?.witheredFlowerBonusPct ?? pokemon.witheredFlowerBonusPct ?? 0);
+      pokemon.witheredFlowerActivated = activated;
+      pokemon.witheredFlowerBonusPct = bonusPct;
+      const existingAug = pokemon.augments?.find((a) => a.id === "witheredFlowerRegret");
+      if (existingAug) {
+        existingAug.witheredFlowerActivated = activated;
+        existingAug.witheredFlowerBonusPct = bonusPct;
+      }
+    },
+    // getStat.js, AugmentCarryoverModal.js, battleStore.js에 구현
   },
   ...SWORD_ENHANCE_AUGMENTS,
 ];

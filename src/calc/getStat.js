@@ -300,6 +300,17 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += " * 1.1 (인생의 동반자)";
     }
 
+    // 시들어버린 꽃의 마지막 미련: 다음 라운드부터 잃은 증강 1개당 모든 능력치 90% 증가
+    if (augId === "witheredFlowerRegret" && STAT_KEYS.includes(statKey)) {
+      const activated = Boolean(pokemon?.witheredFlowerActivated ?? aug?.witheredFlowerActivated);
+      const bonusPct = Number(pokemon?.witheredFlowerBonusPct ?? aug?.witheredFlowerBonusPct ?? 0);
+      if (activated && bonusPct > 0) {
+        const mult = 1 + bonusPct / 100;
+        val = Math.round(val * mult);
+        logText += ` * ${mult.toFixed(2)} (시들어버린 꽃 +${bonusPct}%)`;
+      }
+    }
+
     // 어둠의 자식들: 모든 능력치 1.5배 상승, 날씨가 쾌청 상태일 경우 절반으로 감소
     if (augId === "childrenOfDarkness") {
       if (battle?.isSunny) {
