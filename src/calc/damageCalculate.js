@@ -880,6 +880,12 @@ export const damageCalculate = (battle, num, ai, override = null) => {
     attackPokemon.log.damage1 += " * 0.5 (나노강화제 방어)";
   }
 
+  // 모든 기술에 대한 적응: 기억한 기술로 받는 데미지 90% 감소
+  if (defensePokemon.hasAugment?.("adaptToAllSkills") && Array.isArray(defensePokemon.adaptedSkillNames) && defensePokemon.adaptedSkillNames.includes(skill?.name)) {
+    damage *= 0.1;
+    attackPokemon.log.damage1 += " * 0.1 (모든 기술에 대한 적응)";
+  }
+
   // 너도 한방 나도 한방: 입히는 데미지 10배, 받는 데미지 10배
   if (attackPokemon.hasAugment?.("bambooSpear")) {
     damage *= 10;

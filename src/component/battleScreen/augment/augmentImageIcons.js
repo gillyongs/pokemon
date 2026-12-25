@@ -2026,6 +2026,15 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 60,
     h: 60,
   },
+  adaptToAllSkills: {
+    src: "/pokemon/img/augment/tempIconPreview3.png?v=2",
+    bg: "#000000",
+    border: "#38bdf8",
+    x: 2,
+    y: 2,
+    w: 60,
+    h: 60,
+  },
   tempIconPreview4: {
     src: "/pokemon/img/augment/tempIconPreview4.jpg?v=4",
     bg: "#0f172a",

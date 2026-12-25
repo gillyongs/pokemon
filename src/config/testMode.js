@@ -6,7 +6,7 @@ import { getAllSkillSearch } from "../entity/Skill/skillList";
 export let testmode = true;
 export let selectedNpcAct = null;
 export const testValue = {
-  searchAugmentWord: "5시",
+  searchAugmentWord: "적응",
 };
 
 const listeners = new Set();

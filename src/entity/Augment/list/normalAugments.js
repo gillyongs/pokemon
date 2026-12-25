@@ -1552,6 +1552,27 @@ export const NORMAL_AUGMENTS = [
       }
     },
   },
+  {
+    id: "adaptToAllSkills",
+    name: "모든 기술에 대한 적응",
+    desc: "상대방에게 공격받은 기술을 전부 기억합니다.\n기억한 기술로 인해 받는 데미지가 90% 감소합니다.",
+    statusModalText: function (pokemon) {
+      const count = Array.isArray(pokemon?.adaptedSkillNames) ? pokemon.adaptedSkillNames.length : 0;
+      return `${this.desc}\n(기억한 기술: ${count}개)`;
+    },
+    cost: 3,
+    onApply: function (pokemon, battle, options) {
+      if (!pokemon) return;
+      const names = Array.isArray(options?.adaptedSkillNames) ? options.adaptedSkillNames : Array.isArray(pokemon.adaptedSkillNames) ? pokemon.adaptedSkillNames : [];
+      const merged = Array.from(new Set(names.filter(Boolean)));
+      pokemon.adaptedSkillNames = merged;
+      const existingAug = pokemon.augments?.find((a) => a.id === "adaptToAllSkills");
+      if (existingAug) {
+        existingAug.adaptedSkillNames = [...merged];
+      }
+    },
+    // onHit.js, damageCalculate.js, AugmentStatusModal.js에 구현
+  },
   ...SWORD_ENHANCE_AUGMENTS,
 ];
 

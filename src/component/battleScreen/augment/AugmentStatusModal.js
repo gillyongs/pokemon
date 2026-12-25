@@ -6,6 +6,8 @@ import AugmentGrantPreviewModal from "./AugmentGrantPreviewModal";
 import AugmentNoUnfairMissPreviewModal from "./AugmentNoUnfairMissPreviewModal";
 import AugmentPokemonPreviewModal from "./AugmentPokemonPreviewModal";
 import AugmentSynergyPreviewModal from "./AugmentSynergyPreviewModal";
+import AugmentAllSkillModal from "./select/AugmentAllSkillModal";
+import { getAllSkillSearch } from "../../../entity/Skill/skillList";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
 import TradeInfoModal from "../TradeInfoModal";
 import { getAugmentStatusName, getAugmentStatusModalText, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isBattleAugment, isBuffAugment, isReplacementAugment, isItemAugment, isShopAugment, isExclusiveAugment, isSkillAugment, isUltimateSkillAugment, getAugmentSynergyInfo, getAugmentTopRightBadge, TOP_RIGHT_BADGE_STYLES, hasAnvilStats, getAnvilStatsStatusDesc, getMaxAugmentSlots, getNormalAugmentCount, findAugmentById, getOnceSpecialAttackSkillName } from "../../../entity/Augment/AugmentData";
@@ -17,6 +19,7 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
   const [synergyPreviewInfo, setSynergyPreviewInfo] = useState(null);
   const [grantPreviewInfo, setGrantPreviewInfo] = useState(null);
   const [noUnfairMissPreviewOpen, setNoUnfairMissPreviewOpen] = useState(false);
+  const [adaptPreviewOpen, setAdaptPreviewOpen] = useState(false);
   const [selectedAugId, setSelectedAugId] = useState(null);
   const showFocus = useKeyboardFocus();
   const [focusTarget, setFocusTarget] = useState("cards"); // "cards" | "close"
@@ -269,7 +272,8 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
               const synergyData = getAugmentSynergyInfo(aug.id);
               const grantData = getAugmentGrantInfo(aug.id);
               const isNoUnfairMiss = aug.id === "noUnfairMiss";
-              const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
+              const isAdaptToAllSkills = aug.id === "adaptToAllSkills";
+              const hasPreview = Boolean(previewSample || synergyData || grantData || isNoUnfairMiss || isAdaptToAllSkills);
               return (
                 <AugmentCard key={aug.id || index} $isSelected={isCardSelected} $isBuff={isBuff} $isBuffGrant={isBuffAugment(aug) && !isBuff} $isReplacement={isReplacementAugment(aug)} $isCurse={isCurse} $isSynergy={isSynergy} $isBattle={isBattleAugment(aug)} $isItem={isItemAugment(aug)} $isShop={isShopAugment(aug)} $customColor={customColor} $isUltimate={isUltimateSkillAugment(aug)} $isSkill={isSkillAugment(aug)} onClick={(e) => handleCardClick(e, aug)}>
                   {topRightBadge && (
@@ -317,6 +321,8 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
                           e.stopPropagation();
                           if (aug.id === "noUnfairMiss") {
                             setNoUnfairMissPreviewOpen(true);
+                          } else if (aug.id === "adaptToAllSkills") {
+                            setAdaptPreviewOpen(true);
                           } else if (previewSample) {
                             setPreviewInfo({ augmentId: aug.id, pokemon: previewSample });
                           } else if (synergyData) {
@@ -325,7 +331,7 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
                             setGrantPreviewInfo({ augmentId: aug.id, grant: grantData });
                           }
                         }}
-                        title={isNoUnfairMiss ? "억까 방지 대상 기술 목록 보기" : previewSample ? (aug.id === "eternamax" || aug.id === "blackNight" ? "무한다이맥스 / 무한다이노 상세정보 보기" : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`) : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"}
+                        title={isNoUnfairMiss ? "억까 방지 대상 기술 목록 보기" : isAdaptToAllSkills ? "기억한 기술 목록 보기" : previewSample ? (aug.id === "eternamax" || aug.id === "blackNight" ? "무한다이맥스 / 무한다이노 상세정보 보기" : `${previewSample.megaData?.name || previewSample.name} 상세정보 보기`) : synergyData ? `${synergyData?.title || "시너지"} 공명 상세정보 보기` : grantData ? `${grantData.modalTitle} 보기` : "상세정보 보기"}
                       >
                         상세정보
                       </PreviewInfoButton>
@@ -347,6 +353,21 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
       {synergyPreviewInfo && <AugmentSynergyPreviewModal synergy={synergyPreviewInfo.synergy} activeAugmentId={synergyPreviewInfo.augmentId} activePokemon={activePokemon} battle={battle} team={resolvedTeam} onClose={() => setSynergyPreviewInfo(null)} />}
       {grantPreviewInfo && <AugmentGrantPreviewModal augmentId={grantPreviewInfo.augmentId} grantInfo={grantPreviewInfo.grant} pokemon={activePokemon} battle={battle} onClose={() => setGrantPreviewInfo(null)} />}
       {noUnfairMissPreviewOpen && <AugmentNoUnfairMissPreviewModal pokemon={activePokemon} battle={battle} onClose={() => setNoUnfairMissPreviewOpen(false)} />}
+      {adaptPreviewOpen && (
+        <AugmentAllSkillModal
+          activePokemon={activePokemon}
+          title="기억한 기술 목록"
+          readOnly
+          emptyMessage="아직 기억한 기술이 없습니다."
+          candidates={(() => {
+            const names = Array.isArray(activePokemon?.adaptedSkillNames) ? activePokemon.adaptedSkillNames : [];
+            if (names.length === 0) return [];
+            const nameSet = new Set(names);
+            return getAllSkillSearch().filter((sk) => nameSet.has(sk.name));
+          })()}
+          onClose={() => setAdaptPreviewOpen(false)}
+        />
+      )}
       {detailPokemon && <TradeInfoModal pokemon={detailPokemon} pokemonList={resolvedTeam} battle={battle} onClose={() => setDetailPokemon(null)} />}
     </ModalOverlay>
   );

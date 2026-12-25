@@ -353,6 +353,7 @@ export const useBattleStore = createStore((set, get) => ({
                   zeroSumNerfSlot: savedAug?.zeroSumNerfSlot,
                   zeroSumNerfSlots: savedAug?.zeroSumNerfSlots,
                   fatalStrikeSkillNames: savedAug?.fatalStrikeSkillNames,
+                  adaptedSkillNames: savedAug?.adaptedSkillNames,
                   ...extractSynergyStacks(savedAug, p, { withDefaults: false }),
                   smashDownStage: savedAug?.smashDownStage ?? p.smashDownStage,
                   soulDiceStats: savedAug?.soulDiceStats,
@@ -1179,6 +1180,7 @@ export const useBattleStore = createStore((set, get) => ({
             pokemonQuizCorrect: aug.id === "pokemonQuizExpert" ? aug.pokemonQuizCorrect : undefined,
             montyHallCorrect: aug.id === "montyHallResult" ? aug.montyHallCorrect : undefined,
             fatalStrikeSkillNames,
+            adaptedSkillNames: aug.id === "adaptToAllSkills" ? (Array.isArray(p.adaptedSkillNames) ? [...p.adaptedSkillNames] : Array.isArray(aug.adaptedSkillNames) ? [...aug.adaptedSkillNames] : []) : undefined,
             ...extractSynergyStacks(aug, p),
             smashDownStage: aug.smashDownStage ?? p.smashDownStage ?? 0,
             ...(isArcaneSword
@@ -1271,6 +1273,7 @@ export const useBattleStore = createStore((set, get) => ({
           zeroSumNerfSlot: aug.zeroSumNerfSlot,
           zeroSumNerfSlots: aug.zeroSumNerfSlots,
           fatalStrikeSkillNames: Array.isArray(aug.fatalStrikeSkillNames) ? [...aug.fatalStrikeSkillNames] : undefined,
+          adaptedSkillNames: Array.isArray(aug.adaptedSkillNames) ? [...aug.adaptedSkillNames] : undefined,
           ...extractSynergyStacks(aug, null, { withDefaults: false }),
           smashDownStage: aug.smashDownStage,
           anvilStats: aug.anvilStats ? { ...aug.anvilStats } : undefined,

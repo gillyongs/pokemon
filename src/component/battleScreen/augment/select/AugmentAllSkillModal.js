@@ -10,7 +10,7 @@ const CATEGORIES = ["전체", "물리", "특수", "변화"];
 const STYPE_LABEL = { atk: "물리", catk: "특수", natk: "변화", buf: "변화" };
 const getNumericPower = (power) => (typeof power === "number" && Number.isFinite(power) ? power : 0);
 
-const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, candidates: customCandidates = null, title = "기술 선택", onConfirm, onClose }) => {
+const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, candidates: customCandidates = null, title = "기술 선택", readOnly = false, emptyMessage = "조건에 맞는 기술이 없습니다.", onConfirm, onClose }) => {
   const showFocus = useKeyboardFocus();
   const [searchTerm, setSearchTerm] = useState("");
   const [isSearchKeyboardOpen, setIsSearchKeyboardOpen] = useState(false);
@@ -35,7 +35,7 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
   const filteredSkills = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
     const list = candidates.filter((skill) => {
-      if (equippedNames.has(skill.name)) return false;
+      if (!readOnly && equippedNames.has(skill.name)) return false;
       if (!customCandidates && activePokemon?.item === "돌격조끼" && (skill.stype === "natk" || skill.stype === "buf")) return false;
       if (term && !skill.name.toLowerCase().includes(term)) return false;
       const category = STYPE_LABEL[skill.stype] || "변화";
@@ -51,7 +51,7 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
       }
       return a.name.localeCompare(b.name, "ko");
     });
-  }, [candidates, equippedNames, customCandidates, activePokemon?.item, searchTerm, selectedCategory, selectedType, onlyPriority, sortByPower]);
+  }, [candidates, equippedNames, readOnly, customCandidates, activePokemon?.item, searchTerm, selectedCategory, selectedType, onlyPriority, sortByPower]);
 
   const hasFilter = selectedCategory !== "전체" || selectedType !== "전체" || onlyPriority;
 
@@ -201,7 +201,7 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
 
         <ListArea>
           {filteredSkills.length === 0 ? (
-            <EmptyState>조건에 맞는 기술이 없습니다.</EmptyState>
+            <EmptyState>{emptyMessage}</EmptyState>
           ) : (
             <Grid>
               {filteredSkills.map((skill, idx) => {
@@ -211,7 +211,7 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
                 const descText = skill.text || skill.originText || "";
 
                 return (
-                  <SkillCard data-autotest="sub-option" key={skill.name} $isSelected={isSelected} $isFocused={isFocused} onClick={() => setSelectedSkillName(skill.name)} title={descText || skill.name}>
+                  <SkillCard data-autotest="sub-option" key={skill.name} $isSelected={!readOnly && isSelected} $isFocused={isFocused} onClick={readOnly ? undefined : () => setSelectedSkillName(skill.name)} title={descText || skill.name}>
                     <TypeIconWrapper>
                       <img src={`/pokemon/img/type/${skill.type}.svg`} alt={skill.type} style={{ width: "26px", height: "26px", borderRadius: "4px" }} />
                     </TypeIconWrapper>
@@ -238,11 +238,13 @@ const AugmentAllSkillModal = ({ activePokemon, initialSelectedSkillName = null, 
         <FooterBar>
           <FooterButtonGroup style={{ paddingTop: 0 }}>
             <ActionButton type="button" $variant="back" $isFocused={showFocus && focusState.zone === "back"} onClick={onClose}>
-              되돌아가기
+              {readOnly ? "닫기" : "되돌아가기"}
             </ActionButton>
-            <ActionButton type="button" data-autotest="sub-confirm" $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedSkillName} onClick={() => selectedSkillName && onConfirm(selectedSkillName)}>
-              선택
-            </ActionButton>
+            {!readOnly && (
+              <ActionButton type="button" data-autotest="sub-confirm" $variant="confirm" $isFocused={showFocus && focusState.zone === "confirm"} disabled={!selectedSkillName} onClick={() => selectedSkillName && onConfirm(selectedSkillName)}>
+                선택
+              </ActionButton>
+            )}
           </FooterButtonGroup>
         </FooterBar>
       </ModalBox>

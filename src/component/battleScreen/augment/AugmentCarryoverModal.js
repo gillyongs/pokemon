@@ -190,6 +190,7 @@ const AugmentCarryoverModal = ({ battle, onConfirm }) => {
           jeabongchimRecoilPct: item.augment.jeabongchimRecoilPct ?? item.pokemon?.jeabongchimRecoilPct,
           smashDownStage: item.augment.smashDownStage ?? item.pokemon?.smashDownStage ?? 0,
           fatalStrikeSkillNames,
+          adaptedSkillNames: item.augment.id === "adaptToAllSkills" ? (Array.isArray(item.pokemon?.adaptedSkillNames) ? [...item.pokemon.adaptedSkillNames] : Array.isArray(item.augment?.adaptedSkillNames) ? [...item.augment.adaptedSkillNames] : []) : undefined,
         });
       }
     });

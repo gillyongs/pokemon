@@ -183,6 +183,20 @@ export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = fa
   if (defPokemon.hasAugment?.("sunfireAegis") && !atkPokemon.faint) {
     applyAilment("화상", battle, battle.turn.atk, enqueue, `[증강 태양불꽃방패] ${atkPokemon.names("는")} 화상을 입었다!`);
   }
+  // [증강] 모든 기술에 대한 적응: 상대방에게 공격받을 때 해당 기술을 기억
+  if (defPokemon.hasAugment?.("adaptToAllSkills") && !defPokemon.faint && useSkill?.name && (useSkill.stype === "atk" || useSkill.stype === "catk")) {
+    if (!Array.isArray(defPokemon.adaptedSkillNames)) {
+      defPokemon.adaptedSkillNames = [];
+    }
+    if (!defPokemon.adaptedSkillNames.includes(useSkill.name)) {
+      defPokemon.adaptedSkillNames.push(useSkill.name);
+      const adaptAug = defPokemon.augments?.find((a) => a.id === "adaptToAllSkills");
+      if (adaptAug) {
+        adaptAug.adaptedSkillNames = [...defPokemon.adaptedSkillNames];
+      }
+      enqueue(battle, josa(`[증강 모든 기술에 대한 적응] ${defPokemon.names("는")} ${useSkill.name}#{을} 기억했다!`), "adapt_skill_remember");
+    }
+  }
   // [증강] 가시갑옷: 적에게 공격을 받을 때 상대방에게 자신의 방어 수치의 절반만큼 피해를 준다
   if (defPokemon.hasAugment?.("thornmail") && !atkPokemon.faint) {
     const baseDef = getAugmentedStat(defPokemon, "def", battle);
