@@ -1436,6 +1436,44 @@ export const SYNERGY_AUGMENTS = [
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
     // damageCalculate.js에 구현
   },
+  // ============================================================================
+  {
+    id: "warpath",
+    name: "출정",
+    desc: "해당 포켓몬의 스피드가 랭크업할 때, 공격과 특수공격도 같이 랭크업합니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    // PokemonRank.js에 구현
+  },
+  {
+    id: "nightHarvester",
+    name: "밤의 수확자",
+    desc: function (pokemon, battle) {
+      if (!pokemon) return "상대를 공격 시 자신의 스피드의 20%만큼 추가 데미지를 입힙니다.\n상대를 공격한 턴 스피드가 1랭크 증가합니다.";
+      const speedBonus = Math.floor(speedCalculate(pokemon, null, battle || {}) * 0.2);
+      return `상대를 공격 시 자신의 스피드의 20%(${speedBonus})만큼 추가 데미지를 입힙니다.\n상대를 공격한 턴 스피드가 1랭크 증가합니다.`;
+    },
+    cost: 2,
+    weight: getHalfStatWeight("speed"),
+    unlockCondition: "공격 기술 보유 시 등장",
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
+    // damageCalculate.js, SkillEffect.js에 구현
+  },
+  {
+    id: "devastatingCharge",
+    name: "파멸의 돌격",
+    desc: "매 턴 스피드가 1랭크 증가합니다.\n스피드가 3랭크 이상일 때 공격 시 스피드가 3랭크 감소하고 상대를 강제로 교체시킵니다.",
+    statusModalText: function (pokemon) {
+      const speedRank = Number(pokemon?.tempStatus?.rank?.speed ?? 0);
+      return `${this.desc}\n(현재 스피드 랭크업: ${speedRank}랭크)`;
+    },
+    cost: 3,
+    weight: getHalfStatWeight("speed"),
+    unlockCondition: "공격 기술 보유 시 등장",
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
+    // turnEnd.js, SkillEffect.js에 구현
+  },
 ];
 
 // 하이퍼바디, 샤프아이즈, 헤이스트

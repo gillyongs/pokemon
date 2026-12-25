@@ -78,6 +78,26 @@ export const PokemonRank = {
     const triggerSide = isOpponent ? (this.team === "player" ? "npc" : "player") : this.team;
     enqueue(battle, rankText, "rank_change", { triggerSide });
 
+    // [시너지] 출정: 스피드가 랭크업할 때 공격과 특수공격도 같이 랭크업 (공/특공 모두 6랭크면 미발동)
+    if ((rankType === "speed" || rankType === "all") && rankValue > 0 && this.hasAugment?.("warpath") && !this.faint) {
+      const canAtkUp = this.canRankUp("atk", 1);
+      const canCatkUp = this.canRankUp("catk", 1);
+      if (canAtkUp && canCatkUp) {
+        const delta = this.abil?.name === "심술꾸러기" ? -rankValue : rankValue;
+        rank.atk = Math.max(-6, Math.min(6, (rank.atk ?? 0) + delta));
+        rank.catk = Math.max(-6, Math.min(6, (rank.catk ?? 0) + delta));
+        let warpathText = `${this.name}의 공격과 특수공격이`;
+        if (delta > 2 || delta < -2) warpathText += " 매우";
+        else if (delta >= 2 || delta <= -2) warpathText += " 크게";
+        warpathText += delta > 0 ? " 올라갔다!" : " 떨어졌다!";
+        enqueue(battle, `[시너지 출정] ${warpathText}`, "rank_change", { triggerSide: this.team });
+      } else if (canAtkUp) {
+        this.rankUp(battle, enqueue, "atk", rankValue, "[시너지 출정]", false);
+      } else if (canCatkUp) {
+        this.rankUp(battle, enqueue, "catk", rankValue, "[시너지 출정]", false);
+      }
+    }
+
     // 승기 / 오기: 상대에 의해 능력치가 떨어졌을 때 발동
     if (isOpponent && rankValue < 0) {
       // 끈끈넷에 발동하는거 맞음

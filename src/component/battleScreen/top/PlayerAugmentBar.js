@@ -29,6 +29,8 @@ function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
       return Boolean(battle?.isOneOnOne?.());
     case "restAndStrike":
       return Boolean(pokemon.tempStatus?.restAndStrikeReady);
+    case "devastatingCharge":
+      return (pokemon.tempStatus?.rank?.speed ?? 0) >= 3;
     case "mortalWill":
       return Boolean(pokemon?.tempStatus?.spearAndShieldMode);
     case "aThousandBlazingSuns":

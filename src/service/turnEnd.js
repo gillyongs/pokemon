@@ -273,6 +273,12 @@ export const turnEnd = (battle, enqueue) => {
         p.rankUp(battle, enqueue, "speed", 1, "[특성 가속]");
       }
     }
+    if (p.hasAugment?.("devastatingCharge")) {
+      const canBoost = p.canRankUp ? p.canRankUp("speed", 1) : p.tempStatus.rank.speed < 6;
+      if (canBoost) {
+        p.rankUp(battle, enqueue, "speed", 1, "[증강 파멸의 돌격]");
+      }
+    }
   });
 
   battle.turn.turnEnd = true;

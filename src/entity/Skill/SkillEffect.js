@@ -182,6 +182,25 @@ function skillEffectSearch(name) {
         }
       }
 
+      // [증강: 파멸의 돌격] 스피드가 3랭크 이상일 때 공격 시 상대를 강제 교체시킬 수 있으면 스피드 3랭크 감소 후 교체
+      if (atkPokemon.hasAugment?.("devastatingCharge") && !atkPokemon.faint && def && !def.faint && battle[battle.turn.def] === def && (skill?.stype === "atk" || skill?.stype === "catk") && !isTargetSubstituteBlocked(battle) && (atkPokemon.tempStatus?.rank?.speed ?? 0) >= 3) {
+        const canForceSwitch = !(def.tempStatus?.dynamax > 0) && !def.hasAugment?.("dieStanding") && !battle?.duelActive;
+        if (canForceSwitch && battle.turn.atk === "player" && (battle.npcBench1?.faint !== true || battle.npcBench2?.faint !== true)) {
+          atkPokemon.rankUp(battle, enqueue, "speed", -3, "[증강 파멸의 돌격]");
+          enqueue(battle, `[증강 파멸의 돌격] ${def.names("를")} 날려버렸다!`, "augment_devastating_charge");
+          handleForceSwitch(battle, enqueue, "npcBench1", "npcBench2", switchNpc);
+        } else if (canForceSwitch && battle.turn.atk === "npc" && (battle.playerBench1?.faint !== true || battle.playerBench2?.faint !== true)) {
+          atkPokemon.rankUp(battle, enqueue, "speed", -3, "[증강 파멸의 돌격]");
+          enqueue(battle, `[증강 파멸의 돌격] ${def.names("를")} 날려버렸다!`, "augment_devastating_charge");
+          handleForceSwitch(battle, enqueue, "playerBench1", "playerBench2", switchPlayerForce);
+        }
+      }
+
+      // [증강: 밤의 수확자] 상대를 공격한 턴 스피드가 1랭크 증가 (연속기여도 1회만 적용)
+      if (atkPokemon.hasAugment?.("nightHarvester") && !atkPokemon.faint && (skill?.stype === "atk" || skill?.stype === "catk") && (atkPokemon.canRankUp ? atkPokemon.canRankUp("speed", 1) : (atkPokemon.tempStatus?.rank?.speed ?? 0) < 6)) {
+        atkPokemon.rankUp(battle, enqueue, "speed", 1, "[증강 밤의 수확자]");
+      }
+
       // [증강: 빙룡창 트리슈라] 서리 3중첩은 다른 상태이상이 없을 때 3턴 빙결
       const hasTrishula = atkPokemon.hasAugment("trishula");
       if (hasTrishula && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {

@@ -137,6 +137,16 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
     excludeFromOneHitWonder: true,
   }),
   createOnceSpecialAttackAugment({
+    id: "onslaughtOfShadows",
+    name: "그림자의 맹습",
+    skillName: "그림자의맹습",
+    type: "고스트",
+    category: "all",
+    cost: 3,
+    skillDesc: "상대를 반드시 풀죽게 만듭니다. (우선도 +1)",
+    excludeFromOneHitWonder: true,
+  }),
+  createOnceSpecialAttackAugment({
     id: "mortalStrike",
     name: "필멸자의 일격",
     skillName: "필멸자의일격",

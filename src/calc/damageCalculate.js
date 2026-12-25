@@ -1351,6 +1351,17 @@ export const damageCalculate = (battle, num, ai, override = null) => {
     }
   }
 
+  // [증강] 밤의 수확자: 자신의 스피드의 20%만큼 추가 데미지
+  if (attackPokemon?.hasAugment?.("nightHarvester") && finalDamage > 0) {
+    const harvesterBonus = Math.floor(speedCalculate(attackPokemon, null, battle) * 0.2);
+    if (harvesterBonus > 0) {
+      finalDamage += harvesterBonus;
+      if (attackPokemon?.log) {
+        attackPokemon.log.damage2 += ` + ${harvesterBonus} (밤의 수확자) = ${finalDamage}`;
+      }
+    }
+  }
+
   // [증강] 거인의 흡수: 내 최대 HP의 5% 만큼 추가 데미지 (상대 포켓몬당 1회, 교체 후 재등장해도 유지)
   const giantAtkKey = attackPokemon?.originalIndex ?? attackPokemon?.id ?? attackPokemon?.name;
   if (attackPokemon?.hasAugment?.("giantAbsorption") && finalDamage > 0 && !defensePokemon?._giantAbsorbedBy?.includes?.(giantAtkKey)) {
