@@ -157,6 +157,17 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
     skillDesc: "상대 필드에 용의 영혼을 소환하여 11턴 동안 66의 고정 데미지를 입힙니다.",
     isEligible: () => true,
   }),
+  createOnceSpecialAttackAugment({
+    id: "primordialBurst",
+    name: "태초의 폭발",
+    skillName: "태초의폭발",
+    type: "악",
+    category: "catk",
+    cost: 5,
+    skillDesc: "극악무도 중첩 1당 위력이 10 증가합니다.",
+    unlockCondition: "극악무도 증강 보유 시 등장",
+    isEligible: (pokemon) => isSpecialPokemon(pokemon) && Boolean(pokemon?.hasAugment?.("phenomenalEvil")),
+  }),
 ];
 
 // 1회용 강화 기술 증강 ID -> 기술명 매핑 (ONCE_SPECIAL_ATTACK_AUGMENTS에서 자동 파생)

@@ -138,6 +138,7 @@ export const catkSkills = [
   new Skill("혜성의창", "강철", 200, 100, 30, -1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. (우선도 -1)", [], { adaptiveAtk: true, onlyAugment: true }),
   new Skill("순애포", "노말", 50, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 해당 포켓몬과 라운드를 승리할 때마다 위력이 50 증가한다.", [], { adaptiveAtk: true, onlyAugment: true }),
   new Skill("에네르기파", "노말", 300, 100, 30, 1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 다음 턴 움직일 수 없지만 적을 쓰러뜨리면 반동을 받지 않는다. (우선도 +1)", [{ name: "반동휴식" }], { adaptiveAtk: true, onlyAugment: true }),
+  new Skill("암흑물질", "악", 150, 100, 10, 0, "catk", "극악무도 중첩이 10 이상이면 우선도가 1 증가한다.", [], { onlyAugment: true }),
 
  // 1회성 강화기
   new Skill("청천대정", "격투", 300, "-", 1, 1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 상대의 능력 변화에 상관없이 데미지를 준다. (우선도 +1)", [{ name: "천진" }], { once: true, adaptiveAtk: true }),
@@ -161,6 +162,7 @@ export const catkSkills = [
   new Skill("히노카미카구라", "불꽃", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 상대를 반드시 화상 상태로 만든다.", [{ name: "화상", probability: 100 }], { touch: true, slice: true, once: true, adaptiveAtk: true }),
   new Skill("기가드릴브레이크", "강철", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다.", [], { touch: true, once: true, adaptiveAtk: true }),
   new Skill("베놈데몬", "독", 500, "-", 1, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 상대를 반드시 맹독 상태로 만든다.", [{ name: "맹독", probability: 100 }], { once: true, adaptiveAtk: true }),
+  new Skill("태초의폭발", "악", 500, "-", 1, 0, "catk", "극악무도 중첩 1당 위력이 10 증가한다.", [], { once: true }),
   // 연속기
   new Skill("만천화우", "독", 100, "-", 1, 0, "catk", "5회 연속으로 상대를 공격하며 반드시 맹독 상태로 만든다. 공격과 특수공격 중 높은 쪽을 사용한다.", [{ name: "맹독", probability: 100 }], { serial: "five", once: true, adaptiveAtk: true }),
   new Skill("에볼루션리절트버스트", "강철", 100, "-", 1, 0, "catk", "5회 연속으로 강철의 폭격을 쏟아 붓는다. 공격과 특수공격 중 높은 쪽을 사용한다.", [], { serial: "five", once: true, adaptiveAtk: true }),

@@ -77,6 +77,11 @@ export const applyFieldEffects = (bt, atks, enqueue) => {
     }
   }
 
+  // 사건의 지평선 (비행타입/부유/풍선 무관 적용)
+  if (bt.field[atks].eventHorizon) {
+    atk.rankUp(bt, enqueue, "speed", -2, "[증강 사건의지평선]", true);
+  }
+
   if (atk.isFlying(bt, true)) {
     return;
   }

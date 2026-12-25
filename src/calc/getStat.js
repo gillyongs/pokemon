@@ -234,6 +234,13 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     } else if (augId === "rabadonsDeathcap" && statKey === "catk") {
       val += 130;
       logText += " + 130 (라바돈의 죽음모자)";
+    } else if (augId === "phenomenalEvil" && statKey === "catk") {
+      const stack = Number(pokemon?.phenomenalEvilStack ?? aug?.phenomenalEvilStack ?? 0);
+      if (stack > 0) {
+        const bonus = stack * 10;
+        val += bonus;
+        logText += ` + ${bonus} (극악무도 ${stack}스택)`;
+      }
     } else if (augId === "thornmail" && statKey === "def") {
       val += 75;
       logText += " + 75 (가시갑옷)";

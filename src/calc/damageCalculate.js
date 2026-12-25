@@ -1483,6 +1483,13 @@ const powerCalculate = (battle, skill, num, ai, atkPokemon = null) => {
       power += winCount * 50;
     }
   }
+  if (skill.name === "태초의폭발") {
+    // 극악무도 중첩 1당 위력 +10
+    const evilStack = Number(atk?.phenomenalEvilStack || 0);
+    if (evilStack > 0) {
+      power += evilStack * 10;
+    }
+  }
   if (skill.name === "지진" && atk?.hasAugment?.("nameIsSalamence")) {
     power *= 2;
   }

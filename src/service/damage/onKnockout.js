@@ -242,4 +242,21 @@ export function handleOnKnockout({ battle, enqueue, atkPokemon, defPokemon, useS
       victim.getDamage(battle, enqueue, dmg, `[증강 그때와 똑같네요.] ${victim.names("는")} 데미지를 입었다!`);
     }
   }
+
+  // 극악무도: 상대를 쓰러뜨리면 추가로 중첩 +5
+  if (atkPokemon.hasAugment?.("phenomenalEvil")) {
+    const nextStack = Number(atkPokemon.phenomenalEvilStack ?? 0) + 5;
+    atkPokemon.phenomenalEvilStack = nextStack;
+    const evilAug = atkPokemon.augments?.find((a) => a && a.id === "phenomenalEvil");
+    if (evilAug) evilAug.phenomenalEvilStack = nextStack;
+  }
+
+  // 사건의 지평선 (시너지 버프): 상대를 쓰러뜨리면 상대 필드를 사건의 지평선 상태로 만듦
+  if (atkPokemon.hasAugment?.("eventHorizon")) {
+    const defSide = defPokemon?.team === "player" ? "player" : "npc";
+    if (battle?.field?.[defSide] && !battle.field[defSide].eventHorizon) {
+      battle.field[defSide].eventHorizon = true;
+      enqueue(battle, `[시너지 사건의 지평선] 상대 필드가 사건의 지평선 상태가 되었다!`, "hazard_event_horizon");
+    }
+  }
 }

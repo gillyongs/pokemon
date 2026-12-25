@@ -254,6 +254,11 @@ export const priCalculate = (battle, pokemon, skill) => {
     prior += 1;
   }
 
+  // 암흑물질: 극악무도 중첩이 10 이상이면 우선도 +1
+  if (skill?.name === "암흑물질" && Number(pokeObj?.phenomenalEvilStack ?? 0) >= 10) {
+    prior += 1;
+  }
+
   // 연속스카프: 강화된 슬롯 사용 횟수당 우선도 +0.1
   if (pokeObj?.isEnhancedSkill?.("rapidFireScarf", "rapidFireScarfSlot", skill, "rapidFireScarfSkillName")) {
     const scarfAug = pokeObj.augments?.find((a) => a && a.id === "rapidFireScarf");

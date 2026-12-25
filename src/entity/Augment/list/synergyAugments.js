@@ -1369,6 +1369,31 @@ export const SYNERGY_AUGMENTS = [
     },
     // hpCalculate.js, getStat.js에 구현
   },
+  // ============================================================================
+  {
+    id: "eventHorizon",
+    name: "사건의 지평선",
+    desc: "해당 포켓몬이 상대를 쓰러뜨리면 상대 필드를 사건의 지평선 상태로 만듭니다.\n교체되어 나온 상대 포켓몬의 스피드를 2랭크 떨어뜨립니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    unlockCondition: "특수형 포켓몬에게만 등장",
+    isEligible: (pokemon) => isSpecialPokemon(pokemon),
+    // onKnockout.js, field.js에 구현
+  },
+  {
+    id: "phenomenalEvil",
+    name: "극악무도",
+    desc: "해당 포켓몬이 상대를 공격할 때마다 중첩을 1 얻습니다.\n상대를 쓰러뜨리면 추가로 중첩을 5 얻습니다.\n중첩 1당 특수공격이 10 증가합니다.",
+    statusModalText: function (pokemon) {
+      const stack = Number(pokemon?.phenomenalEvilStack ?? this?.phenomenalEvilStack ?? 0);
+      return `${this.desc}\n(현재 중첩: ${stack} / 특수공격 +${stack * 10})`;
+    },
+    cost: 3,
+    unlockCondition: "특수형 포켓몬에게만 등장",
+    isEligible: (pokemon) => isSpecialPokemon(pokemon),
+    // onHit.js, onKnockout.js, getStat.js에 구현
+  },
 ];
 
 // 하이퍼바디, 샤프아이즈, 헤이스트

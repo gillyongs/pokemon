@@ -172,6 +172,14 @@ export const extractSideFieldEntries = (sideField, teamMembers = []) => {
       tone: "stickyWeb",
     });
   }
+  if (sf.eventHorizon) {
+    hazards.push({
+      name: "사건의 지평선",
+      badge: null,
+      desc: "교체로 등장하는 포켓몬의 스피드를 2랭크 떨어뜨립니다.",
+      tone: "negative",
+    });
+  }
   if (sf.toxicZone > 0) {
     hazards.push({
       name: "맹독지대",

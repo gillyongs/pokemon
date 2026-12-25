@@ -35,6 +35,14 @@ export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = fa
     }
   }
 
+  // [증강] 극악무도: 상대를 공격할 때마다 중첩 1 누적 (중첩 1당 특수공격 +10)
+  if (atkPokemon.hasAugment("phenomenalEvil")) {
+    const nextStack = Number(atkPokemon.phenomenalEvilStack ?? 0) + 1;
+    atkPokemon.phenomenalEvilStack = nextStack;
+    const evilAug = atkPokemon.augments?.find((a) => a && a.id === "phenomenalEvil");
+    if (evilAug) evilAug.phenomenalEvilStack = nextStack;
+  }
+
   if (substitute) return;
   // 대타출동 상태로 맞을땐 대부분의 피격 이벤트가 발생하지 않음
 

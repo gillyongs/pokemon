@@ -3,7 +3,7 @@
 import { josa } from "josa";
 import { hasEligibleSkillForAnyMaxMove, isEligibleBaseSkillForAnyMaxMove, getMaxMoveConfigByType, buildMaxMoveFromSkill } from "../../Skill/DymaxMove";
 import { hasEligibleSkillForAnyZMove, isEligibleBaseSkillForAnyZMove, getZMoveConfigByType, buildZMoveFromSkill } from "../../Skill/ZMove";
-import { createSkillChangeAugment, getHalfStatWeight } from "../util/augmentUtils";
+import { createSkillChangeAugment, getHalfStatWeight, isSpecialPokemon } from "../util/augmentUtils";
 
 const createSkillEnhanceOnceAugment = ({ id, name, baseSkillName, upgradedSkillName, desc, cost = 2, unlockCondition }) => ({
   id,
@@ -228,6 +228,15 @@ export const SKILL_CHANGE_AUGMENTS = [
     cost: 3,
     unlockCondition: "지진의파편 미보유 및 교체 가능한 기술 보유 시 등장",
     isEligible: (pokemon) => !pokemon.hasSkill("지진의파편"),
+  }),
+  createSkillChangeAugment({
+    id: "darkMatter",
+    name: "암흑 물질",
+    skillName: "암흑물질",
+    desc: "기술 중 하나를 위력 150의 악타입 특수기와 교체합니다.\n극악무도 중첩이 10 이상이면 우선도가 1 증가합니다.",
+    cost: 3,
+    unlockCondition: "극악무도 증강 보유 시 등장",
+    isEligible: (pokemon) => isSpecialPokemon(pokemon) && Boolean(pokemon?.hasAugment?.("phenomenalEvil")) && !pokemon.hasSkill("암흑물질"),
   }),
 
   // =================================================================================
