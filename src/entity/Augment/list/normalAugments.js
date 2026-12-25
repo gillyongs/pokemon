@@ -421,6 +421,38 @@ export const NORMAL_AUGMENTS = [
     // damage.js에 구현
   },
   {
+    id: "limbusPreview1",
+    name: "림버스 증강 1",
+    desc: "아이콘 확인용 림버스 증강 1입니다.",
+    cost: 1,
+    isRandom: false,
+    weight: "-",
+  },
+  {
+    id: "limbusPreview2",
+    name: "림버스 증강 2",
+    desc: "아이콘 확인용 림버스 증강 2입니다.",
+    cost: 1,
+    isRandom: false,
+    weight: "-",
+  },
+  {
+    id: "limbusPreview3",
+    name: "림버스 증강 3",
+    desc: "아이콘 확인용 림버스 증강 3입니다.",
+    cost: 1,
+    isRandom: false,
+    weight: "-",
+  },
+  {
+    id: "limbusPreview4",
+    name: "림버스 증강 4",
+    desc: "아이콘 확인용 림버스 증강 4입니다.",
+    cost: 1,
+    isRandom: false,
+    weight: "-",
+  },
+  {
     id: "tempIconPreview",
     name: "임시 증강 1",
     desc: "아이콘 확인용 임시 증강 1입니다.",
