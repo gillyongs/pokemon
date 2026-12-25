@@ -15,6 +15,7 @@ import { isDynamaxAble } from "../../../../entity/Skill/DymaxMove";
 import { getItemImageSrc, isTeraOrbItem, isDynamaxBandItem } from "../../../../entity/Item";
 import { abilObject } from "../../../../entity/Ability";
 import { TYPE_COLORS } from "../../../../entity/TypeData";
+import { buildSkillDescriptionNode } from "./skillDescriptionHelper";
 
 const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, battleStartBySkillButton, textSkip, btObj, isMayhemActive = false, onOpenBag, onOpenInfo, onOpenField, onOpenLog, onOpenAugmentStatus, skillFocus = "textbox", setSkillFocus, onDequeueText, isOverlayModalOpen = false }) => {
   const showFocus = useKeyboardFocus();
@@ -306,7 +307,7 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
           const sk = battle.player?.skill?.[idx];
           if (sk?.text) {
             e.preventDefault();
-            setText?.(sk.text);
+            setText?.(buildSkillDescriptionNode(battle, battle.player, battle.npc, sk));
           }
           return;
         }
@@ -368,7 +369,7 @@ const BottomSectionSkill = ({ battle, text, setText, setBottom, queueObject, bat
         const sk = battle.player?.skill?.[num];
         if (sk?.text) {
           e.preventDefault();
-          setText?.(sk.text);
+          setText?.(buildSkillDescriptionNode(battle, battle.player, battle.npc, sk));
         }
         return;
       }

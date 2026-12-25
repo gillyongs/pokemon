@@ -5,6 +5,7 @@ import styled from "styled-components";
 // 텍스트박스 텍스트 자연스럽게 넘기는 css
 const FadeInComponent = ({ text }) => {
   const transitions = useTransition(text, {
+    keys: (item) => extractPlainText(item),
     from: { opacity: 0 },
     enter: { opacity: 1 },
     leave: { opacity: 0 },
@@ -60,6 +61,14 @@ const StyledTextLayer = styled.div`
   top: -7px;
 `;
 
+const extractPlainText = (node) => {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(extractPlainText).join("");
+  if (React.isValidElement(node)) return extractPlainText(node.props?.children);
+  return "";
+};
+
 const getEffectiveTextLength = (text) => {
-  return text.replace(/[ .!,/]/g, "").length;
+  return extractPlainText(text).replace(/[ .!,/]/g, "").length;
 };

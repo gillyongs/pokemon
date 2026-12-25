@@ -1405,10 +1405,31 @@ const getRandomNumber = (atk = null) => {
   return weightedNumbers.find(({ cumulative }) => randomValue <= cumulative)?.num ?? 100;
 };
 
-const powerCalculate = (battle, skill, num, ai, atkPokemon = null) => {
-  // 위력이 변하는 기술의 위력 계산
-  // 단순히 위력 n배 같은 보정은 damageCalculate에서 적용
-  const atk = atkPokemon || battle[battle.turn.atk];
+const PREVIEW_VARIABLE_POWER_SKILLS = new Set([
+  "객기",
+  "묵사발",
+  "병상첨병",
+  "분노의주먹",
+  "원무",
+  "태초의폭발",
+  "성묘",
+  "어시스트파워",
+  "애크러뱃",
+  "웨더볼",
+  "솔라빔",
+  "순애포",
+]);
+
+export const isPreviewVariablePowerSkill = (skill, atk = null) => {
+  if (!skill || typeof skill.power !== "number") return false;
+  if (PREVIEW_VARIABLE_POWER_SKILLS.has(skill.name)) return true;
+  if (skill.feature?.hpScale) return true;
+  if (skill.name === "지진" && atk?.hasAugment?.("nameIsSalamence")) return true;
+  if (skill.name === "탁쳐서떨구기" && atk?.hasAugment?.("giveMeKnockOff")) return true;
+  return false;
+};
+
+const calculateDynamicSkillPower = (battle, atk, def, skill, { atkSide = "player", num = 0, ai = false } = {}) => {
   let power = skill.power;
 
   // 인공지능 데미지 계산시 연속기는 기대값으로 측정
@@ -1422,10 +1443,10 @@ const powerCalculate = (battle, skill, num, ai, atkPokemon = null) => {
     if (skill.feature?.serial === "twoFive") {
       // 2~5회 연속 공격기
       power = skill.power * 3.1;
-      if (battle[battle.turn.atk].item === "속임수주사위") {
+      if (atk?.item === "속임수주사위") {
         power = skill.power * 4.14;
       }
-      if (battle[battle.turn.atk].abil?.name === "스킬링크") {
+      if (atk?.abil?.name === "스킬링크") {
         power = skill.power * 5;
       }
       return Math.floor(power);
@@ -1436,39 +1457,38 @@ const powerCalculate = (battle, skill, num, ai, atkPokemon = null) => {
       else return power;
     }
   }
-  const defItem = battle[battle.turn.def].item;
+  const defItem = def?.item;
   if (skill.name === "탁쳐서떨구기") {
     // 상대한테 도구가 있고 떨굴 수 있는 아이템이면 위력 1.5배
-    if (defItem !== null && defItem !== "" && !noNullItem.includes(defItem)) power *= 1.5;
+    if (defItem !== null && defItem !== "" && defItem !== undefined && !noNullItem.includes(defItem)) power *= 1.5;
   }
   if (skill.name === "아가미물기") {
     // 먼저 공격하면 위력 2배
-    if (battle.turn.fastActUser === battle.turn.atk || !battle[battle.turn.fastActUser].turn.useSkill) power *= 2;
+    if (battle?.turn?.fastActUser === atkSide || !battle?.[battle?.turn?.fastActUser]?.turn?.useSkill) power *= 2;
     // 유턴이나 교체로 나온 포켓몬은 본인이 스킬을 시전한게 아니므로 2배 적용됨
   }
   if (skill.feature?.hpScale) {
     // 체력비례 데미지
-    power = (power * atk.hp) / (atk.maxHp || 1);
+    power = (power * (atk?.hp ?? 0)) / (atk?.maxHp || 1);
   }
   if (skill.name === "묵사발") {
     // 상대의 남은 HP 비례 (최대 120, 최소 1)
-    const defPoke = battle[battle.turn.def];
-    const curHp = defPoke?.hp ?? 1;
-    const maxHp = defPoke.maxHp || curHp;
+    const curHp = def?.hp ?? 1;
+    const maxHp = def?.maxHp || curHp;
     power = Math.max(1, Math.floor(120 * (curHp / maxHp)));
   }
-  if (skill.name === "객기" && (atk.ailment.burn || atk.ailment.mabi || atk.ailment.poison || atk.ailment.mpoison)) {
-    //화상, 독, 마비일때 위력 2배
+  if (skill.name === "객기" && (atk?.ailment?.burn || atk?.ailment?.mabi || atk?.ailment?.poison || atk?.ailment?.mpoison)) {
+    // 화상, 독, 마비일때 위력 2배
     power *= 2;
   }
   if (skill.name === "병상첨병") {
     // 상대가 상태이상이면 위력 2배
     // 혼란에 적용 안되는거 맞음
-    if (isAilmentCheck(battle[battle.turn.def])) power *= 2;
+    if (def && isAilmentCheck(def)) power *= 2;
   }
   if (skill.name === "분노의주먹") {
     // 맞은 횟수당 위력 50증가 (최대 350)
-    const hitCount = atk.tempStatus?.hitCount || 0;
+    const hitCount = atk?.tempStatus?.hitCount || 0;
     power = Math.min(350, power + hitCount * 50);
   }
   if (skill.name === "원무") {
@@ -1498,8 +1518,13 @@ const powerCalculate = (battle, skill, num, ai, atkPokemon = null) => {
   }
   if (skill.name === "성묘") {
     // 쓰러진 아군 수만큼 위력 +50
-    if (battle[battle.turn.atk + "Bench1"].faint) power += 50;
-    if (battle[battle.turn.atk + "Bench2"].faint) power += 50;
+    const faintedAllies = (battle?.getTeam?.(atk) || []).filter((p) => p && p !== atk && p.faint).length;
+    if (faintedAllies > 0) {
+      power += faintedAllies * 50;
+    } else {
+      if (battle?.[atkSide + "Bench1"]?.faint) power += 50;
+      if (battle?.[atkSide + "Bench2"]?.faint) power += 50;
+    }
   }
 
   if (skill.name === "트리플악셀" && num) {
@@ -1508,16 +1533,14 @@ const powerCalculate = (battle, skill, num, ai, atkPokemon = null) => {
     if (num === 3) power = 60;
   }
   if (skill.name === "어시스트파워") {
-    //
-    const total = Object.values(atk.tempStatus.rank).reduce((sum, v) => {
+    const total = Object.values(atk?.tempStatus?.rank || {}).reduce((sum, v) => {
       return sum + (typeof v === "number" && v > 0 ? v : 0);
     }, 0);
     power += 20 * total;
   }
   if (skill.name === "일렉트릭볼") {
     const atkSpeed = Math.max(speedCalculate(atk, null, battle) || 1, 1);
-    const defPokemon = battle[battle.turn.def];
-    const defSpeed = Math.max(speedCalculate(defPokemon, null, battle) || 1, 1);
+    const defSpeed = Math.max(speedCalculate(def, null, battle) || 1, 1);
     const ratio = atkSpeed / defSpeed;
     if (ratio >= 4) power = 150;
     else if (ratio >= 3) power = 120;
@@ -1526,19 +1549,18 @@ const powerCalculate = (battle, skill, num, ai, atkPokemon = null) => {
     else power = 40;
   }
   if (skill.name === "애크러뱃") {
-    if (atk.item === null || atk.item === undefined || atk.item === "") {
+    if (atk?.item === null || atk?.item === undefined || atk?.item === "") {
       power *= 2;
     }
   }
   if (skill.name === "자이로볼") {
     const atkSpeed = Math.max(speedCalculate(atk, null, battle) || 1, 1);
-    const defPokemon = battle[battle.turn.def];
-    const defSpeed = Math.max(speedCalculate(defPokemon, null, battle) || 1, 1);
+    const defSpeed = Math.max(speedCalculate(def, null, battle) || 1, 1);
     const calculatedPower = Math.floor((25 * defSpeed) / atkSpeed) + 1;
     power = Math.max(1, Math.min(150, calculatedPower));
   }
   if (skill.name === "솔라빔") {
-    if (battle.isRainy || battle.isSandstorm || battle.isSnow) {
+    if (battle?.isRainy || battle?.isSandstorm || battle?.isSnow) {
       power = Math.floor(power * 0.5);
     }
   }
@@ -1552,6 +1574,21 @@ const powerCalculate = (battle, skill, num, ai, atkPokemon = null) => {
   }
 
   return Math.floor(power);
+};
+
+export const getPreviewSkillPower = (battle, atk, def, skill) => {
+  if (!battle || !atk || !skill) return skill?.power;
+  if (!isPreviewVariablePowerSkill(skill, atk)) return skill.power;
+  const atkSide = atk?.team === "npc" ? "npc" : "player";
+  return calculateDynamicSkillPower(battle, atk, def || battle?.npc, skill, { atkSide, num: 0, ai: false });
+};
+
+const powerCalculate = (battle, skill, num, ai, atkPokemon = null) => {
+  // 위력이 변하는 기술의 위력 계산
+  // 단순히 위력 n배 같은 보정은 damageCalculate에서 적용
+  const atk = atkPokemon || battle[battle.turn.atk];
+  const def = battle[battle.turn.def];
+  return calculateDynamicSkillPower(battle, atk, def, skill, { atkSide: battle.turn.atk, num, ai });
 };
 
 // ==============================================================================

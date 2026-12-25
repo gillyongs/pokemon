@@ -8,6 +8,7 @@ import { isEligibleSkillForZCrystal, buildZMoveFromSkill } from "../../../../ent
 import { buildMaxMoveFromSkill, buildMaxGuardFromSkill, getMaxMoveConfigByType } from "../../../../entity/Skill/DymaxMove";
 import { TYPE_COLORS } from "../../../../entity/TypeData";
 import { getSkillDisplayName } from "../../../../entity/Skill/Skill";
+import { buildSkillDescriptionNode } from "./skillDescriptionHelper";
 
 const SkillButton = ({ battle, skillNumber, queueObject, setText, battleStartBySkillButton, zMoveActive = false, zCrystal = null, teraActive = false, teraType = null, dynamaxActive = false, megaSkinType = null, isFocused = false }) => {
   let pp = battle.player.pp[skillNumber];
@@ -97,7 +98,7 @@ const SkillButton = ({ battle, skillNumber, queueObject, setText, battleStartByS
     pressTimer.current = setTimeout(() => {
       if (queueObject.queueCheck()) {
         longPressed.current = true;
-        setText?.(shownSkill.text);
+        setText?.(buildSkillDescriptionNode(battle, battle.player, battle.npc, shownSkill));
       }
     }, 500);
   };
@@ -121,7 +122,7 @@ const SkillButton = ({ battle, skillNumber, queueObject, setText, battleStartByS
         e.preventDefault();
         if (queueObject.queueCheck() && shownSkill?.text) {
           e.stopPropagation();
-          setText?.(shownSkill.text);
+          setText?.(buildSkillDescriptionNode(battle, battle.player, battle.npc, shownSkill));
         }
       }}
       onClick={(e) => {

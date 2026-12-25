@@ -2,6 +2,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import styled from "styled-components";
 import TextBox from "../common/TextBox";
+import { buildSkillDescriptionNode } from "../skill/skillDescriptionHelper";
 import { TYPE_COLORS } from "../../../../entity/TypeData";
 import { getSkillDisplayName } from "../../../../entity/Skill/Skill";
 import { isOnlyPrioritySkillText } from "../../../customScreen/sampleInfo/SkillSearchModal";
@@ -388,7 +389,7 @@ const BottomSectionInfo = ({ battle, text, setBottom, bench, setBench, setText, 
     if (!skill) return;
     const isOnlyPriority = isOnlyPrioritySkillText(skill.text);
     const desc = isOnlyPriority || !skill.text ? "설명이 없습니다." : skill.text;
-    setText(`[${getSkillDisplayName(skill)}] ${desc}`);
+    setText(buildSkillDescriptionNode(battle, pokemon, battle?.npc, skill, { prefix: `[${getSkillDisplayName(skill)}] `, descText: desc }));
   };
 
   return (
