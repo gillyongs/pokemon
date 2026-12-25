@@ -1170,6 +1170,15 @@ export const damageCalculate = (battle, num, ai, override = null) => {
     }
   }
 
+  // [증강] 야레야레, 왼팔의 흑염룡이 풀려버린다구?: 악, 불꽃, 드래곤 타입 기술 위력 2배
+  if (attackPokemon.hasAugment?.("blackFlameDragon")) {
+    const usedType = skillTypeCalculate(battle, skill, attackPokemon);
+    if (usedType === "악" || usedType === "불꽃" || usedType === "드래곤") {
+      damage *= 2;
+      attackPokemon.log.damage2 += " * 2 (왼팔의 흑염룡)";
+    }
+  }
+
   // [증강] 총공세: 총공세 상태일 때 적에게 입히는 데미지 2배
   if (attackPokemon?.hasAugment?.("allOut") && (attackPokemon?.tempStatus?.allOutActive || (ai && (skill?.stype === "atk" || skill?.stype === "catk")))) {
     damage *= 2;

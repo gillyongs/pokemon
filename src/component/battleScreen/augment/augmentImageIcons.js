@@ -2009,7 +2009,7 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 72,
   },
   tempIconPreview2: {
-    src: "/pokemon/img/augment/tempIconPreview2.jpg?v=8",
+    src: "/pokemon/img/augment/tempIconPreview2.jpg?v=9",
     bg: "#0f172a",
     border: "#38bdf8",
     x: -4,
@@ -2018,7 +2018,7 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 72,
   },
   tempIconPreview3: {
-    src: "/pokemon/img/augment/tempIconPreview3.jpg?v=6",
+    src: "/pokemon/img/augment/tempIconPreview3.jpg?v=7",
     bg: "#091224",
     border: "#38bdf8",
     x: -2,
@@ -2027,7 +2027,7 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 68,
   },
   tempIconPreview4: {
-    src: "/pokemon/img/augment/tempIconPreview4.jpg?v=1",
+    src: "/pokemon/img/augment/tempIconPreview4.jpg?v=2",
     bg: "#091224",
     border: "#38bdf8",
     x: -2,
@@ -2036,16 +2036,16 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 68,
   },
   tempIconPreview5: {
-    src: "/pokemon/img/augment/tempIconPreview5.jpg?v=1",
+    src: "/pokemon/img/augment/tempIconPreview5.jpg?v=2",
     bg: "#091224",
     border: "#38bdf8",
-    x: -2,
-    y: -2,
-    w: 68,
-    h: 68,
+    x: -14,
+    y: -10,
+    w: 92,
+    h: 92,
   },
   tempIconPreview6: {
-    src: "/pokemon/img/augment/tempIconPreview6.jpg?v=1",
+    src: "/pokemon/img/augment/tempIconPreview6.jpg?v=3",
     bg: "#091224",
     border: "#38bdf8",
     x: -2,
@@ -2054,7 +2054,7 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 68,
   },
   phenomenalEvil: {
-    src: "/pokemon/img/augment/tempIconPreview2.jpg?v=8",
+    src: "/pokemon/img/augment/phenomenalEvil.jpg",
     bg: "#0f172a",
     border: "#7e22ce",
     x: -4,
@@ -2063,7 +2063,7 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 72,
   },
   darkMatter: {
-    src: "/pokemon/img/augment/tempIconPreview3.jpg?v=6",
+    src: "/pokemon/img/augment/darkMatter.jpg",
     bg: "#091224",
     border: "#7e22ce",
     x: -2,
@@ -2072,7 +2072,7 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 68,
   },
   primordialBurst: {
-    src: "/pokemon/img/augment/tempIconPreview4.jpg?v=1",
+    src: "/pokemon/img/augment/primordialBurst.jpg",
     bg: "#091224",
     border: "#7e22ce",
     x: -2,
@@ -2081,7 +2081,7 @@ export const IMAGE_AUGMENT_ICONS = {
     h: 68,
   },
   eventHorizon: {
-    src: "/pokemon/img/augment/tempIconPreview6.jpg?v=1",
+    src: "/pokemon/img/augment/eventHorizon.jpg",
     bg: "#091224",
     border: "#7e22ce",
     x: -2,
@@ -2375,5 +2375,14 @@ export const IMAGE_AUGMENT_ICONS = {
     y: -4,
     w: 72,
     h: 72,
+  },
+  blackFlameDragon: {
+    src: "/pokemon/img/augment/blackFlameDragon.jpg",
+    bg: "#091224",
+    border: "#38bdf8",
+    x: -2,
+    y: -2,
+    w: 68,
+    h: 68,
   },
 };

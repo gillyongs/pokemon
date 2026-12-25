@@ -1035,6 +1035,23 @@ export const NORMAL_AUGMENTS = [
     // damageCalculate.js에 구현
   },
   {
+    id: "blackFlameDragon",
+    name: "야레야레, 왼팔의 흑.염.룡.이 풀려버린다구?",
+    desc: "악, 불꽃, 드래곤 타입 기술의 위력이 2배 증가합니다.",
+    cost: 3,
+    weight: (pokemon) => {
+      const targetTypes = ["악", "불꽃", "드래곤"];
+      const skills = pokemon?.getAttackSkills?.() || [];
+      const matchingSkills = skills.filter((sk) => targetTypes.includes(sk?.type)).length;
+      let w = matchingSkills * 50;
+      if (targetTypes.includes(pokemon?.type1)) w += 50;
+      if (targetTypes.includes(pokemon?.type2)) w += 50;
+      return w;
+    },
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("blackFlameDragon") && Boolean(pokemon?.getAttackSkills?.().some((sk) => sk?.type === "악" || sk?.type === "불꽃" || sk?.type === "드래곤")),
+    // damageCalculate.js에 구현
+  },
+  {
     id: "punchingNobita",
     name: "때리는 형태의...",
     desc: "생존한 아군 포켓몬 하나 당 공격과 특수공격이 0.5배 상승합니다. 아군 포켓몬의 HP가 절반 이하일 경우 2배로 적용합니다.",
