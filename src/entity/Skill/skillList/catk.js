@@ -139,6 +139,7 @@ export const catkSkills = [
   new Skill("순애포", "노말", 50, 100, 30, 0, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 해당 포켓몬과 라운드를 승리할 때마다 위력이 50 증가한다.", [], { adaptiveAtk: true, onlyAugment: true }),
   new Skill("에네르기파", "노말", 300, 100, 30, 1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 다음 턴 움직일 수 없지만 적을 쓰러뜨리면 반동을 받지 않는다. (우선도 +1)", [{ name: "반동휴식" }], { adaptiveAtk: true, onlyAugment: true }),
   new Skill("암흑물질", "악", 150, 100, 10, 0, "catk", "극악무도 중첩이 10 이상이면 우선도가 1 증가한다.", [], { onlyAugment: true }),
+  new Skill("오염된대형식칼", "강철", 10, 100, 10, 0, "catk", "상대 최대 HP의 35%만큼 추가 데미지를 입힌다.", [], { adaptiveAtk: true, onlyAugment: true }),
 
  // 1회성 강화기
   new Skill("청천대정", "격투", 300, "-", 1, 1, "catk", "공격과 특수공격 중 높은 쪽을 사용한다. 상대의 능력 변화에 상관없이 데미지를 준다. (우선도 +1)", [{ name: "천진" }], { once: true, adaptiveAtk: true }),

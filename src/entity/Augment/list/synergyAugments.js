@@ -1394,6 +1394,48 @@ export const SYNERGY_AUGMENTS = [
     isEligible: (pokemon) => isSpecialPokemon(pokemon),
     // onHit.js, onKnockout.js, getStat.js에 구현
   },
+  // ============================================================================
+  {
+    id: "mundoGoesWhereHePleases",
+    name: "문도! 가고싶은대로 간다!",
+    desc: "해당 포켓몬이 상태이상에 걸릴 때마다 이를 제거하고 최대 HP의 15%만큼 회복합니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
+    onApply: function (pokemon) {
+      if (!pokemon) return;
+      pokemon.resetAilment?.();
+    },
+    // ailment.js에 구현
+  },
+  {
+    id: "sadism",
+    name: "사디즘",
+    desc: function (pokemon) {
+      if (!pokemon) return "상대를 공격 시 자신의 최대 HP의 절반만큼 추가 데미지를 입힙니다.";
+      const halfMaxHp = Math.floor((pokemon.maxHp || 0) * 0.5);
+      return `상대를 공격 시 자신의 최대 HP의 절반(${halfMaxHp})만큼 추가 데미지를 입힙니다.`;
+    },
+    cost: 2,
+    weight: getHalfStatWeight("hp"),
+    unlockCondition: "공격 기술 보유 시 등장",
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
+    // damageCalculate.js에 구현
+  },
+  {
+    id: "masochism",
+    name: "마조히즘",
+    desc: function (pokemon) {
+      if (!pokemon) return "상대를 공격 시 자신의 잃은 HP만큼 추가 데미지를 입힙니다.";
+      const missingHp = Math.max(0, Math.floor((pokemon.maxHp || 0) - (pokemon.hp || 0)));
+      return `상대를 공격 시 자신의 잃은 HP(${missingHp})만큼 추가 데미지를 입힙니다.`;
+    },
+    cost: 2,
+    weight: getHalfStatWeight("hp"),
+    unlockCondition: "공격 기술 보유 시 등장",
+    isEligible: (pokemon) => pokemon.hasAttackSkill(),
+    // damageCalculate.js에 구현
+  },
 ];
 
 // 하이퍼바디, 샤프아이즈, 헤이스트

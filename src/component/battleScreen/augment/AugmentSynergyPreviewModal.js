@@ -3,11 +3,11 @@ import styled, { keyframes } from "styled-components";
 import { AugmentIcon, getAugmentCustomColor, getSkillAugmentTypeColor, hexToRgba, renderSkillTypeAccentedText } from "./AugmentIcon";
 import { PERM_BUFF_GRANTING_AUGMENTS, BUFF_GRANTING_AUGMENTS } from "./augmentPreviewConstants";
 import { getAugmentDesc } from "../../../entity/Augment/AugmentData";
-import { AUGMENT_LIST, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isBattleAugment, isBuffAugment, isReplacementAugment, isItemAugment, isShopAugment, isExclusiveAugment, isSkillAugment, isUltimateSkillAugment, MUTUALLY_EXCLUSIVE_MAP, getBlockedAugmentIdsForPokemon, hasPokemonAnyGimmick, isGimmickAugmentBlocked } from "../../../entity/Augment/AugmentData";
+import { AUGMENT_LIST, AUGMENT_TYPE, getAugmentType, isPermanentAugment, isBattleAugment, isBuffAugment, isReplacementAugment, isItemAugment, isShopAugment, isExclusiveAugment, isSkillAugment, isUltimateSkillAugment, isStatusSkillAugment, MUTUALLY_EXCLUSIVE_MAP, getBlockedAugmentIdsForPokemon, hasPokemonAnyGimmick, isGimmickAugmentBlocked } from "../../../entity/Augment/AugmentData";
 import { getAugmentWeight } from "../../../entity/Augment/util/augmentRoll";
 import { KEYBOARD_PRIORITY, useKeyboardFocus, useKeyboardLayer } from "../../../util/useKeyboardLayer";
 
-const getSynergyAugmentUnobtainableReason = (aug, pokemon, battle = null, team = null) => {
+export const getSynergyAugmentUnobtainableReason = (aug, pokemon, battle = null, team = null) => {
   if (!pokemon || !aug) return null;
 
   // 1. 이미 보유 중인 경우
@@ -38,7 +38,12 @@ const getSynergyAugmentUnobtainableReason = (aug, pokemon, battle = null, team =
     }
   }
 
-  // 4. 증강 고유의 자격 조건(isEligible) 미충족 시
+  // 4. 돌격조끼 착용 중 변화기 기술 증강 차단
+  if (pokemon?.item === "돌격조끼" && isStatusSkillAugment(fullAug)) {
+    return "돌격조끼를 지니지 않을 때 등장";
+  }
+
+  // 5. 증강 고유의 자격 조건(isEligible) 미충족 시
   if (typeof fullAug.isEligible === "function") {
     try {
       if (!fullAug.isEligible(pokemon, battle, team)) {

@@ -238,6 +238,16 @@ export const SKILL_CHANGE_AUGMENTS = [
     unlockCondition: "극악무도 증강 보유 시 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon) && Boolean(pokemon?.hasAugment?.("phenomenalEvil")) && !pokemon.hasSkill("암흑물질"),
   }),
+  createSkillChangeAugment({
+    id: "infectedCleaver",
+    name: "오염된 대형 식칼",
+    skillName: "오염된대형식칼",
+    desc: "해당 포켓몬의 기술 중 하나를 오염된대형식칼과 교체합니다.\n상대 최대 HP의 35%만큼 추가 데미지를 입힙니다.",
+    cost: 3,
+    weight: getHalfStatWeight("hp"),
+    unlockCondition: "오염된대형식칼 미보유 및 교체 가능한 기술 보유 시 등장",
+    isEligible: (pokemon) => !pokemon.hasSkill("오염된대형식칼"),
+  }),
 
   // =================================================================================
   // 벽력일섬 연계

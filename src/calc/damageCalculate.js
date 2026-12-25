@@ -1308,6 +1308,38 @@ export const damageCalculate = (battle, num, ai, override = null) => {
     }
   }
 
+  // [증강] 사디즘: 자신의 최대 HP의 절반만큼 추가 데미지
+  if (attackPokemon?.hasAugment?.("sadism") && finalDamage > 0) {
+    const sadismBonus = Math.floor((attackPokemon.maxHp || 0) * 0.5);
+    if (sadismBonus > 0) {
+      finalDamage += sadismBonus;
+      if (attackPokemon?.log) {
+        attackPokemon.log.damage2 += ` + ${sadismBonus} (사디즘) = ${finalDamage}`;
+      }
+    }
+  }
+
+  // [증강] 마조히즘: 자신의 잃은 HP만큼 추가 데미지
+  if (attackPokemon?.hasAugment?.("masochism") && finalDamage > 0) {
+    const masochismBonus = Math.max(0, Math.floor((attackPokemon.maxHp || 0) - (attackPokemon.hp || 0)));
+    if (masochismBonus > 0) {
+      finalDamage += masochismBonus;
+      if (attackPokemon?.log) {
+        attackPokemon.log.damage2 += ` + ${masochismBonus} (마조히즘) = ${finalDamage}`;
+      }
+    }
+  }
+
+  // [기술] 오염된대형식칼: 상대 최대 HP의 35%만큼 추가 데미지
+  // 위력 10의 기술로 하고 추가타를 입히는 방식으로 사디즘, 마조히즘이 적용되게함
+  if (skill?.name === "오염된대형식칼" && finalDamage > 0) {
+    const cleaverBonus = Math.max(1, Math.floor((defensePokemon?.maxHp || 1) * 0.35));
+    finalDamage += cleaverBonus;
+    if (attackPokemon?.log) {
+      attackPokemon.log.damage2 += ` + ${cleaverBonus} (오염된대형식칼) = ${finalDamage}`;
+    }
+  }
+
   // [증강] 속도는 곧 무게: 자신의 스피드의 절반만큼 추가 데미지
   if (attackPokemon?.hasAugment?.("speedIsWeight") && finalDamage > 0) {
     const speedBonus = Math.floor(speedCalculate(attackPokemon, null, battle) * 0.5);
@@ -1414,20 +1446,7 @@ const getRandomNumber = (atk = null) => {
   return weightedNumbers.find(({ cumulative }) => randomValue <= cumulative)?.num ?? 100;
 };
 
-const PREVIEW_VARIABLE_POWER_SKILLS = new Set([
-  "객기",
-  "묵사발",
-  "병상첨병",
-  "분노의주먹",
-  "원무",
-  "태초의폭발",
-  "성묘",
-  "어시스트파워",
-  "애크러뱃",
-  "웨더볼",
-  "솔라빔",
-  "순애포",
-]);
+const PREVIEW_VARIABLE_POWER_SKILLS = new Set(["객기", "묵사발", "병상첨병", "분노의주먹", "원무", "태초의폭발", "성묘", "어시스트파워", "애크러뱃", "웨더볼", "솔라빔", "순애포"]);
 
 export const isPreviewVariablePowerSkill = (skill, atk = null) => {
   if (!skill || typeof skill.power !== "number") return false;

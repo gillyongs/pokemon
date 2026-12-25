@@ -4,16 +4,16 @@
  * - ONCE_SPECIAL_ATTACK_SKILL_MAP은 ONCE_SPECIAL_ATTACK_AUGMENTS에서 자동 파생
  */
 import { josa } from "josa";
-import { isPhysicalPokemon, isSpecialPokemon } from "../util/augmentUtils";
+import { getHalfStatWeight, isPhysicalPokemon, isSpecialPokemon } from "../util/augmentUtils";
 import skillList from "../../Skill/skillList";
 
 // 1회용 강화 기술 증강 공통 생성기 (name 필수, skillName 미입력 시 name 공백 제거값 사용)
-const createOnceSpecialAttackAugment = ({ id, name, skillName, type, category = "atk", isSerial = false, cost = 2, skillDesc = null, desc = null, unlockCondition = null, isEligible: customIsEligible = null, excludeFromOneHitWonder = false }) => {
+const createOnceSpecialAttackAugment = ({ id, name, skillName, type, category = "atk", isSerial = false, cost = 2, weight: customWeight = null, skillDesc = null, desc = null, unlockCondition = null, isEligible: customIsEligible = null, excludeFromOneHitWonder = false }) => {
   const resolvedSkillName = skillName || String(name || "").replace(/\s+/g, "");
   const categoryKor = isSerial ? "연속기" : category === "all" ? "공격기" : category === "natk" || category === "buf" ? "변화기" : category === "atk" ? "물리기" : "특수기";
   const skillDescSuffix = skillDesc ? `\n${skillDesc}` : "";
   const resolvedUnlockCondition = unlockCondition ?? (typeof customIsEligible === "function" ? null : category === "atk" ? "물리형 포켓몬에게만 등장" : category === "catk" ? "특수형 포켓몬에게만 등장" : null);
-  const defaultDesc = !isSerial && !excludeFromOneHitWonder && category !== "buf" && category !== "natk" ? `해당 포켓몬의 기술 중 하나를 위력 500의 강력한 ${type}타입 ${categoryKor}로 강화합니다.\n한번 사용 후 원래 기술로 되돌아갑니다.${skillDescSuffix}` : `해당 포켓몬의 기술 중 하나를 강력한 ${type}타입 ${categoryKor}와 교체합니다.\n한번 사용 후 원래 기술로 되돌아갑니다.${skillDescSuffix}`;
+  const defaultDesc = !isSerial && !excludeFromOneHitWonder && category !== "buf" && category !== "natk" ? `해당 포켓몬의 기술 중 하나를 위력 500의 강력한 ${type}타입 ${categoryKor}로 강화합니다.${skillDescSuffix}\n한번 사용 후 원래 기술로 되돌아갑니다.` : `해당 포켓몬의 기술 중 하나를 강력한 ${type}타입 ${categoryKor}와 교체합니다.${skillDescSuffix}\n한번 사용 후 원래 기술로 되돌아갑니다.`;
   return {
     id,
     name,
@@ -35,16 +35,18 @@ const createOnceSpecialAttackAugment = ({ id, name, skillName, type, category = 
       const augOnPoke = pokemon?.augments?.find((a) => a && a.id === id);
       const prevSkillName = options?.replacedSkillName || this?.replacedSkillName || augOnPoke?.replacedSkillName;
       if (prevSkillName) {
-        return josa(`${prevSkillName}#{을} ${resolvedSkillName}#{으로} 강화했습니다.\n한번 사용 후 원래 기술로 되돌아갑니다.${skillDescSuffix}`);
+        return josa(`${prevSkillName}#{을} ${resolvedSkillName}#{으로} 강화했습니다.${skillDescSuffix}\n한번 사용 후 원래 기술로 되돌아갑니다.`);
       }
       return this.desc;
     },
     cost,
-    weight: (pokemon) => {
-      if (category === "buf" || category === "natk") return 50;
-      if (pokemon?.type1 === type || pokemon?.type2 === type) return 120;
-      return 10;
-    },
+    weight:
+      customWeight ||
+      ((pokemon) => {
+        if (category === "buf" || category === "natk") return 50;
+        if (pokemon?.type1 === type || pokemon?.type2 === type) return 120;
+        return 10;
+      }),
     isEligible: (pokemon) => {
       const matchesCategory = typeof customIsEligible === "function" ? customIsEligible(pokemon) : category === "all" ? true : category === "atk" ? isPhysicalPokemon(pokemon) : isSpecialPokemon(pokemon);
       return matchesCategory && !pokemon.hasSkill(resolvedSkillName) && Boolean(pokemon?.hasOnceSpecialAttackSlot?.());
@@ -167,6 +169,17 @@ export const ONCE_SPECIAL_ATTACK_AUGMENTS = [
     skillDesc: "극악무도 중첩 1당 위력이 10 증가합니다.",
     unlockCondition: "극악무도 증강 보유 시 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon) && Boolean(pokemon?.hasAugment?.("phenomenalEvil")),
+  }),
+  createOnceSpecialAttackAugment({
+    id: "maximumDosage",
+    name: "화학 물질 투여",
+    skillName: "화학물질투여",
+    type: "독",
+    category: "buf",
+    cost: 4,
+    weight: getHalfStatWeight("hp"),
+    skillDesc: "잃은 HP만큼 최대 HP가 증가하고 해당 수치만큼 회복하며, 3턴간 매 턴 최대 HP의 70%만큼 회복합니다.",
+    isEligible: () => true,
   }),
 ];
 

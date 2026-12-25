@@ -24,6 +24,13 @@ export const hpCalculate = (pokemon) => {
     }
   }
 
+  // 화학물질투여: 잃은 HP만큼 최대 HP 증가
+  const chemicalDosageBonusHp = Number(pokemon?.tempStatus?.chemicalDosageBonusHp || 0);
+  if (chemicalDosageBonusHp > 0) {
+    hp += chemicalDosageBonusHp;
+    logText += ` + ${chemicalDosageBonusHp} (화학물질투여)`;
+  }
+
   // 에오스비스킷: 적을 쓰러뜨릴 때마다 최대 HP +100 (최대 6회)
   if (hasAugmentId(pokemon, "aeosCookie")) {
     const aug = pokemon.augments?.find((a) => (typeof a === "string" ? a === "aeosCookie" : a?.id === "aeosCookie"));

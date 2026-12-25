@@ -836,6 +836,19 @@ function skillEffectSearch(name) {
       const sideLabel = defSide === "npc" ? "상대" : "아군";
       enqueue(battle, `${sideLabel} 필드에 용의 영혼을 발사했다!`, "eff_dragon_strike_apply");
     },
+    화학물질투여: (battle, enqueue) => {
+      const atkPokemon = battle[battle.turn.atk];
+      if (!atkPokemon || atkPokemon.faint || atkPokemon.hp <= 0) return;
+      if (!atkPokemon.tempStatus) atkPokemon.tempStatus = {};
+      const missingHp = Math.max(0, Math.floor((atkPokemon.maxHp || 0) - (atkPokemon.hp || 0)));
+      if (missingHp > 0) {
+        atkPokemon.tempStatus.chemicalDosageBonusHp = Number(atkPokemon.tempStatus.chemicalDosageBonusHp || 0) + missingHp;
+        atkPokemon.recover(battle, missingHp, enqueue, `${atkPokemon.names("는")} 화학 물질을 투여했다!`);
+      } else {
+        enqueue(battle, `${atkPokemon.names("는")} 화학 물질을 투여했다!`, "eff_chemical_dosage");
+      }
+      atkPokemon.tempStatus.chemicalDosageTurns = 3;
+    },
     지진의파편: (battle, enqueue) => {
       const atkPokemon = battle[battle.turn.atk];
       const defPokemon = battle[battle.turn.def];

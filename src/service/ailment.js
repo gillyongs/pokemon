@@ -128,6 +128,7 @@ export const applyAilment = (ailment, battle, get, enqueue, textOption, attacker
     pokemon.tempStatus.confuse = Math.floor(Math.random() * 3) + 1;
     const confuseText = textOption || `${pokemon.names("는")} 혼란에 빠졌다!`;
     enqueue(battle, confuseText, "ail_confuse");
+    applyMundoAilmentCure(battle, pokemon, enqueue);
     return;
   }
 
@@ -275,7 +276,22 @@ export const applyAilment = (ailment, battle, get, enqueue, textOption, attacker
       enqueue?.(battle, `[시너지 빙결용운 에크하자르] ${teamText} 필드가 서리지대가 되었다!`, "synergy_ekzahar_frost_zone");
     }
   }
+
+  // [시너지] 문도! 가고싶은대로 간다!: 상태이상에 걸린 직후 제거 및 최대 HP 15% 회복
+  applyMundoAilmentCure(battle, pokemon, enqueue);
 };
+
+function applyMundoAilmentCure(battle, pokemon, enqueue) {
+  if (!pokemon || pokemon.faint || !pokemon.hasAugment?.("mundoGoesWhereHePleases")) return;
+  pokemon.resetAilment?.();
+  if (pokemon.tempStatus) pokemon.tempStatus.confuse = null;
+  const healAmount = Math.max(1, Math.floor((pokemon.maxHp || 1) * 0.15));
+  if (pokemon.hp < pokemon.maxHp) {
+    pokemon.recover?.(battle, healAmount, enqueue, `[시너지 문도! 가고싶은대로 간다!] ${pokemon.names("는")} 상태이상을 제거했다!`);
+  } else {
+    enqueue?.(battle, `[시너지 문도! 가고싶은대로 간다!] ${pokemon.names("는")} 상태이상을 제거했다!`, "synergy_mundo_immune");
+  }
+}
 
 const getBurnStack = (pokemon) => {
   const burn = pokemon.ailment.burn;

@@ -73,4 +73,5 @@ export const bufSkills = [
   new Skill("용의일격", "드래곤", "-", "-", 1, 0, "buf", "상대 필드에 용의 영혼을 소환하여 11턴 동안 66의 고정 데미지를 입힌다.", [{ name: "용의일격" }], { once: true }),
   new Skill("타임룰렛", "에스퍼", "-", "-", 5, 10, "buf", "필드의 두 포켓몬 중 하나를 기절시킨다. (우선도 +10)", [{ name: "타임룰렛" }], { onlyAugment: true }),
   new Skill("반전술식", "에스퍼", "-", "-", 5, 0, "buf", "체력을 반전시켜 최대 HP에서 현재 HP를 뺀 수치로 회복한다. 현재 HP가 절반 이상이면 실패한다.", [{ name: "반전술식" }], { heal: true, onlyAugment: true }),
+  new Skill("화학물질투여", "독", "-", "-", 1, 0, "buf", "잃은 HP만큼 최대 HP가 증가하고 해당 수치만큼 회복한다. 3턴간 매 턴 최대 HP의 70%만큼 회복한다.", [{ name: "화학물질투여" }], { once: true, heal: true }),
 ];

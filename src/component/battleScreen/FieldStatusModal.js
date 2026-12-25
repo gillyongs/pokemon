@@ -409,6 +409,14 @@ export const extractPokemonStatuses = (pokemon, isNpc = false, opponent = null) 
       tone: "positive",
     });
   }
+  if (ts.chemicalDosageTurns > 0) {
+    effects.push({
+      name: "화학 물질 투여",
+      badge: `${ts.chemicalDosageTurns}턴`,
+      desc: `매 턴 종료 시 최대 HP의 70%만큼 회복합니다. (남은 턴: ${ts.chemicalDosageTurns}턴)`,
+      tone: "positive",
+    });
+  }
   if (ts.restAndStrikeReady && hasAugment("restAndStrike")) {
     effects.push({
       name: "쉬었다 때리기",

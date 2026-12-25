@@ -82,6 +82,10 @@ export const turnEnd = (battle, enqueue) => {
   applyBeholder(battle, enqueue, fastUser);
   applyBeholder(battle, enqueue, slowUser);
 
+  // [기술] 화학물질투여 (3턴간 매 턴 종료 시 최대 HP의 70% 회복)
+  applyChemicalDosage(battle, enqueue, fastUser);
+  applyChemicalDosage(battle, enqueue, slowUser);
+
   // 기술 & 4순위: 씨뿌리기 · 독 · 화상 등 도트 대미지 =================================================
 
   // 씨뿌리기
@@ -394,6 +398,22 @@ function applyBeholder(battle, enqueue, user) {
 
   const text = `[증강 비홀더스 힐링] ${p.names("는")} 체력을 회복했다!`;
   p.recover(battle, heal, enqueue, text);
+}
+
+function applyChemicalDosage(battle, enqueue, user) {
+  const p = battle[user];
+  if (!p || p.faint || p.hp <= 0) return;
+  const turns = Number(p.tempStatus?.chemicalDosageTurns || 0);
+  if (turns <= 0) return;
+
+  const heal = Math.max(1, Math.floor((p.maxHp || 1) * 0.7));
+  if (p.hp < p.maxHp) {
+    p.recover(battle, heal, enqueue, `[증강 화학물질투여] ${p.names("는")} 체력을 회복했다!`);
+  }
+  p.tempStatus.chemicalDosageTurns = turns - 1;
+  if (p.tempStatus.chemicalDosageTurns <= 0) {
+    p.tempStatus.chemicalDosageTurns = null;
+  }
 }
 
 function applyGraniteShield(battle, enqueue, p) {

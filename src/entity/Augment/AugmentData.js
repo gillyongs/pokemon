@@ -59,7 +59,7 @@ const getDefaultSkillAugmentWeight = (aug) => {
   return (pokemon) => (pokemon?.type1 === skillType || pokemon?.type2 === skillType ? 70 : 25);
 };
 
-const isStatusSkillAugment = (aug) => {
+export const isStatusSkillAugment = (aug) => {
   if (!aug?.replaceSkillName) return false;
   const skill = getSkillAugmentTargetSkill(aug);
   return Boolean(skill && (skill.stype === "buf" || skill.stype === "natk"));

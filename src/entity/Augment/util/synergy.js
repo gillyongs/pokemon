@@ -17,6 +17,7 @@ export const AUGMENT_SYNERGY_MAP = {
   funJustice: ["tengaiShinsei", "meteor", "nibiru"],
   oneShotToHeaven: ["lifeIsOneShot", "bambooSpear", "oneShotIsEnough"],
   eventHorizon: ["phenomenalEvil", "darkMatter", "primordialBurst"],
+  mundoGoesWhereHePleases: ["infectedCleaver", "sadism", "masochism", "maximumDosage"],
 };
 
 // 연계 그룹 ID -> 연계 이름 및 소속 증강 목록 (시너지 버프 없이 등장 확률 보정만 적용)
