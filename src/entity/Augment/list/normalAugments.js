@@ -845,11 +845,13 @@ export const NORMAL_AUGMENTS = [
       const allies = battle.getTeam ? battle.getTeam(pokemon) : [pokemon];
       const targets = allies.filter((ally) => ally && !ally.faint);
       if (targets.length === 0) return;
+      const rescueMult = pokemon.hasAugment?.("rescueHood") ? 2 : 1;
+      const shieldAmount = 700 * rescueMult;
       const sharedShield = {
         id: "iAmYourShield",
         name: "내가 그대들의 방패라네!",
-        amount: 700,
-        maxAmount: 700,
+        amount: shieldAmount,
+        maxAmount: shieldAmount,
         decayPerTurn: 0,
         damageScale: 1,
         accepts: "all",

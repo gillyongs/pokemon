@@ -5,24 +5,34 @@ export const PokemonGetDamage = {
   addShield(shieldConfig) {
     if (!this.shields) this.shields = [];
     const rawAmount = Math.max(0, Math.floor(Number(shieldConfig?.amount || 0)));
+    const caster = shieldConfig?.source || this;
     const spiritMult = this.hasAugment?.("spiritVisage") && shieldConfig?.id !== "iAmYourShield" ? 1.5 : 1;
-    const amount = Math.round(rawAmount * spiritMult);
+    const rescueMult = caster?.hasAugment?.("rescueHood") && shieldConfig?.id !== "iAmYourShield" ? 2 : 1;
+    const amount = Math.round(rawAmount * spiritMult * rescueMult);
     if (amount <= 0) return null;
 
     const rawMax = Math.floor(Number(shieldConfig.maxAmount || rawAmount));
+    const computedMax = Math.max(amount, Math.round(rawMax * spiritMult * rescueMult));
     const entry = {
       id: shieldConfig.id || `shield_${Date.now()}`,
       name: shieldConfig.name || "보호막",
       amount,
-      maxAmount: Math.max(amount, Math.round(rawMax * spiritMult)),
+      maxAmount: computedMax,
       decayPerTurn: Math.max(0, Math.floor(Number(shieldConfig.decayPerTurn || 0))),
       damageScale: typeof shieldConfig.damageScale === "number" ? shieldConfig.damageScale : 1,
       accepts: shieldConfig.accepts || "all",
       color: shieldConfig.color || "#38bdf8",
       stripeColor: shieldConfig.stripeColor || null,
+      ...(shieldConfig.removeOnAttack ? { removeOnAttack: true } : {}),
     };
 
     const existingIdx = this.shields.findIndex((s) => s.id === entry.id);
+    if (existingIdx !== -1 && shieldConfig.accumulate) {
+      const existing = this.shields[existingIdx];
+      existing.amount += amount;
+      existing.maxAmount = Math.max(existing.maxAmount || 0, existing.amount);
+      return existing;
+    }
     if (existingIdx !== -1 && !shieldConfig.stack) {
       this.shields[existingIdx] = entry;
     } else {

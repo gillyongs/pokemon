@@ -2072,6 +2072,15 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 56,
     h: 56,
   },
+  rescueHood: {
+    src: "/pokemon/img/augment/rescueHood.png",
+    bg: "#0f172a",
+    border: "#22c55e",
+    x: 7,
+    y: 7,
+    w: 50,
+    h: 50,
+  },
   hollowPurple: {
     src: "/pokemon/img/augment/hollowPurple.jpg?v=2",
     bg: "#091224",

@@ -160,24 +160,18 @@ export function handleOnKnockout({ battle, enqueue, atkPokemon, defPokemon, useS
   // 오버킬 증강: 적을 공격해 쓰러뜨렸을 때 상대의 남은 HP를 초과해 입힌 피해량만큼 보호막 획득 (추가타 제외)
   if (!isExtraHit && atkPokemon.hasAugment?.("overkill") && !atkPokemon.faint) {
     const rawOverkill = Math.max(0, Math.floor(hpDamage - prevHp));
-    const overkillDamage = atkPokemon.hasAugment?.("spiritVisage") ? Math.round(rawOverkill * 1.5) : rawOverkill;
-    if (overkillDamage > 0) {
-      if (!atkPokemon.shields) atkPokemon.shields = [];
-      const existingShield = atkPokemon.shields.find((s) => s && s.id === "overkill");
-      if (existingShield) {
-        existingShield.amount += overkillDamage;
-        existingShield.maxAmount = Math.max(existingShield.maxAmount || 0, existingShield.amount);
-      } else {
-        atkPokemon.shields.push({
-          id: "overkill",
-          name: "오버킬",
-          amount: overkillDamage,
-          maxAmount: overkillDamage,
-          decayPerTurn: 0,
-          damageScale: 1,
-          accepts: "all",
-        });
-      }
+    if (rawOverkill > 0) {
+      atkPokemon.addShield?.({
+        id: "overkill",
+        name: "오버킬",
+        amount: rawOverkill,
+        maxAmount: rawOverkill,
+        decayPerTurn: 0,
+        damageScale: 1,
+        accepts: "all",
+        accumulate: true,
+        source: atkPokemon,
+      });
       enqueue(battle, `[증강 오버킬] ${atkPokemon.names("는")} 보호막을 얻었다!`, "ko_overkill", { triggerPokemon: atkPokemon });
     }
   }
@@ -185,11 +179,13 @@ export function handleOnKnockout({ battle, enqueue, atkPokemon, defPokemon, useS
   // 신의 은총 증강: 상대 포켓몬을 쓰러뜨리면 모든 아군 포켓몬의 HP를 500 회복
   if (atkPokemon.hasAugment?.("godsGrace") && !atkPokemon.faint) {
     const team = battle.getTeam ? battle.getTeam(atkPokemon) : [atkPokemon];
+    const hasRescueHood = Boolean(atkPokemon.hasAugment?.("rescueHood"));
+    const healAmount = hasRescueHood ? 1000 : 500;
     let healedAny = false;
     team.forEach((ally) => {
       if (!ally || ally.faint || ally.hp <= 0 || ally.hp >= ally.maxHp) return;
       const beforeHp = ally.hp;
-      ally.recoverNoText(battle, 500, enqueue);
+      ally.recoverNoText(battle, healAmount, enqueue, { skipRescueHood: hasRescueHood });
       if (ally.hp > beforeHp) {
         healedAny = true;
       }

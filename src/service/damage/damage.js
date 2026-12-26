@@ -198,24 +198,18 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false, ove
 
   // [증강 최선의 방어는...] 상대에게 입힌 데미지만큼 보호막 획득
   if (actualGiveDamage > 0 && atkPokemon.hasAugment?.("bestDefense") && !atkPokemon.faint) {
-    const shieldGain = atkPokemon.hasAugment?.("spiritVisage") ? Math.round(actualGiveDamage * 1.5) : actualGiveDamage;
-    if (!atkPokemon.shields) atkPokemon.shields = [];
-    const existingShield = atkPokemon.shields.find((s) => s && s.id === "bestDefense");
-    if (existingShield) {
-      existingShield.amount += shieldGain;
-      existingShield.maxAmount = Math.max(existingShield.maxAmount || 0, existingShield.amount);
-    } else {
-      atkPokemon.shields.push({
-        id: "bestDefense",
-        name: "최선의 방어는...",
-        amount: shieldGain,
-        maxAmount: shieldGain,
-        decayPerTurn: 0,
-        damageScale: 1,
-        accepts: "all",
-        removeOnAttack: true,
-      });
-    }
+    atkPokemon.addShield?.({
+      id: "bestDefense",
+      name: "최선의 방어는...",
+      amount: actualGiveDamage,
+      maxAmount: actualGiveDamage,
+      decayPerTurn: 0,
+      damageScale: 1,
+      accepts: "all",
+      removeOnAttack: true,
+      accumulate: true,
+      source: atkPokemon,
+    });
   }
 
   // [증강 뇌진탕 펀치] 뇌진탕펀치로 적중 시 3턴간 뇌진탕 부여, 이미 뇌진탕 상태인 적은 공격을 받으면 3턴으로 갱신

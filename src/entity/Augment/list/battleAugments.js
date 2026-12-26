@@ -279,6 +279,7 @@ export const BATTLE_AUGMENTS = [
           accepts: "all",
           color: "#38bdf8",
           stripeColor: "#0ea5e9",
+          source: pokemon,
         });
       });
     },

@@ -691,13 +691,14 @@ function applyAmpItUp(battle, enqueue, user) {
   if (!holder || holder.faint || holder.hp <= 0 || !holder.hasAugment?.("ampItUp")) return;
 
   const team = [battle?.[side], battle?.[`${side}Bench1`], battle?.[`${side}Bench2`]].filter(Boolean);
-  const healAmount = 50;
+  const hasRescueHood = Boolean(holder.hasAugment?.("rescueHood"));
+  const healAmount = hasRescueHood ? 100 : 50;
 
   let healedAny = false;
   team.forEach((ally) => {
     if (!ally || ally.faint || ally.hp <= 0 || ally.hp >= ally.maxHp) return;
     const beforeHp = ally.hp;
-    ally.recoverNoText(battle, healAmount, enqueue);
+    ally.recoverNoText(battle, healAmount, enqueue, { skipRescueHood: hasRescueHood });
     if (ally.hp > beforeHp) {
       healedAny = true;
     }

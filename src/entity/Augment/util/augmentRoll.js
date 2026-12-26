@@ -508,7 +508,7 @@ export function getAugmentWeight(aug, pokemon = null, battle = null, options = {
   if (rawWeight === "-" || rawWeight === false || rawWeight === null) return 0;
   let weight = rawWeight === undefined ? 100 : Number(rawWeight);
   if (!Number.isFinite(weight) || weight <= 0) return 0;
-  if (pokemon?.hasAugment?.("spiritVisage") && (HEAL_AUGMENT_IDS.includes(aug.id) || SHIELD_AUGMENT_IDS.includes(aug.id))) {
+  if ((pokemon?.hasAugment?.("spiritVisage") || pokemon?.hasAugment?.("rescueHood")) && (HEAL_AUGMENT_IDS.includes(aug.id) || SHIELD_AUGMENT_IDS.includes(aug.id))) {
     weight += 50;
   }
   return applyRejectedPenalty(weight);

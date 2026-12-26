@@ -35,6 +35,10 @@ function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
       const count = Number(augObj?.seoncheonJingiCount ?? pokemon.augments?.find((a) => a && a.id === "seoncheonJingi")?.seoncheonJingiCount ?? 0);
       return count < 9;
     }
+    case "resonantGuard": {
+      const used = Boolean(augObj?.resonantGuardUsed ?? pokemon?.agument?.resonantGuardUsed);
+      return !used;
+    }
     case "mortalWill":
       return Boolean(pokemon?.tempStatus?.spearAndShieldMode);
     case "aThousandBlazingSuns":
@@ -174,7 +178,7 @@ const PlayerAugmentBar = ({ battle }) => {
         <TooltipCard onClick={() => setSelectedIdx(null)}>
           <TooltipTitle $inactive={!selectedAug.isActive}>
             {selectedAug.name}
-            {!selectedAug.isActive ? " (비활성화)" : ""}
+            {!selectedAug.isActive && !selectedAug.name.includes("(발동됨)") ? " (비활성화)" : ""}
           </TooltipTitle>
           <TooltipDesc>{RANDOM_TYPE_AFFINITY_IDS.has(selectedAug.id) ? renderTypeListAccentedText(selectedAug.desc, battle?.npc) : selectedAug.desc}</TooltipDesc>
         </TooltipCard>

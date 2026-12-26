@@ -58,7 +58,7 @@ export class userField {
       this.wish = null;
       if (target.hp < target.maxHp && !target.faint) {
         // 풀피면 아예 발동 안하고 사라짐
-        target.recover(battle, Math.floor(wish.amount), enqueue, `${wish.name}의 희망사항이 이루어졌다!`);
+        target.recover(battle, Math.floor(wish.amount), enqueue, `${wish.name}의 희망사항이 이루어졌다!`, { skipRescueHood: Boolean(wish.skipRescueHood) });
       }
     } else if (wish.turnRemain === 1) {
       wish.turnRemain = 0;

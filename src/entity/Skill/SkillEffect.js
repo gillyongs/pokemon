@@ -232,9 +232,10 @@ function skillEffectSearch(name) {
           atkPokemon.agument.resonantGuardUsed = true;
           const allies = atkPokemon.team === "npc" ? [battle?.npc, battle?.npcBench1, battle?.npcBench2] : [battle?.player, battle?.playerBench1, battle?.playerBench2];
           const targets = allies.filter(Boolean);
+          let grantedAmount = totalDealt;
           (targets.length > 0 ? targets : [atkPokemon]).forEach((ally) => {
             if (!ally || ally.faint) return;
-            ally.addShield?.({
+            const added = ally.addShield?.({
               id: "resonantGuard",
               name: "공격가드",
               amount: totalDealt,
@@ -242,9 +243,11 @@ function skillEffectSearch(name) {
               decayPerTurn: 0,
               damageScale: 1,
               accepts: "all",
+              source: atkPokemon,
             });
+            if (ally === atkPokemon && added?.amount) grantedAmount = added.amount;
           });
-          enqueue(battle, `[증강 공격가드] ${atkPokemon.names("는")} 아군 전체에게 ${totalDealt}의 보호막을 부여했다!`, "augment_resonant_guard");
+          enqueue(battle, `[증강 공격가드] ${atkPokemon.names("는")} 아군 전체에게 ${grantedAmount}의 보호막을 부여했다!`, "augment_resonant_guard");
         }
       }
 
@@ -1064,10 +1067,12 @@ function skillEffectSearch(name) {
 
     희망사항: (battle, enqueue, skillEffect) => {
       const skillUser = battle[battle.turn.atk];
+      const hasRescueHood = Boolean(skillUser.hasAugment?.("rescueHood"));
       const wishObj = {
         name: skillUser.name,
-        amount: Math.floor(skillUser.maxHp / 2),
+        amount: Math.floor(skillUser.maxHp / 2) * (hasRescueHood ? 2 : 1),
         turnRemain: 1,
+        skipRescueHood: hasRescueHood,
       };
       battle.field[battle.turn.atk].handleWish(battle, enqueue, wishObj);
     },

@@ -1,5 +1,5 @@
 export const PokemonRecover = {
-  _doRecover(battle, recoverValue, { enqueue, text, silent = false } = {}) {
+  _doRecover(battle, recoverValue, { enqueue, text, silent = false, skipRescueHood = false } = {}) {
     if (this.hp <= 0) return; // 이미 기절했으면 무시
 
     // 사이코노이즈 회복 봉인 상태
@@ -30,6 +30,11 @@ export const PokemonRecover = {
       amount = Math.round(amount * 1.5);
     }
 
+    // 구원: 해당 포켓몬이 자신 및 아군에게 부여하는 회복 효과가 2배가 됩니다.
+    if (!skipRescueHood && this.hasAugment?.("rescueHood")) {
+      amount = Math.round(amount * 2);
+    }
+
     // [증강] 태양의 호흡 (화상 중첩 시 회복량 70% 감소)
     if (this.ailment?.burn >= 2) {
       amount = Math.floor(amount * 0.3);
@@ -42,16 +47,16 @@ export const PokemonRecover = {
     }
   },
 
-  recover(battle, recoverValue, enqueue, text) {
+  recover(battle, recoverValue, enqueue, text, options = {}) {
     // turnEnd: 그래스필드, 희망사항, 씨뿌리기, 먹다남은음식
     // skillEffect: 회복, 아침햇살, 흡수(데스윙)
-    this._doRecover(battle, recoverValue, { enqueue, text, silent: false });
+    this._doRecover(battle, recoverValue, { enqueue, text, silent: false, skipRescueHood: Boolean(options?.skipRescueHood) });
   },
 
-  recoverNoText(battle, recoverValue, enqueue) {
+  recoverNoText(battle, recoverValue, enqueue, options = {}) {
     // 회복 텍스트가 화면에 뜨지 않는 경우
     // ex: 특성 재생력
-    this._doRecover(battle, recoverValue, { silent: true });
+    this._doRecover(battle, recoverValue, { silent: true, skipRescueHood: Boolean(options?.skipRescueHood) });
   },
 
   handleResurrection(battle, recoverValue = 0.5, enqueue, option = {}) {
