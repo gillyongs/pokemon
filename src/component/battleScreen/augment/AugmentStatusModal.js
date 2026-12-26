@@ -283,7 +283,7 @@ const AugmentStatusModal = ({ battle, team = [], initialPokemon = null, onClose 
                   )}
                   <IconCol>
                     <IconWrapper>
-                      <AugmentIcon id={aug.id} size={38} pokemon={activePokemon} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
+                      <AugmentIcon id={aug.id} size={38} pokemon={activePokemon} battle={battle} shiftUp={aug.shiftUp} imageOptions={aug.imageOptions} />
                     </IconWrapper>
                     {isCurse ? (
                       <CurseBadge>{isPermanentAugment(aug) ? "영구 디버프" : "디버프"}</CurseBadge>

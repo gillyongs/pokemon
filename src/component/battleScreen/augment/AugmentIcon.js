@@ -262,11 +262,23 @@ export const getAugmentCustomColor = (augOrId) => {
   return (id ? findAugmentById(id)?.color : null) || null;
 };
 
-export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, pokemonId = null, shiftUp = false, offsetY = null, offsetX = null, scale = null, imageOptions = null, sign = null, noGlow = false }) => {
+const isTeamAugmentHolderFainted = (augId, pokemon, battle) => {
+  const team = battle?.getTeam?.(pokemon);
+  if (Array.isArray(team) && team.length > 0) {
+    const holder = team.find((p) => p && p.hasAugment?.(augId));
+    if (holder) {
+      return Boolean(holder.faint || (typeof holder.hp === "number" && holder.hp <= 0));
+    }
+  }
+  return Boolean(pokemon && (pokemon.faint || (typeof pokemon.hp === "number" && pokemon.hp <= 0)));
+};
+
+export const AugmentIcon = ({ id: rawId, size: rawSize = 42, pokemon = null, battle = null, pokemonId = null, shiftUp = false, offsetY = null, offsetX = null, scale = null, imageOptions = null, sign = null, noGlow = false }) => {
   const size = typeof rawSize === "number" ? Math.round(rawSize * 1.1) : typeof rawSize === "string" && /^[\d.]+(px|vh|vw|rem|em)$/.test(rawSize.trim()) ? `${(parseFloat(rawSize) * 1.1).toFixed(2)}${rawSize.trim().replace(/^[\d.]+/, "")}` : rawSize;
   const uid = useId();
   const lwClipId = `lwClip-${uid}`;
-  const id = ICON_ALIAS_MAP[rawId] || rawId;
+  const isFaintedHeavenAndEarth = rawId === "heavenAndEarth" && isTeamAugmentHolderFainted("heavenAndEarth", pokemon, battle);
+  const id = isFaintedHeavenAndEarth ? "heavenAndEarthBeombu" : ICON_ALIAS_MAP[rawId] || rawId;
   const customColor = getAugmentCustomColor(id);
   const skillType = resolveSkillAugmentType(id, pokemon);
   const skillTypeColor = skillType ? TYPE_COLORS[skillType] || null : null;

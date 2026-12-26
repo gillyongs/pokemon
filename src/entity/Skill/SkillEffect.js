@@ -508,11 +508,21 @@ function skillEffectSearch(name) {
       skillUser.recover(battle, Math.floor(hp / 2), enqueue);
     },
     반전술식: (battle, enqueue) => {
-      const skillUser = battle[battle.turn.atk];
-      const targetHp = skillUser.maxHp - skillUser.hp;
-      const recoverValue = targetHp - skillUser.hp;
-      if (recoverValue <= 0) return;
-      skillUser.recover(battle, recoverValue, enqueue);
+      const targets = [battle.player, battle.npc].filter((p) => p && !p.faint && p.hp > 0);
+      if (targets.length === 0) return;
+      const faintTargets = [];
+      targets.forEach((poke) => {
+        const invertedHp = Math.max(0, Math.floor((poke.maxHp || 0) - (poke.hp || 0)));
+        poke.hp = invertedHp;
+        if (invertedHp <= 0) {
+          poke.hp = 0;
+          faintTargets.push(poke);
+        }
+      });
+      enqueue(battle, "필드 위 포켓몬들의 HP가 반전되었다!", "eff_reverse_cursed_technique");
+      faintTargets.forEach((poke) => {
+        poke.handleFaint?.(battle, enqueue);
+      });
     },
     아침햇살: (battle, enqueue, skillEffect) => {
       const skillUser = battle[battle.turn.atk];

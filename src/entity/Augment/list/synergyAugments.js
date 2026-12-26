@@ -513,8 +513,10 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "heavenAndEarth",
     name: "천상천하 유아독존",
-    desc: "해당 포켓몬의 모든 능력치가 5배 증가합니다. 그 외 아군 포켓몬의 모든 능력치가 0.1배로 감소합니다.",
-    cost: 3,
+    desc: "해당 포켓몬의 모든 능력치가 5배 증가합니다. 그 외 아군 포켓몬의 모든 능력치가 절반으로 감소합니다.",
+    synergy: true,
+    isRandom: false,
+    weight: "-",
     // getStat.js에 구현
   },
   // =============================================================================================================================
@@ -1455,7 +1457,6 @@ export const SYNERGY_AUGMENTS = [
       return `상대를 공격 시 자신의 스피드의 20%(${speedBonus})만큼 추가 데미지를 입힙니다.\n상대를 공격한 턴 스피드가 1랭크 증가합니다.`;
     },
     cost: 2,
-    weight: getHalfStatWeight("speed"),
     unlockCondition: "공격 기술 보유 시 등장",
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
     // damageCalculate.js, SkillEffect.js에 구현
@@ -1469,7 +1470,6 @@ export const SYNERGY_AUGMENTS = [
       return `${this.desc}\n(현재 스피드 랭크업: ${speedRank}랭크)`;
     },
     cost: 3,
-    weight: getHalfStatWeight("speed"),
     unlockCondition: "공격 기술 보유 시 등장",
     isEligible: (pokemon) => pokemon.hasAttackSkill(),
     // turnEnd.js, SkillEffect.js에 구현

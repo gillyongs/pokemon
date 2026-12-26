@@ -710,10 +710,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     }
   }
 
-  // 천상천하 유아독존 (타 아군): 보유 포켓몬 외 아군 포켓몬의 모든 능력치 0.1배 감소
+  // 천상천하 유아독존 (타 아군): 보유 포켓몬 외 아군 포켓몬의 모든 능력치 절반 감소
   if (!pokemon?.hasAugment?.("heavenAndEarth") && hasTeamAug("heavenAndEarth")) {
-    val = Math.max(1, Math.round(val * 0.1));
-    logText += " * 0.1 (천상천하 유아독존)";
+    val = Math.max(1, Math.round(val * 0.5));
+    logText += " * 0.5 (천상천하 유아독존)";
   }
 
   // 방어구 부수기: 피격 포켓몬의 방어와 특수방어 스택당 30% 감소 (최대 3스택 = 90%)

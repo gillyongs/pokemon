@@ -453,22 +453,6 @@ export const NORMAL_AUGMENTS = [
     weight: "-",
   },
   {
-    id: "tempIconPreview",
-    name: "임시 증강 1",
-    desc: "아이콘 확인용 임시 증강 1입니다.",
-    cost: 1,
-    isRandom: false,
-    weight: "-",
-  },
-  {
-    id: "tempIconPreview2",
-    name: "임시 증강 2",
-    desc: "아이콘 확인용 임시 증강 2입니다.",
-    cost: 1,
-    isRandom: false,
-    weight: "-",
-  },
-  {
     id: "unboundChoice",
     name: "구애받지않는",
     desc: "기술 고정 효과를 받지 않습니다.",

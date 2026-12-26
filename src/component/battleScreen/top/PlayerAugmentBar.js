@@ -97,7 +97,10 @@ const PlayerAugmentBar = ({ battle }) => {
     setSelectedIdx(null);
   }, [pokemon]);
 
-  if (!pokemon || augments.length === 0) return null;
+  const team = battle?.getTeam?.(pokemon) || [];
+  const teamHeavenHolder = !pokemon?.hasAugment?.("heavenAndEarth") ? team.find((p) => p && p.hasAugment?.("heavenAndEarth")) : null;
+
+  if (!pokemon || (augments.length === 0 && !teamHeavenHolder)) return null;
 
   const getAugmentSortCategory = (aug) => {
     const type = getAugmentType(aug);
@@ -123,11 +126,24 @@ const PlayerAugmentBar = ({ battle }) => {
       const sortOrder = merged?.acquiredOrder ?? idx;
       return { key: `${id}-${idx}`, id, name, desc, isActive, sortCategory, sortOrder };
     })
-    .filter(Boolean)
-    .sort((a, b) => {
-      if (a.sortCategory !== b.sortCategory) return a.sortCategory - b.sortCategory;
-      return a.sortOrder - b.sortOrder;
+    .filter(Boolean);
+
+  if (teamHeavenHolder) {
+    resolvedAugments.push({
+      key: "team-heavenAndEarth",
+      id: "heavenAndEarth",
+      name: "천상천하 유아독존",
+      desc: "해당 포켓몬의 모든 능력치가 절반으로 감소합니다.",
+      isActive: true,
+      sortCategory: 3,
+      sortOrder: 9998,
     });
+  }
+
+  resolvedAugments.sort((a, b) => {
+    if (a.sortCategory !== b.sortCategory) return a.sortCategory - b.sortCategory;
+    return a.sortOrder - b.sortOrder;
+  });
 
   if (resolvedAugments.length === 0) return null;
 
@@ -147,7 +163,7 @@ const PlayerAugmentBar = ({ battle }) => {
       <IconRow>
         {resolvedAugments.map((aug, idx) => (
           <IconButton key={aug.key} type="button" title={aug.isActive ? aug.name : `${aug.name} (비활성화)`} $selected={selectedIdx === idx} $inactive={!aug.isActive} onClick={() => setSelectedIdx((prev) => (prev === idx ? null : idx))}>
-            <AugmentIcon id={aug.id} size={21} pokemon={pokemon} noGlow />
+            <AugmentIcon id={aug.id} size={21} pokemon={pokemon} battle={battle} noGlow />
           </IconButton>
         ))}
       </IconRow>

@@ -599,4 +599,12 @@ export const deleted_augment = [
     isRandom: false,
     weight: "-",
   },
+  {
+    id: "tempIconPreview",
+    name: "무지개색 총공격이다! (참고용)",
+    desc: "아이콘 참고용 증강입니다.",
+    cost: 0,
+    isRandom: false,
+    weight: "-",
+  },
 ];
