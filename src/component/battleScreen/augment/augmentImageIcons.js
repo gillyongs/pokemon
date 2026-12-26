@@ -2063,6 +2063,15 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 56,
     h: 56,
   },
+  resonantGuard: {
+    src: "/pokemon/img/augment/resonantGuard.png",
+    bg: "#0f172a",
+    border: "#f59e0b",
+    x: 4,
+    y: 4,
+    w: 56,
+    h: 56,
+  },
   hollowPurple: {
     src: "/pokemon/img/augment/hollowPurple.jpg?v=2",
     bg: "#091224",

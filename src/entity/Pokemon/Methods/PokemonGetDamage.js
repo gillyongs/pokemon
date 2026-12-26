@@ -200,7 +200,7 @@ export const PokemonGetDamage = {
   },
 
   tryJamung(battle, enqueue) {
-    // [증강] 이봐. 지금 벌 받는 중인 건 기억하지?: HP가 절반 이하가 되면 즉시 최대 회복 & 못 슬롯/데미지 증가
+    // [증강] 회개 해야지?: HP가 절반 이하가 되면 즉시 최대 회복 & 못 슬롯/데미지 증가
     if (this.hasAugment?.("rememberPunishment") && !this.faint && this.hp > 0 && !this.tempStatus?.healBlock) {
       const maxHp = this.maxHp;
       if (this.hp <= Math.floor(maxHp / 2)) {
@@ -214,7 +214,7 @@ export const PokemonGetDamage = {
           const extraSlot = remaining[Math.floor(Math.random() * remaining.length)];
           this.godsProvidenceNailSlots = [...curSlots, extraSlot].sort((a, b) => a - b);
         }
-        this.recover(battle, maxHp, enqueue, `[증강 이봐. 지금 벌 받는 중인 건 기억하지?] ${this.names("는")} 체력을 최대로 회복했다!`);
+        this.recover(battle, maxHp, enqueue, `[증강 회개 해야지?] ${this.names("는")} 체력을 최대로 회복했다!`);
       }
     }
 

@@ -221,6 +221,33 @@ function skillEffectSearch(name) {
         }
       }
 
+      // [증강: 공격가드] 맨 처음 상대에게 데미지를 입힌 턴에, 해당 데미지(연속기 합산)만큼 아군 전원에게 보호막 부여
+      const totalDealt = Number(atkPokemon.turn?.turnDamageGive || 0);
+      if (totalDealt > 0 && atkPokemon.hasAugment?.("resonantGuard") && !atkPokemon.faint) {
+        const resonantAug = atkPokemon.augments?.find((a) => a && a.id === "resonantGuard");
+        const alreadyUsed = Boolean(resonantAug?.resonantGuardUsed ?? atkPokemon.agument?.resonantGuardUsed);
+        if (!alreadyUsed) {
+          if (resonantAug) resonantAug.resonantGuardUsed = true;
+          if (!atkPokemon.agument) atkPokemon.agument = {};
+          atkPokemon.agument.resonantGuardUsed = true;
+          const allies = atkPokemon.team === "npc" ? [battle?.npc, battle?.npcBench1, battle?.npcBench2] : [battle?.player, battle?.playerBench1, battle?.playerBench2];
+          const targets = allies.filter(Boolean);
+          (targets.length > 0 ? targets : [atkPokemon]).forEach((ally) => {
+            if (!ally || ally.faint) return;
+            ally.addShield?.({
+              id: "resonantGuard",
+              name: "공격가드",
+              amount: totalDealt,
+              maxAmount: totalDealt,
+              decayPerTurn: 0,
+              damageScale: 1,
+              accepts: "all",
+            });
+          });
+          enqueue(battle, `[증강 공격가드] ${atkPokemon.names("는")} 아군 전체에게 ${totalDealt}의 보호막을 부여했다!`, "augment_resonant_guard");
+        }
+      }
+
       // [증강: 빙룡창 트리슈라] 서리 3중첩은 다른 상태이상이 없을 때 3턴 빙결
       const hasTrishula = atkPokemon.hasAugment("trishula");
       if (hasTrishula && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {

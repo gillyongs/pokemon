@@ -104,6 +104,7 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false, ove
         enqueueSerialFinalEffectiveness(true);
       }
       atkPokemon.turn.recentDamageGive = actualGiveDamage;
+      atkPokemon.turn.turnDamageGive = Number(atkPokemon.turn.turnDamageGive || 0) + actualGiveDamage;
       // defPokemon.turn.recentDamageGet = actualGiveDamage;
       // 대타출동을 때렸을때 반동, 흡수 (recentDamageGive)는 정상 작동 (대타출동체력으로 계산)
       // 대타출동 상태로 카운터 사용시 실패
@@ -175,6 +176,7 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false, ove
 
   // 최근 기록
   atkPokemon.turn.recentDamageGive = actualGiveDamage; // 반동, 흡수
+  atkPokemon.turn.turnDamageGive = Number(atkPokemon.turn.turnDamageGive || 0) + actualGiveDamage; // 턴 누적 피해 (연속기 합산)
   defPokemon.turn.recentDamageGet = actualGiveDamage; // 카운터
   if (hpDamage > 0 && defPokemon.hp < prevHp && defPokemon.turn) {
     defPokemon.turn.damagedThisTurn = true; // 워모그, 화강암 방패 (보호막으로 막지 못하고 실제 HP가 깎인 경우만)

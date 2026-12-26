@@ -953,7 +953,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "particleBarrier",
     name: "입자 방벽",
-    desc: "적으로부터 받는 공격의 데미지가 50% 감소합니다. 해당 수치만큼 공격과 특수공격이 증가합니다.",
+    desc: "적으로부터 받는 공격의 데미지가 50% 감소합니다. 감소시킨 데미지만큼 해당 라운드 동안 공격과 특수공격이 증가합니다.",
     statusModalText: function (pokemon) {
       const bonus = Number(pokemon?.agument?.particleBarrierBonus || 0);
       return `${this.desc}\n(현재 누적 수치: +${bonus})`;
@@ -1008,7 +1008,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "seoncheonJingi",
     name: "선천진기",
-    desc: "해당 포켓몬의 모든 능력치가 2.5배가 됩니다.\n매 턴 공격 시 최대 HP가 10% 감소합니다.",
+    desc: "해당 포켓몬의 모든 능력치가 2.5배가 되는 대신 상대를 공격한 매 턴 최대 HP가 10% 감소합니다. 더 이상 깎을 HP가 없으면 비활성화됩니다.",
     statusModalText: function (pokemon) {
       const seoncheonAug = Array.isArray(pokemon?.augments) ? pokemon.augments.find((a) => a && a.id === "seoncheonJingi") : null;
       const count = Number(seoncheonAug?.seoncheonJingiCount || 0);
@@ -1021,7 +1021,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "chargeCharm",
     name: "충전참",
-    desc: "해당 포켓몬이 교체하거나 기술을 사용할 때마다 에너지를 100 충전합니다.\n상대를 공격 시 모든 에너지를 소모하고 해당 수치만큼 공격 기술의 위력이 증가합니다.",
+    desc: "해당 포켓몬이 교체로 들어가거나 기술을 사용할 때마다 에너지를 100 충전합니다.\n상대를 공격 시 모든 에너지를 소모하고 해당 수치만큼 공격 기술의 위력이 증가합니다.",
     statusModalText: function (pokemon) {
       const charmAug = Array.isArray(pokemon?.augments) ? pokemon.augments.find((a) => a && a.id === "chargeCharm") : null;
       const energy = Number(charmAug?.chargeEnergy || 0);
@@ -1060,6 +1060,19 @@ export const NORMAL_AUGMENTS = [
     cost: 2,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("bestDefense"),
     // damage.js, PokemonGetDamage.js, augmentRules.js에 구현
+  },
+  {
+    id: "resonantGuard",
+    name: "공격가드",
+    statusName: function (pokemon) {
+      const aug = Array.isArray(pokemon?.augments) ? pokemon.augments.find((a) => a && a.id === "resonantGuard") : null;
+      const used = Boolean(aug?.resonantGuardUsed ?? pokemon?.agument?.resonantGuardUsed);
+      return used ? `${this.name} (발동됨)` : this.name;
+    },
+    desc: "해당 포켓몬이 맨 처음 상대에게 데미지를 입힌 턴에, 해당 수치 만큼 아군 전원에게 보호막을 부여합니다.",
+    cost: 2,
+    isEligible: (pokemon) => Boolean(pokemon?.hasAttackSkill?.()) && !pokemon?.hasAugment?.("resonantGuard"),
+    // SkillEffect.js, damage.js, augmentRules.js에 구현
   },
   {
     id: "skyscraper",
@@ -1150,15 +1163,15 @@ export const NORMAL_AUGMENTS = [
   {
     id: "driveLens",
     name: "드라이브렌즈",
-    desc: "상대 팀의 포켓몬을 KO 시키면 중첩을 2개 얻습니다. 어시스트하면 중첩을 1개 얻습니다.\n중첩당 특수공격이 15% 증가합니다.",
+    desc: "상대 팀의 포켓몬을 KO 시키면 중첩을 2개 얻습니다. 어시스트하면 중첩을 1개 얻습니다.\n누적된 중첩 당 특수공격이 15% 증가합니다.",
     statusModalText: function (pokemon) {
       const stack = Number(pokemon?.driveLensStack ?? this?.driveLensStack ?? 0);
-      return `${this.desc}\n(현재 중첩: ${stack} / 특수공격 +${stack * 15}%)`;
+      return `${this.desc}\n(현재 특수공격 +${stack * 15}%)`;
     },
     getDesc: (pokemon) => {
       const aug = pokemon?.augments?.find((a) => a.id === "driveLens");
       const stack = Number(pokemon?.driveLensStack ?? aug?.driveLensStack ?? 0);
-      return `상대 팀의 포켓몬을 KO 시키면 중첩을 2개 얻습니다. 어시스트하면 중첩을 1개 얻습니다.\n중첩당 특수공격이 15% 증가합니다.\n(현재 중첩: ${stack} / 특수공격 +${stack * 15}%)`;
+      return `상대 팀의 포켓몬을 KO 시키면 중첩을 2개 얻습니다. 어시스트하면 중첩을 1개 얻습니다.\n누적된 중첩당 특수공격이 15% 증가합니다.\n(현재 특수공격 +${stack * 15}%)`;
     },
     cost: 2,
     noFirst: true,
@@ -1174,15 +1187,15 @@ export const NORMAL_AUGMENTS = [
   {
     id: "accelList",
     name: "액샐리스트",
-    desc: "상대 팀의 포켓몬을 KO 시키면 중첩을 2개 얻습니다. 어시스트하면 중첩을 1개 얻습니다.\n중첩당 공격이 15% 증가합니다.",
+    desc: "상대 팀의 포켓몬을 KO 시키면 중첩을 2개 얻습니다. 어시스트하면 중첩을 1개 얻습니다.\n누적된 중첩 당 공격이 15% 증가합니다.",
     statusModalText: function (pokemon) {
       const stack = Number(pokemon?.accelListStack ?? this?.accelListStack ?? 0);
-      return `${this.desc}\n(현재 중첩: ${stack} / 공격 +${stack * 15}%)`;
+      return `${this.desc}\n(현재 공격 +${stack * 15}%)`;
     },
     getDesc: (pokemon) => {
       const aug = pokemon?.augments?.find((a) => a.id === "accelList");
       const stack = Number(pokemon?.accelListStack ?? aug?.accelListStack ?? 0);
-      return `상대 팀의 포켓몬을 KO 시키면 중첩을 2개 얻습니다. 어시스트하면 중첩을 1개 얻습니다.\n중첩당 공격이 15% 증가합니다.\n(현재 중첩: ${stack} / 공격 +${stack * 15}%)`;
+      return `상대 팀의 포켓몬을 KO 시키면 중첩을 2개 얻습니다. 어시스트하면 중첩을 1개 얻습니다.\n중첩당 공격이 15% 증가합니다.\n(현재 공격 +${stack * 15}%)`;
     },
     cost: 2,
     noFirst: true,
@@ -1198,10 +1211,10 @@ export const NORMAL_AUGMENTS = [
   {
     id: "aeosCookie",
     name: "에오스비스킷",
-    desc: "적을 쓰러뜨릴 때마다 최대 HP가 100 증가합니다. 최대 6번 증가합니다.",
+    desc: "적을 쓰러뜨릴 때마다 최대 HP가 영구적으로 100 증가합니다. 최대 6번 증가합니다.",
     statusModalText: function (pokemon) {
       const stack = Math.min(6, Number(pokemon?.aeosCookieStack ?? this?.aeosCookieStack ?? 0));
-      return `${this.desc}\n(현재 중첩: ${stack}/6, 최대 HP +${stack * 100})`;
+      return `${this.desc}\n(현재 HP 증가량: ${stack * 100})`;
     },
     cost: 2,
     noFirst: true,
@@ -1220,15 +1233,15 @@ export const NORMAL_AUGMENTS = [
   {
     id: "attackWeight",
     name: "맹공덤벨",
-    desc: "적을 쓰러뜨릴 때마다 공격이 50 증가합니다.",
+    desc: "적을 쓰러뜨릴 때마다 공격이 영구적으로 50 증가합니다.",
     statusModalText: function (pokemon) {
       const stack = Number(pokemon?.attackWeightStack ?? this?.attackWeightStack ?? 0);
-      return `${this.desc}\n(현재 중첩: ${stack} / 공격 +${stack * 50})`;
+      return `${this.desc}\n(현재 공격 +${stack * 50})`;
     },
     getDesc: (pokemon) => {
       const aug = pokemon?.augments?.find((a) => a.id === "attackWeight");
       const stack = Number(pokemon?.attackWeightStack ?? aug?.attackWeightStack ?? 0);
-      return `적을 쓰러뜨릴 때마다 공격이 50 증가합니다.\n(현재 중첩: ${stack} / 공격 +${stack * 50})`;
+      return `적을 쓰러뜨릴 때마다 공격이 영구적으로 50 증가합니다.\n(현재 공격 +${stack * 50})`;
     },
     cost: 2,
     noFirst: true,
@@ -1244,15 +1257,15 @@ export const NORMAL_AUGMENTS = [
   {
     id: "spAtkSpecs",
     name: "진격안경",
-    desc: "적을 쓰러뜨릴 때마다 특수공격이 50 증가합니다.",
+    desc: "적을 쓰러뜨릴 때마다 특수공격이 영구적으로 50 증가합니다.",
     statusModalText: function (pokemon) {
       const stack = Number(pokemon?.spAtkSpecsStack ?? this?.spAtkSpecsStack ?? 0);
-      return `${this.desc}\n(현재 중첩: ${stack} / 특수공격 +${stack * 50})`;
+      return `${this.desc}\n(현재 특수공격 +${stack * 50})`;
     },
     getDesc: (pokemon) => {
       const aug = pokemon?.augments?.find((a) => a.id === "spAtkSpecs");
       const stack = Number(pokemon?.spAtkSpecsStack ?? aug?.spAtkSpecsStack ?? 0);
-      return `적을 쓰러뜨릴 때마다 특수공격이 50 증가합니다.\n(현재 중첩: ${stack} / 특수공격 +${stack * 50})`;
+      return `적을 쓰러뜨릴 때마다 특수공격이 영구적으로 50 증가합니다.\n(현재 특수공격 +${stack * 50})`;
     },
     cost: 2,
     noFirst: true,
