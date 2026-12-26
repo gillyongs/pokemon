@@ -2081,6 +2081,15 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 50,
     h: 50,
   },
+  tenacityBelt: {
+    src: "/pokemon/img/augment/tenacityBelt.png",
+    bg: "#0f172a",
+    border: "#38bdf8",
+    x: 5,
+    y: 5,
+    w: 54,
+    h: 54,
+  },
   hollowPurple: {
     src: "/pokemon/img/augment/hollowPurple.jpg?v=2",
     bg: "#091224",

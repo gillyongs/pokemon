@@ -52,6 +52,14 @@ export const applyOnHitEvents = (battle, enqueue, substitute, isDisguiseHit = fa
     defPokemon.recover(battle, healAmount, enqueue, `[증강 맞은 거 까먹기] ${defPokemon.names("는")} 맞은걸 까먹었다!`);
   }
 
+  // [증강] 악착벨트: 상대의 공격을 맞을 때마다 방어와 특수방어가 영구적으로 10 증가
+  if (defPokemon.hasAugment?.("tenacityBelt") && !defPokemon.faint && defPokemon.hp > 0) {
+    const nextStack = Number(defPokemon.tenacityBeltStack ?? 0) + 1;
+    defPokemon.tenacityBeltStack = nextStack;
+    const beltAug = defPokemon.augments?.find((a) => a && a.id === "tenacityBelt");
+    if (beltAug) beltAug.tenacityBeltStack = nextStack;
+  }
+
   const noBerryAbil = ["혼연일체(흑)", "혼연일체(백)", "긴장감"];
   if (defPokemon.item === "슈케열매" && useSkill.type === "땅" && !noBerryAbil.includes(atkPokemon.abil?.name)) {
     // 뎀감 자체는 damageCalculate에서 적용

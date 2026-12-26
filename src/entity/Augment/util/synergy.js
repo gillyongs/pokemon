@@ -102,6 +102,7 @@ export const SYNERGY_STACK_FIELDS = [
   { synergyId: "metronome", key: "metronomeTier", defaultValue: 1 },
   { synergyId: "arcaneShadeSword", key: "hasUsedArcaneEnhanceScroll", defaultValue: false },
   { synergyId: "phenomenalEvil", key: "phenomenalEvilStack", defaultValue: 0 },
+  { synergyId: "tenacityBelt", key: "tenacityBeltStack", defaultValue: 0 },
 ];
 
 // 증강/포켓몬 객체에서 시너지 누적 스택 6종 값 추출

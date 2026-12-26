@@ -206,7 +206,16 @@ export const SHIELD_AUGMENT_IDS = ["soundBarrier", "graniteShield", "iAmYourShie
 export const JEABONGCHIM_AUGMENT_IDS = ["jeabongchim", "jeabongchim250000"];
 
 // 기절/버티기 관련 상호 배타 증강 (동시 추첨 및 중복 보유 불가)
-export const FAINT_ENDURE_AUGMENT_IDS = ["airmanGaTaosenai", "mandoocornEndure", "butItRefused", "timeRewind", "timeWizard", "funJustice", "obsessiveAlpha", "furubeYurayura"];
+export const FAINT_ENDURE_AUGMENT_IDS = [
+  "airmanGaTaosenai",
+  "mandoocornEndure",
+  "butItRefused",
+  "timeRewind",
+  "timeWizard",
+  "funJustice",
+  "obsessiveAlpha",
+  "furubeYurayura",
+];
 
 // 특정 포켓몬의 추첨 풀에서 제외할 차단 증강 ID 집합 계산 (기보유·기믹·팀 중복·시너지 독점)
 export const getBlockedAugmentIdsForPokemon = (pokemon, teamOrBattle = null) => {
@@ -242,7 +251,9 @@ export const getBlockedAugmentIdsForPokemon = (pokemon, teamOrBattle = null) => 
     });
   });
 
-  const teamHasShieldAugment = SHIELD_AUGMENT_IDS.some((id) => selfOwnedIds.has(id) || otherOwnedIds.has(id)) || effectiveMembers.some((member) => Array.isArray(member?.shields) && member.shields.some((s) => SHIELD_AUGMENT_IDS.includes(s?.id)));
+  const teamHasShieldAugment =
+    SHIELD_AUGMENT_IDS.some((id) => selfOwnedIds.has(id) || otherOwnedIds.has(id)) ||
+    effectiveMembers.some((member) => Array.isArray(member?.shields) && member.shields.some((s) => SHIELD_AUGMENT_IDS.includes(s?.id)));
   const teamHasJeabongchim = JEABONGCHIM_AUGMENT_IDS.some((id) => selfOwnedIds.has(id) || otherOwnedIds.has(id));
   const selfHasFaintEndure = FAINT_ENDURE_AUGMENT_IDS.some((id) => selfOwnedIds.has(id));
 
@@ -276,7 +287,10 @@ export const getBlockedAugmentIdsForPokemon = (pokemon, teamOrBattle = null) => 
       return;
     }
 
-    const augSynergies = [...getSynergiesForAugment(augId), ...getLinkagesForAugment(augId).map((linkId) => `linkage:${linkId}`)];
+    const augSynergies = [
+      ...getSynergiesForAugment(augId),
+      ...getLinkagesForAugment(augId).map((linkId) => `linkage:${linkId}`),
+    ];
     const matchesSelfSynergy = augSynergies.some((synId) => selfSynergies.has(synId));
 
     if (matchesSelfSynergy) {

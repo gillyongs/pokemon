@@ -232,6 +232,7 @@ class PokemonInstance {
       aeosCookieStack: 0, // 에오스비스킷
       attackWeightStack: 0, // 맹공덤벨
       spAtkSpecsStack: 0, // 진격안경
+      tenacityBeltStack: 0, // 악착벨트
       rapidFireScarfStack: 0, // 연속스카프
       sunThirteenthStack: 0, // 해의 호흡 제13형
       nimbleSkillName: null, // 민첩한 몸놀림으로 강화된 기술명

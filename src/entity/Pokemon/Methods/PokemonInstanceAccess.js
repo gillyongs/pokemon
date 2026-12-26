@@ -151,6 +151,14 @@ export const PokemonInstanceAccess = {
     this.agument.spAtkSpecsStack = v;
   },
 
+  get tenacityBeltStack() {
+    return this.agument?.tenacityBeltStack ?? 0;
+  },
+  set tenacityBeltStack(v) {
+    if (!this.agument) this.agument = {};
+    this.agument.tenacityBeltStack = v;
+  },
+
   get practiceCritStack() {
     return this.agument?.practiceCritStack ?? 0;
   },

@@ -1281,6 +1281,29 @@ export const NORMAL_AUGMENTS = [
     },
   },
   {
+    id: "tenacityBelt",
+    name: "악착벨트",
+    noFirst: true,
+    desc: "상대의 공격을 맞을 때마다 방어와 특수방어가 영구적으로 10 증가합니다.",
+    statusModalText: function (pokemon) {
+      const stack = Number(pokemon?.tenacityBeltStack ?? this?.tenacityBeltStack ?? 0);
+      return `${this.desc}\n(현재 증가량: ${stack * 10})`;
+    },
+    getDesc: (pokemon) => {
+      const aug = pokemon?.augments?.find((a) => a.id === "tenacityBelt");
+      const stack = Number(pokemon?.tenacityBeltStack ?? aug?.tenacityBeltStack ?? 0);
+      return `상대의 공격을 맞을 때마다 방어와 특수방어가 영구적으로 10 증가합니다. (중첩은 다음 라운드로 유지)\n(현재 중첩: ${stack} / 방어·특수방어 +${stack * 10})`;
+    },
+    cost: 2,
+    weight: (pokemon) => (isTankPokemon(pokemon) ? 150 : 60),
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("tenacityBelt"),
+    onApply: function (pokemon, battle, options) {
+      const stack = Number(options?.tenacityBeltStack ?? pokemon?.tenacityBeltStack ?? this.tenacityBeltStack ?? 0);
+      if (pokemon) pokemon.tenacityBeltStack = stack;
+      this.tenacityBeltStack = stack;
+    },
+  },
+  {
     id: "healingCrown",
     name: "치유왕관",
     desc: "HP + 100\n적에게 입힌 공격 데미지의 70%만큼 HP를 회복합니다.",

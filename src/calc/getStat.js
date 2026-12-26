@@ -174,6 +174,13 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
         val += bonusCatk;
         logText += ` + ${bonusCatk} (진격안경 ${stack}중첩)`;
       }
+    } else if (augId === "tenacityBelt" && (statKey === "def" || statKey === "cdef")) {
+      const stack = Number(pokemon?.tenacityBeltStack ?? aug?.tenacityBeltStack ?? 0);
+      const bonusDef = stack * 10;
+      if (bonusDef > 0) {
+        val += bonusDef;
+        logText += ` + ${bonusDef} (악착벨트 ${stack}중첩)`;
+      }
     } else if (augId === "soulDice") {
       const diceStats = aug?.soulDiceStats;
       const bonus = Number(diceStats?.[statKey] ?? 0);
