@@ -572,4 +572,20 @@ export const deleted_augment = [
     isRandom: false,
     weight: "-",
   },
+  {
+    id: "deletedPreviewBlueSword",
+    name: "청명검 (참고용)",
+    desc: "아이콘 참고용 증강입니다.",
+    cost: 0,
+    isRandom: false,
+    weight: "-",
+  },
+  {
+    id: "deletedPreviewBat",
+    name: "백만배트 (참고용)",
+    desc: "아이콘 참고용 증강입니다.",
+    cost: 0,
+    isRandom: false,
+    weight: "-",
+  },
 ];

@@ -132,7 +132,7 @@ describe("문도! 가고싶은대로 간다! 시너지 세트", () => {
     expect(player.hp).toBe(beforeHp + Math.floor(player.maxHp * 0.15));
     const burnLogs = enqueue.mock.calls.map((c) => c[1]).join("\n");
     expect(burnLogs).toContain("화상을 입었다");
-    expect(burnLogs).toContain("상태이상을 제거하고 체력을 회복했다");
+    expect(burnLogs).toContain("상태이상을 제거했다!");
 
     const afterBurnHp = player.hp;
     applyAilment("혼란", battle, "player", enqueue);
