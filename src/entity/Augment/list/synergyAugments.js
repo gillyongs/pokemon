@@ -153,22 +153,6 @@ export const SYNERGY_AUGMENTS = [
     },
     // hpCalculate.js, getStat.js, PokemonRecover.js에 구현
   },
-  {
-    id: "rescueHood",
-    name: "레스큐후드",
-    desc: "해당 포켓몬이 자신 및 아군에게 부여하는 보호막 및 회복 효과가 2배가 됩니다.",
-    cost: 2,
-    isEligible: (pokemon) => !pokemon?.hasAugment?.("rescueHood") && !pokemon?.hasAugment?.("spiritVisage"),
-    weight: (pokemon) => {
-      const halfHealSkills = ["HP회복", "알낳기", "게으름피우기", "아침햇살", "달빛", "광합성", "날개쉬기", "희망사항"];
-      const hasHalfHeal = pokemon?.getSkills?.().some((sk) => sk && halfHealSkills.includes(sk.name));
-      const extraSupportIds = ["resonantGuard", "iAmYourShield", "ampItUp"];
-      const healAugCount = HEAL_AUGMENT_IDS.filter((id) => pokemon?.hasAugment?.(id)).length;
-      const shieldAugCount = SHIELD_AUGMENT_IDS.filter((id) => pokemon?.hasAugment?.(id)).length;
-      const extraSupportCount = extraSupportIds.filter((id) => pokemon?.hasAugment?.(id)).length;
-      return (hasHalfHeal ? 30 : 0) + (healAugCount + shieldAugCount) * 50 + extraSupportCount * 50;
-    },
-  },
   // ==================================================
   {
     id: "sunfireCape",

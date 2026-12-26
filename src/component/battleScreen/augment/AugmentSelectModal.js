@@ -7,6 +7,8 @@ import { deleted_augment } from "../../../entity/Augment/deleted_augments_backup
 import { isMaxMoveAugment } from "../../../entity/Skill/DymaxMove";
 import { isZMoveAugment } from "../../../entity/Skill/ZMove";
 import { rollTeamAugments, getAugmentWeight, isActiveOnlyCategoryAugment } from "../../../entity/Augment/util/augmentRoll";
+import { getEligibleAugmentsFromPool } from "../../../entity/Augment/util/augmentRules";
+import AugmentPoolSelectView from "./select/AugmentPoolSelectView";
 import { isBattlePlayerActive } from "../../../entity/Augment/util/augmentUtils";
 import { testmode, testValue, subscribeTestMode } from "../../../config/testMode";
 import sampleList from "../../../entity/Pokemon/pokemonSampleList";
@@ -131,6 +133,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
   const [selectedType, setSelectedType] = useState(null);
   const [allSkillSelectAug, setAllSkillSelectAug] = useState(null);
   const [selectedChangeSkillName, setSelectedChangeSkillName] = useState(null);
+  const [poolSelectAug, setPoolSelectAug] = useState(null);
   const resolvedTeam = team && team.length > 0 ? team : [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
   const showFocus = useKeyboardFocus();
   const [isDesktop, setIsDesktop] = useState(() => (typeof window !== "undefined" ? window.innerWidth >= 769 : false));
@@ -662,6 +665,11 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       return;
     }
 
+    if (Array.isArray(targetAug.selectFromPoolIds) && targetAug.selectFromPoolIds.length > 0) {
+      setPoolSelectAug(targetAug);
+      return;
+    }
+
     emitSelect(targetAug, { targetPokemon: resolvedPoke });
   };
 
@@ -687,7 +695,7 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
     return Boolean(previewSample || synergyData || grantData || isNoUnfairMiss);
   };
 
-  const hasActiveSubOverlay = Boolean(hasExternalOverlay || isStatusOpen || shopAug || detailPokemon || previewInfo || synergyPreviewInfo || grantPreviewInfo || noUnfairMissPreviewOpen || allSkillSelectAug || scoutAug || quizAug || montyHallAug || revolutionAug || jeabongchimAug || rouletteAug || allySelectAug || switchSelectAug || soulDiceAug || swordEnhanceAug || cubeAug || cleanSlateAug || starforceAug || arcaneShadeSwordAug || powerOfKingAug || ninjaAppearedAug || threeThousandYearsAug || typeSelectAug || skillSelectAug);
+  const hasActiveSubOverlay = Boolean(hasExternalOverlay || isStatusOpen || shopAug || detailPokemon || previewInfo || synergyPreviewInfo || grantPreviewInfo || noUnfairMissPreviewOpen || allSkillSelectAug || poolSelectAug || scoutAug || quizAug || montyHallAug || revolutionAug || jeabongchimAug || rouletteAug || allySelectAug || switchSelectAug || soulDiceAug || swordEnhanceAug || cubeAug || cleanSlateAug || starforceAug || arcaneShadeSwordAug || powerOfKingAug || ninjaAppearedAug || threeThousandYearsAug || typeSelectAug || skillSelectAug);
 
   useKeyboardLayer(
     KEYBOARD_PRIORITY.AUGMENT_SELECT_MODAL,
@@ -1924,6 +1932,20 @@ const AugmentSelectModal = ({ team = [], initialChoicesMap = null, targetPokemon
       {synergyPreviewInfo && <AugmentSynergyPreviewModal synergy={synergyPreviewInfo.synergy} activeAugmentId={synergyPreviewInfo.augmentId} activePokemon={activePokemon} battle={battle} team={resolvedTeam} onClose={() => setSynergyPreviewInfo(null)} />}
       {grantPreviewInfo && <AugmentGrantPreviewModal augmentId={grantPreviewInfo.augmentId} grantInfo={grantPreviewInfo.grant} pokemon={activePokemon} battle={battle} onClose={() => setGrantPreviewInfo(null)} />}
       {noUnfairMissPreviewOpen && <AugmentNoUnfairMissPreviewModal pokemon={activePokemon} battle={battle} onClose={() => setNoUnfairMissPreviewOpen(false)} />}
+      {poolSelectAug && (
+        <AugmentPoolSelectView
+          title={poolSelectAug.name}
+          subtitle={poolSelectAug.desc}
+          candidates={getEligibleAugmentsFromPool(poolSelectAug.selectFromPoolIds, activePokemon, battle, resolvedTeam)}
+          pokemon={activePokemon}
+          battle={battle}
+          onSelect={(chosenAug) => {
+            setPoolSelectAug(null);
+            handleConfirm(null, chosenAug, activePokemon);
+          }}
+          onClose={() => setPoolSelectAug(null)}
+        />
+      )}
       {allSkillSelectAug && (
         <AugmentAllSkillModal
           activePokemon={activePokemon}

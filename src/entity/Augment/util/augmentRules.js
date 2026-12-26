@@ -322,3 +322,34 @@ export const buildMutuallyExclusiveMap = (replacementIds, fixedTeraIds = []) => 
     return acc;
   }, {});
 };
+
+export const POKEMON_UNITE_AUGMENT_IDS = [
+  "aeosCookie",
+  "attackWeight",
+  "spAtkSpecs",
+  "healingCrown",
+  "rapidFireScarf",
+  "slickSpoon",
+  "chargeCharm",
+  "accelList",
+  "driveLens",
+  "tenacityBelt",
+  "rescueHood",
+  "resonantGuard",
+];
+
+// 특정 증강 ID 풀에서 해당 포켓몬이 실제로 획득 가능한 증강 목록만 필터링
+export const getEligibleAugmentsFromPool = (poolIds = [], pokemon = null, battle = null, team = null) => {
+  if (!Array.isArray(poolIds) || poolIds.length === 0 || !pokemon) return [];
+  const augMap = new Map(getAugmentList().map((a) => [a.id, a]));
+  const resolvedTeam = Array.isArray(team) && team.length > 0 ? team : battle ? [battle.player, battle.playerBench1, battle.playerBench2].filter(Boolean) : [pokemon];
+  const blocked = getBlockedAugmentIdsForPokemon(pokemon, battle || resolvedTeam);
+  return poolIds
+    .map((id) => augMap.get(id))
+    .filter((aug) => {
+      if (!aug) return false;
+      if (blocked.has(aug.id)) return false;
+      if (typeof aug.isEligible === "function" && !aug.isEligible(pokemon, battle, resolvedTeam)) return false;
+      return true;
+    });
+};

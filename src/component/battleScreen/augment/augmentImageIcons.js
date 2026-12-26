@@ -2090,6 +2090,15 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 54,
     h: 54,
   },
+  pokemonUniteSafe: {
+    src: "/pokemon/img/augment/pokemonUniteSafe.jpg",
+    bg: "#0f172a",
+    border: "#9ca3af",
+    x: -10,
+    y: 0,
+    w: 84,
+    h: 64,
+  },
   hollowPurple: {
     src: "/pokemon/img/augment/hollowPurple.jpg?v=2",
     bg: "#091224",
