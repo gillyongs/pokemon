@@ -1019,6 +1019,18 @@ export const NORMAL_AUGMENTS = [
     // hpCalculate.js, getStat.js, SkillEffect.js에 구현
   },
   {
+    id: "chargeCharm",
+    name: "충전참",
+    desc: "해당 포켓몬이 교체하거나 기술을 사용할 때마다 에너지를 100 충전합니다.\n상대를 공격 시 모든 에너지를 소모하고 해당 수치만큼 공격 기술의 위력이 증가합니다.",
+    statusModalText: function (pokemon) {
+      const charmAug = Array.isArray(pokemon?.augments) ? pokemon.augments.find((a) => a && a.id === "chargeCharm") : null;
+      const energy = Number(charmAug?.chargeEnergy || 0);
+      return `${this.desc}\n(현재 에너지 충전량: ${energy})`;
+    },
+    cost: 2,
+    isEligible: (pokemon) => Boolean(pokemon?.hasAttackSkill?.()) && !pokemon?.hasAugment?.("chargeCharm"),
+  },
+  {
     id: "punchingNobita",
     name: "때리는 형태의...",
     desc: "생존한 아군 포켓몬 하나 당 공격과 특수공격이 0.5배 상승합니다. 아군 포켓몬의 HP가 절반 이하일 경우 2배로 적용합니다.",

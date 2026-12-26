@@ -150,7 +150,9 @@ const PlayerAugmentBar = ({ battle }) => {
       key: "field-domainExpansion",
       id: "fieldDomainExpansion",
       name: "영역전개",
-      desc: battle?.domainExpansionActive ? "모든 능력치가 5배가 되고 모든 기술이 필중이 됩니다.\n한쪽이 쓰러질 때까지 교체할 수 없습니다." : "모든 능력치가 5배가 되고 모든 기술이 필중이 됩니다.",
+      desc: battle?.domainExpansionActive
+        ? "모든 능력치가 5배가 되고 모든 기술이 필중이 됩니다.\n한쪽이 쓰러질 때까지 교체할 수 없습니다."
+        : "모든 능력치가 5배가 되고 모든 기술이 필중이 됩니다.",
       isActive: true,
       sortCategory: 4,
       sortOrder: 9999,

@@ -230,6 +230,17 @@ export const switchPokemon = (battle, IN, OUT, options = {}, enqueue = null) => 
 
   const pokemonIn = battle[IN]; //교체로 들어가는 포켓몬
 
+  // [증강 충전참] 교체로 들어갈 때만 에너지 100 충전 (텍스트 출력 후 교체)
+  if (pokemonIn && !pokemonIn.faint && pokemonIn.hasAugment?.("chargeCharm")) {
+    const charmAug = pokemonIn.augments?.find((a) => a && a.id === "chargeCharm");
+    if (charmAug) {
+      charmAug.chargeEnergy = Number(charmAug.chargeEnergy || 0) + 100;
+      if (typeof enqueue === "function") {
+        enqueue(battle, `[증강 충전참] ${pokemonIn.names("는")} 에너지를 충전했다!`, "augment_charge_charm");
+      }
+    }
+  }
+
   const batonState = options?.batonPass // 배턴터치
     ? {
         rank: { ...pokemonIn.tempStatus.rank },

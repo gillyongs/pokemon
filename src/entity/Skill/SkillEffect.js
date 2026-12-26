@@ -212,6 +212,15 @@ function skillEffectSearch(name) {
         }
       }
 
+      // [증강: 충전참] 기술을 사용할 때마다 에너지 100 충전
+      if (atkPokemon.hasAugment?.("chargeCharm") && !atkPokemon.faint) {
+        const charmAug = atkPokemon.augments?.find((a) => a && a.id === "chargeCharm");
+        if (charmAug) {
+          charmAug.chargeEnergy = Number(charmAug.chargeEnergy || 0) + 100;
+          enqueue(battle, `[증강 충전참] ${atkPokemon.names("는")} 에너지를 충전했다!`, "augment_charge_charm");
+        }
+      }
+
       // [증강: 빙룡창 트리슈라] 서리 3중첩은 다른 상태이상이 없을 때 3턴 빙결
       const hasTrishula = atkPokemon.hasAugment("trishula");
       if (hasTrishula && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {

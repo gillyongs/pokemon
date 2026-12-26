@@ -2054,6 +2054,15 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 64,
     h: 64,
   },
+  chargeCharm: {
+    src: "/pokemon/img/augment/chargeCharm.png",
+    bg: "#0f172a",
+    border: "#facc15",
+    x: 4,
+    y: 4,
+    w: 56,
+    h: 56,
+  },
   hollowPurple: {
     src: "/pokemon/img/augment/hollowPurple.jpg?v=2",
     bg: "#091224",

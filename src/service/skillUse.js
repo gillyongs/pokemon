@@ -248,6 +248,16 @@ export const skillUse = (bt, enqueue) => {
       // [특성 내용물분출] 공격 받기 전 체력 기록 (연속기는 1타 시작 전 체력)
       def.turn.hpBeforeAttack = def.hp;
 
+      // [증강 충전참] 공격 시 누적된 모든 에너지를 소모하고 해당 수치만큼 공격 기술 위력 증가
+      if (atk.hasAugment?.("chargeCharm") && (skill?.stype === "atk" || skill?.stype === "catk")) {
+        const charmAug = atk.augments?.find((a) => a && a.id === "chargeCharm");
+        const storedEnergy = Number(charmAug?.chargeEnergy || 0);
+        if (storedEnergy > 0) {
+          atk.turn.chargeCharmBonusPower = storedEnergy;
+          charmAug.chargeEnergy = 0;
+        }
+      }
+
       //연속기
       const isFirePunchDouble = Boolean(skill.name === "파이어펀치" && !skill.feature?.serial && atk.hasAugment?.("firePunchHeIsGod"));
       if (skill.feature?.serial || isFirePunchDouble) {
@@ -340,6 +350,9 @@ export const skillUse = (bt, enqueue) => {
     // 기술 사용 성공: 연속 사용 횟수 증가 (도구 소지 여부와 관계없이 누적)
     atk.recordConsecutiveSkill?.(skill.name);
   } finally {
+    if (atk?.turn) {
+      atk.turn.chargeCharmBonusPower = null;
+    }
     if (friendShieldSwap) {
       const { defSide, benchKey, originalDef, targetBench } = friendShieldSwap;
       if (bt[defSide] === targetBench && bt[benchKey] === originalDef) {

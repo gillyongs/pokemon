@@ -1465,6 +1465,7 @@ export const isPreviewVariablePowerSkill = (skill, atk = null) => {
   if (skill.feature?.hpScale) return true;
   if (skill.name === "지진" && atk?.hasAugment?.("nameIsSalamence")) return true;
   if (skill.name === "탁쳐서떨구기" && atk?.hasAugment?.("giveMeKnockOff")) return true;
+  if ((skill.stype === "atk" || skill.stype === "catk") && atk?.hasAugment?.("chargeCharm")) return true;
   return false;
 };
 
@@ -1610,6 +1611,15 @@ const calculateDynamicSkillPower = (battle, atk, def, skill, { atkSide = "player
   }
   if (skill.feature?.weight) {
     power = 110;
+  }
+
+  // [증강 충전참] 소모한(또는 보유한) 에너지만큼 공격 기술 위력 증가
+  if (atk?.hasAugment?.("chargeCharm") && (skill?.stype === "atk" || skill?.stype === "catk")) {
+    const charmAug = atk.augments?.find((a) => a && a.id === "chargeCharm");
+    const bonusPower = Number(atk?.turn?.chargeCharmBonusPower ?? charmAug?.chargeEnergy ?? 0);
+    if (bonusPower > 0) {
+      power += bonusPower;
+    }
   }
 
   return Math.floor(power);
