@@ -121,6 +121,15 @@ export const hpCalculate = (pokemon) => {
     logText += ` * 2.0 (천년 방패)`;
   }
 
+  // 선천진기: 공격 시마다 최대 HP 10% 감소 (최대 9회)
+  const seoncheonAug = Array.isArray(pokemon?.augments) ? pokemon.augments.find((a) => a && a.id === "seoncheonJingi") : null;
+  const seoncheonJingiCount = Math.min(9, Math.max(0, Number(seoncheonAug?.seoncheonJingiCount || 0)));
+  if (seoncheonJingiCount > 0 && seoncheonAug) {
+    const mult = (10 - seoncheonJingiCount) / 10;
+    hp = Math.max(1, Math.round(hp * mult));
+    logText += ` * ${mult} (선천진기 ${seoncheonJingiCount}회)`;
+  }
+
   // 강철의 영약: 이번 라운드 동안 체력 1.5배 증가
   if (pokemon?.elixirHp) {
     hp = Math.round(hp * 1.5);

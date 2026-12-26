@@ -1004,6 +1004,19 @@ export const NORMAL_AUGMENTS = [
     // damageCalculate.js에 구현
   },
   {
+    id: "seoncheonJingi",
+    name: "선천진기",
+    desc: "해당 포켓몬의 모든 능력치가 2.5배가 됩니다.\n매 턴 공격 시 최대 HP가 10% 감소합니다.",
+    statusModalText: function (pokemon) {
+      const seoncheonAug = Array.isArray(pokemon?.augments) ? pokemon.augments.find((a) => a && a.id === "seoncheonJingi") : null;
+      const count = Number(seoncheonAug?.seoncheonJingiCount || 0);
+      return `${this.desc}\n(현재 발동 횟수: ${count}회)`;
+    },
+    cost: 3,
+    noCarryover: true,
+    // hpCalculate.js, getStat.js, SkillEffect.js에 구현
+  },
+  {
     id: "punchingNobita",
     name: "때리는 형태의...",
     desc: "생존한 아군 포켓몬 하나 당 공격과 특수공격이 0.5배 상승합니다. 아군 포켓몬의 HP가 절반 이하일 경우 2배로 적용합니다.",

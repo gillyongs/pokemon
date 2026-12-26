@@ -201,6 +201,17 @@ function skillEffectSearch(name) {
         atkPokemon.rankUp(battle, enqueue, "speed", 1, "[증강 밤의 수확자]");
       }
 
+      // [증강: 선천진기] 매 턴 공격 시 최대 HP가 10% 감소 (최대 9회)
+      if (atkPokemon.hasAugment?.("seoncheonJingi") && !atkPokemon.faint && (skill?.stype === "atk" || skill?.stype === "catk")) {
+        const seoncheonAug = atkPokemon.augments?.find((a) => a && a.id === "seoncheonJingi");
+        const usedCount = Number(seoncheonAug?.seoncheonJingiCount || 0);
+        if (usedCount < 9) {
+          if (seoncheonAug) seoncheonAug.seoncheonJingiCount = usedCount + 1;
+          atkPokemon.hp = Math.min(atkPokemon.hp, atkPokemon.maxHp);
+          enqueue(battle, `[증강 선천진기] ${atkPokemon.names("는")} 최대 HP가 감소했다!`, "augment_seoncheon_jingi");
+        }
+      }
+
       // [증강: 빙룡창 트리슈라] 서리 3중첩은 다른 상태이상이 없을 때 3턴 빙결
       const hasTrishula = atkPokemon.hasAugment("trishula");
       if (hasTrishula && !def.faint && (skill.stype === "atk" || skill.stype === "catk") && !isTargetSubstituteBlocked(battle)) {

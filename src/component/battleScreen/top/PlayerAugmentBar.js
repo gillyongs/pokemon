@@ -31,6 +31,10 @@ function isConditionalAugmentActive(id, pokemon, battle, augObj = null) {
       return Boolean(pokemon.tempStatus?.restAndStrikeReady);
     case "devastatingCharge":
       return (pokemon.tempStatus?.rank?.speed ?? 0) >= 3;
+    case "seoncheonJingi": {
+      const count = Number(augObj?.seoncheonJingiCount ?? pokemon.augments?.find((a) => a && a.id === "seoncheonJingi")?.seoncheonJingiCount ?? 0);
+      return count < 9;
+    }
     case "mortalWill":
       return Boolean(pokemon?.tempStatus?.spearAndShieldMode);
     case "aThousandBlazingSuns":

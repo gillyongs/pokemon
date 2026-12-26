@@ -219,22 +219,6 @@ export const deleted_augment = [
     },
   },
   {
-    id: "cyberneticFusionSupport",
-    name: "사이버네틱 퓨전 서포트",
-    desc: "해당 포켓몬의 최대 HP가 절반으로 감소합니다. 팀의 강철 타입 포켓몬의 숫자 당 공격, 특공이 1.5배 증가합니다.\n해당 포켓몬이 강철 타입일 경우 스피드도 1.5배씩 증가합니다.",
-    cost: 3,
-    isEligible: (pokemon, battle) => {
-      const team = [battle?.player, battle?.playerBench1, battle?.playerBench2].filter(Boolean);
-      const list = team.length > 0 ? team : [pokemon].filter(Boolean);
-      return list.some((p) => p?.type1 === "강철" || p?.type2 === "강철");
-    },
-    onApply: (pokemon) => {
-      if (pokemon && typeof pokemon.hp === "number") {
-        pokemon.hp = Math.min(pokemon.hp, pokemon.maxHp);
-      }
-    },
-  },
-  {
     id: "manilaClam",
     name: "바지락조개",
     desc: "해수스파우팅의 위력이 100 이하로 떨어지지 않습니다.",
@@ -372,18 +356,6 @@ export const deleted_augment = [
     weight: "-",
   },
   {
-    id: "breathingOfTheSun",
-    name: "해의 호흡",
-    desc: "기술 중 하나를 원무와 교체합니다.\n위력 100의 불꽃 타입 베기 기술이며, 공격과 특수공격 중 높은 쪽을 사용합니다. 기술을 사용할 때마다 위력이 10 증가합니다.",
-    cost: 2,
-  },
-  {
-    id: "waltzFlash",
-    name: "원무일섬",
-    desc: "불꽃타입 베기 기술을 사용한 턴 스피드가 2배가 됩니다.",
-    cost: 2,
-  },
-  {
     id: "praiseTheSun",
     name: "태양 만세",
     desc: "해당 포켓몬의 최대 HP가 1.5배 증가합니다.\n상대가 화상 데미지를 입었을 경우 해당 수치만큼 체력을 회복합니다.",
@@ -410,13 +382,6 @@ export const deleted_augment = [
     synergy: true,
     isRandom: false,
     weight: "-",
-  },
-  {
-    id: "reverseCursedTechnique",
-    name: "반전술식",
-    skillName: "반전술식",
-    desc: "기술 중 하나를 반전술식과 교체합니다.\n체력을 반전시켜 최대 HP에서 현재 HP를 뺀 수치가 됩니다. 현재 체력이 절반 이상이면 실패합니다.",
-    cost: 1,
   },
   ...["smallCuteCreature", "smallCuteCreature2", "smallCuteCreature3"].map((id, idx, arr) => ({
     id,

@@ -364,6 +364,12 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
       logText += " * 5 (천상천하 유아독존)";
     }
 
+    // 선천진기: 모든 능력치 2.5배 상승 (9회 발동 완료 시 미적용)
+    if (augId === "seoncheonJingi" && Number(aug?.seoncheonJingiCount || 0) < 9) {
+      val = Math.round(val * 2.5);
+      logText += " * 2.5 (선천진기)";
+    }
+
     // 구애의 춤: 모든 능력치 2배
     if (augId === "choiceDance") {
       val = Math.round(val * 2);

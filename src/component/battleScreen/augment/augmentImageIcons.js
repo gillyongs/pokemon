@@ -1332,6 +1332,15 @@ export const IMAGE_AUGMENT_ICONS = {
     w: 68,
     h: 68,
   },
+  seoncheonJingi: {
+    src: "/pokemon/img/augment/seoncheonJingi.jpg",
+    bg: "#091224",
+    border: "#38bdf8",
+    x: -12,
+    y: -18,
+    w: 88,
+    h: 88,
+  },
   yeokcheonGaemyeong: {
     src: "/pokemon/img/augment/yeokcheonGaemyeong.jpg",
     bg: "#071326",
