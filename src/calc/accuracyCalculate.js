@@ -13,6 +13,11 @@ export function getAccuracy(bt, skill, attacker) {
   if (defender?.tempStatus?.glaiveRush) {
     return 100;
   }
+  // [증강] 영역전개: 이번 라운드 동안 필드 위 두 포켓몬의 모든 기술 필중
+  if (bt?.domainExpansionRoundActive) {
+    return 100;
+  }
+
   // [증강] 레디투다이
   if (defender?.hasAugment("readyToDie")) {
     return 100;

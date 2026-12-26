@@ -603,8 +603,10 @@ export const NORMAL_AUGMENTS = [
   {
     id: "armorBreak",
     name: "방어구 부수기",
-    desc: "적을 공격하여 데미지를 줄때마다 적의 방어와 특수방어를 30% 깎습니다.\n최대 3번 중첩됩니다.",
+    desc: "적을 공격하여 데미지를 줄때마다 적의 방어와 특수방어를 15% 깎습니다.\n최대 3번 중첩됩니다.",
     cost: 0,
+    weight: 300,
+    isEligible: (pokemon) => Boolean(pokemon?.getSkills?.().some((sk) => Boolean(sk?.feature?.serial))),
   },
   {
     id: "readyToDie",
@@ -1423,14 +1425,14 @@ export const NORMAL_AUGMENTS = [
   {
     id: "attackDown",
     name: "공격력 다운",
-    desc: "공격 시 상대 포켓몬의 공격과 특수공격을 90% 감소시킵니다.",
+    desc: "공격 시 상대 포켓몬의 공격과 특수공격을 75% 감소시킵니다.",
     cost: 2,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("attackDown"),
   },
   {
     id: "speedDown",
     name: "움직임을 느리게 한다",
-    desc: "공격 시 상대 포켓몬의 스피드를 90% 감소시킵니다.",
+    desc: "공격 시 상대 포켓몬의 스피드를 75% 감소시킵니다.",
     cost: 2,
     isEligible: (pokemon) => !pokemon?.hasAugment?.("speedDown"),
   },
@@ -1469,7 +1471,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "barrierBreaker",
     name: "베리어 브레이커",
-    desc: "공격 시 상대 포켓몬의 방어를 90% 감소시킵니다.",
+    desc: "공격 시 상대 포켓몬의 방어를 75% 감소시킵니다.",
     cost: 2,
     unlockCondition: "물리형 포켓몬에게만 등장",
     isEligible: (pokemon) => isPhysicalPokemon(pokemon) && !pokemon?.hasAugment?.("barrierBreaker"),
@@ -1477,7 +1479,7 @@ export const NORMAL_AUGMENTS = [
   {
     id: "shieldBreaker",
     name: "실드 브레이커",
-    desc: "공격 시 상대 포켓몬의 특수방어를 90% 감소시킵니다.",
+    desc: "공격 시 상대 포켓몬의 특수방어를 75% 감소시킵니다.",
     cost: 2,
     unlockCondition: "특수형 포켓몬에게만 등장",
     isEligible: (pokemon) => isSpecialPokemon(pokemon) && !pokemon?.hasAugment?.("shieldBreaker"),
@@ -1609,6 +1611,14 @@ export const NORMAL_AUGMENTS = [
     // getStat.js, AugmentCarryoverModal.js, battleStore.js에 구현
   },
   ...SWORD_ENHANCE_AUGMENTS,
+  {
+    id: "tempAugmentPreview",
+    name: "임시 증강",
+    desc: "아이콘 확인용 임시 증강입니다.",
+    cost: 0,
+    isRandom: false,
+    weight: "-",
+  },
 ];
 
 export const rollGodsProvidenceNailSlots = (pokemon) => {

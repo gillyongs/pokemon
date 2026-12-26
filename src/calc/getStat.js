@@ -696,6 +696,12 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     logText += ` * ${mult} (일기토 승리)`;
   }
 
+  // 영역전개: 이번 라운드 동안 필드 위 두 포켓몬의 모든 능력치 5배
+  if (battle?.domainExpansionRoundActive && (pokemon === battle.player || pokemon === battle.npc)) {
+    val = Math.round(val * 5);
+    logText += " * 5 (영역전개)";
+  }
+
   // 입자 방벽: 이번 라운드 동안 흡수한 데미지만큼 공격과 특수공격 증가
   if (pokemon?.hasAugment?.("particleBarrier") && (statKey === "atk" || statKey === "catk")) {
     const barrierBonus = Number(pokemon?.agument?.particleBarrierBonus || 0);
@@ -722,10 +728,10 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     logText += " * 0.5 (천상천하 유아독존)";
   }
 
-  // 방어구 부수기: 피격 포켓몬의 방어와 특수방어 스택당 30% 감소 (최대 3스택 = 90%)
+  // 방어구 부수기: 피격 포켓몬의 방어와 특수방어 스택당 15% 감소 (최대 3스택 = 45%)
   const armorBreakStacks = Number(pokemon?.tempStatus?.armorBreak || 0);
   if (armorBreakStacks > 0 && (statKey === "def" || statKey === "cdef")) {
-    const reductionPercent = Math.min(90, armorBreakStacks * 30);
+    const reductionPercent = Math.min(45, armorBreakStacks * 15);
     val = Math.max(1, Math.round(val * (1 - reductionPercent / 100)));
     logText += ` * ${(1 - reductionPercent / 100).toFixed(2)} (방어구 부수기 -${reductionPercent}%)`;
   }
@@ -758,43 +764,43 @@ export const getAugmentedStat = (pokemon, statKey, battle = null, options = {}) 
     }
   }
 
-  // 공격력 다운: 공격·특수공격 90% 감소
+  // 공격력 다운: 공격·특수공격 75% 감소
   if (statKey === "atk" || statKey === "catk") {
     const attackDownRate = Number(pokemon?.tempStatus?.attackDownRate || 0);
     if (attackDownRate > 0) {
       const mult = Math.max(0, 1 - attackDownRate);
       val = Math.max(1, Math.round(val * mult));
-      logText += ` * ${mult.toFixed(1)} (공격력 다운)`;
+      logText += ` * ${Number(mult.toFixed(2))} (공격력 다운)`;
     }
   }
 
-  // 베리어 브레이커: 방어 90% 감소
+  // 베리어 브레이커: 방어 75% 감소
   if (statKey === "def") {
     const defenseDownRate = Number(pokemon?.tempStatus?.defenseDownRate || 0);
     if (defenseDownRate > 0) {
       const mult = Math.max(0, 1 - defenseDownRate);
       val = Math.max(1, Math.round(val * mult));
-      logText += ` * ${mult.toFixed(1)} (베리어 브레이커)`;
+      logText += ` * ${Number(mult.toFixed(2))} (베리어 브레이커)`;
     }
   }
 
-  // 실드 브레이커: 특수방어 90% 감소
+  // 실드 브레이커: 특수방어 75% 감소
   if (statKey === "cdef") {
     const spDefDownRate = Number(pokemon?.tempStatus?.spDefDownRate || 0);
     if (spDefDownRate > 0) {
       const mult = Math.max(0, 1 - spDefDownRate);
       val = Math.max(1, Math.round(val * mult));
-      logText += ` * ${mult.toFixed(1)} (실드 브레이커)`;
+      logText += ` * ${Number(mult.toFixed(2))} (실드 브레이커)`;
     }
   }
 
-  // 움직임을 느리게 한다: 스피드 90% 감소
+  // 움직임을 느리게 한다: 스피드 75% 감소
   if (statKey === "speed") {
     const speedDownRate = Number(pokemon?.tempStatus?.speedDownRate || 0);
     if (speedDownRate > 0) {
       const mult = Math.max(0, 1 - speedDownRate);
       val = Math.max(1, Math.round(val * mult));
-      logText += ` * ${mult.toFixed(1)} (움직임을 느리게 한다)`;
+      logText += ` * ${Number(mult.toFixed(2))} (움직임을 느리게 한다)`;
     }
   }
 

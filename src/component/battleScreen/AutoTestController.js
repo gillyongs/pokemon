@@ -143,7 +143,8 @@ const AutoTestController = ({ active, queueObject, tickSeconds = 0.1, playerHpMu
             curBattle.player?.tempStatus?.switchLock === null &&
             !isShadowTagged(curBattle, "player") &&
             !curBattle.player?.hasAugment?.("dieStanding") &&
-            !curBattle.duelActive
+            !curBattle.duelActive &&
+            !curBattle.domainExpansionActive
         );
 
         // 0. 가방 모달 처리 (즉시 사용 확정 -> 대상 선택 -> 아이템 선택 -> 닫기)

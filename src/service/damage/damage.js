@@ -185,7 +185,7 @@ export function attackDamage(battle, enqueue, num, isFinalSerialHit = false, ove
     if (!defPokemon.damagedBy.includes(atkPokemon)) defPokemon.damagedBy.push(atkPokemon);
   }
 
-  // [증강 방어구 부수기] 적을 공격하여 데미지를 줄 때마다 적의 방어와 특수방어 30% 감소 (최대 3스택)
+  // [증강 방어구 부수기] 적을 공격하여 데미지를 줄 때마다 적의 방어와 특수방어 15% 감소 (최대 3스택)
   if (actualGiveDamage > 0 && atkPokemon.hasAugment?.("armorBreak")) {
     if (!defPokemon.tempStatus.armorBreak) {
       defPokemon.tempStatus.armorBreak = 1;

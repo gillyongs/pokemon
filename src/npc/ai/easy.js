@@ -52,7 +52,7 @@ export function npcAiEasy(choices, battle) {
 function estimatePlayerSwitch(base, choices, playerThreat) {
   const player = base?.player;
   if (!player || player.faint || player.hp <= 0) return { prob: 0, benchKey: null };
-  if (player.tempStatus?.switchLock !== null || isShadowTagged(base, "player") || player.hasAugment?.("dieStanding") || base.duelActive) {
+  if (player.tempStatus?.switchLock !== null || isShadowTagged(base, "player") || player.hasAugment?.("dieStanding") || base.duelActive || base.domainExpansionActive) {
     return { prob: 0, benchKey: null };
   }
   if (player.charge || player.recharge) return { prob: 0, benchKey: null };

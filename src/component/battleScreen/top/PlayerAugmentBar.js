@@ -103,8 +103,9 @@ const PlayerAugmentBar = ({ battle }) => {
 
   const team = battle?.getTeam?.(pokemon) || [];
   const teamHeavenHolder = !pokemon?.hasAugment?.("heavenAndEarth") ? team.find((p) => p && p.hasAugment?.("heavenAndEarth")) : null;
+  const hasDomainExpansion = Boolean(battle?.domainExpansionRoundActive);
 
-  if (!pokemon || (augments.length === 0 && !teamHeavenHolder)) return null;
+  if (!pokemon || (augments.length === 0 && !teamHeavenHolder && !hasDomainExpansion)) return null;
 
   const getAugmentSortCategory = (aug) => {
     const type = getAugmentType(aug);
@@ -141,6 +142,18 @@ const PlayerAugmentBar = ({ battle }) => {
       isActive: true,
       sortCategory: 3,
       sortOrder: 9998,
+    });
+  }
+
+  if (hasDomainExpansion) {
+    resolvedAugments.push({
+      key: "field-domainExpansion",
+      id: "fieldDomainExpansion",
+      name: "영역전개",
+      desc: battle?.domainExpansionActive ? "모든 능력치가 5배가 되고 모든 기술이 필중이 됩니다.\n한쪽이 쓰러질 때까지 교체할 수 없습니다." : "모든 능력치가 5배가 되고 모든 기술이 필중이 됩니다.",
+      isActive: true,
+      sortCategory: 4,
+      sortOrder: 9999,
     });
   }
 

@@ -191,6 +191,10 @@ export const PokemonGetDamage = {
       }
     }
 
+    if (battle?.domainExpansionActive && (this === battle.player || this === battle.npc)) {
+      battle.domainExpansionActive = false;
+    }
+
     // 델타스트림 / 시작의바다 / 끝의대지 기절 시 날씨 종료 처리
     battle.emit("pokemonLeave", { leavingPokemon: this, enqueue, reason: "faint" });
   },

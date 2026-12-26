@@ -233,7 +233,7 @@ export const BATTLE_AUGMENTS = [
     },
     cost: "-",
     isEligible: (pokemon, battle) => {
-      if (!battle || pokemon?.hasAugment?.("dieStanding") || battle?.duelActive) return false;
+      if (!battle || pokemon?.hasAugment?.("dieStanding") || battle?.duelActive || battle?.domainExpansionActive) return false;
       return Boolean((battle.playerBench1 && !battle.playerBench1.faint) || (battle.playerBench2 && !battle.playerBench2.faint));
     },
     onApply: function (pokemon, battle, options) {
@@ -735,10 +735,26 @@ export const BATTLE_AUGMENTS = [
     logModalText: () => "필드 위 두 포켓몬이 일기토에 돌입했다!",
     cost: "-",
     noCarryover: true,
-    isEligible: (pokemon, battle) => !battle?.duelActive,
+    isEligible: (pokemon, battle) => !battle?.duelActive && !battle?.domainExpansionActive,
     onApply: function (pokemon, battle) {
       if (battle) {
         battle.duelActive = true;
+      }
+    },
+  },
+  {
+    id: "fieldDomainExpansion",
+    name: "영역전개",
+    desc: "필드 위 두 포켓몬은 한쪽이 쓰러질 때까지 교체할 수 없습니다.\n이번 라운드 동안 필드 위 두 포켓몬의 모든 능력치가 5배가 되고 모든 기술이 필중이 됩니다.",
+    screenText: () => "[증강 영역전개] 필드 위 두 포켓몬의 영역이 전개되었다!",
+    logModalText: () => "필드 위 두 포켓몬이 영역을 전개했다!",
+    cost: "-",
+    noCarryover: true,
+    isEligible: (pokemon, battle) => !battle?.domainExpansionRoundActive && !battle?.domainExpansionActive && !battle?.duelActive,
+    onApply: function (pokemon, battle) {
+      if (battle) {
+        battle.domainExpansionActive = true;
+        battle.domainExpansionRoundActive = true;
       }
     },
   },
