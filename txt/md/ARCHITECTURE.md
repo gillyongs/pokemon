@@ -222,12 +222,13 @@ flowchart TD
 
 | 작업 유형 | 필수 수정 / 확인 파일 | 핵심 체크포인트 |
 | :--- | :--- | :--- |
-| **신규 증강(Augment) 추가** | 1. `src/entity/Augment/list/` (증강 정의; 시너지 조건/스택은 `util/synergy.js`)<br>2. `src/component/battleScreen/augment/AugmentIcon.js` 및 `augmentImageIcons.js` (아이콘 매핑)<br>3. 효과 발동처 (`damageCalculate.js` / `speedCheck.js` / `hpCalculate.js` / `getStat.js` / `turnEnd.js` / `onHit.js` / `damage.js` / `SkillEffect.js` / `skillUse.js` / `ailment.js` / `PokemonRecover.js` 등)<br>4. 신규 상태 프로퍼티 필요 시 `PokemonInstance.js` 및 `PokemonInstanceAccess.js` | - 상세 절차는 **[AUGMENT_ADD_GUIDE.md](./AUGMENT_ADD_GUIDE.md)** 참조.<br>- 증강 판정은 `pokemon.hasAugment("id")` (팀 버프는 `battle.hasAugmentOnTeam(pokemon, "id")`) 사용.<br>- 교체형 증강은 registry의 교체 분류와 배지 규칙을 함께 확인.<br>- 스택/상태를 라운드 사이에 보존한다면 아래 **라운드 승계 직렬화 지점**도 수정. |
-| **증강 승계 및 스택 보존** | 1. `src/entity/Pokemon/PokemonInstance.js` 및 `Methods/PokemonAugment.js`<br>2. `src/entity/Augment/util/synergy.js` (`SYNERGY_STACK_FIELDS`, 추출/복원)<br>3. `src/component/battleScreen/augment/AugmentCarryoverModal.js` (`carriedMap` 직렬화)<br>4. `src/store/battleStore.js` (다음 라운드 복원 및 `applyAugment` 옵션) | 일반 증강은 이월 모달에서 선택하며, 영구 버프/저주와 시너지 증강은 자동 포함됩니다. `noCarryover` 증강은 제외되고, 스택 상태는 plain 객체로 직렬화해 복원합니다. |
-| **최대 HP 관련 로직 수정** | 1. `src/calc/hpCalculate.js`<br>2. `src/entity/Pokemon/Methods/PokemonInstanceAccess.js` (`maxHp` getter) | `pokemon.o.hp`를 직접 수정하지 말고 `hpCalculate(pokemon)` 내부에 고정 HP 보너스와 곱연산(`ironWallBuff`, `hyperBodyBuff`, `growUp`, `praiseTheSun` 등)을 추가할 것. 배틀 내 최대 HP 조회는 모두 `p.maxHp`를 통함. |
-| **공격/방어/특공/특방/스피드 스탯 증강 수정** | `src/calc/getStat.js` (`getAugmentedStat`, `getHighestStatInfo`) | 기본/고정 보정 → 개인 합연산 및 곱연산 → 팀 보정(`waterOmotics`, `giantSoldierOfStone`, `echoOfHero`) → 피격 디버프(`armorBreak`) 순서를 확인합니다. 개별 증강의 정확한 수치와 조건은 해당 계산 함수가 기준입니다. |
-| **스피드/우선도 계산 수정** | `src/calc/speedCheck.js` (`speedCalculate`, `priCalculate`, `skillSpeedCheck`, `speedCheck`) | 메가진화 예상 스피드는 `getExpectedMegaSpeed`에서 가상 뷰(`megaPokemonView`)로 계산됨. `believeInMyself` 등 스피드 배율 적용 여부 확인. |
-| **데미지 공식/배율 수정** | `src/calc/damageCalculate.js` (공식 산출), `src/service/damage/damage.js` (실제 체력 차감/기띠/옹골참/탈/대타/처형) | `damageCalculate`는 순수 계산(로그 기록 포함)만 수행하고, 실제 HP 감소·기절·열매·처형은 `damage.js`(`attackDamage`)와 `PokemonGetDamage.js`에서 수행함. |
+| **신규 증강(Augment) 추가** | 1. `src/entity/Augment/list/` (유나이트 계열은 `uniteAugments.js`, 시너지 조건/스택은 `util/synergy.js`, 풀 선택·상호배타는 `util/augmentRules.js`)<br>2. `src/component/battleScreen/augment/AugmentIcon.js` 및 `augmentImageIcons.js` (아이콘 매핑)<br>3. 효과 발동처 (`damageCalculate.js` / `speedCheck.js` / `accuracyCalculate.js` / `hpCalculate.js` / `getStat.js` / `turnEnd.js` / `onHit.js` / `damage.js` / `SkillEffect.js` / `skillUse.js` / `ailment.js` / `PokemonRecover.js` / `switch.js` 등)<br>4. 신규 상태 프로퍼티 필요 시 `PokemonInstance.js` 및 `PokemonInstanceAccess.js` | - 상세 절차는 **[AUGMENT_ADD_GUIDE.md](./AUGMENT_ADD_GUIDE.md)** 참조.<br>- 증강 판정은 `pokemon.hasAugment("id")` (팀 버프는 `battle.hasAugmentOnTeam(pokemon, "id")`) 사용.<br>- `selectFromPoolIds`를 지정하면 `AugmentPoolSelectView.js`로 획득 가능한 증강 목록 선택 UI가 자동 연결됨.<br>- 스택/상태를 라운드 사이에 보존한다면 아래 **라운드 승계 직렬화 지점**도 수정. |
+| **증강 현황 바(HUD) & 프리뷰 UI** | 1. `src/component/battleScreen/top/PlayerAugmentBar.js`<br>2. `src/component/battleScreen/augment/select/AugmentPoolSelectView.js` | - 좌측 하단 `PlayerAugmentBar`에서 조건부 비활성화(`isConditionalAugmentActive`)와 팀/필드 가상 버프(`heavenAndEarth`, `fieldDomainExpansion`) 표시.<br>- `AugmentPoolSelectView`는 `selectFromPoolIds` 기반 재사용 선택 모달. |
+| **증강 승계 및 스택 보존** | 1. `src/entity/Pokemon/PokemonInstance.js` 및 `Methods/PokemonAugment.js`<br>2. `src/entity/Augment/util/synergy.js` (`SYNERGY_STACK_FIELDS`, 추출/복원)<br>3. `src/component/battleScreen/augment/AugmentCarryoverModal.js` (`carriedMap` 직렬화)<br>4. `src/store/battleStore.js` (다음 라운드 복원 및 `applyAugment` 옵션) | 일반 증강은 이월 모달에서 선택하며, 영구 버프/저주와 시너지 증강은 자동 포함됩니다. `noCarryover` 증강은 제외되고, 스택 상태(`tenacityBeltStack`, `phenomenalEvilStack` 등)는 plain 객체로 직렬화해 복원합니다. |
+| **최대 HP 관련 로직 수정** | 1. `src/calc/hpCalculate.js`<br>2. `src/entity/Pokemon/Methods/PokemonInstanceAccess.js` (`maxHp` getter) | `pokemon.o.hp`를 직접 수정하지 말고 `hpCalculate(pokemon)` 내부에 고정 HP 보너스(`giantAbsorption`, `aeosCookie`, `healingCrown` 등)와 곱연산(`ironWallBuff`, `hyperBodyBuff`, `growUp`, `praiseTheSun`, `seoncheonJingi` 등)을 추가할 것. 배틀 내 최대 HP 조회는 모두 `p.maxHp`를 통함. |
+| **공격/방어/특공/특방/스피드 스탯 증강 수정** | `src/calc/getStat.js` (`getAugmentedStat`, `getHighestStatInfo`) | 기본/고정 보정 → 개인 합연산 및 곱연산 → 팀·필드 보정(`waterOmotics`, `giantSoldierOfStone`, `echoOfHero`, `domainExpansionRoundActive`) → 피격 디버프(`armorBreak`, `attackDown`, `speedDown`, `barrierBreaker`, `shieldBreaker`) 순서를 확인합니다. |
+| **명중률/스피드/우선도 계산 수정** | `src/calc/accuracyCalculate.js`, `src/calc/speedCheck.js` (`speedCalculate`, `priCalculate`, `skillSpeedCheck`, `speedCheck`) | `accuracyCalculate`에서 `domainExpansionRoundActive` 등 필중 조건 처리. 메가진화 예상 스피드는 `getExpectedMegaSpeed`에서 가상 뷰(`megaPokemonView`)로 계산됨. |
+| **데미지·보호막·회복 일괄 로직** | `src/calc/damageCalculate.js` (공식 산출), `src/service/damage/damage.js`, `src/entity/Pokemon/Methods/PokemonGetDamage.js` (`addShield`), `src/entity/Pokemon/Methods/PokemonRecover.js` (`_doRecover`) | `addShield(shieldConfig)`는 `source`(부여자)·`accumulate`·`removeOnAttack`를 지원하며 `spiritVisage`(수신 1.5배)·`rescueHood`(부여 2배) 배율을 일괄 적용(`iAmYourShield` 공유 보호막 제외). `_doRecover`도 동일 배율 적용 (`skipRescueHood`로 아군 전체 효과 중복 방지). |
 | **상태이상 및 회복 로직 수정** | `src/service/ailment.js` (`ailmentAbleCheck`, `applyAilment`, `getBurnStack`), `src/entity/Pokemon/Methods/PokemonRecover.js` (`_doRecover`) | `sunBreathing` 화상 최대 13스택 중첩(`pokemon.ailment.burn = 1..13`) 및 2스택 이상 치유 70% 감소, `superheatedGladius` 화상 대상 추가 화상 시 최대 HP 10% 데미지 처리. |
 | **턴 종료 효과 추가/수정** | `src/service/turnEnd.js` | **주의**: `battle.resetBattleTurn()`은 반드시 `turnEnd.js` 맨 마지막 줄에서 호출되어야 함. 워모그, 타오르는 천 개의 태양, 태불방, 거인의 흡수, 상태이상 데미지(태양 만세 회복 연동) 처리 순서 준수. |
 | **KO/어시스트 후처리** | `src/service/damage/damage.js`, `src/service/damage/onKnockout.js`, `src/entity/Pokemon/Methods/PokemonGetDamage.js` | 실제 피해를 입힌 상대를 `damagedBy`에 기록합니다. KO 시 `handleFaint`가 `driveLens`/`accelList` 스택을 지급하고, `onKnockout.js`는 `attackWeight`/`spAtkSpecs` 등 직접 KO 효과를 처리합니다. `assistTracker.js`에는 추적 보조 함수가 있습니다. |
@@ -270,7 +271,8 @@ flowchart TD
 2. **`p` 최상위 프로퍼티 (배틀 내 영구/가변 상태)**
    - `p.hp` (현재 체력), `p.faint` (기절 여부), `p.type1` / `p.type2` (현재 타입 - 날개쉬기 등으로 임시 변경 가능), `p.item` (현재 아이템 - 소모/탈취 시 `null`), `p.abil` (현재 특성 객체), `p.pp` (`{1,2,3,4,5}`), `p.isMega`, `p.augments` (보유 증강 배열), `p.damagedBy` (KO 어시스트 판정을 위한 공격자 목록).
    - `damagedBy`는 다른 `PokemonInstance` 객체를 참조하므로 JSON에 직접 직렬화하면 순환 참조가 발생할 수 있습니다. `battleSave.js`는 이를 `{ team, originalIndex }` 참조 데이터로 저장하고, 불러온 파티 인스턴스에 다시 연결합니다.
-   - 증강 상태값은 `PokemonInstanceAccess`를 통해 접근합니다. 주요 예: `dragonKillCount`, `mejaiStack`, `practiceCritStack`, `giantBonusHp`, `driveLensStack`, `accelListStack`, `aeosCookieStack`, `attackWeightStack`, `spAtkSpecsStack`, `rapidFireScarfStack`.
+   - 증강 상태값은 `PokemonInstanceAccess` 또는 해당 `augments` 항목을 통해 접근합니다. 주요 예: `dragonKillCount`, `mejaiStack`, `practiceCritStack`, `giantBonusHp`, `driveLensStack`, `accelListStack`, `aeosCookieStack`, `attackWeightStack`, `spAtkSpecsStack`, `tenacityBeltStack`, `rapidFireScarfStack`, `phenomenalEvilStack`, `chargeEnergy`, `seoncheonJingiCount`, `resonantGuardUsed`.
+   - `Battle` 필드/라운드 상태 주요 예: `duelActive` (일기토 교체 불가), `domainExpansionActive` (영역전개 교체 불가, 한쪽 기절 시 해제), `domainExpansionRoundActive` (영역전개 5배 스탯·필중, 라운드 종료 시까지 유지).
 3. **`p.ailment` (주요 상태이상 - 교체해도 유지됨)**
    - `{ burn, freeze, poison, mpoison, mabi, sleep }`
    - 기절 또는 전용 치유 기술/아이템으로만 해제.
@@ -278,7 +280,7 @@ flowchart TD
    - `rank: { atk, def, catk, cdef, speed, critical }` (-6 ~ +6)
    - `confuse`, `onlySkill` (구애 고정), `recentSkillUse`, `recentSkillGet`, `hapum` (하품), `noSound` (지옥찌르기), `protectUse` (연속 방어 카운트), `taunt` (도발), `substitute` / `substituteHp` (대타출동), `flashFire` (타오르는불꽃), `switchLock` (구속), `firstTurn` (속이기/만나자마자 판정용), `turnsOnField` (슬로스타트/패스트스타트 카운트).
 5. **`p.turn` (매 턴 종료 시 초기화되는 상태 - `Battle.resetBattleTurn()`)**
-   - `choice`, `fullDeath` (풀죽음), `jumpKickFail`, `roost` (날개쉬기), `critical`, `recentDamageGive`, `recentDamageGet`, `protect`, `useSkill`, `substitute` (이번 턴 대타 판정), `lastHitSubstitute`, `knockedOutNpcThisTurn`, `damagedThisTurn` (워모그 무피격 판정용).
+   - `choice`, `fullDeath` (풀죽음), `jumpKickFail`, `roost` (날개쉬기), `critical`, `recentDamageGive`, `recentDamageGet`, `turnDamageGive` (연속기 포함 턴 합산 피해), `chargeCharmBonusPower` (충전참 위력 가산), `protect`, `useSkill`, `substitute` (이번 턴 대타 판정), `lastHitSubstitute`, `knockedOutNpcThisTurn`, `damagedThisTurn` (워모그 무피격 판정용).
 
 ---
 
@@ -317,12 +319,13 @@ flowchart LR
 - **역할**: `pokemon.o.hp`는 원본으로 보존한 채, 증강 효과가 반영된 **실제 최대 HP**를 반환.
 - **계산 순서**:
   1. 기본 기준값: `pokemon.baseHp`
-  2. **합적용 증강**: `giantAbsorption` (기본 +300 및 누적 흡수 HP), `aeosCookie` (KO당 +200, 최대 6회), `healingCrown` (+200) 등 고정 HP 보너스
+  2. **합적용 증강**: `giantAbsorption` (기본 +100 및 누적 흡수 HP), `aeosCookie` (KO당 +100, 최대 6회), `healingCrown` (+100), `chemicalDosageBonusHp` 등 고정 HP 보너스
   3. **곱적용 증강**:
      - `ironWallBuff` (아이언 월): `hp = Math.round(hp * 2.0)`
      - `hyperBodyBuff` (하이퍼 바디, 팀 버프): `hp = Math.round(hp * 1.6)`
      - `growUp` (커져라!): `hp = Math.round(hp * 2.5)`
      - `millenniumShield` / 다이맥스: 각각 `* 2.0`
+     - `seoncheonJingi` (선천진기): 공격 횟수(`seoncheonJingiCount`, 최대 9회)당 10% 감소 (`(10 - count) / 10`)
      - `praiseTheSun` (태양 만세): `hp = Math.round(hp * 1.5)`
 - **필수 규칙**: 회복량, 최대체력 비례 피해(모래바람, 가시갑옷, 태불방, 거인의 흡수, 초고열 글라디우스 등), 풀피 판정(멀티스케일, 기띠, 옹골참), 처형(징수의 총), UI 체력바는 모두 `pokemon.maxHp`를 사용해야 합니다.
 
@@ -330,12 +333,14 @@ flowchart LR
 - **역할**: `pokemon.stat[statKey]`를 기준으로 상시 적용되는 스탯 증강을 계산하고 `pokemon.log.getStat[statKey]`에 기록.
 - **계산 순서**:
   1. **특수 고정/기본 보정**: `최강의잉어킹` (999 고정), `gearStack` (중첩 * 20), `anvilStats` (모루 파편 누적치), `전관예우` (노력치 252 보정).
-  2. **합적용**: 개인 증강의 고정 보너스와 누적치가 반영됩니다. 예를 들어 `mejaisSoulstealer`는 중첩당 특수공격 +100, `attackWeight`는 중첩당 공격 +50, `spAtkSpecs`는 중첩당 특수공격 +50을 더합니다. `waterOmotics`는 물/얼음 타입 아군, `giantSoldierOfStone`은 바위/땅 타입 아군의 방어/특수방어에 각각 +200을 적용합니다.
-  3. **곱적용**: 개별 증강과 조건부 버프를 적용합니다. 예를 들어 `lifePartner`는 *1.1, `allInDefense`는 방어/특수방어 *2.5 및 나머지 스탯 *0.5, `limiterRemoval`은 모든 스탯 *3, `hasteBuff`는 스피드 *1.3, `mapleWarriorBuff`는 모든 스탯 *1.3입니다.
-  4. **팀 시너지 및 피격 디버프**:
+  2. **합적용**: 개인 증강의 고정 보너스와 누적치가 반영됩니다. 예를 들어 `mejaisSoulstealer`는 중첩당 특수공격 +100, `attackWeight`는 중첩당 공격 +50, `spAtkSpecs`는 중첩당 특수공격 +50, `tenacityBelt`는 피격당 방어·특수방어 +10을 더합니다. `waterOmotics`는 물/얼음 타입 아군, `giantSoldierOfStone`은 바위/땅 타입 아군의 방어/특수방어에 각각 +200을 적용합니다.
+  3. **곱적용**: 개별 증강과 조건부 버프를 적용합니다. 예를 들어 `lifePartner`는 *1.1, `seoncheonJingi`는 9회 발동 완료 전까지 *2.5, `allInDefense`는 방어/특수방어 *2.5 및 나머지 스탯 *0.5, `limiterRemoval`은 모든 스탯 *3, `hasteBuff`는 스피드 *1.3, `mapleWarriorBuff`는 모든 스탯 *1.3입니다.
+  4. **팀·필드 시너지 및 피격 디버프**:
      - `echoOfHero`: 팀 아군 공격/특수공격 *1.4
      - `millenniumShield`: 보유 포켓몬의 방어/특수방어 *2.0 (최대 HP 증가는 `hpCalculate.js`)
-     - `armorBreak`: 방어/특수방어 스택당 -30%, 최대 3스택(-90%)
+     - `domainExpansionRoundActive`: 필드 위 두 포켓몬 모든 능력치 *5
+     - `armorBreak`: 방어/특수방어 스택당 -15%, 최대 3스택(-45%)
+     - `attackDown` / `barrierBreaker` / `shieldBreaker` / `speedDown`: 각 대상 능력치 -75% (`* 0.25`)
 - **KO/어시스트 누적 효과**: `attackWeight`는 KO마다 공격 +50, `spAtkSpecs`는 KO마다 특수공격 +50을 얻습니다. `driveLens`와 `accelList`는 KO 시 2스택, 어시스트 시 1스택을 얻고 스택당 각각 특수공격/공격을 15% 높입니다. 피해 기록은 `damage.js`, KO 시 참여자 스택 적용은 `PokemonGetDamage.handleFaint`에서 수행합니다.
 - **`getHighestStatInfo(pokemon, battle)`**: 실효 스탯(`getAugmentedStat * rankMultiplier`) 중 가장 높은 스탯 반환 (`hhgghgg` 등에서 활용).
 
@@ -392,15 +397,7 @@ flowchart LR
 
 ### 6.2 증강 공명 시너지 (`AUGMENT_SYNERGY_MAP` & `getSynergyThreshold`)
 
-`util/synergy.js`의 `AUGMENT_SYNERGY_MAP`에 정의된 구성 증강을 임계치(`getSynergyThreshold`, 기본 3개) 이상 보유하면 시너지 증강을 부여합니다. 이 맵은 조건 시너지의 기준이며, 시너지 및 연계 목록은 변경이 잦으므로 문서에 전체 목록을 복제하지 않고 코드에서 확인합니다. `getAugmentSynergyInfo(augId)`는 해당 증강의 시너지/연계 정보를 반환합니다.
-
-| 시너지 ID | 조건 증강 목록 | 활성 임계치 |
-| :--- | :--- | :---: |
-| `echoOfHero` | `threeSnails`, `nimbleMoves`, `recovery`, `soulDice` | 3 |
-| `wujuStyle` | `lastManStanding`, `lastSamurai`, `lastWarrior` | 3 |
-| `lostTechnologyCritical` | `specialSwordAndShield`, `lostTechnologyBlizzard`, `lostTechnologyPsychic`, `lostTechnologyHyperBeam` | 3 |
-| `noHopeLeft` | `chaosThunderSword`, `manilaClam`, `cocytusBreath`, `dragonSnivel` | 3 |
-| `monolithFaith` | `graniteShield`, `seismicShard`, `brutalStrikes`, `unstoppableForce` | 3 |
+`util/synergy.js`의 `AUGMENT_SYNERGY_MAP`에 정의된 구성 증강을 임계치(`getSynergyThreshold`, 기본 3개) 이상 보유하면 시너지 증강을 부여합니다. 시너지 및 연계 목록은 변경이 잦으므로 전체 목록은 `src/entity/Augment/util/synergy.js`에서 확인하며, `getAugmentSynergyInfo(augId)`로 해당 증강의 시너지/연계 정보를 조회합니다. (대표 예: `echoOfHero`, `wujuStyle`, `noHopeLeft`, `monolithFaith`, `berserk`, `mandoksingun`, `ekzahar`, `superheatedGladius`, `mortalWill`, `cheonmaGunrimbo`, `firePunchIsGod`, `funJustice`, `oneShotToHeaven`, `eventHorizon`, `mundoGoesWhereHePleases`, `warpath`, `heavenAndEarth`)
 
 ### 6.3 증강 UI 및 시너지 프리뷰 모달 규칙
 
@@ -413,9 +410,9 @@ flowchart LR
   - 복수의 시너지(`synergyList.length > 1`)에 속한 증강을 조회할 때만 좌측 하단(`닫기` 버튼과 일렬)에 시너지 전환 탭을 표시합니다.
 - **포켓몬 슬롯 식별자**: 배틀 중 교체되어도 변하지 않는 초기 엔트리 번호인 `pokemon.originalIndex` (0, 1, 2)를 기준으로 증강과 포켓몬을 매핑합니다.
 
-### 6.4 구현된 영구 버프 전체 목록
+### 6.4 구현된 영구 버프 및 특수 상태 증강 참고
 
-아래 목록은 활성 증강 데이터에서 `permanent: true`이고 `getAugmentType()` 결과가 `BUFF`인 항목입니다. 현재 총 17개이며, 생성/분기 결과로 지급되는 버프도 포함합니다.
+활성 증강 데이터에서 `permanent: true`이고 `getAugmentType()` 결과가 `BUFF`인 항목은 `src/entity/Augment/list/buffAugments.js`(`PERMANENT_BUFF_AUGMENTS`), `synergyAugments.js`, `normalAugments.js`, `swordEnhance.js`에 분산 정의되어 있으며 대표적인 항목은 다음과 같습니다:
 
 | 증강 ID | 표시 이름 | 영구 효과 |
 | :--- | :--- | :--- |
@@ -423,23 +420,27 @@ flowchart LR
 | `swordEnhance` | 검 강화하기 | 강화 단계에 따라 공격·특수공격 증가. 강화 실패 시 증가 없음 |
 | `doubleMetronome` | 더블 메트로놈 | 메트로놈 기술 위력 증가량 100%; 기술이 막히거나 실패해도 효과 유지 |
 | `tripleMetronome` | 트리플 메트로놈 | 메트로놈 기술 위력 증가량 150%; 메트로놈 중첩 유지 |
-| `justEasy` | 그냥 쉬움 | 아군 전원이 생존한 채 승리할 때마다 능력치 +70% (누적: `×(1 + 0.7 × 승리 횟수)`) |
 | `revolution` | 실패하면 반역, 성공하면 혁명 아닙니까! | 룰렛 성공 시 확률 설정에 따라 공격·특수공격 증가 |
-| `firePunchThreeTimes` | "파이어 펀치!" "파이어 펀치!" | 불꽃 타입 펀치 기술이 연속 2회 공격 |
 | `firePunchHeIsGod` | "파이어 펀치 그는 신이야!" | 불꽃 타입 펀치 기술 우선도 +1 |
 | `funJustice` | 재미있게 가는 정의 | 바위 타입 기술 위력 ×2; 해당 기술로 KO하면 적/아군 중 포켓몬 하나 추가 기절 |
-| `concussionPunchUpgrade` | 뇌진탕 펀치 강화 | 뇌진탕 펀치 적중 시 3턴간 모든 능력치 70% 감소; 피격 시 지속시간 갱신 |
-| `rememberPunishment` | 이봐. 지금 벌 받는 중인 건 기억하지? | HP 절반 이하에서 최대 회복; 발동할 때마다 해당 라운드 못 슬롯 +1 및 못 데미지 +10% |
+| `rememberPunishment` | 회개 해야지? | HP 절반 이하에서 최대 회복; 발동할 때마다 해당 라운드 못 슬롯 +1 및 못 데미지 +10% |
 | `tigerSlash` | 호랭이를 잡을라 그랬으믄 느그도 잡아먹힐 각오를 했어야제! | KO마다 맹호표탄 +4; 탄환당 스피드 +3, 탄환 데미지 보너스는 상대와의 스피드 차이에 비례 |
+| `highRiskHighReturn` | 하이리스크 하이리턴 | 영구 효과 선택지: 공격 데미지 ×3 버프 또는 절반 디버프 중 하나 |
+| `rudePureLove` | 무례하긴, 순애야. | 영구 버프 선택지: 모든 능력치 ×1.3, 엔트리에서 교체 불가 |
+| `pokemonQuiz` | 포켓몬 퀴즈 | 영구 버프 선택지: 정답이면 모든 능력치 ×1.3 |
+| `montyHall` | 몬티 홀 문제 | 영구 버프 선택지: 정답이면 모든 능력치 ×1.5 |
 | `jinanSangae` | 진안상애 | 모든 능력치 ×1.3; 엔트리에서 교체 불가 |
-| `pokemonQuizExpert` | 포켓몬을 잘 아는 | 모든 능력치 ×1.3 |
+| `pokemonQuizExpert` | 포켓몬 퀴즈 | 정답 시 모든 능력치 ×1.3; 오답 시 효과 없음 |
 | `highRiskBuff` | 하이 리턴 | 모든 공격 데미지 ×3 |
-| `montyHallSuccess` | 몬티 홀 | 모든 능력치 ×1.5 |
-| `montyHallFail` | 몬티 홀 | 효과 없음 (실패 결과를 기록하는 영구 버프 객체) |
+| `montyHallResult` | 몬티 홀 | 정답 시 모든 능력치 ×1.5; 오답 시 효과 없음 |
 
 **범위 참고**: `highRiskCurse`는 `permanent: true`지만 `CURSE` 유형이므로 위 버프 목록에서 제외합니다. `SYNERGY` 유형은 영구 버프 분류가 아니라 시너지로 처리되며 라운드 이월 규칙에 따라 별도로 자동 승계됩니다. 목록의 데이터 출처는 `src/entity/Augment/list/normalAugments.js`, `buffAugments.js`, `synergyAugments.js`, `src/entity/Augment/special/swordEnhance.js`입니다.
 
+`buffAugments.js`에서는 라운드 한정 `BUFF_AUGMENTS`와 영구 효과 선택지/결과인 `PERMANENT_BUFF_AUGMENTS`를 별도 관리합니다. `noFirst`는 `BUFF_AUGMENTS`에만 자동 적용하며 영구 버프에서는 제거합니다. 영구 저주 결과는 단일 `PERMANENT_CURSE_AUGMENT` 객체로 등록합니다.
+
 `axeOfDespair` (데몬의 도끼)는 영구 버프가 아니라 `noCarryover`가 적용된 라운드 한정 버프이며, 해당 라운드 동안 공격을 +1000 합니다.
+
+`justEasy` (그냥 쉬움)는 비용 3의 일반 증강이며, 아군 전원이 생존한 상태로 승리할 때마다 해당 포켓몬의 모든 능력치가 100%씩 누적 증가합니다. 누적 횟수는 `PokemonInstance.justEasyCount`에 저장하고 증강 이월 시 함께 전달합니다.
 
 ---
 
@@ -513,7 +514,7 @@ src/
 │   ├── Item.js                # 도구 데이터 및 텍스트
 │   ├── Augment/               # 증강 조립 진입점, 카테고리 목록, 규칙/추첨/시너지 유틸
 │   │   ├── AugmentData.js     # 증강 목록 조립, 정규화, registry 초기화 및 공용 export
-│   │   ├── list/              # battle/buff/itemShop/normal/pokemon/replacement/skillChange/synergy 목록
+│   │   ├── list/              # battle/buff/itemShop/normal/pokemon/replacement/skillChange/synergy/unite 목록
 │   │   ├── special/           # 아케인 소드, 모루, 특수 공격, 내려찍기, 스탯 교환 등 특수 증강
 │   │   └── util/              # augmentRegistry, augmentRoll, augmentRules, augmentText, augmentUtils, synergy
 │   ├── Pokemon/               # 포켓몬 데이터, 인스턴스, 샘플 리스트
