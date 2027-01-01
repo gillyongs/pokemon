@@ -91,4 +91,20 @@ describe("맞은 거 까먹기", () => {
     secondPokemon.applyAugment(augment, secondBattle);
     expect(spiritVisage.isEligible(secondPokemon, secondBattle)).toBe(false);
   });
+
+  test("is mutually exclusive with rescueHood in both ownership directions", () => {
+    const rescueHood = AUGMENT_LIST.find((entry) => entry.id === "rescueHood");
+    const firstBattle = createBattle(["럭키", "팬텀", "윈디"], ["갸라도스", "파르셀", "나인테일"]);
+    const firstPokemon = firstBattle.player;
+    const secondBattle = createBattle(["럭키", "팬텀", "윈디"], ["갸라도스", "파르셀", "나인테일"]);
+    const secondPokemon = secondBattle.player;
+
+    expect(augment.isEligible(firstPokemon, firstBattle)).toBe(true);
+    firstPokemon.applyAugment(rescueHood, firstBattle);
+    expect(augment.isEligible(firstPokemon, firstBattle)).toBe(false);
+
+    expect(rescueHood.isEligible(secondPokemon, secondBattle)).toBe(true);
+    secondPokemon.applyAugment(augment, secondBattle);
+    expect(rescueHood.isEligible(secondPokemon, secondBattle)).toBe(false);
+  });
 });

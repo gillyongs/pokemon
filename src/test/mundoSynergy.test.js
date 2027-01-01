@@ -83,6 +83,56 @@ describe("문도! 가고싶은대로 간다! 시너지 세트", () => {
     }
   });
 
+  test("연속기 사용 시 몰왕·사디즘·마조히즘·난폭한일격·속도는곧무게는 절반 적용, 밤의수확자·거인의흡수는 예외", () => {
+    const battle = createBattle(["개굴닌자", "럭키", "갸라도스"], ["나인테일", "파르셀", "찌르호크"], { difficulty: "하드" });
+    const attacker = battle.player;
+    const defender = battle.npc;
+    attacker.extraAugmentSlots = 10;
+
+    battle.turn.atk = "player";
+    battle.turn.def = "npc";
+    const shurikenSlot = [1, 2, 3, 4].find((s) => attacker.skill[s]?.name === "물수리검");
+    battle.turn.atkSN = shurikenSlot;
+    attacker.turn.critical = false;
+
+    const randomSpy = jest.spyOn(Math, "random").mockReturnValue(0.5);
+    try {
+      const baseDmg = damageCalculate(battle, 1, true);
+
+      attacker.applyAugment(findAug("bladeOfTheRuinedKing"), battle);
+      expect(damageCalculate(battle, 1, true) - baseDmg).toBe(Math.floor(defender.hp * 0.3 * 0.5));
+
+      const afterBotrk = damageCalculate(battle, 1, true);
+      attacker.applyAugment(findAug("sadism"), battle);
+      expect(damageCalculate(battle, 1, true) - afterBotrk).toBe(Math.floor(attacker.maxHp * 0.5 * 0.5));
+
+      const afterSadism = damageCalculate(battle, 1, true);
+      attacker.applyAugment(findAug("masochism"), battle);
+      attacker.hp = attacker.maxHp - 80;
+      expect(damageCalculate(battle, 1, true) - afterSadism).toBe(40);
+
+      const afterMasochism = damageCalculate(battle, 1, true);
+      attacker.applyAugment(findAug("brutalStrikes"), battle);
+      expect(damageCalculate(battle, 1, true) - afterMasochism).toBe(Math.floor(attacker.stat.def * 0.5 * 0.5));
+
+      const afterBrutal = damageCalculate(battle, 1, true);
+      attacker.applyAugment(findAug("speedIsWeight"), battle);
+      expect(damageCalculate(battle, 1, true) - afterBrutal).toBe(Math.floor(attacker.stat.speed * 0.5 * 0.5));
+
+      const afterSpeedWeight = damageCalculate(battle, 1, true);
+      attacker.applyAugment(findAug("nightHarvester"), battle);
+      expect(damageCalculate(battle, 1, true) - afterSpeedWeight).toBe(Math.floor(attacker.stat.speed * 0.2));
+
+      const afterHarvester = damageCalculate(battle, 1, true);
+      const sadismBefore = Math.floor(attacker.maxHp * 0.5 * 0.5);
+      attacker.applyAugment(findAug("giantAbsorption"), battle);
+      const sadismDelta = Math.floor(attacker.maxHp * 0.5 * 0.5) - sadismBefore;
+      expect(damageCalculate(battle, 1, true) - afterHarvester).toBe(Math.max(1, Math.floor(attacker.maxHp * 0.05)) + sadismDelta);
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
   test("화학 물질 투여: 잃은 HP만큼 최대 HP 증가 및 회복, 3턴간 매 턴 최대 HP의 70% 회복", () => {
     const battle = createBattle(["럭키", "윈디", "갸라도스"], ["나인테일", "파르셀", "찌르호크"]);
     const player = battle.player;

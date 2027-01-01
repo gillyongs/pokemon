@@ -17,6 +17,9 @@ export const getHigherAtkStat = (atkVal, catkVal) => {
 
 export const isAdaptiveAtkSkill = (skill, attackPokemon) => Boolean(skill?.feature?.adaptiveAtk) || Boolean(attackPokemon?.hasAugment?.("lostTechnologyHyperBeam") && skill?.name === "파괴광선");
 
+export const isSerialSkill = (skill, pokemon = null) =>
+  Boolean(skill?.feature?.serial) || Boolean(skill?.name === "파이어펀치" && pokemon?.hasAugment?.("firePunchHeIsGod"));
+
 export const getPokemonCombatStats = (pokemon, battle, noRank = false) => {
   const rankMult = (statKey) => (noRank ? 1 : getMultiplier(pokemon?.tempStatus?.rank?.[statKey] ?? 0));
   const stats = {
@@ -1283,23 +1286,27 @@ export const damageCalculate = (battle, num, ai, override = null) => {
 
   let finalDamage = Math.max(Math.floor(damage), 1);
 
-  // [증강] 몰락한 왕의 검: 적의 현재 체력의 30% 만큼 추가 데미지
+  const serialBonusMult = isSerialSkill(skill, attackPokemon) ? 0.5 : 1;
+
+  // [증강] 몰락한 왕의 검: 적의 현재 체력의 30% 만큼 추가 데미지 (연속기는 절반)
   const hasBotRK = attackPokemon?.hasAugment?.("bladeOfTheRuinedKing");
   if (hasBotRK && finalDamage > 0) {
     const curDefHp = defensePokemon.hp;
-    const botrkBonus = Math.floor(curDefHp * 0.3);
-    finalDamage += botrkBonus;
-    if (attackPokemon?.log) {
-      attackPokemon.log.damage2 += ` + ${botrkBonus} (몰왕) = ${finalDamage}`;
+    const botrkBonus = Math.floor(curDefHp * 0.3 * serialBonusMult);
+    if (botrkBonus > 0) {
+      finalDamage += botrkBonus;
+      if (attackPokemon?.log) {
+        attackPokemon.log.damage2 += ` + ${botrkBonus} (몰왕) = ${finalDamage}`;
+      }
     }
   }
 
-  // [증강] 난폭한 일격: 자신의 방어력의 절반만큼 추가 데미지
+  // [증강] 난폭한 일격: 자신의 방어력의 절반만큼 추가 데미지 (연속기는 절반)
   if (attackPokemon?.hasAugment?.("brutalStrikes") && finalDamage > 0) {
     const baseDef = getAugmentedStat(attackPokemon, "def", battle);
     const defRankMult = getMultiplier(attackPokemon?.tempStatus?.rank?.def ?? 0);
     const curDef = Math.floor(baseDef * defRankMult);
-    const brutalBonus = Math.floor(curDef * 0.5);
+    const brutalBonus = Math.floor(curDef * 0.5 * serialBonusMult);
     if (brutalBonus > 0) {
       finalDamage += brutalBonus;
       if (attackPokemon?.log) {
@@ -1308,9 +1315,9 @@ export const damageCalculate = (battle, num, ai, override = null) => {
     }
   }
 
-  // [증강] 사디즘: 자신의 최대 HP의 절반만큼 추가 데미지
+  // [증강] 사디즘: 자신의 최대 HP의 절반만큼 추가 데미지 (연속기는 절반)
   if (attackPokemon?.hasAugment?.("sadism") && finalDamage > 0) {
-    const sadismBonus = Math.floor((attackPokemon.maxHp || 0) * 0.5);
+    const sadismBonus = Math.floor((attackPokemon.maxHp || 0) * 0.5 * serialBonusMult);
     if (sadismBonus > 0) {
       finalDamage += sadismBonus;
       if (attackPokemon?.log) {
@@ -1319,9 +1326,9 @@ export const damageCalculate = (battle, num, ai, override = null) => {
     }
   }
 
-  // [증강] 마조히즘: 자신의 잃은 HP만큼 추가 데미지
+  // [증강] 마조히즘: 자신의 잃은 HP만큼 추가 데미지 (연속기는 절반)
   if (attackPokemon?.hasAugment?.("masochism") && finalDamage > 0) {
-    const masochismBonus = Math.max(0, Math.floor((attackPokemon.maxHp || 0) - (attackPokemon.hp || 0)));
+    const masochismBonus = Math.max(0, Math.floor(((attackPokemon.maxHp || 0) - (attackPokemon.hp || 0)) * serialBonusMult));
     if (masochismBonus > 0) {
       finalDamage += masochismBonus;
       if (attackPokemon?.log) {
@@ -1340,9 +1347,9 @@ export const damageCalculate = (battle, num, ai, override = null) => {
     }
   }
 
-  // [증강] 속도는 곧 무게: 자신의 스피드의 절반만큼 추가 데미지
+  // [증강] 속도는 곧 무게: 자신의 스피드의 절반만큼 추가 데미지 (연속기는 절반)
   if (attackPokemon?.hasAugment?.("speedIsWeight") && finalDamage > 0) {
-    const speedBonus = Math.floor(speedCalculate(attackPokemon, null, battle) * 0.5);
+    const speedBonus = Math.floor(speedCalculate(attackPokemon, null, battle) * 0.5 * serialBonusMult);
     if (speedBonus > 0) {
       finalDamage += speedBonus;
       if (attackPokemon?.log) {
@@ -1613,10 +1620,11 @@ const calculateDynamicSkillPower = (battle, atk, def, skill, { atkSide = "player
     power = 110;
   }
 
-  // [증강 충전참] 소모한(또는 보유한) 에너지만큼 공격 기술 위력 증가
+  // [증강 충전참] 소모한(또는 보유한) 에너지만큼 공격 기술 위력 증가 (연속기는 절반)
   if (atk?.hasAugment?.("chargeCharm") && (skill?.stype === "atk" || skill?.stype === "catk")) {
     const charmAug = atk.augments?.find((a) => a && a.id === "chargeCharm");
-    const bonusPower = Number(atk?.turn?.chargeCharmBonusPower ?? charmAug?.chargeEnergy ?? 0);
+    const rawBonusPower = Number(atk?.turn?.chargeCharmBonusPower ?? charmAug?.chargeEnergy ?? 0);
+    const bonusPower = isSerialSkill(skill, atk) ? Math.floor(rawBonusPower * 0.5) : rawBonusPower;
     if (bonusPower > 0) {
       power += bonusPower;
     }

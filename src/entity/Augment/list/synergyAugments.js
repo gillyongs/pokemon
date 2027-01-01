@@ -62,7 +62,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "giantAbsorption",
     name: "거인의 흡수",
-    desc: "HP + 100\n상대를 공격 시 내 최대 HP의 5%만큼 추가 피해를 입히고 그 데미지의 절반만큼 내 최대 HP가 증가합니다.\n한 포켓몬당 한 번만 적용됩니다.",
+    desc: "HP + 100\n상대를 공격 시 내 최대 HP의 5%만큼 추가 피해를 입히고 그 데미지의 절반만큼 내 최대 HP가 증가합니다.\nHP 증가는 한 포켓몬당 한 번만 적용됩니다.",
     statusModalText: function (pokemon) {
       const bonusHp = Number(pokemon?.giantBonusHp ?? this?.giantBonusHp ?? 0);
       return `${this.desc}\n(현재 누적 추가 HP: +${bonusHp})`;
@@ -672,7 +672,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "bladeOfTheRuinedKing",
     name: "몰락한 왕의 검",
-    desc: "공격 시 적의 현재 HP의 30%만큼 추가 데미지를 입힙니다.",
+    desc: "공격 시 적의 현재 HP의 30%만큼 추가 데미지를 입힙니다.\n연속기의 경우 절반만 적용됩니다.",
     cost: 1,
     // damageCalculate.js에 구현
   },
@@ -1196,7 +1196,7 @@ export const SYNERGY_AUGMENTS = [
   {
     id: "worthTheBullets",
     name: "총알값 아까울 놈들은 아닌갑네?",
-    desc: "맹호표탄을 10개 얻습니다. 적을 쓰러뜨릴 때마다 맹호표탄을 추가로 3개 얻습니다.\n상대를 공격할 때마다 맹호표탄을 하나 소모하여 위력을 100% 증가시킵니다.",
+    desc: "맹호표탄을 10개 얻습니다. 적을 쓰러뜨릴 때마다 맹호표탄을 추가로 3개 얻습니다.\n상대를 공격한 턴 맹호표탄을 하나 소모하여 위력을 100% 증가시킵니다.",
     statusModalText: function (pokemon, battle) {
       const count = getBagItemCount(battle, "tigerMarkBullet");
       return `${this.desc}\n(현재 보유 맹호표탄: ${count}개)`;
@@ -1293,9 +1293,9 @@ export const SYNERGY_AUGMENTS = [
     id: "brutalStrikes",
     name: "난폭한 일격",
     desc: function (pokemon, battle) {
-      if (!pokemon) return "상대를 공격 시 자신의 방어력의 절반만큼 추가 데미지를 입힙니다.";
+      if (!pokemon) return "상대를 공격 시 자신의 방어력의 절반만큼 추가 데미지를 입힙니다.\n연속기의 경우 절반만 적용됩니다.";
       const halfDefense = Math.floor(getAugmentedStat(pokemon, "def", battle) * getMultiplier(pokemon?.tempStatus?.rank?.def ?? 0) * 0.5);
-      return `상대를 공격 시 자신의 방어력의 절반(${halfDefense})만큼 추가 데미지를 입힙니다.`;
+      return `상대를 공격 시 자신의 방어력의 절반(${halfDefense})만큼 추가 데미지를 입힙니다.\n연속기의 경우 절반만 적용됩니다.`;
     },
     cost: 2,
     weight: getHalfStatWeight("def"),
@@ -1307,9 +1307,9 @@ export const SYNERGY_AUGMENTS = [
     id: "speedIsWeight",
     name: "속도는 곧 무게",
     desc: function (pokemon, battle) {
-      if (!pokemon) return "상대를 공격 시 자신의 스피드의 절반만큼 추가 데미지를 입힙니다.";
+      if (!pokemon) return "상대를 공격 시 자신의 스피드의 절반만큼 추가 데미지를 입힙니다.\n연속기의 경우 절반만 적용됩니다.";
       const halfSpeed = Math.floor(speedCalculate(pokemon, null, battle || {}) * 0.5);
-      return `상대를 공격 시 자신의 스피드의 절반(${halfSpeed})만큼 추가 데미지를 입힙니다.`;
+      return `상대를 공격 시 자신의 스피드의 절반(${halfSpeed})만큼 추가 데미지를 입힙니다.\n연속기의 경우 절반만 적용됩니다.`;
     },
     cost: 2,
     weight: getHalfStatWeight("speed"),
@@ -1414,9 +1414,9 @@ export const SYNERGY_AUGMENTS = [
     id: "sadism",
     name: "사디즘",
     desc: function (pokemon) {
-      if (!pokemon) return "상대를 공격 시 자신의 최대 HP의 절반만큼 추가 데미지를 입힙니다.";
+      if (!pokemon) return "상대를 공격 시 자신의 최대 HP의 절반만큼 추가 데미지를 입힙니다.\n연속기의 경우 절반만 적용됩니다.";
       const halfMaxHp = Math.floor((pokemon.maxHp || 0) * 0.5);
-      return `상대를 공격 시 자신의 최대 HP의 절반(${halfMaxHp})만큼 추가 데미지를 입힙니다.`;
+      return `상대를 공격 시 자신의 최대 HP의 절반(${halfMaxHp})만큼 추가 데미지를 입힙니다.\n연속기의 경우 절반만 적용됩니다.`;
     },
     cost: 2,
     weight: getHalfStatWeight("hp"),
@@ -1428,9 +1428,9 @@ export const SYNERGY_AUGMENTS = [
     id: "masochism",
     name: "마조히즘",
     desc: function (pokemon) {
-      if (!pokemon) return "상대를 공격 시 자신의 잃은 HP만큼 추가 데미지를 입힙니다.";
+      if (!pokemon) return "상대를 공격 시 자신의 잃은 HP만큼 추가 데미지를 입힙니다.\n연속기의 경우 절반만 적용됩니다.";
       const missingHp = Math.max(0, Math.floor((pokemon.maxHp || 0) - (pokemon.hp || 0)));
-      return `상대를 공격 시 자신의 잃은 HP(${missingHp})만큼 추가 데미지를 입힙니다.`;
+      return `상대를 공격 시 자신의 잃은 HP(${missingHp})만큼 추가 데미지를 입힙니다.\n연속기의 경우 절반만 적용됩니다.`;
     },
     cost: 2,
     weight: getHalfStatWeight("hp"),

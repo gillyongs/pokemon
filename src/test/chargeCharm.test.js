@@ -54,5 +54,24 @@ describe("충전참 (chargeCharm)", () => {
     expect(battle.player).toBe(p1);
     expect(getEnergy()).toBe(200);
     expect(enqueue.mock.calls.map((c) => c[1]).join("\n")).not.toContain("[증강 충전참]");
+
+    // 연속기 사용 시 충전참 위력 보너스가 절반만 적용됨 (200 -> +100)
+    const doubleBattle = createBattle(["개굴닌자", "럭키", "갸라도스"], ["나인테일", "파르셀", "찌르호크"]);
+    const greninja = doubleBattle.player;
+    const target = doubleBattle.npc;
+    greninja.applyAugment(aug, doubleBattle);
+    greninja.augments.find((a) => a.id === "chargeCharm").chargeEnergy = 200;
+    const shurikenSlot = [1, 2, 3, 4].find((s) => greninja.skill[s]?.name === "물수리검");
+    const shuriken = greninja.skill[shurikenSlot];
+    expect(getPreviewSkillPower(doubleBattle, greninja, target, shuriken)).toBe(shuriken.power + 100);
+
+    // 실제 skillUse 실행 시 소모 후 재충전(100)도 정상 동작
+    doubleBattle.turn.atk = "player";
+    doubleBattle.turn.def = "npc";
+    doubleBattle.turn.atkSN = shurikenSlot;
+    greninja.turn.useSkill = shuriken;
+    target.hp = target.maxHp;
+    skillUse(doubleBattle, enqueue);
+    expect(greninja.augments.find((a) => a.id === "chargeCharm")?.chargeEnergy).toBe(100);
   });
 });

@@ -5,7 +5,7 @@ export const UNITE_AUGMENTS = [
   {
     id: "chargeCharm",
     name: "충전참",
-    desc: "해당 포켓몬이 교체로 들어가거나 기술을 사용할 때마다 에너지를 100 충전합니다.\n상대를 공격 시 모든 에너지를 소모하고 해당 수치만큼 공격 기술의 위력이 증가합니다.",
+    desc: "해당 포켓몬이 교체로 들어가거나 기술을 사용할 때마다 에너지를 100 충전합니다.\n상대를 공격 시 모든 에너지를 소모하고 해당 수치만큼 공격 기술의 위력이 증가합니다.\n연속기의 경우 절반만 증가합니다.",
     statusModalText: function (pokemon) {
       const charmAug = Array.isArray(pokemon?.augments) ? pokemon.augments.find((a) => a && a.id === "chargeCharm") : null;
       const energy = Number(charmAug?.chargeEnergy || 0);
@@ -257,7 +257,7 @@ export const UNITE_AUGMENTS = [
       return (hasHalfHeal ? 30 : 0) + (healAugCount + shieldAugCount) * 50 + extraSupportCount * 50;
     },
     isEligible: function (pokemon) {
-      return !pokemon?.hasAugment?.("rescueHood") && !pokemon?.hasAugment?.("spiritVisage") && this.weight(pokemon) > 0;
+      return !pokemon?.hasAugment?.("rescueHood") && !pokemon?.hasAugment?.("spiritVisage") && !pokemon?.hasAugment?.("forgetGettingHit") && this.weight(pokemon) > 0;
     },
   },
   {

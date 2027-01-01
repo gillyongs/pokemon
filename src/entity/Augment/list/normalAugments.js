@@ -401,7 +401,7 @@ export const NORMAL_AUGMENTS = [
     desc: "상대에게 공격을 받으면 해당 데미지의 70%만큼 회복합니다.",
     cost: 2,
     noFirst: true,
-    isEligible: (pokemon) => !pokemon?.hasAugment?.("spiritVisage"),
+    isEligible: (pokemon) => !pokemon?.hasAugment?.("spiritVisage") && !pokemon?.hasAugment?.("rescueHood"),
     // onHit.js에 구현
   },
   {
